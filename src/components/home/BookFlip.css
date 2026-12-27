@@ -1,0 +1,110 @@
+.book-scene {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  container-type: inline-size;
+  perspective: 2200px;
+  perspective-origin: 50% 30%;
+}
+
+.book {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  transform: rotateX(8deg) rotateZ(-2deg);
+  transform-style: preserve-3d;
+}
+
+.book-cover {
+  position: absolute;
+  inset: -2.2% -1.6%;
+  background: var(--color-ink);
+  transform: translateZ(-8px);
+}
+
+.book-page,
+.book-leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+
+.book-page {
+  overflow: hidden;
+  background: #fff;
+}
+
+.book-page-left {
+  left: 0;
+  transform: translateZ(-6px);
+}
+
+.book-page-right {
+  left: 50%;
+  transform: translateZ(-6px);
+}
+
+.book-leaf {
+  left: 50%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+
+.book-sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.book-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  backface-visibility: hidden;
+}
+
+.book-face-back {
+  transform: rotateY(180deg);
+}
+
+.book-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  opacity: 0;
+}
+
+.book-text {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 9%;
+  background: linear-gradient(to right, rgb(20 22 43 / 0.14), transparent 9%);
+}
+
+.book-mood {
+  font-size: 9.4cqw;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.book-description {
+  margin-top: 0.7em;
+  max-width: 20ch;
+  color: var(--color-muted);
+  font-size: max(0.75rem, 2.5cqw);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.book-note {
+  position: absolute;
+  right: 3%;
+  bottom: -3.4rem;
+  font-size: 1.25rem;
+  transform: rotate(-5deg);
+}
