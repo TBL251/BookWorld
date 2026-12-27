@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
-import { availableCopies, placeOrder, quantityInCart, setQuantity } from './orders'
+import { availableCopies, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
 
 const empty: ShopState = { cart: [], sold: {}, orders: [] }
 const request = {
@@ -44,4 +44,11 @@ test('stock taken by another tab blocks the order', () => {
 test('a refused code or an empty cart blocks the order', () => {
   expect(placeOrder(setQuantity(empty, 'so-do', 1), { ...request, code: 'SAI' })).toMatchObject({ ok: false })
   expect(placeOrder(empty, request)).toMatchObject({ ok: false })
+})
+
+test('recipient details are checked field by field', () => {
+  const valid = { name: 'An', phone: '0900 000 000', address: '1 Tràng Tiền, Hà Nội', note: '' }
+  expect(validateRecipient(valid)).toEqual({})
+  expect(validateRecipient({ ...valid, phone: '+84900000000' })).toEqual({})
+  expect(Object.keys(validateRecipient({ name: '', phone: '0123', address: '', note: '' }))).toEqual(['name', 'phone', 'address'])
 })

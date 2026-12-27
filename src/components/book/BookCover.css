@@ -1,0 +1,58 @@
+.book-cover-art {
+  --fold: 11cqw;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  padding: 9% 9% 8%;
+}
+
+/* cqw units inside a cover are relative to this wrapper. */
+.cover-frame {
+  container-type: inline-size;
+}
+
+.cover-title {
+  position: relative;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.cover-author {
+  position: relative;
+  margin-top: auto;
+  font-size: max(0.625rem, 6.4cqw);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.cover-shape {
+  position: absolute;
+  background: currentColor;
+}
+
+.layout-title > .cover-shape {
+  display: none;
+}
+
+.layout-band > .cover-shape {
+  inset: auto 0 22%;
+  height: 26%;
+}
+
+.layout-circle > .cover-shape {
+  right: -22%;
+  bottom: 16%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.layout-lines > .cover-shape {
+  inset: auto 9% 20%;
+  height: 30%;
+  background: repeating-linear-gradient(currentColor 0 2.2cqw, transparent 2.2cqw 6.6cqw);
+}

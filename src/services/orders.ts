@@ -27,6 +27,18 @@ export const cartSubtotal = (state: ShopState) =>
 export const cartHasShortage = (state: ShopState) =>
   state.cart.some((item) => item.quantity > availableCopies(state, item.bookId))
 
+export type RecipientErrors = Partial<Record<keyof Recipient, string>>
+
+export function validateRecipient(recipient: Recipient): RecipientErrors {
+  const errors: RecipientErrors = {}
+  if (!recipient.name) errors.name = 'Nhập họ tên người nhận.'
+  if (!/^(0|\+84)[35789]\d{8}$/.test(recipient.phone.replace(/[\s.-]/g, ''))) {
+    errors.phone = 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 000.'
+  }
+  if (recipient.address.length < 10) errors.address = 'Nhập địa chỉ đủ số nhà, đường và tỉnh hoặc thành phố.'
+  return errors
+}
+
 export interface OrderRequest {
   /** Created once per checkout visit, so a repeated submit returns the same order. */
   id: string
@@ -35,7 +47,7 @@ export interface OrderRequest {
   code: string
 }
 
-type OrderResult = { ok: true; state: ShopState; order: Order } | { ok: false; error: string }
+export type OrderResult = { ok: true; state: ShopState; order: Order } | { ok: false; error: string }
 
 export function placeOrder(state: ShopState, request: OrderRequest): OrderResult {
   const existing = state.orders.find((order) => order.id === request.id)

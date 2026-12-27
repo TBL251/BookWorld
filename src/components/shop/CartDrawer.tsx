@@ -1,0 +1,95 @@
+import { X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useShop } from '../../context/shop'
+import { findBook } from '../../data/books'
+import { availableCopies, cartHasShortage, cartSubtotal } from '../../services/orders'
+import { formatPrice } from '../../services/pricing'
+import { BookCover } from '../book/BookCover'
+import { Dialog } from '../ui/Dialog'
+import { QuantityControl } from './QuantityControl'
+
+export function CartDrawer() {
+  const { state, isCartOpen, setCartOpen, setQuantity } = useShop()
+  const close = () => setCartOpen(false)
+  const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
+  const shortage = cartHasShortage(state)
+
+  return (
+    <Dialog open={isCartOpen} onClose={close} labelledBy="cart-title" className="drawer">
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between px-5 pt-4 pb-2">
+          <h2 id="cart-title" className="text-2xl font-extrabold tracking-tight">
+            Giỏ hàng
+          </h2>
+          <button type="button" aria-label="Đóng giỏ hàng" className="grid size-11 place-items-center" onClick={close}>
+            <X aria-hidden="true" />
+          </button>
+        </div>
+
+        <p aria-live="polite" className="sr-only">
+          {count > 0 ? `Giỏ có ${count} cuốn, tạm tính ${formatPrice(cartSubtotal(state))}` : 'Giỏ hàng trống'}
+        </p>
+
+        {count === 0 ? (
+          <div className="px-5 py-8">
+            <p>Giỏ chưa có cuốn nào.</p>
+            <Link to="/store" className="text-link mt-2" onClick={close}>
+              Chọn sách ở cửa hàng
+            </Link>
+          </div>
+        ) : (
+          <>
+            <ul data-lenis-prevent className="flex-1 divide-y divide-ink/15 overflow-y-auto overscroll-contain px-5">
+              {state.cart.map(({ bookId, quantity }) => {
+                const book = findBook(bookId)!
+                const available = availableCopies(state, bookId)
+                return (
+                  <li key={bookId} className="grid grid-cols-[4.5rem_1fr] gap-4 py-5">
+                    <div className="cover-frame">
+                      <BookCover book={book} />
+                    </div>
+                    <div>
+                      <p className="leading-snug font-bold">{book.title}</p>
+                      <p className="text-sm text-muted">{formatPrice(book.price)}</p>
+                      {quantity > available && (
+                        <p className="mt-1 text-sm font-medium text-error">
+                          {available === 0 ? 'Cuốn này vừa hết hàng.' : `Chỉ còn ${available} cuốn.`}{' '}
+                          <button type="button" className="min-h-11 underline" onClick={() => setQuantity(bookId, available)}>
+                            {available === 0 ? 'Bỏ khỏi giỏ' : `Giảm còn ${available}`}
+                          </button>
+                        </p>
+                      )}
+                      <div className="mt-3 flex items-center justify-between">
+                        <QuantityControl book={book} quantity={quantity} />
+                        <button
+                          type="button"
+                          className="min-h-11 px-2 text-sm font-medium underline"
+                          aria-label={`Xóa ${book.title} khỏi giỏ`}
+                          onClick={() => setQuantity(bookId, 0)}
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="border-t border-ink/15 p-5">
+              <p className="flex items-baseline justify-between text-lg">
+                Tạm tính <strong>{formatPrice(cartSubtotal(state))}</strong>
+              </p>
+              {shortage ? (
+                <p className="mt-4 font-medium text-error">Chỉnh số lượng ở trên để đặt hàng tiếp.</p>
+              ) : (
+                <Link to="/checkout" className="button mt-4 w-full" onClick={close}>
+                  <span className="bw-fold">Đặt hàng</span>
+                </Link>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </Dialog>
+  )
+}

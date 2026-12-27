@@ -22,6 +22,23 @@
 }
 
 @layer base {
+  :root {
+    --secondary: var(--color-muted);
+    scrollbar-gutter: stable;
+  }
+
+  [data-theme='dark'] {
+    --secondary: var(--color-soft);
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -73,11 +90,106 @@
       );
   }
 
+  .button {
+    display: inline-block;
+    font-weight: 700;
+  }
+
+  .button > span {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 2rem;
+    background: var(--color-ink);
+    color: var(--color-highlight);
+    transition: background-color 150ms;
+  }
+
+  .button:hover > span {
+    background: var(--color-indigo);
+  }
+
+  .button:disabled > span {
+    background: #dfe1ea;
+    color: var(--color-muted);
+  }
+
+  .text-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    border: 1.5px solid var(--color-muted);
+    background: #fff;
+    padding: 0.625rem 0.875rem;
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  .drawer,
+  .modal {
+    max-width: none;
+    max-height: none;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    transition:
+      transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      display 280ms allow-discrete,
+      overlay 280ms allow-discrete;
+  }
+
+  .drawer::backdrop,
+  .modal::backdrop {
+    background: rgb(20 22 43 / 0.6);
+  }
+
+  .drawer {
+    width: min(28rem, 100vw);
+    height: 100dvh;
+    margin: 0 0 0 auto;
+    transform: translateX(100%);
+  }
+
+  .drawer[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .drawer[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .modal {
+    width: min(30rem, calc(100vw - 40px));
+    margin: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .drawer {
+      width: 100vw;
+    }
+  }
+
   /* Highlighter stroke behind ink text. Light backgrounds only. */
   .highlight-mark {
     background: linear-gradient(var(--color-highlight), var(--color-highlight)) no-repeat 0 72% / 100% 58%;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
   }
 }
 

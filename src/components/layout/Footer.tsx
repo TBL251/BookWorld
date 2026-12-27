@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useShop } from '../../context/shop'
+import { Dialog } from '../ui/Dialog'
+
+export function Footer() {
+  const { reset } = useShop()
+  const [confirming, setConfirming] = useState(false)
+  const [done, setDone] = useState(false)
+
+  return (
+    <footer data-theme="dark" className="bg-ink text-paper">
+      <div className="container-page py-[clamp(4rem,10vw,8rem)]">
+        <p className="text-section font-extrabold tracking-[-0.03em]">
+          Đọc chậm một trang.{' '}
+          <span className="block font-accent font-medium tracking-[-0.01em] text-highlight italic">Nhớ lâu một đời.</span>
+        </p>
+        <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-2">
+          <Link to="/" className="text-link">
+            Trang chủ
+          </Link>
+          <Link to="/store" className="text-link">
+            Cửa hàng
+          </Link>
+          <button type="button" className="text-link" onClick={() => setConfirming(true)}>
+            Đặt lại dữ liệu demo
+          </button>
+          <span role="status">{done && 'Đã đặt lại dữ liệu demo.'}</span>
+        </div>
+        <p className="mt-8 max-w-[60ch] text-sm text-soft">
+          Website minh họa. Không bán hàng thật, không giao hàng, không thu tiền. Giỏ hàng và đơn chỉ lưu trên trình
+          duyệt của bạn.
+        </p>
+      </div>
+
+      <Dialog open={confirming} onClose={() => setConfirming(false)} labelledBy="reset-title" className="modal">
+        <div data-theme="light" className="p-6">
+          <h2 id="reset-title" className="text-2xl font-extrabold tracking-tight">
+            Đặt lại dữ liệu demo?
+          </h2>
+          <p className="mt-3">Giỏ hàng và mọi đơn trên trình duyệt này sẽ mất. Tồn kho trở về ban đầu.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                reset()
+                setDone(true)
+                setConfirming(false)
+              }}
+            >
+              <span className="bw-fold">Đặt lại dữ liệu</span>
+            </button>
+            <button type="button" className="text-link" onClick={() => setConfirming(false)}>
+              Giữ nguyên
+            </button>
+          </div>
+        </div>
+      </Dialog>
+    </footer>
+  )
+}

@@ -3,16 +3,30 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
 import { RootLayout } from './components/layout/RootLayout'
+import { ShopProvider } from './context/ShopProvider'
+import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { StorePage } from './pages/StorePage'
+
+// A new release removes the old page files, so a tab opened before it must reload once.
+const RELOADED_AT = 'bookworld:reloaded-at'
+window.addEventListener('vite:preloadError', () => {
+  if (Date.now() - Number(sessionStorage.getItem(RELOADED_AT)) < 10_000) return
+  sessionStorage.setItem(RELOADED_AT, String(Date.now()))
+  window.location.reload()
+})
 
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    errorElement: <ErrorPage />,
+    hydrateFallbackElement: <></>,
     children: [
       { path: '/', element: <HomePage /> },
-      { path: '/store', element: <StorePage /> },
+      { path: '/store', lazy: async () => ({ Component: (await import('./pages/StorePage')).StorePage }) },
+      { path: '/store/:slug', lazy: async () => ({ Component: (await import('./pages/BookDetailPage')).BookDetailPage }) },
+      { path: '/checkout', lazy: async () => ({ Component: (await import('./pages/CheckoutPage')).CheckoutPage }) },
+      { path: '/order/:id', lazy: async () => ({ Component: (await import('./pages/OrderPage')).OrderPage }) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
@@ -20,6 +34,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <ShopProvider>
+      <RouterProvider router={router} />
+    </ShopProvider>
   </StrictMode>,
 )

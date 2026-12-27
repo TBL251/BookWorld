@@ -23,7 +23,7 @@ export function useSmoothScroll() {
     const sync = () => {
       stop()
       if (reducedMotion.matches) return
-      lenisRef.current = new Lenis()
+      lenisRef.current = new Lenis({ prevent: (node) => node.closest('dialog') !== null })
       lenisRef.current.on('scroll', ScrollTrigger.update)
       gsap.ticker.add(tick)
     }

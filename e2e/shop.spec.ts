@@ -1,0 +1,172 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const cart = (page: Page) => page.getByRole('dialog', { name: 'Giỏ hàng' })
+
+async function addToCart(page: Page, slug: string) {
+  await page.goto(`/store/${slug}`)
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await expect(cart(page)).toBeVisible()
+}
+
+test('find a book, use a code, order, and reload the order', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'KHÁM PHÁ CỬA HÀNG' }).click()
+  await page.getByLabel('Tìm theo tên hoặc tác giả').fill('lap trinh')
+  await expect(page.getByRole('status').filter({ hasText: 'cuốn' })).toHaveText('1 cuốn')
+  await page.getByRole('link', { name: /Lập trình từ con số không/ }).click()
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await cart(page).getByRole('link', { name: 'Đặt hàng' }).click()
+
+  await page.getByLabel('Mã giảm giá').fill('newmember')
+  await page.getByRole('button', { name: 'Áp dụng' }).click()
+  await expect(page.getByText('Đã áp dụng NEWMEMBER.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).dblclick()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
+  await expect(page.getByText('159.000đ')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText('159.000đ')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Giỏ hàng/ })).toContainText('0')
+
+  await page.goto('/store/lap-trinh-tu-con-so-khong')
+  await expect(page.getByText('Còn 9 cuốn')).toBeVisible()
+})
+
+test('sold-out books and stock limits', async ({ page }) => {
+  await page.goto('/store/tat-den')
+  await expect(page.getByRole('button', { name: 'Hết hàng' })).toBeDisabled()
+
+  await addToCart(page, 'may-tinh-nghi-gi')
+  await expect(page.getByRole('button', { name: 'Thêm một cuốn Máy tính nghĩ gì' })).toBeDisabled()
+})
+
+test('refused codes explain why and keep the total', async ({ page }) => {
+  await addToCart(page, 'so-do')
+  await page.goto('/checkout')
+  const code = page.getByLabel('Mã giảm giá')
+  await code.fill('SAI')
+  await code.press('Enter')
+  await expect(page.getByText('Không có mã này.')).toBeVisible()
+  await code.fill('NEWMEMBER')
+  await code.press('Enter')
+  await expect(page.getByText('cần tổng tiền hàng từ 150.000đ')).toBeVisible()
+  await expect(page.locator('dd').last()).toHaveText('89.000đ')
+})
+
+test('invalid recipient details are explained and focused', async ({ page }) => {
+  await addToCart(page, 'so-do')
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByText('Nhập họ tên người nhận.')).toBeVisible()
+  await expect(page.getByLabel('Họ tên')).toBeFocused()
+})
+
+test('Back restores filters and scroll position', async ({ page }) => {
+  await page.goto('/store')
+  await page.getByLabel('Thể loại').selectOption('van-hoc')
+  await expect(page).toHaveURL(/category=van-hoc/)
+  await page.evaluate(() => window.scrollTo(0, 500))
+  await page.waitForTimeout(200)
+  await page.getByRole('link', { name: /Giông tố/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Giông tố')
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await page.goBack()
+  await expect(page.getByLabel('Thể loại')).toHaveValue('van-hoc')
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+})
+
+test('a full page load does not reuse the scroll position of another page', async ({ page }) => {
+  await page.goto('/store')
+  await page.evaluate(() => window.scrollTo(0, 900))
+  await page.goto('/store/so-do')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Số đỏ')
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test('two tabs share the cart and the last copy is sold once', async ({ page, context }) => {
+  const other = await context.newPage()
+  await other.goto('/store')
+  await addToCart(page, 'may-tinh-nghi-gi')
+  await expect(other.getByRole('button', { name: /Giỏ hàng/ })).toContainText('1')
+
+  for (const tab of [page, other]) {
+    await tab.goto('/checkout')
+    await tab.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  }
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page).toHaveURL(/\/order\//)
+  await expect(other.getByText('Giỏ hàng đang trống')).toBeVisible()
+})
+
+test('resetting demo data restores stock and clears orders', async ({ page }) => {
+  await addToCart(page, 'may-tinh-nghi-gi')
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page).toHaveURL(/\/order\//)
+  const orderUrl = page.url()
+
+  await page.goto('/store/may-tinh-nghi-gi')
+  await expect(page.getByRole('button', { name: 'Hết hàng' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Đặt lại dữ liệu demo' }).click()
+  await page.getByRole('button', { name: 'Đặt lại dữ liệu', exact: true }).click()
+  await expect(page.getByText('Còn 1 cuốn')).toBeVisible()
+
+  await page.goto(orderUrl)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Không tìm thấy trang này')
+})
+
+test('the whole purchase works with the keyboard', async ({ page }) => {
+  await page.goto('/store/so-do')
+  const add = page.getByRole('button', { name: 'Thêm vào giỏ' })
+  await add.focus()
+  await page.keyboard.press('Enter')
+  await expect(cart(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(cart(page)).toBeHidden()
+  await expect(add).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await cart(page).getByRole('link', { name: 'Đặt hàng' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).focus()
+  await page.keyboard.press('Enter')
+  await page.getByLabel('Ghi chú').focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/order\//)
+})
+
+test('damaged saved data is replaced and reported', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bookworld:shop:v1', '{hỏng'))
+  await page.goto('/store')
+  await expect(page.getByRole('alert')).toContainText('bị hỏng')
+})
+
+test('a tab from an older release reloads once, then shows an error', async ({ page }) => {
+  await page.route('**/assets/StorePage-*.js', (route) => route.fulfill({ status: 404 }))
+  await page.goto('/')
+  let loads = 0
+  page.on('load', () => (loads += 1))
+  const open = page.getByRole('link', { name: 'KHÁM PHÁ CỬA HÀNG' })
+
+  await open.click()
+  await expect.poll(() => loads).toBe(1)
+  await open.click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trang chưa tải được')
+  expect(loads).toBe(1)
+})
+
+for (const width of [390, 768, 1440]) {
+  test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await addToCart(page, 'so-do')
+    for (const path of ['/', '/store', '/store/ha-noi-bam-sau-pho-phuong', '/checkout', '/khong-co']) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)
+    }
+  })
+}

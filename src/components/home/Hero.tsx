@@ -15,10 +15,8 @@ export function Hero() {
           <p className="mt-6 max-w-[34ch] text-lg text-muted">
             16 cuốn sách để bạn chọn theo tâm trạng, không cần biết trước tên.
           </p>
-          <Link to="/store" className="group mt-8 inline-block">
-            <span className="bw-fold flex min-h-14 items-center bg-ink px-8 font-bold text-highlight transition-colors group-hover:bg-indigo">
-              KHÁM PHÁ CỬA HÀNG
-            </span>
+          <Link to="/store" className="button mt-8">
+            <span className="bw-fold">KHÁM PHÁ CỬA HÀNG</span>
           </Link>
         </div>
         <BookFlip />
