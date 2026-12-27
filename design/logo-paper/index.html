@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookWorld — Logo theo bảng màu mới</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #14162b; color: #f3f4f8; font-family: "Segoe UI", Arial, sans-serif }
+    main { max-width: 1140px; margin: auto; padding: 42px 22px 60px }
+    small { color: #e3ff3b; font-weight: 700; letter-spacing: .17em }
+    h1 { font-size: clamp(34px, 5vw, 62px); letter-spacing: -.055em; margin: 10px 0 }
+    header p { color: #b4b8d0; line-height: 1.55 }
+    .palette { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 }
+    .swatch { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #b4b8d0 }
+    .swatch i { width: 24px; height: 24px; border: 1px solid #565a70; border-radius: 50% }
+    section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 16px }
+    article { border: 1px solid #565a70; border-radius: 8px; overflow: hidden }
+    .light, .dark { display: grid; place-items: center; min-height: 142px; padding: 18px; position: relative }
+    .light { background: #f3f4f8 }
+    .dark { background: #262b63 }
+    .logo { display: block; width: 100%; max-width: 350px }
+    .info { padding: 16px 18px 20px }
+    h2 { margin: 0; font-size: 22px }
+    .info p { color: #b4b8d0; font-size: 15px; line-height: 1.5 }
+    .iconrow { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px }
+    .iconrow img { width: 40px; height: 40px; padding: 4px; background: #f3f4f8; border-radius: 5px }
+    a { color: #e3ff3b; font-size: 14px; text-underline-offset: 3px }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <small>BOOKWORLD / NHẬN DIỆN</small>
+      <h1>Logo theo màu của plan</h1>
+      <p>Mỗi mẫu có phiên bản nền sáng, nền tối và biểu tượng nhỏ.</p>
+      <div class="palette">
+        <span class="swatch"><i style="background:#f3f4f8"></i>Paper #F3F4F8</span>
+        <span class="swatch"><i style="background:#14162b"></i>Ink #14162B</span>
+        <span class="swatch"><i style="background:#262b63"></i>Indigo #262B63</span>
+        <span class="swatch"><i style="background:#e3ff3b"></i>Highlight #E3FF3B</span>
+      </div>
+    </header>
+    <section>
+      <article>
+        <div class="light"><img class="logo" src="01-highlight-light.svg" alt="Logo trang sách đánh dấu trên nền sáng"></div>
+        <div class="dark"><img class="logo" src="01-highlight-dark.svg" alt="Logo trang sách đánh dấu trên nền tối"></div>
+        <div class="info"><h2>01 — Highlight</h2><p>Sách mở với hai nét đánh dấu màu vàng chanh.</p><div class="iconrow"><img src="01-highlight-icon-light.svg" alt="">Biểu tượng nhỏ</div><a href="01-highlight-light.svg">SVG sáng</a> · <a href="01-highlight-dark.svg">SVG tối</a></div>
+      </article>
+      <article>
+        <div class="light"><img class="logo" src="02-bookmark-light.svg" alt="Logo dấu trang trên nền sáng"></div>
+        <div class="dark"><img class="logo" src="02-bookmark-dark.svg" alt="Logo dấu trang trên nền tối"></div>
+        <div class="info"><h2>02 — Bookmark</h2><p>Dấu trang góc gấp với một vệt dạ quang.</p><div class="iconrow"><img src="02-bookmark-icon-light.svg" alt="">Biểu tượng nhỏ</div><a href="02-bookmark-light.svg">SVG sáng</a> · <a href="02-bookmark-dark.svg">SVG tối</a></div>
+      </article>
+      <article>
+        <div class="light"><img class="logo" src="03-page-stack-light.svg" alt="Logo các trang xếp trên nền sáng"></div>
+        <div class="dark"><img class="logo" src="03-page-stack-dark.svg" alt="Logo các trang xếp trên nền tối"></div>
+        <div class="info"><h2>03 — Page Stack</h2><p>Ba lớp trang giấy nhìn nghiêng, lớp trên được tô sáng.</p><div class="iconrow"><img src="03-page-stack-icon-light.svg" alt="">Biểu tượng nhỏ</div><a href="03-page-stack-light.svg">SVG sáng</a> · <a href="03-page-stack-dark.svg">SVG tối</a></div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

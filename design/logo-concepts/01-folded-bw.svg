@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 112" role="img" aria-labelledby="title">
+  <title id="title">BookWorld — Folded BW</title>
+  <g transform="translate(8 8)">
+    <path fill="#111211" d="M8 12h43l15 13h25l-12 63H58L46 75H8z"/>
+    <path fill="#D2FF00" d="M16 21h29l13 12h-9l-8-5H24v13h19l8 8H24v17h22l8 9H16z"/>
+    <path fill="#D2FF00" d="m54 37 8 1 2 23 8-18 7 1 1 13 6-25h8L82 75H72l-2-13-6 13h-9z"/>
+    <path fill="#8C9B61" d="m8 75 8 8h32l-8-8z"/>
+  </g>
+  <text x="115" y="75" fill="#111211" font-family="Arial, Helvetica, sans-serif" font-size="49" font-weight="800" letter-spacing="-3">BookWorld</text>
+</svg>

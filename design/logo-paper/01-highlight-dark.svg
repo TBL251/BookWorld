@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 84" role="img" aria-label="BookWorld">
+  <g transform="translate(5 6)"><path fill="#F3F4F8" d="M3 16 25 10 35 17v45L24 55 3 61z"/>
+      <path fill="#B4B8D0" d="m38 17 12-7 19 5v44l-20-5-11 8z"/>
+      <path fill="#E3FF3B" d="m44 27 17-5v7l-17 5z"/>
+      <path fill="#E3FF3B" d="m44 39 17-5v5l-17 5z"/></g>
+  <text x="89" y="57" fill="#F3F4F8" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="42" font-weight="700" letter-spacing="-2.3">BookWorld</text>
+</svg>
