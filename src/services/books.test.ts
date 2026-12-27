@@ -1,0 +1,41 @@
+import { expect, test } from 'vitest'
+import { books } from '../data/books'
+import type { BookFilters } from './books'
+import { searchBooks } from './books'
+
+const ids = (filters: BookFilters) => searchBooks(filters, (book) => book.stock).map((book) => book.id)
+
+test('the catalogue has 16 distinct books with full descriptions', () => {
+  expect(new Set(books.map((book) => book.id)).size).toBe(16)
+  for (const book of books) {
+    const words = book.description.split(/\s+/).length
+    expect(words, book.title).toBeGreaterThanOrEqual(40)
+    expect(words, book.title).toBeLessThanOrEqual(70)
+  }
+})
+
+test('search ignores marks, case and đ', () => {
+  expect(ids({ query: 'so do' })).toEqual(['so-do'])
+  expect(ids({ query: 'SỐ ĐỎ' })).toEqual(['so-do'])
+  expect(ids({ query: '  thach   lam ' })).toEqual(['gio-dau-mua', 'ha-noi-bam-sau-pho-phuong'])
+  expect(ids({ query: 'không có đâu' })).toEqual([])
+})
+
+test('filters combine', () => {
+  expect(ids({ category: 'cong-nghe', mood: 'bat-tay-lam', price: 'tren-150' })).toEqual([
+    'lap-trinh-tu-con-so-khong',
+    'du-lieu-biet-ke-chuyen',
+  ])
+  expect(ids({ query: 'tat den', onlyAvailable: true })).toEqual([])
+})
+
+test('price ranges cover every book exactly once', () => {
+  expect(['duoi-100', '100-150', 'tren-150'].map((price) => ids({ price }).length)).toEqual([9, 4, 3])
+})
+
+test('sorting does not change the catalogue order', () => {
+  const before = books.map((book) => book.id)
+  expect(ids({ sort: 'gia-tang' })[0]).toBe('chi-pheo')
+  expect(ids({ sort: 'gia-giam' })[0]).toBe('du-lieu-biet-ke-chuyen')
+  expect(books.map((book) => book.id)).toEqual(before)
+})
