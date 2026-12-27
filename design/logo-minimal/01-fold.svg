@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 88" role="img" aria-labelledby="title">
-  <title id="title">BookWorld Fold</title>
-  <g transform="translate(8 8)">
-    <path fill="#111211" d="M8 6h30l17 15v15l-8 6 8 6v13L39 70H8V6zm13 12v18h16l6-5v-6l-8-7H21zm0 29v12h15l7-5v-3l-6-4H21z" fill-rule="evenodd"/>
-    <path fill="#D2FF00" d="M48 6h17v18L48 9z"/>
-  </g>
-  <text x="90" y="57" fill="#111211" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="-2.8">BookWorld</text>
-</svg>

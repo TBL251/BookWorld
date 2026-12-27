@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 88" role="img" aria-labelledby="title">
-  <title id="title">BookWorld Spread</title>
-  <g transform="translate(8 8)">
-    <path fill="#111211" d="M5 17 28 8l10 8v51L26 58 5 66z"/>
-    <path fill="#111211" d="m42 17 12-9 19 7v49l-20-7-11 9z"/>
-    <path fill="#D2FF00" d="m48 22 7-5 12 5v31l-12-4-7 5z"/>
-  </g>
-  <text x="91" y="57" fill="#111211" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="-2.8">BookWorld</text>
-</svg>
