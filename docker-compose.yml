@@ -1,0 +1,24 @@
+name: bookworld
+
+services:
+  bookworld-web:
+    image: ${IMAGE_NAME:?set IMAGE_NAME in .env}:${IMAGE_TAG:?set IMAGE_TAG in .env}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-18090}:80"
+    networks: [bookworld-net]
+
+  # Only started with COMPOSE_PROFILES=public.
+  bookworld-tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [public]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file:
+      - path: tunnel.env
+        required: false
+    depends_on: [bookworld-web]
+    networks: [bookworld-net]
+
+networks:
+  bookworld-net:

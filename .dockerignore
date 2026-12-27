@@ -1,0 +1,13 @@
+.git
+.github
+.claude
+node_modules
+dist
+docs
+design
+e2e
+test-results
+playwright-report
+.env*
+tunnel.env
+*.log

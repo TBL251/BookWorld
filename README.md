@@ -1,75 +1,84 @@
-# React + TypeScript + Vite
+# BookWorld
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Website tiếng Việt giúp người đọc tìm sách theo tâm trạng, xem chi tiết và đặt mua **mô phỏng**. Không bán hàng thật, không giao hàng, không thu tiền.
 
-Currently, two official plugins are available:
+React 19, TypeScript, Vite, Tailwind CSS 4, GSAP và Lenis. Kế hoạch và quyết định thiết kế nằm trong [docs](docs/BOOKWORLD_OPUS_PLAN.v1.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Phát triển
 
-## React Compiler
+Cần Node 26.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+| Lệnh | Việc |
+| :--- | :--- |
+| `npm run lint` | Kiểm tra mã |
+| `npm test` | Unit test cho giá, tồn kho, tìm kiếm, lưu trữ |
+| `npm run build` | Kiểm tra kiểu và build vào `dist` |
+| `npm run test:e2e` | Test trình duyệt trên bản build, cần chạy `npm run build` trước và có Google Chrome |
+| `npm run preview` | Xem bản build |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Chạy bằng Docker ở local
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+docker build -t bookworld:local .
 ```
+
+```powershell
+docker run --rm -p 127.0.0.1:18090:80 bookworld:local
+```
+
+Mở `http://127.0.0.1:18090`.
+
+## Phát hành trên máy Windows này
+
+Trạng thái: script đã được thử ở local, **chưa phát hành ra internet**. Còn thiếu domain, tunnel và job `publish` trong GitHub Actions.
+
+Khi đã đủ, GitHub build image rồi đẩy lên GHCR. `deploy.ps1` trên máy này tự kéo image về, nên không cần mở cổng hay cho GitHub truy cập máy.
+
+### Chuẩn bị một lần
+
+1. Domain `techcommerce.id.vn` phân giải được và do Cloudflare quản lý.
+2. Tạo tunnel riêng cho BookWorld trong Cloudflare, hostname `bookworld.techcommerce.id.vn` trỏ tới `http://bookworld-web:80`. Không dùng chung tunnel của TechCommerce.
+3. Tạo thư mục `E:\BookWorld-deploy`, chép `docker-compose.yml` và `scripts\deploy.ps1` vào đó.
+4. Tạo `E:\BookWorld-deploy\.env`:
+
+   ```text
+   IMAGE_NAME=ghcr.io/tbl251/bookworld
+   IMAGE_TAG=
+   APP_PORT=18090
+   COMPOSE_PROFILES=public
+   ```
+
+5. Tạo `E:\BookWorld-deploy\tunnel.env` có một dòng `TUNNEL_TOKEN=...`. Không commit và không gửi token cho ai.
+6. Nếu image để private, chạy `docker login ghcr.io` bằng token chỉ có quyền `read:packages`.
+7. Tạo tác vụ Task Scheduler chạy `deploy.ps1` mỗi 5 phút khi đã đăng nhập Windows.
+
+Khi `docker-compose.yml` hoặc `deploy.ps1` thay đổi trong repo, chép lại vào thư mục deploy.
+
+### Vận hành
+
+Cập nhật ngay, không chờ 5 phút:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File E:\BookWorld-deploy\deploy.ps1
+```
+
+| Tình huống | Cách làm |
+| :--- | :--- |
+| Xem lịch sử deploy | Mở `deploy.log` |
+| Bản mới bị lỗi | Script tự quay về bản cũ và ghi SHA lỗi vào `failed.txt` |
+| Thử lại bản đã lỗi | Xóa `failed.txt` rồi chạy script |
+| Tạm dừng cập nhật | Tạo file trống tên `PAUSE` |
+| Lùi về bản cũ | Tạo `PAUSE`, sửa `IMAGE_TAG` trong `.env`, chạy `docker compose up -d --wait` trong thư mục deploy |
+
+Máy này còn chạy TechCommerce. Không chạy `docker system prune` hay `docker image prune`, và không dùng cổng `18080`, `18081`.
+
+## Giới hạn của bản demo
+
+- Giỏ hàng, tồn kho và đơn chỉ lưu trong trình duyệt của từng người. Hai tab ghi đúng cùng một lúc vẫn có thể đè nhau.
+- Website ngừng khi máy tắt, ngủ, mất mạng hoặc Docker Desktop chưa chạy.
+- Toàn site đặt `noindex` để không xuất hiện trên công cụ tìm kiếm.
