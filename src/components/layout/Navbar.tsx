@@ -8,7 +8,8 @@ export function Navbar() {
   return (
     <nav aria-label="Chính">
       <div className="container-page flex h-16 items-center justify-between">
-        <Link to="/" className="flex min-h-11 items-center text-xl font-extrabold tracking-tight">
+        <Link to="/" className="flex min-h-11 items-center gap-2 text-xl font-extrabold max-[439px]:text-lg tracking-tight">
+          <img src="/branding/bookworld-logo.svg" alt="" width="30" height="32" className="max-[439px]:w-6" />
           BookWorld
         </Link>
         <div className="flex items-center gap-5 font-medium sm:gap-8">
@@ -19,7 +20,9 @@ export function Navbar() {
             Cửa hàng
           </NavLink>
           <button type="button" className="flex min-h-11 items-center gap-2" onClick={() => setCartOpen(true)}>
-            Giỏ hàng
+            <span>
+              Giỏ<span className="max-[439px]:sr-only"> hàng</span>
+            </span>
             <span className="grid h-6 min-w-6 place-items-center bg-highlight px-1.5 text-sm font-bold text-ink tabular-nums">
               {count}
               <span className="sr-only"> cuốn</span>

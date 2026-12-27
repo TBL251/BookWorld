@@ -42,7 +42,7 @@ Khi đã đủ, GitHub build image rồi đẩy lên GHCR. `deploy.ps1` trên m�
 ### Chuẩn bị một lần
 
 1. Domain `techcommerce.id.vn` phân giải được và do Cloudflare quản lý.
-2. Tạo tunnel riêng cho BookWorld trong Cloudflare, hostname `bookworld.techcommerce.id.vn` trỏ tới `http://bookworld-web:80`. Không dùng chung tunnel của TechCommerce.
+2. Tạo tunnel riêng cho BookWorld trong Cloudflare, hostname `techcommerce.id.vn` trỏ tới `http://bookworld-web:80`. Không dùng chung tunnel của TechCommerce (`techcommerce.store`).
 3. Tạo thư mục `E:\BookWorld-deploy`, chép `docker-compose.yml` và `scripts\deploy.ps1` vào đó.
 4. Tạo `E:\BookWorld-deploy\.env`:
 

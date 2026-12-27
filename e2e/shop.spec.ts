@@ -159,7 +159,7 @@ test('a tab from an older release reloads once, then shows an error', async ({ p
   expect(loads).toBe(1)
 })
 
-for (const width of [390, 768, 1440]) {
+for (const width of [320, 390, 768, 1440]) {
   test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await addToCart(page, 'so-do')

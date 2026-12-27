@@ -3,7 +3,7 @@
 > **File kế hoạch:** `E:\BookWorld\docs\BOOKWORLD_OPUS_PLAN.v1.md`
 > **Đặc tả bản sau:** `docs/BOOKWORLD_R2_R3_SPEC.md`. Không đọc và không triển khai file đó khi đang làm R1.
 > **Thư mục dự án:** `E:\BookWorld`
-> **Địa chỉ triển khai:** `https://bookworld.techcommerce.id.vn` (subdomain riêng; domain gốc thuộc dự án TechCommerce)
+> **Địa chỉ triển khai:** `https://techcommerce.id.vn` (tên miền riêng của BookWorld; dự án TechCommerce dùng `techcommerce.store`)
 > **Máy chạy website:** chính máy Windows này, dùng Docker Desktop
 > **Môi trường:** Windows PowerShell 5.1 (dùng `;`, không dùng `&&`), Node 26
 
@@ -322,7 +322,7 @@ Thư mục `E:\BookWorld-deploy`, nằm ngoài repo:
 
 ### 7.4. Việc người dùng phải tự làm
 - Làm cho `techcommerce.id.vn` phân giải được và do Cloudflare quản lý. Ngày 27/12/2026 domain còn báo `Non-existent domain`.
-- Tạo tunnel riêng và hostname `bookworld.techcommerce.id.vn`, trỏ tới `http://bookworld-web:80`; điền token vào `tunnel.env`.
+- Tạo tunnel riêng và hostname `techcommerce.id.vn`, trỏ tới `http://bookworld-web:80`; điền token vào `tunnel.env`. (Đã tạo `bookworld-tunnel` và lưu `E:\BookWorld-deploy\tunnel.env`).
 - Nếu image để private: tự chạy `docker login ghcr.io` bằng token chỉ có quyền `read:packages`.
 
 ---
