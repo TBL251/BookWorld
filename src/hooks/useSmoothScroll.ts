@@ -31,6 +31,8 @@ export function useSmoothScroll() {
     sync()
     gsap.ticker.lagSmoothing(0)
     reducedMotion.addEventListener('change', sync)
+    // Web fonts change section heights after the triggers were measured.
+    void document.fonts.ready.then(() => ScrollTrigger.refresh())
     return () => {
       reducedMotion.removeEventListener('change', sync)
       stop()

@@ -1,0 +1,56 @@
+.shelf-scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-soft) transparent;
+}
+
+.shelf {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  align-items: flex-end;
+  justify-content: safe center;
+  /* Room for the lifted spine and its focus outline, which the scroller would clip. */
+  padding: 1.5rem 20px 0.5rem;
+}
+
+.spines {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  border-bottom: 10px solid var(--color-ink);
+  padding-inline: 1.25rem;
+}
+
+.spine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  /* Keeps indigo books visible against the indigo wall. */
+  box-shadow: inset 0 0 0 1.5px rgb(180 184 208 / 0.45);
+  writing-mode: vertical-rl;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.spine:hover,
+.spine:focus-visible {
+  transform: translateY(-1rem);
+}
+
+.spine:focus-visible {
+  position: relative;
+}
+
+.shelf-label {
+  padding-inline: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine {
+    transition: none;
+  }
+}
