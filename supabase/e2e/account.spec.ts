@@ -187,6 +187,18 @@ test('a book added while the account is still loading is kept', async ({ page })
   await expect(cartButton(page)).toContainText('2')
 })
 
+test('the book finder counts questions on the server', async ({ page }) => {
+  await signUp(page)
+  await page.goto('/assistant')
+  await expect(page.getByText('Còn 3 trên 3 lượt hôm nay.')).toBeVisible()
+  await page.getByLabel('Câu hỏi của bạn').fill('truyện buồn của Nam Cao')
+  await page.getByRole('button', { name: 'Tìm sách' }).click()
+  await expect(page.getByRole('link', { name: /Chí Phèo/ })).toBeVisible()
+  await page.evaluate(() => localStorage.removeItem('bookworld:assistant:v1'))
+  await page.reload()
+  await expect(page.getByText('Còn 2 trên 3 lượt hôm nay.')).toBeVisible()
+})
+
 test('an account can be deleted', async ({ page }) => {
   const email = await signUp(page)
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()

@@ -23,6 +23,9 @@ export function Footer() {
           <Link to="/store" className="text-link">
             Cửa hàng
           </Link>
+          <Link to="/assistant" className="text-link">
+            Trợ lý tìm sách
+          </Link>
           <Link to="/ebook" className="text-link">
             Ebook
           </Link>

@@ -71,6 +71,8 @@ test('visitors without a session can read books and nothing else', async () => {
   for (const table of ['profiles', 'orders', 'cart_items', 'membership_history', 'reading_progress', 'trackers']) {
     expect((await client.from(table).select()).error?.code, table).toBe('42501')
   }
+  expect((await client.from('assistant_usage').select()).error?.code).toBe('42501')
+  expect((await client.rpc('ask_assistant', { p_spend: true })).error?.code).toBe('42501')
   for (const name of ['get_my_shop', 'delete_my_account']) expect((await client.rpc(name)).error?.code, name).toBe('42501')
   expect((await order(client, 89_000)).error?.code).toBe('42501')
   expect((await client.from('books').update({ sold: 0 }).eq('id', 'so-do')).error?.code).toBe('42501')
@@ -200,6 +202,24 @@ test('a paid tier lasts 30 days and ends by itself', async () => {
   expect(after).toMatchObject({ tier: 'free', expiresAt: null })
   expect(after.history[0]).toMatchObject({ tier: 'free', expired: true })
   expect((await client.rpc('get_my_shop')).data.account.history).toHaveLength(after.history.length)
+})
+
+test('questions are counted on the server, per tier and per day', async () => {
+  const { client, id } = await signUp()
+  const ask = (spend = true) => client.rpc('ask_assistant', { p_spend: spend })
+  // Together, so a race cannot give a fourth question.
+  const answers = await Promise.all(Array.from({ length: 6 }, () => ask()))
+  expect(answers.filter(({ error }) => !error)).toHaveLength(3)
+  expect((await ask(false)).data).toEqual({ used: 3, limit: 3 })
+  expect((await client.from('assistant_usage').update({ used: 0 }).eq('user_id', id)).error?.code).toBe('42501')
+
+  for (const tier of tiers) {
+    await client.rpc('change_tier', { p_tier: tier.id })
+    expect((await ask(false)).data, tier.id).toEqual({ used: 3, limit: tier.questions })
+  }
+  sql(`update public.assistant_usage set day = day - 1 where user_id = '${id}'`)
+  expect((await ask()).data).toEqual({ used: 1, limit: null })
+  expect((await (await guest()).client.rpc('ask_assistant', { p_spend: true })).error?.code).toBe('BW001')
 })
 
 test('a forgotten password is replaced with an emailed code', async () => {

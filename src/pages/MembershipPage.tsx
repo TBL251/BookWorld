@@ -19,7 +19,7 @@ export function MembershipPage() {
   return (
     <section className="container-page pt-10 pb-24">
       <title>Thành viên | BookWorld</title>
-      <meta name="description" content="So sánh bốn gói thành viên minh họa: mức giảm giá sách, điểm thưởng và ebook." />
+      <meta name="description" content="So sánh bốn gói thành viên minh họa: mức giảm giá sách, điểm thưởng, ebook và lượt hỏi trợ lý." />
       <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
         Bốn gói thành viên
       </h1>
@@ -63,6 +63,8 @@ export function MembershipPage() {
                 {tier.pointRate} điểm cho mỗi 10.000đ
                 <br />
                 Đọc trọn {ebooks.filter((ebook) => canRead(tier.id, ebook)).length} trong {ebooks.length} ebook
+                <br />
+                {tier.questions === null ? 'Hỏi trợ lý không giới hạn' : `${tier.questions} lượt hỏi trợ lý mỗi ngày`}
               </p>
               {isCurrent ? (
                 <p className="font-bold">Gói hiện tại</p>

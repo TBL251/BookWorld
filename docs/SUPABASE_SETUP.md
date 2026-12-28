@@ -17,14 +17,15 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Đã làm trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung bốn file, mỗi file một lần:
+Đã làm trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung năm file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
 3. `supabase/migrations/003_seed_books.sql`
 4. `supabase/migrations/004_tracker.sql`
+5. `supabase/migrations/005_assistant.sql`
 
-Kiểm tra: **Table Editor** có 7 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `reading_progress`, `trackers`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
+Kiểm tra: **Table Editor** có 8 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `reading_progress`, `trackers`, `assistant_usage`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
 ## 2. Cách đăng nhập
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { useShop } from '../context/shop'
 import { categories, moods } from '../data/books'
@@ -68,6 +68,13 @@ export function StorePage() {
       <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
         Cửa hàng
       </h1>
+
+      <p className="mt-3">
+        Chưa biết tìm gì?{' '}
+        <Link to="/assistant" className="font-bold underline underline-offset-4">
+          Tả bằng một câu cho trợ lý
+        </Link>
+      </p>
 
       <div role="group" aria-label="Lọc theo tâm trạng" className="mt-6 flex flex-wrap gap-x-7 gap-y-1 text-xl font-bold">
         {moods.map(({ id, name }) => (

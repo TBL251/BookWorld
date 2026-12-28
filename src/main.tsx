@@ -33,6 +33,7 @@ const router = createBrowserRouter([
       { path: '/ebook/:slug', lazy: async () => ({ Component: (await import('./pages/ReaderPage')).ReaderPage }) },
       { path: '/tracker', lazy: async () => ({ Component: (await import('./pages/TrackerPage')).TrackerPage }) },
       { path: '/privacy', lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }) },
+      { path: '/assistant', lazy: async () => ({ Component: (await import('./pages/AssistantPage')).AssistantPage }) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
