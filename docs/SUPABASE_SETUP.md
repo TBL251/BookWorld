@@ -11,8 +11,8 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 | Bảng, hàm, 16 sách, sổ đọc (bước 1) | Xong |
 | Khách đặt hàng ẩn danh (bước 2) | Xong, đã thử trên website |
 | Gmail và mẫu thư (bước 3) | Đăng ký và đăng nhập đã nhận được mã; quên mật khẩu chưa thử |
-| Google (bước 4) | Chưa bật, nút đang ẩn |
-| Địa chỉ website (bước 5) | Chưa kiểm tra, cần đúng trước khi bật Google |
+| Google (bước 4) | Xong, đã đăng nhập thử trên website |
+| Địa chỉ website (bước 5) | Xong, đăng nhập Google quay về đúng trang |
 | Bật trên website thật (bước 7) | Xong lúc 17:13 |
 
 ## 1. Tạo bảng
