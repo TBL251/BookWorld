@@ -1,0 +1,42 @@
+.book-hero-grid {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.book-hero-cover {
+  width: 8.5rem;
+  /* The cover has the colour of the page: a hard shadow keeps it a thing of its own. */
+  filter: drop-shadow(0.5rem 0.5rem 0 rgb(20 22 43 / 0.3));
+}
+
+[data-theme='dark'] .book-hero-cover {
+  filter: drop-shadow(0.5rem 0.5rem 0 rgb(255 255 255 / 0.22));
+}
+
+.book-hero-title {
+  font-size: clamp(2.5rem, 6.4vw, 6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .book-hero-grid {
+    min-height: calc(100svh - var(--header-height));
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+    padding-block: 2.5rem 3rem;
+  }
+
+  /* As tall as the window allows. */
+  .book-hero-cover {
+    width: clamp(14rem, min(36vw, 52svh), 32rem);
+  }
+
+  .book-hero-title {
+    font-size: clamp(2.75rem, min(6vw, 11svh), 6rem);
+  }
+}

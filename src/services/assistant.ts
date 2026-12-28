@@ -9,10 +9,10 @@ const categoryWords: Record<CategoryId, string[]> = {
   'kinh-te': ['kinh te', 'kinh doanh', 'tai chinh', 'chi tieu', 'tiet kiem', 'ban hang', 'mo quan', 'tien bac'],
   'cong-nghe': ['cong nghe', 'lap trinh', 'may tinh', 'du lieu', 'tin hoc', 'code', 'phan mem', 'bieu do'],
   'ky-nang': ['ky nang', 'thoi quen', 'giao tiep', 'phat trien ban than'],
-  'lich-su': ['lich su', 'su viet', 'trieu dai', 'danh nhan'],
-  'tam-ly': ['tam ly', 'tam ly hoc', 'cam xuc', 'triet hoc'],
-  'khoa-hoc': ['khoa hoc', 'thien nhien', 'vu tru', 'dong vat'],
-  'thieu-nhi': ['thieu nhi', 'tre em', 'cho be', 'co tich'],
+  'lich-su': ['lich su', 'su viet', 'trieu dai', 'danh nhan', 'phong tuc'],
+  'tam-ly': ['tam ly', 'tam ly hoc', 'cam xuc', 'triet hoc', 'noi buon', 'con gian'],
+  'khoa-hoc': ['khoa hoc', 'thien nhien', 'vu tru', 'dong vat', 'thien van', 'thi nghiem'],
+  'thieu-nhi': ['thieu nhi', 'tre em', 'cho be', 'cho con', 'co tich', 'truyen co tich'],
 }
 const moodWords: Record<MoodId, string[]> = {
   'cham-lai': ['cham lai', 'nhe nhang', 'thu gian', 'thu thai', 'binh yen', 'buoi toi', 'truoc khi ngu', 'cham rai'],

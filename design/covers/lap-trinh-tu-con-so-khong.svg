@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#262b63"/>
+<!-- punched paper grid -->
+<g fill="#c7cbff" opacity=".28"><path d="M0 340h600v3H0zM0 420h600v3H0zM0 500h600v3H0zM0 580h600v3H0zM0 660h600v3H0zM60 300h3v480h-3zM140 300h3v480h-3zM220 300h3v480h-3zM300 300h3v480h-3zM380 300h3v480h-3zM460 300h3v480h-3zM540 300h3v480h-3z"/></g>
+<g filter="url(#rough)">
+  <!-- the zero, an egg; lower half -->
+  <path d="M130 586L172 626L214 584L258 628L304 584L348 628L392 584L430 624L470 588C470 710 398 776 300 776C202 776 130 710 130 586Z" fill="#f3f4f8"/>
+  <path d="M392 584L430 624L470 588C470 710 398 776 300 776C380 740 410 670 392 584Z" fill="url(#dots)" opacity=".45"/>
+  <!-- chick -->
+  <path d="M196 604C182 480 232 422 300 422C368 422 418 480 404 604L392 584L348 628L304 584L258 628L214 584Z" fill="#e3ff3b"/>
+  <path d="M368 450C402 490 408 540 404 604L392 584L362 614C380 560 384 500 368 450Z" fill="url(#dots)" opacity=".4"/>
+  <path d="M290 424C280 398 292 384 304 380M306 422C308 400 322 392 334 392" fill="none" stroke="#e3ff3b" stroke-width="11" stroke-linecap="round"/>
+  <!-- eyes: > and _ , a prompt -->
+  <path d="M240 482L268 502L240 522" fill="none" stroke="#14162b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M332 520H366" stroke="#14162b" stroke-width="12" stroke-linecap="round"/>
+  <path d="M286 530L302 520L318 530L302 550Z" fill="#ff7a59" stroke="#14162b" stroke-width="5" stroke-linejoin="round"/>
+  <!-- cap of shell -->
+  <g transform="rotate(16 420 380)"><path d="M322 400C330 330 372 300 414 300C456 300 498 330 506 400L468 372L436 402L404 370L370 402Z" fill="#f3f4f8"/><path d="M414 300C456 300 498 330 506 400L468 372L450 388C460 350 446 318 414 300Z" fill="url(#dots)" opacity=".45"/></g>
+  <!-- key caps as ground -->
+  <g stroke="#14162b" stroke-width="6"><rect x="44" y="700" width="64" height="58" rx="10" fill="#ff7a59"/><rect x="494" y="706" width="64" height="58" rx="10" fill="#c7cbff"/></g>
+  <g fill="none" stroke="#14162b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M88 716v16H62M70 724l-8 8 8 8M516 722l20 26M536 722l-20 26"/></g>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

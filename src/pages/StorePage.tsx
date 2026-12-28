@@ -5,6 +5,7 @@ import { useShop } from '../context/shop'
 import { books, categories, moods } from '../data/books'
 import { priceRanges, searchBooks } from '../services/books'
 import { availableCopies } from '../services/orders'
+import './StorePage.css'
 
 const sorts = [
   { id: 'ten', name: 'Tên A–Z' },
@@ -18,12 +19,13 @@ export function StorePage() {
   const searchRef = useRef<HTMLInputElement>(null)
   const query = params.get('q') ?? ''
   const mood = params.get('mood')
+  const category = params.get('category')
 
   const result = searchBooks(
     {
       query,
       mood,
-      category: params.get('category'),
+      category,
       price: params.get('price'),
       sort: params.get('sort'),
       onlyAvailable: params.has('con-hang'),
@@ -31,14 +33,15 @@ export function StorePage() {
     (book) => availableCopies(state, book.id),
   )
 
-  const setFilter = (name: string, value: string) =>
+  /** Buttons let the covers slide to their new places. Not while typing: every letter would have to wait for it. */
+  const setFilter = (name: string, value: string, viewTransition = true) =>
     setParams(
       (current) => {
         if (value) current.set(name, value)
         else current.delete(name)
         return current
       },
-      { replace: true, preventScrollReset: true },
+      { replace: true, preventScrollReset: true, viewTransition },
     )
 
   // The field is uncontrolled so Vietnamese input methods are never interrupted by a URL update.
@@ -61,47 +64,60 @@ export function StorePage() {
     </label>
   )
 
+  /** One choice at a time; choosing it again takes it back. */
+  const strip = (name: string, label: string, chosen: string | null, options: readonly { id: string; name: string }[], className: string) => (
+    <div role="group" aria-label={label} className={`store-strip ${className}`}>
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          aria-pressed={chosen === option.id}
+          className="min-h-11 shrink-0 hover:underline"
+          onClick={() => setFilter(name, chosen === option.id ? '' : option.id)}
+        >
+          <span className={`px-1 ${chosen === option.id ? 'highlight-mark' : ''}`}>{option.name}</span>
+        </button>
+      ))}
+    </div>
+  )
+
   return (
-    <section className="container-page pt-10 pb-24">
+    <section className="container-page pt-6 pb-24 md:pt-8">
       <title>Cửa hàng | BookWorld</title>
       <meta name="description" content="Tìm sách theo tên, tác giả, tâm trạng, thể loại và giá." />
-      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
-        Cửa hàng
-      </h1>
-
-      <p className="mt-3">
-        Chưa biết tìm gì?{' '}
-        <Link to="/assistant" className="font-bold underline underline-offset-4">
-          Tả bằng một câu cho trợ lý
-        </Link>
-      </p>
-
-      <div role="group" aria-label="Lọc theo tâm trạng" className="mt-6 flex flex-wrap gap-x-7 gap-y-1 text-xl font-bold">
-        {moods.map(({ id, name }) => (
-          <button key={id} type="button" aria-pressed={mood === id} className="min-h-11 hover:underline" onClick={() => setFilter('mood', mood === id ? '' : id)}>
-            <span className={mood === id ? 'highlight-mark px-1' : 'px-1'}>{name}</span>
-          </button>
-        ))}
-      </div>
-
-      <search className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <label className="text-sm font-medium">
+      <search className="store-head">
+        <h1 tabIndex={-1} className="text-display">
+          Cửa <em className="serif">hàng</em>
+        </h1>
+        <label className="block text-sm font-medium">
           Tìm theo tên hoặc tác giả
           <input
             ref={searchRef}
             type="search"
             defaultValue={query}
             autoComplete="off"
-            className="field mt-1 text-base"
-            onChange={(event) => setFilter('q', event.target.value)}
+            className="store-search"
+            onChange={(event) => setFilter('q', event.target.value, false)}
           />
         </label>
-        {select('category', 'Thể loại', 'Tất cả thể loại', categories.filter(({ id }) => books.some((book) => book.category === id)))}
-        {select('price', 'Giá', 'Mọi mức giá', priceRanges)}
-        {select('sort', 'Sắp xếp', 'BookWorld chọn', sorts)}
       </search>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8">
+      <div className="mt-4 grid items-end gap-x-10 gap-y-4 md:mt-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          {strip('mood', 'Lọc theo tâm trạng', mood, moods, 'text-2xl font-extrabold tracking-tight')}
+          {strip(
+            'category',
+            'Lọc theo thể loại',
+            category,
+            categories.filter(({ id }) => books.some((book) => book.category === id)),
+            'text-lg font-medium',
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-x-5 md:grid-cols-[12rem_12rem]">
+          {select('price', 'Giá', 'Mọi mức giá', priceRanges)}
+          {select('sort', 'Sắp xếp', 'BookWorld chọn', sorts)}
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-8">
         <label className="flex min-h-11 items-center gap-3 font-medium">
           <input
             type="checkbox"
@@ -111,13 +127,13 @@ export function StorePage() {
           />
           Chỉ sách còn hàng
         </label>
-        <p role="status" className="text-muted">
+        <p role="status" className="text-lg font-bold tabular-nums">
           {result.length} cuốn
         </p>
       </div>
 
       {result.length > 0 ? (
-        <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10">
+        <ul className="store-grid">
           {result.map((book) => (
             <li key={book.id}>
               <BookCard book={book} />
@@ -128,11 +144,18 @@ export function StorePage() {
         <div className="mt-12">
           <h2 className="text-2xl font-bold">Không có cuốn nào khớp</h2>
           <p className="mt-2 text-muted">Thử từ khóa ngắn hơn, hoặc bỏ bớt điều kiện lọc.</p>
-          <button type="button" className="text-link mt-2" onClick={() => setParams({}, { replace: true, preventScrollReset: true })}>
+          <button type="button" className="text-link mt-2" onClick={() => setParams({}, { replace: true, preventScrollReset: true, viewTransition: true })}>
             Xóa bộ lọc
           </button>
         </div>
       )}
+
+      <p className="mt-16 text-lg">
+        Chưa biết tìm gì?{' '}
+        <Link to="/assistant" className="font-bold underline underline-offset-4">
+          Tả bằng một câu cho trợ lý
+        </Link>
+      </p>
     </section>
   )
 }

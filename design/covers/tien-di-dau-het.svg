@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#e3ff3b"/>
+<!-- path walked by the coins -->
+<path d="M150 690C230 740 380 730 440 640S480 470 540 420" fill="none" stroke="#262b63" stroke-width="7" stroke-dasharray="4 24" stroke-linecap="round"/>
+<g filter="url(#rough)">
+  <!-- purse -->
+  <path d="M52 590C30 700 70 776 170 776C270 776 312 700 288 590C240 566 100 566 52 590Z" fill="#ff7a59" stroke="#14162b" stroke-width="8"/>
+  <path d="M288 590C312 700 270 776 170 776C230 740 260 670 240 576Z" fill="url(#dots)" opacity=".45"/>
+  <path d="M44 590C52 520 100 484 170 484C240 484 288 520 296 590C250 610 90 610 44 590Z" fill="#14162b"/>
+  <path d="M66 584C76 536 116 508 170 508C224 508 264 536 274 584C230 596 110 596 66 584Z" fill="#262b63"/>
+  <circle cx="156" cy="474" r="14" fill="#f3f4f8" stroke="#14162b" stroke-width="6"/><circle cx="186" cy="474" r="14" fill="#f3f4f8" stroke="#14162b" stroke-width="6"/>
+  <path d="M96 660l38 26M134 660l-38 26M210 660l38 26M248 660l-38 26" stroke="#14162b" stroke-width="8" stroke-linecap="round"/>
+  <path d="M146 732C160 720 182 720 196 732" fill="none" stroke="#14162b" stroke-width="7" stroke-linecap="round"/>
+</g>
+<!-- coins that left -->
+<g filter="url(#rough)" stroke="#14162b" stroke-linecap="round" stroke-linejoin="round">
+  <g><path d="M372 690L352 740M402 688L424 736M352 740h-18M424 736h18" stroke-width="9" fill="none"/><circle cx="386" cy="634" r="60" fill="#f3f4f8" stroke-width="8"/><rect x="370" y="646" width="32" height="28" fill="#14162b" stroke="none"/><path d="M362 618v8M410 618v8" stroke-width="9"/><path d="M332 640L300 620M440 640L468 612" stroke-width="8"/></g>
+  <g><path d="M470 520L456 560M494 516L516 550M456 560h-14M516 550h14" stroke-width="7" fill="none"/><circle cx="482" cy="474" r="46" fill="#f7c6d9" stroke-width="7"/><rect x="470" y="482" width="25" height="22" fill="#14162b" stroke="none"/><path d="M464 460v6M500 460v6" stroke-width="7"/><path d="M526 470L550 448" stroke-width="7"/></g>
+  <g><circle cx="548" cy="356" r="32" fill="#c7cbff" stroke-width="6"/><rect x="539" y="360" width="18" height="16" fill="#14162b" stroke="none"/><path d="M536 346v4M560 346v4" stroke-width="6"/><path d="M540 388L532 412M558 386L572 406" stroke-width="6"/></g>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

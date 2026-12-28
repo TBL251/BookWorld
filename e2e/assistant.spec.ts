@@ -43,5 +43,5 @@ test('a guest is sent to sign in or to the store', async ({ page }) => {
   await page.goto('/assistant')
   await expect(page.getByRole('link', { name: 'Chọn tài khoản demo' })).toBeVisible()
   await page.getByRole('link', { name: 'tự lọc ở cửa hàng' }).click()
-  await expect(page.getByRole('article')).toHaveCount(16)
+  await expect(page.getByRole('article')).toHaveCount(24)
 })

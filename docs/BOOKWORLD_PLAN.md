@@ -448,6 +448,8 @@ Chỉ người đã nhận hàng mới được viết, nên đánh giá luôn g
 
 ### 5.9. M4: 8 thể loại, 24 cuốn
 
+> **29/12/2026: đã làm ở local, chờ duyệt.** Tám cuốn thêm: *Việt Nam sử lược*, *Việt Nam phong tục* (hết bảo hộ) và sáu cuốn BookWorld biên soạn. Đã tra tên, không thấy trùng sách có thật. Migration `010_more_books.sql`, chạy trên Supabase thật trước khi phát hành.
+
 Thêm bốn thể loại, mỗi thể loại hai cuốn:
 
 | Thể loại | Hiện có | Thêm | Nguồn |
@@ -471,7 +473,7 @@ Thêm bốn thể loại, mỗi thể loại hai cuốn:
 
 ### 5.10. M5: ảnh bìa minh họa
 
-> **29/12/2026: ba bìa mẫu đã vẽ và được duyệt.** `gio-dau-mua` (69 KB), `kinh-te-hoc-o-cho` (33 KB), `may-tinh-nghi-gi` (22 KB). Tranh tự vẽ bằng SVG trong `design/covers/`, không dùng ảnh của bên khác; xuất ảnh bằng `node scripts/render-covers.mjs`. Danh sách bìa nằm ở `src/data/coverPictures.ts` thay cho cột `cover_image`: ảnh chỉ đi cùng bản phát hành, nên không cần migration.
+> **29/12/2026: ba bìa mẫu đã vẽ và được duyệt; vẽ thêm sáu bìa, đủ chín, phủ hết kệ trang chủ (tổng 371 KB, mỗi ảnh 21–69 KB).** `gio-dau-mua` (69 KB), `kinh-te-hoc-o-cho` (33 KB), `may-tinh-nghi-gi` (22 KB). Tranh tự vẽ bằng SVG trong `design/covers/`, không dùng ảnh của bên khác; xuất ảnh bằng `node scripts/render-covers.mjs`. Danh sách bìa nằm ở `src/data/coverPictures.ts` thay cho cột `cover_image`: ảnh chỉ đi cùng bản phát hành, nên không cần migration.
 
 **Vì sao cần:** Bìa vẽ hình khối CSS/SVG hiện tại quá đơn giản, chưa tạo cảm giác như hiệu sách thật khi trình bày đồ án. Tuy nhiên vẫn không được tải ảnh bìa xuất bản có bản quyền.
 
@@ -533,6 +535,8 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 > **29/12/2026: G1 đã làm ở local và được duyệt.** Ba trang in lấy nguyên văn từ Ebook của website (Thạch Lam, Nguyễn Du, Nam Cao). Lớp rọi đèn chỉ dùng CSS, không cần WebGL. Đo với CPU giảm 4 lần: lật trang 144, rọi đèn 80 khung hình/giây. LCP điện thoại giả lập 2,48 giây (Hero cũ 2,56), sát giới hạn 2,5.
 
 > **29/12/2026: G2 đã được duyệt, phát hành cùng đợt 3.** Câu Kiều chuyển lên trước kệ gáy để đúng thứ tự màu. Chữ luôn đạt tương phản 4,5:1 khi nền đổi màu (`canvas.test.ts`). GSAP và Lenis tải sau khi trang đã hiện: script đầu trang còn 124 kB gzip, LCP điện thoại giả lập 2,31 giây (bản đang chạy 2,55). Cuộn cả trang với CPU giảm 4 lần: máy tính 140, điện thoại giả lập 132 khung hình/giây; khung chậm nhất 49 ms.
+
+> **29/12/2026: G3 và G4 đã làm ở local, chờ duyệt.** Bìa bay từ cửa hàng sang trang chi tiết và khi lọc, bằng View Transitions của trình duyệt (320 ms). LCP điện thoại giả lập: cửa hàng 2,47 giây, chi tiết sách 2,18 giây, trang chủ 2,44 giây.
 
 **Các trang trong (G4, G5)** dùng chung một ngôn ngữ, mỗi trang một điểm nhấn:
 

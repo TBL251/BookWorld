@@ -1,12 +1,13 @@
 import { expect, test } from 'vitest'
-import { books } from '../data/books'
+import { books, categories } from '../data/books'
 import type { BookFilters } from './books'
 import { searchBooks } from './books'
 
 const ids = (filters: BookFilters) => searchBooks(filters, (book) => book.stock).map((book) => book.id)
 
-test('the catalogue has 16 distinct books with full descriptions', () => {
-  expect(new Set(books.map((book) => book.id)).size).toBe(16)
+test('the catalogue has 24 distinct books with full descriptions', () => {
+  expect(new Set(books.map((book) => book.id)).size).toBe(24)
+  for (const { id } of categories) expect(ids({ category: id }).length, id).toBeGreaterThanOrEqual(2)
   for (const book of books) {
     const words = book.description.split(/\s+/).length
     expect(words, book.title).toBeGreaterThanOrEqual(40)
@@ -30,12 +31,12 @@ test('filters combine', () => {
 })
 
 test('price ranges cover every book exactly once', () => {
-  expect(['duoi-100', '100-150', 'tren-150'].map((price) => ids({ price }).length)).toEqual([9, 4, 3])
+  expect(['duoi-100', '100-150', 'tren-150'].map((price) => ids({ price }).length)).toEqual([12, 7, 5])
 })
 
 test('sorting does not change the catalogue order', () => {
   const before = books.map((book) => book.id)
-  expect(ids({ sort: 'gia-tang' })[0]).toBe('chi-pheo')
+  expect(ids({ sort: 'gia-tang' })[0]).toBe('meo-mun-so-bong-minh')
   expect(ids({ sort: 'gia-giam' })[0]).toBe('du-lieu-biet-ke-chuyen')
   expect(books.map((book) => book.id)).toEqual(before)
 })

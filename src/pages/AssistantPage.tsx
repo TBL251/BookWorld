@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { useShop } from '../context/shop'
+import { useCatalogue } from '../hooks/useCatalogue'
 import type { TierId } from '../data/membership'
+import { books } from '../data/books'
 import { isRemote } from '../lib/supabase'
 import { describe, examples, recommend, understand } from '../services/assistant'
 import { askQuota, type Quota } from '../services/assistantQuota'
@@ -11,6 +13,7 @@ import type { Book } from '../types'
 
 export function AssistantPage() {
   const { state, status } = useShop()
+  const { length } = useCatalogue()
   const { account, accountId } = state
 
   return (
@@ -21,8 +24,8 @@ export function AssistantPage() {
         Bạn muốn đọc gì?
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg">
-        Tả bằng một câu: chủ đề, tâm trạng, tác giả hay mức giá. Trợ lý tìm theo từ khóa trong 16 cuốn của cửa hàng, không
-        phải AI.
+        Tả bằng một câu: chủ đề, tâm trạng, tác giả hay mức giá. Trợ lý tìm theo từ khóa trong {length} cuốn của cửa hàng,
+        không phải AI.
       </p>
       {status === 'loading' ? (
         <p className="mt-6">Đang tải…</p>
@@ -179,7 +182,7 @@ function Assistant({ accountId, tier }: { accountId: string; tier: TierId }) {
             <p className="mt-4">
               Thử nêu một chủ đề như kinh tế, công nghệ, hoặc{' '}
               <Link to="/store" className="font-bold underline underline-offset-4">
-                xem cả 16 cuốn
+                xem cả {books.length} cuốn
               </Link>
               .
             </p>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#ff7a59"/>
+<circle cx="410" cy="470" r="160" fill="#f3f4f8" filter="url(#rough)"/>
+<!-- water -->
+<g filter="url(#rough)">
+  <path d="M0 664C60 648 110 680 170 664S290 648 340 664S460 680 510 664S580 652 600 658V776H0Z" fill="#262b63"/>
+  <g fill="none" stroke="#c7cbff" stroke-width="6" stroke-linecap="round"><path d="M40 704C70 692 96 714 130 704M420 700C450 690 480 712 520 700M330 746C360 736 390 756 424 746M70 750C96 742 118 756 146 750"/></g>
+  <path d="M340 690H500M364 716H476M388 742H456" stroke="#f3f4f8" stroke-width="8" stroke-linecap="round"/>
+</g>
+<!-- the moon lute -->
+<g filter="url(#rough)" transform="rotate(-24 250 560)">
+  <rect x="236" y="290" width="28" height="240" fill="#14162b"/>
+  <path d="M230 300C228 268 240 252 262 246L272 262C262 270 266 286 270 300Z" fill="#14162b"/>
+  <g stroke="#14162b" stroke-width="10" stroke-linecap="round"><path d="M212 292h26M212 316h26M262 292h26M262 316h26"/></g>
+  <circle cx="250" cy="596" r="112" fill="#e3ff3b" stroke="#14162b" stroke-width="11"/>
+  <path d="M250 484A112 112 0 0 1 250 708C300 670 310 540 250 484Z" fill="url(#dots)" opacity=".35"/>
+  <circle cx="250" cy="596" r="26" fill="#14162b"/>
+  <rect x="212" y="652" width="76" height="14" rx="4" fill="#14162b"/>
+  <g fill="#f3f4f8"><rect x="232" y="352" width="36" height="8"/><rect x="232" y="388" width="36" height="8"/><rect x="232" y="420" width="36" height="8"/><rect x="232" y="450" width="36" height="8"/><rect x="232" y="478" width="36" height="8"/></g>
+  <path d="M244 296V656M256 296V656" stroke="#f3f4f8" stroke-width="2.5"/>
+</g>
+<!-- petals adrift -->
+<g fill="#f7c6d9" filter="url(#rough)">
+  <path d="M470 330C492 316 512 326 514 344C494 354 476 348 470 330Z"/><path d="M80 400C98 384 122 390 126 408C108 420 88 418 80 400Z"/><path d="M520 580C536 564 560 568 564 586C548 598 528 598 520 580Z"/><path d="M60 584C80 574 98 582 100 598C82 606 66 602 60 584Z"/><path d="M474 634C492 622 512 628 516 644C498 654 480 652 474 634Z"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

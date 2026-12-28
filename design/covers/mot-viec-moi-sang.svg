@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#f7c6d9"/>
+<g filter="url(#rough)">
+  <!-- sun standing up out of the cup -->
+  <g stroke="#ff7a59" stroke-width="16" stroke-linecap="round"><path d="M270 350V316M164 388L142 360M376 388L398 360M96 474L62 460M444 474L478 460"/></g>
+  <circle cx="270" cy="506" r="124" fill="#ff7a59"/>
+  <path d="M270 382A124 124 0 0 1 394 506V560H330C360 500 340 420 270 382Z" fill="url(#dots)" opacity=".4"/>
+  <g fill="none" stroke="#14162b" stroke-width="8" stroke-linecap="round"><path d="M216 482C224 472 238 472 246 482M294 482C302 472 316 472 324 482"/></g>
+  <!-- cup -->
+  <path d="M436 590C520 570 536 700 414 700" fill="none" stroke="#262b63" stroke-width="26"/>
+  <path d="M92 540H448C448 690 384 744 270 744C156 744 92 690 92 540Z" fill="#262b63"/>
+  <ellipse cx="270" cy="542" rx="178" ry="26" fill="#14162b"/>
+  <path d="M146 516A124 124 0 0 1 394 516C394 540 146 540 146 516Z" fill="#ff7a59"/>
+  <path d="M448 556C444 690 384 744 270 744C350 716 396 650 400 560Z" fill="url(#dots)" opacity=".6"/>
+  <ellipse cx="270" cy="756" rx="226" ry="22" fill="#f3f4f8" stroke="#14162b" stroke-width="7"/>
+  <!-- the one thing, done -->
+  <path d="M206 636L252 684L336 596" fill="none" stroke="#e3ff3b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

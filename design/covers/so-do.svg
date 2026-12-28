@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#e3ff3b"/>
+<!-- racket behind the shoulder -->
+<g filter="url(#rough)" transform="rotate(24 470 470)">
+  <rect x="460" y="560" width="24" height="190" fill="#14162b"/>
+  <ellipse cx="472" cy="450" rx="86" ry="112" fill="#f3f4f8" stroke="#14162b" stroke-width="16"/>
+  <g stroke="#14162b" stroke-width="3.5"><path d="M420 368V532M446 346V554M472 340V560M498 346V554M524 368V532M396 400H548M388 430H556M388 460H556M394 490H550M410 520H534"/></g>
+</g>
+<g filter="url(#rough)">
+  <!-- evening dress -->
+  <path d="M60 776C64 676 130 636 226 616L340 616C430 636 486 676 492 776Z" fill="#14162b"/>
+  <path d="M226 612L284 776L342 612Z" fill="#f3f4f8"/>
+  <path d="M226 616L196 690L236 700L284 776L332 700L372 690L342 616L284 690Z" fill="#262b63"/>
+  <path d="M244 628L284 648L324 628V676L284 656L244 676Z" fill="#ff7a59"/>
+  <!-- neck and head -->
+  <path d="M250 560H318V622L284 648L250 622Z" fill="#f7c6d9"/>
+  <path d="M206 440C206 380 362 380 364 440V520C364 578 326 604 285 604C244 604 206 578 206 520Z" fill="#f7c6d9"/>
+  <path d="M364 440V520C364 578 326 604 285 604C326 580 340 520 332 420Z" fill="url(#dots)" opacity=".4"/>
+  <!-- the red hair -->
+  <path d="M190 470C170 372 226 318 300 326C330 296 398 310 402 356C420 392 400 440 380 472C378 440 366 420 344 410C300 428 240 424 214 408C204 426 204 446 204 472Z" fill="#ff7a59"/>
+  <path d="M232 348C262 336 292 342 312 356M330 336C356 338 372 354 376 380M214 380C222 370 232 364 244 362" fill="none" stroke="#14162b" stroke-width="6" stroke-linecap="round"/>
+  <!-- face: pleased with himself -->
+  <path d="M230 452C240 440 256 440 264 450M306 444C318 434 334 436 342 448" fill="none" stroke="#14162b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M236 478h26M310 478h26" stroke="#14162b" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="323" cy="478" r="30" fill="none" stroke="#14162b" stroke-width="6"/><path d="M352 486C372 520 372 560 358 610" fill="none" stroke="#14162b" stroke-width="4"/>
+  <path d="M284 486L276 520H292" fill="none" stroke="#14162b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M248 544C272 566 306 562 326 536" fill="none" stroke="#14162b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M262 528C272 520 280 522 285 528C290 522 300 520 310 526" fill="none" stroke="#14162b" stroke-width="7" stroke-linecap="round"/>
+  <!-- ball -->
+  <circle cx="106" cy="452" r="34" fill="#f3f4f8" stroke="#14162b" stroke-width="7"/><path d="M84 430C104 440 106 466 92 482M130 430C112 440 110 464 124 478" fill="none" stroke="#14162b" stroke-width="5"/>
+  <path d="M52 404l-22-18M60 380l-8-26M36 436l-26-4" stroke="#14162b" stroke-width="6" stroke-linecap="round"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

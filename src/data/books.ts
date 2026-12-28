@@ -233,6 +233,108 @@ const initial: Book[] = [
     description:
       'Một cuốn sách mỏng về khoảng lặng trong trò chuyện: khi nào nên hỏi thêm, khi nào nên chờ, và làm sao từ chối mà không giải thích dài dòng. Mỗi phần có một tình huống ở nhà hoặc chỗ làm để bạn thử ngay trong ngày.',
   },
+  {
+    id: 'viet-nam-su-luoc',
+    title: 'Việt Nam sử lược',
+    author: 'Trần Trọng Kim',
+    category: 'lich-su',
+    mood: 'ngam-doi',
+    price: 165_000,
+    stock: 6,
+    cover: { background: coral, foreground: indigo, layout: 'band' },
+    description:
+      'Bộ sử viết bằng chữ quốc ngữ, kể từ họ Hồng Bàng đến đầu thế kỷ hai mươi bằng giọng văn gọn và sáng. Sách ra đời hơn một trăm năm trước, nên đọc nó cũng là đọc cách một thời nhìn lại quá khứ của mình.',
+  },
+  {
+    id: 'viet-nam-phong-tuc',
+    title: 'Việt Nam phong tục',
+    author: 'Phan Kế Bính',
+    category: 'lich-su',
+    mood: 'cham-lai',
+    price: 145_000,
+    stock: 4,
+    cover: { background: pine, foreground: pink, layout: 'circle' },
+    description:
+      'Giỗ tết, cưới xin, hội làng, việc họ: Phan Kế Bính ghi lại từng nếp sống của người Việt đầu thế kỷ hai mươi, rồi thẳng thắn bàn điều nào nên giữ, điều nào nên bỏ. Mở trang nào cũng đọc được.',
+  },
+  {
+    id: 'nghe-con-gian-noi-gi',
+    title: 'Nghe cơn giận nói gì',
+    author: demoAuthor,
+    category: 'tam-ly',
+    mood: 'bat-tay-lam',
+    price: 119_000,
+    stock: 8,
+    fictional: true,
+    cover: { background: coral, foreground: ink, layout: 'lines' },
+    description:
+      'Cơn giận thường đến để báo một điều đang bị bỏ qua. Sách chỉ cách nhận ra nó từ lúc vai bắt đầu cứng lại, gọi tên điều mình cần, rồi nói ra mà không làm ai bị thương. Cuối mỗi chương có một bài tập năm phút.',
+  },
+  {
+    id: 'buon-thi-cu-buon',
+    title: 'Buồn thì cứ buồn',
+    author: demoAuthor,
+    category: 'tam-ly',
+    mood: 'cham-lai',
+    price: 99_000,
+    stock: 10,
+    fictional: true,
+    cover: { background: lilac, foreground: ink, layout: 'circle' },
+    description:
+      'Không phải nỗi buồn nào cũng cần sửa ngay. Hai mươi bốn bài ngắn về những ngày không muốn nói chuyện với ai, cách ở cạnh một người đang buồn, và lúc nào nên tìm người có chuyên môn giúp mình.',
+  },
+  {
+    id: 'phong-thi-nghiem-canh-bep-ga',
+    title: 'Phòng thí nghiệm cạnh bếp ga',
+    author: demoAuthor,
+    category: 'khoa-hoc',
+    mood: 'bat-tay-lam',
+    price: 139_000,
+    stock: 7,
+    fictional: true,
+    cover: { background: highlight, foreground: pine, layout: 'lines' },
+    description:
+      'Vì sao trứng chín thì cứng còn khoai chín lại mềm? Hai mươi thí nghiệm làm bằng đồ có sẵn trong bếp, mỗi cái kèm một câu hỏi để đoán trước kết quả. Phần nhiều ăn được, vài cái thì tốt nhất chỉ nên ngửi.',
+  },
+  {
+    id: 'ngua-co-xem-sao',
+    title: 'Ngửa cổ xem sao',
+    author: demoAuthor,
+    category: 'khoa-hoc',
+    mood: 'ngam-doi',
+    price: 155_000,
+    stock: 5,
+    fictional: true,
+    cover: { background: ink, foreground: highlight, layout: 'circle' },
+    description:
+      'Không cần kính thiên văn, chỉ cần một khoảng sân tối và mười lăm phút cho mắt quen dần. Sách đi theo bầu trời Việt Nam từng tháng, kể ánh sáng bạn đang nhìn đã lên đường từ bao giờ và vì sao nó đến muộn.',
+  },
+  {
+    id: 'coc-go-cua-nha-troi',
+    title: 'Cóc gõ cửa nhà trời',
+    author: demoAuthor,
+    category: 'thieu-nhi',
+    mood: 'cuoi-cho-nhe',
+    price: 59_000,
+    stock: 12,
+    fictional: true,
+    cover: { background: pine, foreground: highlight, layout: 'circle' },
+    description:
+      'Trời quên mưa đã ba năm, thế là Cóc lên đường đi hỏi cho ra lẽ, dọc đường rủ thêm mấy người bạn cũng khát như mình. Chuyện cổ quen thuộc được kể lại bằng những câu ngắn, có chỗ để bé làm tiếng trống.',
+  },
+  {
+    id: 'meo-mun-so-bong-minh',
+    title: 'Mèo Mun sợ bóng mình',
+    author: demoAuthor,
+    category: 'thieu-nhi',
+    mood: 'cuoi-cho-nhe',
+    price: 55_000,
+    stock: 9,
+    fictional: true,
+    cover: { background: pink, foreground: ink, layout: 'title' },
+    description:
+      'Mèo Mun không sợ chó, không sợ mưa, chỉ sợ cái con đen sì cứ chạy theo mình mỗi tối. Một câu chuyện nhỏ về nỗi sợ, một cái đèn pin và trò làm hình bằng tay mà cả nhà chơi được trước giờ ngủ.',
+  },
 ]
 
 /** Every known book, with those no longer on sale. */

@@ -102,9 +102,9 @@ test('a book added on the server can be found and bought, and hidden again', asy
       '{"background":"#ff7a59","foreground":"#14162b","layout":"circle"}')`)
   try {
     await page.goto('/')
-    await expect(page.getByText('17 cuốn sách để bạn chọn').filter({ visible: true })).toBeVisible()
+    await expect(page.getByText('25 cuốn sách để bạn chọn').filter({ visible: true })).toBeVisible()
     await page.goto('/store?category=khoa-hoc')
-    await expect(page.getByRole('article')).toHaveCount(1)
+    await expect(page.getByRole('article')).toHaveCount(3)
     await add(page, 'nui-lua')
     // The browser knows this book only after the catalogue arrives, and must not drop it before that.
     await page.route('**/rest/v1/books**', async (route) => {
@@ -124,7 +124,7 @@ test('a book added on the server can be found and bought, and hidden again', asy
     await page.getByRole('button', { name: 'Bỏ khỏi giỏ' }).click()
     await expect(page.getByRole('link', { name: 'Đặt hàng' })).toBeVisible()
     await page.goto('/store')
-    await expect(page.getByRole('article')).toHaveCount(16)
+    await expect(page.getByRole('article')).toHaveCount(24)
   } finally {
     sql("delete from public.books where id = 'nui-lua'")
   }

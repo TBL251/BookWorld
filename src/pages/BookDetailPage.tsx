@@ -7,8 +7,10 @@ import { useShop } from '../context/shop'
 import { isRemote } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
 import { ebooks } from '../data/ebooks'
+import { coverColors, coverTransition, luminance } from '../services/covers'
 import { availableCopies, quantityInCart } from '../services/orders'
 import { formatPrice } from '../services/pricing'
+import './BookDetailPage.css'
 import { NotFoundPage } from './NotFoundPage'
 
 export function BookDetailPage() {
@@ -22,78 +24,88 @@ export function BookDetailPage() {
   const mood = findMood(book.mood)
   const category = findCategory(book.category)
   const ebook = ebooks.find((item) => item.bookId === book.id)
+  const { background, color } = coverColors(book)
+  // Light text means a dark page: the header, buttons and focus rings follow.
+  const theme = luminance(color) > luminance(background) ? 'dark' : 'light'
   const related = books.filter((other) => other.mood === book.mood && other.id !== book.id).slice(0, 4)
 
   return (
     <>
       <title>{`${book.title} | BookWorld`}</title>
       <meta name="description" content={book.description} />
-      <section className="container-page grid gap-x-16 gap-y-10 pt-10 pb-20 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)]">
-        <div className="cover-frame mx-auto w-full max-w-64 md:max-w-none">
-          <BookCover book={book} firstScreen />
-        </div>
-        <div className="self-center">
-          <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
-            {book.title}
-          </h1>
-          <p className="mt-2 text-lg text-muted">{book.author}</p>
-          <p className="mt-6 max-w-[60ch] text-lg">{book.description}</p>
-          <p className="mt-4 flex flex-wrap gap-x-6">
-            <Link to={`/store?mood=${mood.id}`} className="text-link">
-              {mood.name}
-            </Link>
-            <Link to={`/store?category=${category.id}`} className="text-link">
-              {category.name}
-            </Link>
-          </p>
-          {ebook && (
-            <Link to={`/ebook/${ebook.id}`} className="text-link">
-              Đọc trên web: {ebook.title}, {ebook.author}
-            </Link>
-          )}
-          {state.account && <ShelfSelect book={book} className="mt-4 max-w-60" />}
-          {book.fictional && (
-            <p className="mt-3 text-sm text-muted">Sách minh họa: cuốn này không có thật, được viết riêng cho bản demo.</p>
-          )}
+      <section data-theme={theme} className="book-hero" style={{ background, color }}>
+        <div className="container-page book-hero-grid">
+          <div style={coverTransition(book.id)} className="cover-frame book-hero-cover">
+            <BookCover book={book} firstScreen />
+          </div>
+          <div className="book-hero-text">
+            <h1 tabIndex={-1} className="book-hero-title">
+              {book.title}
+            </h1>
+            <p className="mt-3 font-accent text-2xl font-medium italic md:text-3xl">{book.author}</p>
+            <p className="mt-5 max-w-[60ch] md:text-lg">{book.description}</p>
 
-          <p className="mt-8 text-3xl font-extrabold tracking-tight">{formatPrice(book.price)}</p>
-          {isRemote && <p className="text-sm text-muted">Chưa gồm phí giao hàng</p>}
-          {available > 0 ? (
-            <>
-              <p className="mt-1 text-muted">
+            <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <p className="text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">{formatPrice(book.price)}</p>
+              {available > 0 ? (
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    setQuantity(book.id, inCart + 1)
+                    setCartOpen(true)
+                  }}
+                >
+                  <span className="bw-fold">{inCart >= available ? 'Xem giỏ hàng' : 'Thêm vào giỏ'}</span>
+                </button>
+              ) : (
+                <button type="button" className="button" disabled>
+                  <span className="bw-fold">{book.hidden ? 'Không còn bán' : 'Hết hàng'}</span>
+                </button>
+              )}
+            </div>
+            {available > 0 ? (
+              <p className="mt-2">
                 Còn {available} cuốn{inCart > 0 && `, ${inCart} cuốn đang trong giỏ của bạn`}
+                {isRemote && '. Chưa gồm phí giao hàng'}
               </p>
-              <button
-                type="button"
-                className="button mt-5"
-                onClick={() => {
-                  setQuantity(book.id, inCart + 1)
-                  setCartOpen(true)
-                }}
-              >
-                <span className="bw-fold">{inCart >= available ? 'Xem giỏ hàng' : 'Thêm vào giỏ'}</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="button mt-5" disabled>
-                <span className="bw-fold">{book.hidden ? 'Không còn bán' : 'Hết hàng'}</span>
-              </button>
-              {book.stock > 0 && !book.hidden && (
-                <p className="mt-3 max-w-[50ch] text-muted">
+            ) : (
+              book.stock > 0 &&
+              !book.hidden && (
+                <p className="mt-3 max-w-[50ch]">
                   {isRemote
                     ? 'Kho dùng chung cho mọi người và cuốn này vừa hết.'
                     : 'Các đơn thử của bạn đã lấy hết sách này. Dùng “Đặt lại dữ liệu demo” ở cuối trang để có hàng trở lại.'}
                 </p>
+              )
+            )}
+
+            <p className="mt-5 flex flex-wrap gap-x-6">
+              <Link to={`/store?mood=${mood.id}`} className="text-link">
+                {mood.name}
+              </Link>
+              <Link to={`/store?category=${category.id}`} className="text-link">
+                {category.name}
+              </Link>
+              {ebook && (
+                <Link to={`/ebook/${ebook.id}`} className="text-link">
+                  Đọc trên web: {ebook.title}, {ebook.author}
+                </Link>
               )}
-            </>
-          )}
+            </p>
+            {state.account && <ShelfSelect book={book} className="mt-3 max-w-60" />}
+            {book.fictional && (
+              <p className="mt-3 text-sm">Sách minh họa: cuốn này không có thật, được viết riêng cho bản demo.</p>
+            )}
+          </div>
         </div>
       </section>
-      {isRemote && <Reviews key={book.id} book={book} />}
+      <div className="pt-20">{isRemote && <Reviews key={book.id} book={book} />}</div>
       {related.length > 0 && (
         <section className="container-page pb-24">
-          <h2 className="text-3xl font-extrabold tracking-tight">Cùng tâm trạng {mood.name.toLowerCase()}</h2>
+          <h2 className="text-section font-extrabold tracking-[-0.03em]">
+            Cùng tâm trạng <em className="serif">{mood.name.toLowerCase()}</em>
+          </h2>
           <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-4 lg:gap-x-10">
             {related.map((other) => (
               <li key={other.id}>

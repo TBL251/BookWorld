@@ -40,7 +40,7 @@ test('sold-out books come last', () => {
 })
 
 test('nothing understood gives nothing, not everything', () => {
-  for (const text of ['', '   ', '???', 'cho mình một cuốn sách hay', 'tàu vũ trụ sao hỏa']) expect(ask(text), text).toEqual([])
+  for (const text of ['', '   ', '???', 'cho mình một cuốn sách hay', 'tàu ngầm hạt nhân']) expect(ask(text), text).toEqual([])
 })
 
 test('unknown words do not hide what was understood', () => {

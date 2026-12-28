@@ -13,7 +13,7 @@
   --font-accent: 'Playfair Display', Georgia, serif;
   --font-hand: 'Playwrite VN', cursive;
 
-  --header-height: 6rem;
+  --header-height: 4rem;
 
   --text-hero: clamp(2.75rem, 8vw, 7rem);
   --text-hero--line-height: 1.1;
@@ -110,6 +110,16 @@
     background: var(--color-indigo);
   }
 
+  /* On a dark page a dark button would have no edge. */
+  [data-theme='dark'] .button:not(:disabled) > span {
+    background: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  [data-theme='dark'] .button:not(:disabled):hover > span {
+    background: #fff;
+  }
+
   .button:disabled > span {
     background: #dfe1ea;
     color: var(--color-muted);
@@ -129,6 +139,7 @@
     min-height: 3rem;
     border: 1.5px solid var(--color-muted);
     background: #fff;
+    color: var(--color-ink);
     padding: 0.625rem 0.875rem;
   }
 
@@ -321,5 +332,24 @@
 @keyframes highlight-draw {
   from {
     background-size: 0 58%;
+  }
+}
+
+/* From one page to the next: covers travel, the rest changes quickly. Clicks work again within a third of a second. */
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
   }
 }

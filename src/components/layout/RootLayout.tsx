@@ -4,7 +4,6 @@ import { useShop } from '../../context/shop'
 import { useHeaderTheme } from '../../hooks/useHeaderTheme'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { CartDrawer } from '../shop/CartDrawer'
-import { DemoBanner } from './DemoBanner'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 
@@ -37,7 +36,6 @@ export function RootLayout() {
         data-theme={theme}
         className={`site-header sticky top-0 z-40 transition-colors duration-200 ${theme === 'dark' ? 'bg-ink text-paper' : 'bg-paper'}`}
       >
-        <DemoBanner />
         <Navbar />
         {notice && (
           <div role="alert" className="flex items-center justify-center gap-4 bg-highlight px-5 py-2 text-ink">

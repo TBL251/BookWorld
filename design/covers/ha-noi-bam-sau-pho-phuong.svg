@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#0f5c55"/>
+<!-- old street -->
+<g filter="url(#rough)">
+  <path d="M0 470L70 400L140 470V776H0Z" fill="#c7cbff"/><path d="M130 520L214 420L298 520V776H130Z" fill="#f7c6d9"/><path d="M290 450L372 366L454 450V776H290Z" fill="#f3f4f8"/><path d="M446 500L530 408L612 500V776H446Z" fill="#ff7a59"/>
+  <g fill="#14162b"><path d="M-12 482L70 390L152 482L138 488L70 414L2 488ZM118 532L214 408L310 532L296 540L214 434L132 540ZM278 462L372 354L466 462L452 470L372 380L292 470ZM434 512L530 396L624 512L610 520L530 422L448 520Z"/>
+  <rect x="34" y="510" width="34" height="56"/><rect x="84" y="510" width="34" height="56"/><rect x="176" y="556" width="76" height="50"/><path d="M336 520a36 36 0 0 1 72 0v52h-72z"/><rect x="484" y="546" width="38" height="56"/><rect x="546" y="546" width="38" height="56"/></g>
+  <g stroke="#14162b" stroke-width="5"><path d="M130 520V776M290 520V776M446 500V776"/></g>
+  <path d="M446 500L530 408L612 500V776H540C560 680 540 580 500 460Z" fill="url(#dots)" opacity=".35"/>
+</g>
+<path d="M0 736H600V782H0Z" fill="#14162b" filter="url(#rough)"/>
+<!-- the pedlar with her pole -->
+<g filter="url(#rough)">
+  <path d="M112 604C200 566 400 566 490 604" fill="none" stroke="#e3ff3b" stroke-width="13" stroke-linecap="round"/>
+  <g stroke="#e3ff3b" stroke-width="4"><path d="M126 602L78 690M126 602L174 690M476 602L428 690M476 602L524 690"/></g>
+  <path d="M68 686H184C180 726 156 744 126 744C96 744 72 726 68 686ZM418 686H534C530 726 506 744 476 744C446 744 422 726 418 686Z" fill="#e3ff3b" stroke="#14162b" stroke-width="7"/>
+  <g fill="#0f5c55" stroke="#14162b" stroke-width="4"><circle cx="100" cy="674" r="17"/><circle cx="130" cy="668" r="19"/><circle cx="158" cy="676" r="14"/></g>
+  <g fill="#ff7a59" stroke="#14162b" stroke-width="4"><circle cx="450" cy="674" r="17"/><circle cx="480" cy="666" r="19"/><circle cx="508" cy="676" r="14"/></g>
+  <path d="M270 588C290 574 318 574 336 588L352 700H252Z" fill="#262b63" stroke="#14162b" stroke-width="5"/>
+  <path d="M262 698H300L292 766H266ZM306 698H344L352 760H324Z" fill="#14162b"/>
+  <path d="M282 540H324V590H282Z" fill="#f7c6d9"/><circle cx="303" cy="536" r="28" fill="#f7c6d9"/>
+  <path d="M232 536L303 470L374 536C330 550 276 550 232 536Z" fill="#e3ff3b" stroke="#14162b" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M336 600C360 596 372 588 380 580" stroke="#262b63" stroke-width="18" stroke-linecap="round" fill="none"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

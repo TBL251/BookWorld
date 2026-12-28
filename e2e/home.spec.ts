@@ -14,7 +14,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     test('moods, spines and genres open the right books', async ({ page }) => {
       await page.goto('/')
       await page.getByRole('link', { name: /Cười cho nhẹ/ }).click()
-      await expect(page.getByRole('article')).toHaveCount(3)
+      await expect(page.getByRole('article')).toHaveCount(5)
       await page.goBack()
       await page.getByRole('link', { name: 'Nói ít hơn', exact: true }).click()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nói ít hơn')
@@ -71,7 +71,7 @@ test.describe('with motion', () => {
   test('the keyboard brings every book of the sideways shelf into view', async ({ page }) => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
-    await page.getByRole('link', { name: 'Xem cả 16 cuốn' }).focus()
+    await page.getByRole('link', { name: 'Xem cả 24 cuốn' }).focus()
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press('Tab')
       const focused = () =>

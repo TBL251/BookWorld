@@ -1,0 +1,79 @@
+.store-head {
+  display: grid;
+  align-items: end;
+  gap: 0.5rem clamp(2rem, 5vw, 5rem);
+}
+
+@media (min-width: 768px) {
+  .store-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .store-head label {
+    padding-bottom: 1rem;
+  }
+}
+
+.store-search {
+  display: block;
+  width: 100%;
+  border-bottom: 3px solid var(--color-ink);
+  padding-block: 0.4rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.store-strip {
+  display: flex;
+  column-gap: 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* To the edges of the screen, so that it shows there is more to swipe. */
+  margin-inline: -20px;
+  padding-inline: 16px;
+  scrollbar-width: none;
+}
+
+@media (min-width: 768px) {
+  .store-strip {
+    flex-wrap: wrap;
+    margin-inline: -4px;
+    padding-inline: 0;
+  }
+}
+
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.25rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .store-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Rows of four with a different book large each time. */
+@media (min-width: 1024px) {
+  .store-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    gap: 4.5rem 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .store-grid > li {
+    grid-column: span 3;
+  }
+
+  .store-grid > li:is(:nth-child(12n + 1), :nth-child(12n + 7), :nth-child(12n + 12)) {
+    grid-column: span 4;
+  }
+
+  .store-grid > li:is(:nth-child(12n + 3), :nth-child(12n + 5), :nth-child(12n + 10)) {
+    grid-column: span 2;
+  }
+}
