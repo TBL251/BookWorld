@@ -90,7 +90,8 @@ function ClubRoom({ club }: { club: Club }) {
               {formatDate(event.date)}, lúc {club.event.time}. {club.event.place}.
             </p>
             <p className="mt-2 text-sm text-soft">Buổi đọc minh họa, không diễn ra thật.</p>
-            {isRemote && feed && <p className="mt-2 font-bold">{feed.attendees > 0 ? `${feed.attendees} người đăng ký` : 'Chưa ai đăng ký'}</p>}
+            {/* The line is there before its number, so nothing below moves when it arrives. */}
+            {isRemote && <p className="mt-2 min-h-[1.6em] font-bold">{feed && (feed.attendees > 0 ? `${feed.attendees} người đăng ký` : 'Chưa ai đăng ký')}</p>}
             {signedIn && feed && (
               <button type="button" className="text-link mt-2" onClick={async () => setFailed(await store.attend(!feed.going))}>
                 {feed.going ? 'Hủy đăng ký' : 'Đăng ký tham gia'}

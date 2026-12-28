@@ -58,12 +58,12 @@ export function AdminPromos() {
                   {promo.usageLimit !== null && ` trên ${formatNumber(promo.usageLimit)}`} lượt{!promo.active && ', đang tắt'}
                 </p>
               </div>
-              <button type="button" className="min-h-11 font-medium underline underline-offset-4" aria-label={`Sửa mã ${promo.code}`} onClick={() => setEditing(promo)}>
+              <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Sửa mã ${promo.code}`} onClick={() => setEditing(promo)}>
                 Sửa
               </button>
               <button
                 type="button"
-                className="min-h-11 font-medium underline underline-offset-4"
+                className="min-h-11 min-w-11 font-medium underline underline-offset-4"
                 aria-label={`${promo.active ? 'Tắt' : 'Bật'} mã ${promo.code}`}
                 onClick={() => void save({ ...promo, active: !promo.active }, `Đã ${promo.active ? 'tắt' : 'bật'} mã ${promo.code}.`)}
               >

@@ -8,7 +8,7 @@
 | Phần | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
 | Mục 0 | Đã làm xong những gì | Đang chạy trên website |
-| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 (bìa mẫu, Hero, trang chủ) và đợt 4 (24 cuốn, bìa, cửa hàng, chi tiết sách) phát hành 29/12/2026 |
+| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 (bìa mẫu, Hero, trang chủ) và đợt 4 (24 cuốn, bìa, cửa hàng, chi tiết sách), đợt 5 (câu lạc bộ dùng chung, năm trang mới) phát hành 29/12/2026; đợt 6 đã làm ở local, chờ duyệt |
 | Mục 11 | Quy tắc chung phải giữ khi sửa code | Đang áp dụng |
 
 ## 0. Hiện trạng
@@ -94,7 +94,7 @@ Mức ưu tiên lấy từ Mục 14 của tài liệu ý tưởng. Khi có tiêu
 | P0 | Thành viên bốn gói, tự hết hạn, lịch sử gói | Có | |
 | P1 | Mã giảm giá, điểm thưởng | Có, mã viết cứng | D1, D3 |
 | P1 | Ebook, dấu trang, ghi chú, tiến độ | Có | |
-| P1 | Kiểm tra quyền Ebook ở máy chủ | **Chưa**, mới khóa ở giao diện | M3 |
+| P1 | Kiểm tra quyền Ebook ở máy chủ | Có, chờ phát hành đợt 6 | M3 |
 | P1 | Trợ lý tìm sách | Có, theo từ khóa, không phải AI | |
 | P1 | Sổ đọc, mục tiêu, biểu đồ | Có | |
 | P1 | Đánh giá sách sau khi mua | Chưa | M2 |
@@ -398,6 +398,8 @@ Trong code, các trường trạng thái của đơn là tùy chọn: có thì h
 
 ### 5.6. M1: sửa lỗi giao diện
 
+> **29/12/2026: phần đo được trên máy đã làm ở local, chờ duyệt. Chưa thử trên điện thoại thật, Safari, Firefox.** Đo bằng Chrome và Edge ở 320, 375, 768 px, gồm cả trang sau đăng nhập và `/admin`: không tràn ngang; mọi nút từ 44×44 px; Lighthouse Accessibility 100 ở 13 trang; LCP trang chủ khoảng 2,1 giây (giả lập mạng và máy chậm); CLS mọi trang từ 0,022 trở xuống. Đã sửa: chỗ đang đọc trong ebook tính theo `vh` nên có thể lùi một đoạn khi thanh địa chỉ điện thoại đang hiện (đổi sang `dvh`); nút hẹp ở trang đọc và quản trị; trang câu lạc bộ nhảy khi số người đăng ký tới; tên tác giả đè lên hình ở bìa nhỏ. Cải tiến đã thêm: giãn dòng, gợi ý sách khi không tìm thấy, mục cùng thể loại.
+
 Làm theo hai bước, không sửa theo cảm tính:
 
 1. **Tìm lỗi:** mở website trên điện thoại thật và máy Windows, đi hết các trang, ghi lại lỗi kèm ảnh, trang, thiết bị. Chia mức Chặn, Cao, Vừa.
@@ -436,6 +438,8 @@ Chỉ người đã nhận hàng mới được viết, nên đánh giá luôn g
 - **Chưa làm:** lọc và sắp xếp cửa hàng theo đánh giá, vì ít dữ liệu nên không có ý nghĩa.
 
 ### 5.8. M3: khóa Ebook ở máy chủ
+
+> **29/12/2026: đã làm ở local, chờ duyệt.** `012_ebooks.sql` tạo bảng và hàm `get_ebook`, `013_ebook_texts.sql` nạp nội dung bốn cuốn trong **một** file (335 KB, sinh bằng `scripts/ebook-sql.mjs`). Gói hết hạn bị coi là Free ngay trong hàm, không cần ghi lại hồ sơ trước. File `src/data/ebooks/<id>.json` chỉ còn dùng cho bản thử và test.
 
 **Hiện tại:** nội dung cả bốn ebook nằm trong file JavaScript công khai, chỉ có giao diện là khóa. Tài liệu gốc yêu cầu kiểm tra quyền ở máy chủ, nên đây là câu dễ bị hỏi khó.
 
@@ -853,8 +857,7 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 - Một người có thể đặt nhiều đơn để giữ hết kho; admin hủy tay.
 - Bước OTP với khách thường vẫn do trình duyệt thực hiện. Quyền admin có kiểm tra thêm `amr` (`otp` hoặc Google) để chặn gọi trực tiếp bằng mật khẩu thuần, nhưng đây chưa phải 2FA đầy đủ phía server.
 - `check_promo` không giới hạn số lần thử, nên vẫn dò mã được bằng phiên khách. Giới hạn số phiên ẩn danh theo IP của Supabase giảm bớt việc này.
-- Cho tới khi xong M3, nội dung Ebook trả phí chỉ khóa ở giao diện.
-- Cho tới khi xong C1, câu lạc bộ chỉ lưu trên trình duyệt, người dùng không thấy bài của nhau.
+- Ebook trả phí khóa ở máy chủ từ đợt 6, nhưng văn bản vẫn có trong repo công khai và trên Wikisource vì đã hết thời hạn bảo hộ.
 - Phí giao, mã vận đơn và mốc giao hàng là mô phỏng, không nối hãng vận chuyển nào.
 - Lên gói thành viên vẫn miễn phí vì là mô phỏng.
 

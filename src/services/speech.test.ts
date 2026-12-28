@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { ebooks } from '../data/ebooks'
+import { loadFile } from './ebookText'
 import { isSpeakable, splitForSpeech } from './speech'
 
 test('short text stays whole and separators are silent', () => {
@@ -16,7 +17,7 @@ test('long text breaks at sentences first', () => {
 
 test('no ebook loses a word, and no piece is too long', async () => {
   for (const ebook of ebooks) {
-    for (const { blocks } of await ebook.load()) {
+    for (const { blocks } of await loadFile(ebook.id)) {
       for (const block of blocks) {
         const pieces = splitForSpeech(block)
         expect(pieces.join(' ').replace(/\s+/g, '')).toBe(block.replace(/\s+/g, ''))

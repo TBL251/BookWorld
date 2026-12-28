@@ -51,7 +51,7 @@ export function AdminReviews() {
               </div>
               <button
                 type="button"
-                className="min-h-11 font-medium underline underline-offset-4"
+                className="min-h-11 min-w-11 font-medium underline underline-offset-4"
                 aria-label={`${review.hidden ? 'Hiện lại' : 'Ẩn'} đánh giá của ${review.name} về ${review.title}`}
                 onClick={async () => {
                   const result = await callAdmin('admin_hide_review', { p_id: review.id, p_hidden: !review.hidden })

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Reader } from '../components/reader/Reader'
 import { useShop } from '../context/shop'
-import { findEbook, type Chapter, type Ebook } from '../data/ebooks'
+import { findEbook, type Ebook } from '../data/ebooks'
+import { loadEbook, type EbookText } from '../services/ebookText'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ReaderPage() {
@@ -13,22 +14,26 @@ export function ReaderPage() {
 
 function LoadedReader({ ebook }: { ebook: Ebook }) {
   const { state, status } = useShop()
-  const [chapters, setChapters] = useState<Chapter[] | null>(null)
+  const tier = state.account?.tier
+  /** Another account or tier may open more or less of the text, and starts over with its own marks and position. */
+  const reader = `${state.accountId}-${tier}`
+  const [text, setText] = useState<(EbookText & { reader: string }) | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    // Wait for the account, or its owner would first see the sample.
+    if (status === 'loading') return
     let current = true
-    ebook.load().then(
-      (loaded) => current && setChapters(loaded),
+    loadEbook(ebook, tier).then(
+      (loaded) => current && setText({ ...loaded, reader }),
       () => current && setFailed(true),
     )
     return () => {
       current = false
     }
-  }, [ebook])
+  }, [ebook, tier, reader, status])
 
-  // Wait for the account too, or its owner would first see the sample.
-  if (!chapters || status === 'loading') {
+  if (text?.reader !== reader) {
     return (
       <section className="container-page py-20">
         <title>{`${ebook.title} | BookWorld`}</title>
@@ -41,6 +46,5 @@ function LoadedReader({ ebook }: { ebook: Ebook }) {
       </section>
     )
   }
-  // A new key starts over with the marks and position of the other account or tier.
-  return <Reader key={`${state.accountId}-${state.account?.tier}`} ebook={ebook} chapters={chapters} />
+  return <Reader key={reader} ebook={ebook} chapters={text.chapters} unlocked={text.full} />
 }

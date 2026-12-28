@@ -73,3 +73,10 @@
   background: linear-gradient(to right, rgb(20 22 43 / 0.18), rgb(255 255 255 / 0.16) 45%, rgb(20 22 43 / 0.2) 70%, transparent);
   content: '';
 }
+
+/* In the cart and the admin list the author would cover the picture, and is written beside it anyway. */
+@container (max-width: 7rem) {
+  .cover-author {
+    display: none;
+  }
+}

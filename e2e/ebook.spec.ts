@@ -113,13 +113,15 @@ test('another account does not see the marks', async ({ page }) => {
   await expect(page.locator('.is-marked')).toHaveCount(0)
 })
 
-test('text size and dark background are remembered, and the header follows', async ({ page }) => {
+test('text size, line spacing and dark background are remembered, and the header follows', async ({ page }) => {
   await page.goto('/ebook/thach-lam-ba-truyen-ngan')
   await page.getByRole('button', { name: 'Chữ lớn hơn' }).click()
   await page.getByRole('button', { name: 'Nền tối' }).click()
+  await page.getByRole('button', { name: 'Giãn dòng' }).click()
   await expect(page.locator('header')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('.reader-text')).toHaveCSS('font-size', '20px')
+  await expect(page.locator('.reader-text')).toHaveCSS('line-height', '43px')
   await expect(page.getByRole('button', { name: 'Nền tối' })).toHaveAttribute('aria-pressed', 'true')
 })
 

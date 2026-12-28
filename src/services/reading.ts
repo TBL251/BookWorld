@@ -21,6 +21,8 @@ export interface Progress extends Position {
 export interface ReaderSettings {
   size: number
   dark: boolean
+  /** More space between the lines. */
+  airy: boolean
   /** Speed of the read-aloud voice. */
   rate: number
 }
@@ -35,7 +37,7 @@ const SETTINGS_KEY = `${PREFIX}reader:v1`
 
 const rank = (tier: TierId) => tiers.findIndex((item) => item.id === tier)
 
-/** Guests may read what the free tier may read. The check is a demo: the text is in the browser either way. */
+/** Guests may read what the free tier may read. Online, the server checks this again: `get_ebook` in 012. */
 export const canRead = (tier: TierId | undefined, ebook: Ebook) => rank(tier ?? 'free') >= rank(ebook.requiredTier)
 
 export const sampleOf = (chapters: Chapter[]): Chapter[] => [
@@ -93,10 +95,11 @@ export function replaceProgress(accountId: string, progress: Record<string, Prog
 }
 
 export function loadSettings(): ReaderSettings {
-  const { size, dark, rate } = readRecord(SETTINGS_KEY)
+  const { size, dark, airy, rate } = readRecord(SETTINGS_KEY)
   return {
     size: SIZES.includes(size as number) ? (size as number) : 18,
     dark: dark === true,
+    airy: airy === true,
     rate: RATES.includes(rate as number) ? (rate as number) : 1,
   }
 }

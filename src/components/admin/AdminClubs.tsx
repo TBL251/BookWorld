@@ -20,7 +20,7 @@ interface ClubItem {
   banned: boolean
 }
 
-const button = 'min-h-11 font-medium underline underline-offset-4'
+const button = 'min-h-11 min-w-11 font-medium underline underline-offset-4'
 
 export function AdminClubs() {
   const { data: items, error, reload } = useAdminData<ClubItem[]>('admin_club_items')

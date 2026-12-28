@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { books } from '../data/books'
 import { ebooks } from '../data/ebooks'
 import { tiers } from '../data/membership'
+import { loadFile } from './ebookText'
 import {
   canRead,
   findMark,
@@ -30,7 +31,7 @@ test('every tier unlocks one more ebook, and guests read like Free', () => {
 })
 
 test.each(ebooks)('$title has clean text, a store book and more than a sample', async (ebook) => {
-  const chapters = await ebook.load()
+  const chapters = await loadFile(ebook.id)
   expect(books.some((book) => book.id === ebook.bookId)).toBe(true)
   for (const { title, blocks } of chapters) {
     expect(title).toBeTruthy()
@@ -44,7 +45,7 @@ test.each(ebooks)('$title has clean text, a store book and more than a sample', 
 })
 
 test('Truyện Kiều is complete', async () => {
-  const chapters = await ebooks.find((ebook) => ebook.id === 'truyen-kieu')!.load()
+  const chapters = await loadFile('truyen-kieu')
   expect(chapters.flatMap((chapter) => chapter.blocks.join('\n').split('\n'))).toHaveLength(3254)
 })
 
@@ -76,5 +77,5 @@ test('progress is kept per account; guests save nothing; damaged data is ignored
   stored['bookworld:reading:v1'] = '{"minh/truyen-kieu":{"chapter":-1}}'
   expect(loadProgress('minh', 'truyen-kieu')).toBeNull()
   stored['bookworld:reader:v1'] = '{"size":999}'
-  expect(loadSettings()).toEqual({ size: 18, dark: false, rate: 1 })
+  expect(loadSettings()).toEqual({ size: 18, dark: false, airy: false, rate: 1 })
 })

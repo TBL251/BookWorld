@@ -33,6 +33,11 @@ export function StorePage() {
     (book) => availableCopies(state, book.id),
   )
 
+  // Nothing fits: other books of the chosen mood or category, or else the first on the shelf.
+  const near = books.filter((book) => availableCopies(state, book.id) > 0)
+  const alike = near.filter((book) => book.mood === mood || book.category === category)
+  const suggested = (alike.length > 0 ? alike : near).slice(0, 4)
+
   /** Buttons let the covers slide to their new places. Not while typing: every letter would have to wait for it. */
   const setFilter = (name: string, value: string, viewTransition = true) =>
     setParams(
@@ -147,6 +152,18 @@ export function StorePage() {
           <button type="button" className="text-link mt-2" onClick={() => setParams({}, { replace: true, preventScrollReset: true, viewTransition: true })}>
             Xóa bộ lọc
           </button>
+          {suggested.length > 0 && (
+            <>
+              <h2 className="mt-12 text-2xl font-bold">Có thể bạn thích</h2>
+              <ul className="store-grid">
+                {suggested.map((book) => (
+                  <li key={book.id}>
+                    <BookCard book={book} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
 

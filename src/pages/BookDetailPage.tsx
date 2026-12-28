@@ -27,7 +27,13 @@ export function BookDetailPage() {
   const { background, color } = coverColors(book)
   // Light text means a dark page: the header, buttons and focus rings follow.
   const theme = luminance(color) > luminance(background) ? 'dark' : 'light'
-  const related = books.filter((other) => other.mood === book.mood && other.id !== book.id).slice(0, 4)
+  const others = books.filter((other) => other.id !== book.id)
+  const sameMood = others.filter((other) => other.mood === book.mood).slice(0, 4)
+  const related = [
+    { heading: 'Cùng tâm trạng', name: mood.name, books: sameMood },
+    // A book is shown once.
+    { heading: 'Cùng thể loại', name: category.name, books: others.filter((other) => other.category === book.category && !sameMood.includes(other)).slice(0, 4) },
+  ].filter((group) => group.books.length > 0)
 
   return (
     <>
@@ -101,20 +107,20 @@ export function BookDetailPage() {
         </div>
       </section>
       <div className="pt-20">{isRemote && <Reviews key={book.id} book={book} />}</div>
-      {related.length > 0 && (
-        <section className="container-page pb-24">
+      {related.map((group) => (
+        <section key={group.heading} className="container-page pb-24">
           <h2 className="text-section font-extrabold tracking-[-0.03em]">
-            Cùng tâm trạng <em className="serif">{mood.name.toLowerCase()}</em>
+            {group.heading} <em className="serif">{group.name.toLowerCase()}</em>
           </h2>
           <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-4 lg:gap-x-10">
-            {related.map((other) => (
+            {group.books.map((other) => (
               <li key={other.id}>
                 <BookCard book={other} headingLevel="h3" />
               </li>
             ))}
           </ul>
         </section>
-      )}
+      ))}
     </>
   )
 }

@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Cả mười một file đã chạy trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung mười một file, mỗi file một lần:
+File 1–11 đã chạy trên project này; file 12 và 13 chạy khi phát hành đợt 6. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung mười ba file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
@@ -30,8 +30,10 @@ Cả mười một file đã chạy trên project này. Với project mới: tro
 9. `supabase/migrations/009_reviews.sql`
 10. `supabase/migrations/010_more_books.sql`
 11. `supabase/migrations/011_clubs.sql`
+12. `supabase/migrations/012_ebooks.sql`
+13. `supabase/migrations/013_ebook_texts.sql` (335 KB, nội dung bốn ebook)
 
-Kiểm tra: **Table Editor** có 22 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, `club_posts`, `club_comments`, `club_attendees`, `club_reports`, `club_usage`, `club_bans`, đều bật RLS; `books` có 24 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
+Kiểm tra: **Table Editor** có 23 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, `club_posts`, `club_comments`, `club_attendees`, `club_reports`, `club_usage`, `club_bans`, `ebook_texts`, đều bật RLS; `books` có 24 dòng, `ebook_texts` có 4 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
 ## 2. Cách đăng nhập
 

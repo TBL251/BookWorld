@@ -5,8 +5,13 @@
 .reader-text p {
   position: relative;
   margin-bottom: 1em;
-  /* Just above READING_LINE in Reader.tsx, so a one-line paragraph is still the current one. */
-  scroll-margin-top: calc(40vh - 2px);
+  /* Just above READING_LINE in Reader.tsx, so a one-line paragraph is still the current one. `dvh` and not `vh`:
+     on phones the address bar makes the window shorter than 100vh, and the paragraph would land below the line. */
+  scroll-margin-top: calc(40dvh - 2px);
+}
+
+.reader-airy {
+  line-height: 2.15;
 }
 
 .reader-verse p {

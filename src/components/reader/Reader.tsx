@@ -1,17 +1,15 @@
-import { Bookmark, BookmarkCheck, Headphones, List, Moon, Sun } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AlignVerticalSpaceAround, Bookmark, BookmarkCheck, Headphones, List, Moon, Sun } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import type { Chapter, Ebook } from '../../data/ebooks'
 import { findTier } from '../../data/membership'
 import { isRemote } from '../../lib/supabase'
 import {
-  canRead,
   findMark,
   loadProgress,
   loadSettings,
   percentAt,
-  sampleOf,
   saveProgress,
   saveSettings,
   setNote,
@@ -33,12 +31,10 @@ const NO_VOICE =
 /** The paragraph crossing this share of the screen height is the one being read. */
 const READING_LINE = 0.4
 
-export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapters: Chapter[] }) {
+/** `chapters` is only the sample when the book is not `unlocked`. */
+export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: Chapter[]; unlocked: boolean }) {
   const { state, setNotice } = useShop()
   const { accountId, account } = state
-  const unlocked = canRead(account?.tier, ebook)
-  // One array per book: a new one on each render would restart the voice.
-  const chapters = useMemo(() => (unlocked ? allChapters : sampleOf(allChapters)), [unlocked, allChapters])
 
   const [params, setParams] = useSearchParams()
   const { hash } = useLocation()
@@ -60,7 +56,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
   const playing = listen !== null && listen.playing && listen.chapter === chapter
   const currentBlock = playing && spoken !== null ? spoken : block
   const place: Position = { chapter, block: currentBlock }
-  const percent = percentAt(allChapters, place)
+  const percent = percentAt(chapters, place)
   const mark = findMark(marks, place)
 
   const store = useCallback(
@@ -69,13 +65,13 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
       if (!accountId || !unlocked) return
       const ok = saveProgress(accountId, ebook.id, (current) => ({
         ...at,
-        percent: percentAt(allChapters, at),
+        percent: percentAt(chapters, at),
         marks: nextMarks ?? current?.marks ?? [],
       }))
       syncProgress(accountId, ebook.id)
       if (!ok) setNotice('Trình duyệt không cho lưu dữ liệu. Chỗ đang đọc và dấu trang sẽ mất khi bạn đóng trang.')
     },
-    [accountId, unlocked, ebook.id, allChapters, setNotice],
+    [accountId, unlocked, ebook.id, chapters, setNotice],
   )
 
   // Open at the linked paragraph, or where this account stopped.
@@ -203,8 +199,8 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
           <span className="font-normal text-(--secondary)">, {ebook.author}</span>
         </h1>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-3 border-y-2 border-current py-2">
-          <label className="min-w-40 flex-1">
+        <div className="mt-4 flex flex-wrap items-center gap-y-3 border-y-2 sm:gap-x-2 border-current py-2">
+          <label className="min-w-20 flex-1">
             <span className="sr-only">Chọn phần</span>
             <select
               className="min-h-11 w-full bg-transparent font-medium [&_option]:text-ink"
@@ -242,6 +238,15 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
           </button>
           <button
             type="button"
+            className={`${tool} ${settings.airy ? 'bg-highlight text-ink' : ''}`}
+            aria-label="Giãn dòng"
+            aria-pressed={settings.airy}
+            onClick={() => changeSettings({ ...settings, airy: !settings.airy })}
+          >
+            <AlignVerticalSpaceAround aria-hidden="true" />
+          </button>
+          <button
+            type="button"
             className={tool}
             aria-label="Nền tối"
             aria-pressed={settings.dark}
@@ -261,7 +266,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
 
         <div
           ref={textRef}
-          className={`reader-text ${ebook.verse ? 'reader-verse' : ''}`}
+          className={`reader-text ${ebook.verse ? 'reader-verse' : ''} ${settings.airy ? 'reader-airy' : ''}`}
           style={{ fontSize: settings.size }}
         >
           {chapters[chapter].blocks.map((text, index) => (
@@ -346,7 +351,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
             <>
               <button
                 type="button"
-                className="flex min-h-11 items-center gap-2 px-2 font-medium"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 font-medium"
                 aria-pressed={!!mark}
                 onClick={() => {
                   changeMarks(toggleMark(marks, place))

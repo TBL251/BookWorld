@@ -77,12 +77,12 @@ export function AdminBooks() {
                 </p>
                 <div className="col-start-2 flex flex-wrap items-center gap-x-5 md:col-start-auto">
                   <StockForm book={book} onChange={(change) => run('admin_add_stock', { p_book_id: book.id, p_change: change }, `Đã ${change > 0 ? 'nhập thêm' : 'giảm'} ${Math.abs(change)} cuốn ${book.title}.`)} />
-                  <button type="button" className="min-h-11 font-medium underline underline-offset-4" aria-label={`Sửa ${book.title}`} onClick={() => setEditing({ book })}>
+                  <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Sửa ${book.title}`} onClick={() => setEditing({ book })}>
                     Sửa
                   </button>
                   <button
                     type="button"
-                    className="min-h-11 font-medium underline underline-offset-4"
+                    className="min-h-11 min-w-11 font-medium underline underline-offset-4"
                     aria-label={`${hidden ? 'Bán lại' : 'Ẩn'} ${book.title}`}
                     onClick={() =>
                       void run(
