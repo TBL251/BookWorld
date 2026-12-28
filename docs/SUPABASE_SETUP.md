@@ -31,7 +31,7 @@ File 1–10 đã chạy trên project này; file 11 chạy khi phát hành đợ
 10. `supabase/migrations/010_more_books.sql`
 11. `supabase/migrations/011_clubs.sql`
 
-Kiểm tra: **Table Editor** có 16 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
+Kiểm tra: **Table Editor** có 22 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, `club_posts`, `club_comments`, `club_attendees`, `club_reports`, `club_usage`, `club_bans`, đều bật RLS; `books` có 24 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
 ## 2. Cách đăng nhập
 
