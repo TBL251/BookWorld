@@ -471,7 +471,7 @@ Thêm bốn thể loại, mỗi thể loại hai cuốn:
 
 ### 5.10. M5: ảnh bìa minh họa
 
-> **29/12/2026: ba bìa mẫu đã vẽ, chờ duyệt.** `gio-dau-mua` (69 KB), `kinh-te-hoc-o-cho` (33 KB), `may-tinh-nghi-gi` (22 KB). Tranh tự vẽ bằng SVG trong `design/covers/`, không dùng ảnh của bên khác; xuất ảnh bằng `node scripts/render-covers.mjs`. Danh sách bìa nằm ở `src/data/coverPictures.ts` thay cho cột `cover_image`: ảnh chỉ đi cùng bản phát hành, nên không cần migration.
+> **29/12/2026: ba bìa mẫu đã vẽ và được duyệt.** `gio-dau-mua` (69 KB), `kinh-te-hoc-o-cho` (33 KB), `may-tinh-nghi-gi` (22 KB). Tranh tự vẽ bằng SVG trong `design/covers/`, không dùng ảnh của bên khác; xuất ảnh bằng `node scripts/render-covers.mjs`. Danh sách bìa nằm ở `src/data/coverPictures.ts` thay cho cột `cover_image`: ảnh chỉ đi cùng bản phát hành, nên không cần migration.
 
 **Vì sao cần:** Bìa vẽ hình khối CSS/SVG hiện tại quá đơn giản, chưa tạo cảm giác như hiệu sách thật khi trình bày đồ án. Tuy nhiên vẫn không được tải ảnh bìa xuất bản có bản quyền.
 
@@ -529,6 +529,8 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 | Kệ ảnh cuộn ngang, kích cỡ lệch nhau | "Tám cuốn để bắt đầu" thành kệ cuộn ngang: bìa to nhỏ, cao thấp, trôi khác tốc độ | G2 |
 | Hai nửa đối nhau, chọn một bên | "Đọc" và "Nghe": hai nửa màn hình dẫn tới Ebook, bên được chọn sáng lên | G2 |
 | Chuyển trang liền mạch | Bấm bìa ở cửa hàng thì chính bìa đó phóng lên trang chi tiết | G3 |
+
+> **29/12/2026: G1 đã làm ở local, chờ duyệt.** Ba trang in lấy nguyên văn từ Ebook của website (Thạch Lam, Nguyễn Du, Nam Cao). Lớp rọi đèn chỉ dùng CSS, không cần WebGL. Đo với CPU giảm 4 lần: lật trang 144, rọi đèn 80 khung hình/giây. LCP điện thoại giả lập 2,48 giây (Hero cũ 2,56), sát giới hạn 2,5.
 
 **Các trang trong (G4, G5)** dùng chung một ngôn ngữ, mỗi trang một điểm nhấn:
 
