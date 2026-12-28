@@ -69,6 +69,55 @@ alter table public.books
     and cover ->> 'layout' in ('title', 'band', 'circle', 'lines')) is true),
   add constraint books_cover_image check (cover_image ~ '^/covers/[a-z0-9-]+\.webp$');
 
+-- Simulated shipping from Hà Nội. The figures are examples, not a carrier's prices.
+create table public.shipping_zones (
+  id text primary key,
+  name text not null,
+  fee integer not null check (fee >= 0),
+  free_from integer not null check (free_from >= 0),
+  days_min integer not null check (days_min >= 0),
+  days_max integer not null,
+  constraint shipping_zones_days check (days_max >= days_min)
+);
+insert into public.shipping_zones values
+  ('ha-noi', 'Hà Nội', 15000, 300000, 1, 2),
+  ('bac', 'Miền Bắc', 25000, 300000, 2, 3),
+  ('trung', 'Miền Trung và Tây Nguyên', 35000, 500000, 3, 5),
+  ('nam', 'Miền Nam', 35000, 500000, 3, 5);
+
+-- The 34 provinces and cities since 1 July 2025 (Resolution 202/2025/QH15).
+create table public.provinces (
+  id text primary key,
+  name text not null unique,
+  zone_id text not null references public.shipping_zones (id)
+);
+insert into public.provinces values
+  ('ha-noi', 'Hà Nội', 'ha-noi'),
+  ('bac-ninh', 'Bắc Ninh', 'bac'), ('cao-bang', 'Cao Bằng', 'bac'), ('dien-bien', 'Điện Biên', 'bac'),
+  ('hai-phong', 'Hải Phòng', 'bac'), ('hung-yen', 'Hưng Yên', 'bac'), ('lai-chau', 'Lai Châu', 'bac'),
+  ('lang-son', 'Lạng Sơn', 'bac'), ('lao-cai', 'Lào Cai', 'bac'), ('ninh-binh', 'Ninh Bình', 'bac'),
+  ('phu-tho', 'Phú Thọ', 'bac'), ('quang-ninh', 'Quảng Ninh', 'bac'), ('son-la', 'Sơn La', 'bac'),
+  ('thai-nguyen', 'Thái Nguyên', 'bac'), ('tuyen-quang', 'Tuyên Quang', 'bac'),
+  ('da-nang', 'Đà Nẵng', 'trung'), ('dak-lak', 'Đắk Lắk', 'trung'), ('gia-lai', 'Gia Lai', 'trung'),
+  ('ha-tinh', 'Hà Tĩnh', 'trung'), ('hue', 'Huế', 'trung'), ('khanh-hoa', 'Khánh Hòa', 'trung'),
+  ('lam-dong', 'Lâm Đồng', 'trung'), ('nghe-an', 'Nghệ An', 'trung'), ('quang-ngai', 'Quảng Ngãi', 'trung'),
+  ('quang-tri', 'Quảng Trị', 'trung'), ('thanh-hoa', 'Thanh Hóa', 'trung'),
+  ('an-giang', 'An Giang', 'nam'), ('ca-mau', 'Cà Mau', 'nam'), ('can-tho', 'Cần Thơ', 'nam'),
+  ('dong-nai', 'Đồng Nai', 'nam'), ('dong-thap', 'Đồng Tháp', 'nam'), ('ho-chi-minh', 'Thành phố Hồ Chí Minh', 'nam'),
+  ('tay-ninh', 'Tây Ninh', 'nam'), ('vinh-long', 'Vĩnh Long', 'nam');
+
+alter table public.shipping_zones enable row level security;
+alter table public.provinces enable row level security;
+revoke all on public.shipping_zones, public.provinces from anon, authenticated;
+grant select on public.shipping_zones, public.provinces to anon, authenticated;
+create policy "anyone reads shipping zones" on public.shipping_zones for select to anon, authenticated using (true);
+create policy "anyone reads provinces" on public.provinces for select to anon, authenticated using (true);
+
+alter table public.profiles
+  add column ward text not null default '' check (char_length(ward) <= 100),
+  add column province_id text references public.provinces (id);
+grant update (ward, province_id) on public.profiles to authenticated;
+
 -- Orders outlive the account that placed them.
 alter table public.orders
   alter column user_id drop not null,
@@ -79,6 +128,12 @@ alter table public.orders
   add column payment_method text not null default 'cod' check (payment_method in ('cod', 'qr')),
   add column payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'paid', 'refunded')),
   add column paid_at timestamptz,
+  -- Part of the total. Zero for orders from before shipping was simulated.
+  add column shipping_fee integer not null default 0 check (shipping_fee >= 0),
+  add column province_id text references public.provinces (id),
+  add column expected_from date,
+  add column expected_to date,
+  add column tracking_code text unique,
   add constraint orders_paid_at check ((payment_status = 'unpaid') = (paid_at is null));
 create index orders_newest on public.orders (created_at desc, id desc);
 
@@ -98,6 +153,8 @@ create table public.order_events (
   order_id text not null references public.orders (id) on delete cascade,
   status text not null,
   payment_status text not null,
+  -- A stop on the way, while the status stays "shipping".
+  step text check (step in ('picked_up', 'arrived', 'out_for_delivery', 'attempt_failed')),
   note text not null default '' check (char_length(note) <= 500),
   actor text not null check (actor in ('customer', 'admin', 'system')),
   created_at timestamptz not null default now()

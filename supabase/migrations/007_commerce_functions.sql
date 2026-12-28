@@ -46,13 +46,15 @@ language sql stable set search_path = '' as $$
     'codeDiscount', o.code_discount, 'pointsUsed', o.points_used, 'pointsDiscount', o.points_discount,
     'total', o.total, 'pointsEarned', o.points_earned, 'code', o.code, 'tier', o.tier, 'recipient', o.recipient,
     'status', o.status, 'paymentMethod', o.payment_method, 'paymentStatus', o.payment_status, 'paidAt', o.paid_at,
+    'shippingFee', o.shipping_fee, 'trackingCode', o.tracking_code,
+    'expectedFrom', o.expected_from, 'expectedTo', o.expected_to,
     'lines', (
       select jsonb_agg(jsonb_build_object(
         'bookId', i.book_id, 'title', i.title, 'unitPrice', i.unit_price, 'quantity', i.quantity) order by i.book_id)
       from public.order_items i where i.order_id = o.id),
     'events', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'status', e.status, 'paymentStatus', e.payment_status, 'note', e.note, 'actor', e.actor, 'at', e.created_at)
+        'status', e.status, 'paymentStatus', e.payment_status, 'step', e.step, 'note', e.note, 'actor', e.actor, 'at', e.created_at)
         order by e.id)
       from public.order_events e where e.order_id = o.id), '[]'))
 $$;
@@ -77,7 +79,8 @@ begin
     'account', case when private.is_guest() then null else jsonb_build_object(
       'points', v_profile.points, 'tier', v_profile.tier,
       'startedAt', v_profile.started_at, 'expiresAt', v_profile.expires_at,
-      'profile', jsonb_build_object('name', v_profile.name, 'phone', v_profile.phone, 'address', v_profile.address),
+      'profile', jsonb_build_object('name', v_profile.name, 'phone', v_profile.phone, 'address', v_profile.address,
+        'ward', v_profile.ward, 'provinceId', v_profile.province_id),
       'history', coalesce((
         select jsonb_agg(jsonb_build_object(
           'tier', h.tier, 'price', h.price, 'at', h.changed_at, 'expired', h.expired) order by h.id desc)
@@ -130,9 +133,11 @@ end $$;
 drop function public.place_order(text, jsonb, text, boolean, integer, jsonb);
 
 -- Same rules and order as src/services/pricing.ts. All or nothing, and safe to repeat with the same id.
+-- shortcut: without a province shipping is free, because the previous release does not send one; require it once
+-- that release is gone.
 create function public.place_order(
   p_id text, p_items jsonb, p_code text, p_use_points boolean, p_expected_total integer, p_recipient jsonb,
-  p_payment_method text default 'cod'
+  p_payment_method text default 'cod', p_province_id text default null
 ) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -148,7 +153,13 @@ declare
   v_code_discount integer := 0;
   v_rest integer;
   v_blocks integer := 0;
-  v_total integer;
+  v_goods integer;
+  -- With a province the address is only the house number and street.
+  v_shortest_address integer := case when p_province_id is null then 10 else 3 end;
+  v_zone public.shipping_zones;
+  v_province text;
+  v_fee integer := 0;
+  v_today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 begin
   select * into v_order from public.orders where id = p_id;
   if found then
@@ -164,9 +175,19 @@ begin
   end if;
   if char_length(trim(coalesce(p_recipient ->> 'name', ''))) not between 1 and 200
     or regexp_replace(coalesce(p_recipient ->> 'phone', ''), '[\s.-]', '', 'g') !~ '^(0|\+84)[35789]\d{8}$'
-    or char_length(coalesce(p_recipient ->> 'address', '')) not between 10 and 200
+    or char_length(trim(coalesce(p_recipient ->> 'address', '')))
+      not between v_shortest_address and 200
+    or (p_province_id is not null and char_length(trim(coalesce(p_recipient ->> 'ward', ''))) not between 2 and 100)
     or char_length(coalesce(p_recipient ->> 'note', '')) > 200 then
     raise exception using errcode = 'BW001', message = 'Thông tin người nhận chưa đúng. Kiểm tra lại từng ô.';
+  end if;
+
+  if p_province_id is not null then
+    select name into v_province from public.provinces where id = p_province_id;
+    select z.* into v_zone from public.shipping_zones z join public.provinces p on p.zone_id = z.id where p.id = p_province_id;
+    if v_zone.id is null then
+      raise exception using errcode = 'BW001', message = 'Chọn tỉnh hoặc thành phố nhận hàng.';
+    end if;
   end if;
 
   create temporary table if not exists pg_temp.wanted (book_id text primary key, quantity integer not null) on commit drop;
@@ -206,22 +227,26 @@ begin
   if p_use_points and not v_guest then
     v_blocks := least(v_profile.points / 100, v_rest / 5000);
   end if;
-  v_total := v_rest - v_blocks * 1000;
+  v_goods := v_rest - v_blocks * 1000;
+  -- Added last: no discount applies to it and it earns no points.
+  if v_zone.id is not null and v_goods < v_zone.free_from then v_fee := v_zone.fee; end if;
 
-  if v_total is distinct from p_expected_total then
+  if v_goods + v_fee is distinct from p_expected_total then
     raise exception using errcode = 'BW001',
       message = 'Giá vừa thay đổi theo gói thành viên hoặc giỏ hàng. Xem lại tổng cộng rồi xác nhận.';
   end if;
 
   update public.books b set sold = b.sold + w.quantity from pg_temp.wanted w where w.book_id = b.id;
   insert into public.orders (id, user_id, subtotal, member_discount, code_discount, points_used, points_discount,
-    total, points_earned, code, tier, recipient, payment_method)
+    shipping_fee, total, points_earned, code, tier, recipient, payment_method, province_id, expected_from, expected_to)
   values (p_id, v_profile.id, v_subtotal, v_member, v_code_discount, v_blocks * 100, v_blocks * 1000,
-    v_total, (v_total::bigint * v_rate / 10000)::integer, coalesce(v_promo.code, ''),
+    v_fee, v_goods + v_fee, (v_goods::bigint * v_rate / 10000)::integer, coalesce(v_promo.code, ''),
     case when v_guest then null else v_profile.tier end,
     jsonb_build_object('name', trim(p_recipient ->> 'name'), 'phone', p_recipient ->> 'phone',
-      'address', p_recipient ->> 'address', 'note', coalesce(p_recipient ->> 'note', '')),
-    p_payment_method)
+      'address', trim(p_recipient ->> 'address'), 'note', coalesce(p_recipient ->> 'note', ''))
+      || case when v_province is null then '{}'
+        else jsonb_build_object('ward', trim(p_recipient ->> 'ward'), 'province', v_province) end,
+    p_payment_method, p_province_id, v_today + v_zone.days_min, v_today + v_zone.days_max)
   returning * into v_order;
   insert into public.order_items (order_id, book_id, title, unit_price, quantity)
   select p_id, b.id, b.title, b.price, w.quantity from public.books b join pg_temp.wanted w on w.book_id = b.id;
@@ -341,6 +366,7 @@ begin
   perform private.require_admin();
   return jsonb_build_object(
     'collected', (select coalesce(sum(total), 0) from public.orders where payment_status = 'paid'),
+    'shipping', (select coalesce(sum(shipping_fee), 0) from public.orders where payment_status = 'paid'),
     'awaiting', (select coalesce(sum(total), 0) from public.orders where payment_status = 'unpaid' and status <> 'cancelled'),
     'counts', (select coalesce(jsonb_object_agg(status, amount), '{}')
       from (select status, count(*) as amount from public.orders group by status) as by_status),
@@ -406,7 +432,9 @@ begin
   else
     update public.orders set status = p_to,
       payment_status = case p_to when 'delivered' then 'paid' else payment_status end,
-      paid_at = case p_to when 'delivered' then coalesce(paid_at, now()) else paid_at end
+      paid_at = case p_to when 'delivered' then coalesce(paid_at, now()) else paid_at end,
+      tracking_code = case p_to
+        when 'shipping' then 'BWX' || lpad(floor(random() * 1000000000)::bigint::text, 9, '0') else tracking_code end
     where id = p_order_id returning * into v_order;
     insert into public.order_events (order_id, status, payment_status, actor, note)
     values (v_order.id, v_order.status, v_order.payment_status, 'admin', v_note);
@@ -415,6 +443,29 @@ begin
     end if;
   end if;
   return private.order_json(v_order);
+end $$;
+
+-- A stop on the way to the customer. The status of the order does not change.
+create function public.admin_add_tracking(p_order_id text, p_step text, p_note text default '') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_order public.orders;
+begin
+  perform private.require_admin();
+  select * into v_order from public.orders where id = p_order_id for update;
+  if not found then
+    raise exception using errcode = 'BW001', message = 'Không tìm thấy đơn này.';
+  elsif v_order.status <> 'shipping' then
+    raise exception using errcode = 'BW001', message = 'Chỉ thêm mốc giao hàng khi đơn đang giao.';
+  elsif p_step is null then
+    raise exception using errcode = 'BW001', message = 'Chọn mốc giao hàng.';
+  end if;
+  insert into public.order_events (order_id, status, payment_status, step, actor, note)
+  values (v_order.id, v_order.status, v_order.payment_status, p_step, 'admin', trim(coalesce(p_note, '')));
+  return private.order_json(v_order);
+exception
+  when check_violation then
+    raise exception using errcode = 'BW001', message = 'Mốc giao hàng hoặc ghi chú chưa hợp lệ.';
 end $$;
 
 -- New books start with p_initial_stock copies. Later changes go through admin_add_stock, so an edit made while
@@ -496,15 +547,17 @@ alter table public.orders drop column lines;
 revoke execute on all functions in schema private from public, anon, authenticated;
 revoke execute on function
   public.check_promo(text, integer), public.cancel_my_order(text), public.confirm_qr_demo(text),
-  public.place_order(text, jsonb, text, boolean, integer, jsonb, text),
+  public.place_order(text, jsonb, text, boolean, integer, jsonb, text, text),
   public.admin_dashboard(), public.admin_orders(text, boolean, timestamptz, text),
-  public.admin_set_order_status(text, text, text, text), public.admin_save_book(jsonb, boolean, integer),
+  public.admin_set_order_status(text, text, text, text), public.admin_add_tracking(text, text, text),
+  public.admin_save_book(jsonb, boolean, integer),
   public.admin_add_stock(text, integer), public.admin_promos(), public.admin_save_promo(jsonb)
 from public, anon;
 grant execute on function
   public.check_promo(text, integer), public.cancel_my_order(text), public.confirm_qr_demo(text),
-  public.place_order(text, jsonb, text, boolean, integer, jsonb, text),
+  public.place_order(text, jsonb, text, boolean, integer, jsonb, text, text),
   public.admin_dashboard(), public.admin_orders(text, boolean, timestamptz, text),
-  public.admin_set_order_status(text, text, text, text), public.admin_save_book(jsonb, boolean, integer),
+  public.admin_set_order_status(text, text, text, text), public.admin_add_tracking(text, text, text),
+  public.admin_save_book(jsonb, boolean, integer),
   public.admin_add_stock(text, integer), public.admin_promos(), public.admin_save_promo(jsonb)
 to authenticated;

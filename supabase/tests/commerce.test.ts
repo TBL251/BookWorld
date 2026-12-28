@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { newClient, readCode, sql } from './helpers'
-import { guest, order, password, signUp, sold, type Client } from './people'
+import { guest, order, password, recipient, signUp, sold, type Client } from './people'
 
 const set = (client: Client, id: string, from: string, to: string, note = '') =>
   client.rpc('admin_set_order_status', { p_order_id: id, p_from: from, p_to: to, p_note: note })
@@ -71,6 +71,7 @@ test('only an admin reaches the admin functions and tables', async () => {
     ['admin_dashboard', {}],
     ['admin_orders', {}],
     ['admin_set_order_status', { p_order_id: 'BW-00000001', p_from: 'delivered', p_to: 'cancelled' }],
+    ['admin_add_tracking', { p_order_id: 'BW-00000001', p_step: 'arrived' }],
     ['admin_save_book', { p_book: newBook(), p_is_new: true }],
     ['admin_add_stock', { p_book_id: 'so-do', p_change: 5 }],
     ['admin_promos', {}],
@@ -131,6 +132,58 @@ test('a delivery moves through every step, takes the money, and gives the points
     ['shipping', 'Giao buổi sáng'],
     ['delivered', ''],
   ])
+})
+
+test('shipping depends on the zone and what is paid for the books, and earns no points', async () => {
+  const { client, id } = await signUp()
+  sql(`update public.profiles set points = 1000, tier = 'gold', expires_at = now() + interval '1 day' where id = '${id}'`)
+  const send = (total: number, p_province_id: string, options = {}) =>
+    order(client, total, { p_province_id, p_recipient: { ...recipient, address: '1 Tràng Tiền', ward: 'Hoàn Kiếm' }, ...options })
+  expect((await newClient().from('provinces').select('id')).data).toHaveLength(34)
+
+  // 89.000 with 10% off is 80.100, then 15.000 for Hà Nội. Points come from the books only: 80.100 x 15 / 10.000.
+  const { data, error } = await send(95_100, 'ha-noi')
+  expect(error).toBeNull()
+  expect(data).toMatchObject({ shippingFee: 15_000, total: 95_100, pointsEarned: 120, trackingCode: null })
+  expect(data.recipient).toMatchObject({ address: '1 Tràng Tiền', ward: 'Hoàn Kiếm', province: 'Hà Nội' })
+  expect((Date.parse(data.expectedTo) - Date.parse(data.expectedFrom)) / 86_400_000).toBe(1)
+  expect((await send(105_100, 'bac-ninh')).data.shippingFee).toBe(25_000)
+  expect((await send(115_100, 'ca-mau', { p_payment_method: 'qr' })).data.shippingFee).toBe(35_000)
+  expect((await send(80_100, 'ha-noi')).error?.message).toContain('Giá vừa thay đổi')
+  // A code and points lower the books, never the fee.
+  expect((await send(76_090, 'ha-noi', { p_code: 'BOOK10', p_use_points: true })).error?.message).toContain('Giá vừa thay đổi')
+  expect((await send(77_090, 'ha-noi', { p_code: 'BOOK10', p_use_points: true })).data).toMatchObject({ pointsUsed: 1000, shippingFee: 15_000 })
+
+  // Exactly at the limit is free, one đồng below is not.
+  sql(`update public.profiles set tier = 'free', expires_at = null, points = 0 where id = '${id}'; update public.books set price = 300000 where id = 'chi-pheo'`)
+  const items = { p_items: [{ bookId: 'chi-pheo', quantity: 1 }] }
+  expect((await send(300_000, 'ha-noi', items)).data?.shippingFee).toBe(0)
+  expect((await send(335_000, 'da-nang', items)).data?.shippingFee).toBe(35_000)
+  sql("update public.books set price = 299999 where id = 'chi-pheo'")
+  expect((await send(314_999, 'ha-noi', items)).data?.shippingFee).toBe(15_000)
+  sql("update public.books set price = 65000 where id = 'chi-pheo'")
+
+  expect((await send(89_000, 'ha-tay')).error?.message).toContain('Chọn tỉnh')
+  expect((await send(104_000, 'ha-noi', { p_recipient: { ...recipient, ward: '' } })).error?.message).toContain('người nhận')
+  expect((await client.from('shipping_zones').update({ fee: 0 }).eq('id', 'nam')).error?.code).toBe('42501')
+  expect((await client.from('profiles').update({ ward: 'Hoàn Kiếm', province_id: 'ha-noi' }).eq('id', id)).error).toBeNull()
+  expect((await client.rpc('get_my_shop')).data.account.profile).toMatchObject({ ward: 'Hoàn Kiếm', provinceId: 'ha-noi' })
+})
+
+test('a parcel gets a tracking code and stops on the way', async () => {
+  const { client } = await guest()
+  const placed = await place(client, 89_000)
+  const stop = (step: string | null, note = '') => admin.client.rpc('admin_add_tracking', { p_order_id: placed.id, p_step: step, p_note: note })
+  expect((await stop('arrived')).error?.message).toContain('đang giao')
+  await set(admin.client, placed.id, 'pending', 'confirmed')
+  const shipped = (await set(admin.client, placed.id, 'confirmed', 'shipping')).data
+  expect(shipped.trackingCode).toMatch(/^BWX\d{9}$/)
+  expect((await stop('picked_up')).error).toBeNull()
+  expect((await stop('attempt_failed', 'Khách vắng nhà')).data.status).toBe('shipping')
+  for (const bad of ['bay', null]) expect((await stop(bad)).error?.code).toBe('BW001')
+  const done = (await set(admin.client, placed.id, 'shipping', 'delivered')).data
+  expect(done.trackingCode).toBe(shipped.trackingCode)
+  expect(done.events.map((event: { step: string | null }) => event.step)).toEqual([null, null, null, 'picked_up', 'attempt_failed', null])
 })
 
 test('no step can be skipped or undone', async () => {
