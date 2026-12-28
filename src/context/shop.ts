@@ -15,6 +15,8 @@ export interface Shop {
   cancelOrder: (id: string) => Promise<boolean>
   /** The pretend bank transfer of an online order. */
   payDemo: (id: string) => Promise<boolean>
+  /** Loads everything again, for example after an admin changed a book. */
+  refresh: () => Promise<boolean>
   /** Whether the state came from the server yet. Always ready with demo accounts. */
   status: 'loading' | 'ready' | 'error'
   accountName: string | null

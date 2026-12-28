@@ -19,12 +19,12 @@ export const stopNames = {
 export const paymentNames = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', refunded: 'Đã hoàn tiền' } as const
 
 /** What happened, in words. `before` is the event just before this one. */
-export function describeEvent(event: OrderEvent, before?: OrderEvent) {
+export function describeEvent(event: OrderEvent, before?: OrderEvent, forAdmin = false) {
   if (event.step) return stopNames[event.step]
   if (event.status === before?.status) return event.paymentStatus === 'paid' ? 'Đã thanh toán (mô phỏng)' : statusNames[event.status]
   if (event.status === 'pending') return 'Đã đặt đơn'
   if (event.status === 'cancelled') {
-    const who = { customer: 'Bạn đã hủy đơn', admin: 'Cửa hàng đã hủy đơn', system: 'Đơn đã hủy' }[event.actor]
+    const who = { customer: forAdmin ? 'Khách đã hủy đơn' : 'Bạn đã hủy đơn', admin: 'Cửa hàng đã hủy đơn', system: 'Đơn đã hủy' }[event.actor]
     return event.paymentStatus === 'refunded' ? `${who}, tiền đã hoàn (mô phỏng)` : who
   }
   return statusNames[event.status]

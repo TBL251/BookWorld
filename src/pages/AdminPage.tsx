@@ -1,0 +1,60 @@
+import { Link, useSearchParams } from 'react-router-dom'
+import { AdminBooks } from '../components/admin/AdminBooks'
+import { AdminOrders } from '../components/admin/AdminOrders'
+import { AdminOverview } from '../components/admin/AdminOverview'
+import { AdminPromos } from '../components/admin/AdminPromos'
+import { useShop } from '../context/shop'
+import { isRemote } from '../lib/supabase'
+
+const tabs = [
+  { id: 'tong-quan', name: 'Tổng quan', Panel: AdminOverview },
+  { id: 'don-hang', name: 'Đơn hàng', Panel: AdminOrders },
+  { id: 'sach', name: 'Sách và kho', Panel: AdminBooks },
+  { id: 'ma', name: 'Mã giảm giá', Panel: AdminPromos },
+]
+
+export function AdminPage() {
+  const { state, status } = useShop()
+  const [params, setParams] = useSearchParams()
+  const { id, Panel } = tabs.find((tab) => tab.id === params.get('tab')) ?? tabs[0]
+
+  return (
+    <section className="container-page pt-10 pb-24">
+      <title>Quản trị | BookWorld</title>
+      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
+        Quản trị
+      </h1>
+      {state.isAdmin ? (
+        <>
+          <nav aria-label="Các phần quản trị" className="mt-6 flex flex-wrap gap-x-8 gap-y-1 border-b-2 border-ink pb-2 text-xl font-bold">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={tab.id === id ? 'page' : undefined}
+                className="min-h-11 hover:underline"
+                onClick={() => setParams({ tab: tab.id }, { preventScrollReset: true })}
+              >
+                <span className={`px-1 ${tab.id === id ? 'highlight-mark' : ''}`}>{tab.name}</span>
+              </button>
+            ))}
+          </nav>
+          <Panel />
+        </>
+      ) : status === 'loading' ? (
+        <p className="mt-4">Đang tải…</p>
+      ) : (
+        <>
+          <p className="mt-4 max-w-[60ch] text-lg">
+            {isRemote
+              ? 'Trang này chỉ dành cho người quản trị. Nếu bạn là quản trị viên, hãy đăng nhập lại bằng mã OTP hoặc Google.'
+              : 'Trang quản trị chỉ có ở bản online, dùng Supabase.'}
+          </p>
+          <Link to={isRemote ? '/account' : '/'} className="text-link mt-2">
+            {isRemote ? 'Tới trang tài khoản' : 'Về trang chủ'}
+          </Link>
+        </>
+      )}
+    </section>
+  )
+}

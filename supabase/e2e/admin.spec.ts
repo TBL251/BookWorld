@@ -1,0 +1,161 @@
+import { expect, test, type Page } from '@playwright/test'
+import { sql } from '../tests/helpers.ts'
+import { signUp } from './signUp.ts'
+
+async function signUpAdmin(page: Page) {
+  const email = await signUp(page)
+  sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)
+  await page.reload()
+  await page.getByRole('link', { name: 'Vào trang quản trị' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quản trị')
+}
+const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Các phần quản trị' }).getByRole('button', { name }).click()
+const orderBook = async (page: Page, slug: string) => {
+  await page.goto(`/store/${slug}`)
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await page.getByLabel('Tỉnh, thành phố').selectOption('Hà Nội')
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByText('Chờ xác nhận')).toBeVisible()
+  return page.url().split('/').at(-1)!
+}
+
+test('others are turned away', async ({ page }) => {
+  await page.goto('/admin')
+  await expect(page.getByText('Trang này chỉ dành cho người quản trị.')).toBeVisible()
+  await signUp(page)
+  await expect(page.getByRole('link', { name: 'Quản trị' })).toHaveCount(0)
+  await page.goto('/admin?tab=don-hang')
+  await expect(page.getByText('Trang này chỉ dành cho người quản trị.')).toBeVisible()
+})
+
+test('an order goes from the customer to the admin and back with points', async ({ page, browser }) => {
+  const customer = await (await browser.newContext({ baseURL: 'http://localhost:4173', reducedMotion: 'reduce' })).newPage()
+  await Promise.all([signUpAdmin(page), signUp(customer)])
+  const collected = async () => {
+    await tab(page, 'Tổng quan')
+    const text = await page.locator('dt', { hasText: 'Đã thu' }).locator('..').locator('span').first().innerText()
+    return Number(text.replace(/\D/g, ''))
+  }
+  const before = await collected()
+  const id = await orderBook(customer, 'so-do')
+
+  await tab(page, 'Đơn hàng')
+  await page.getByRole('button', { name: 'Chờ xác nhận', exact: true }).click()
+  const order = page.getByRole('article', { name: `Đơn ${id}` })
+  await order.getByRole('button', { name: new RegExp(id) }).click()
+  await order.getByRole('button', { name: 'Xác nhận đơn' }).click()
+  await expect(page.getByText(`Đã xác nhận: ${id}.`)).toBeVisible()
+  await order.getByLabel('Ghi chú khách sẽ thấy').fill('Giao buổi sáng')
+  await order.getByRole('button', { name: 'Bắt đầu giao' }).click()
+  await expect(order.getByText(/^Mã vận đơn BWX\d{9}/)).toBeVisible()
+  await order.getByLabel('Thêm mốc giao hàng').selectOption('Tới kho tỉnh')
+  await order.getByRole('button', { name: 'Thêm mốc' }).click()
+  await expect(page.getByText(`Đã thêm mốc giao hàng: ${id}.`)).toBeVisible()
+
+  await customer.reload()
+  await expect(customer.getByRole('heading', { level: 1 })).toHaveText('Đơn đang trên đường')
+  await expect(customer.getByText('Đang giao: Giao buổi sáng')).toBeVisible()
+  await expect(customer.getByText('Tới kho tỉnh')).toBeVisible()
+
+  await order.getByRole('button', { name: 'Đã giao xong' }).click()
+  await expect(page.getByText(`Đã giao: ${id}.`)).toBeVisible()
+  expect(await collected()).toBe(before + 104_000)
+  await customer.goto('/account')
+  await expect(customer.getByText('89', { exact: true })).toBeVisible()
+  await expect(customer.getByRole('listitem').filter({ hasText: id })).toContainText('Đã giao')
+})
+
+test('an order changed by the customer meanwhile is not overwritten, and an admin can cancel', async ({ page, browser }) => {
+  const customer = await (await browser.newContext({ baseURL: 'http://localhost:4173', reducedMotion: 'reduce' })).newPage()
+  await signUpAdmin(page)
+  const [first, second] = [await orderBook(customer, 'chi-pheo'), await orderBook(customer, 'giong-to')]
+  await page.goto('/admin?tab=don-hang')
+  const order = (id: string) => page.getByRole('article', { name: `Đơn ${id}` })
+  await order(second).getByRole('button', { name: new RegExp(second) }).click()
+  sql(`update public.orders set status = 'confirmed' where id = '${second}'`)
+  await order(second).getByRole('button', { name: 'Xác nhận đơn' }).click()
+  await expect(order(second).getByRole('alert')).toContainText('vừa được thay đổi ở nơi khác')
+
+  await order(first).getByRole('button', { name: new RegExp(first) }).click()
+  await order(first).getByLabel('Ghi chú khách sẽ thấy').fill('Hết sách trong kho')
+  await order(first).getByRole('button', { name: 'Hủy đơn', exact: true }).click()
+  await page.getByRole('button', { name: 'Hủy đơn này' }).click()
+  await expect(page.getByText(`Đã hủy: ${first}.`)).toBeVisible()
+  await customer.goto(`/order/${first}`)
+  await expect(customer.getByText('Cửa hàng đã hủy đơn: Hết sách trong kho')).toBeVisible()
+})
+
+test('books and codes are managed without touching the code', async ({ page, browser }) => {
+  const visitor = await (await browser.newContext({ baseURL: 'http://localhost:4173', reducedMotion: 'reduce' })).newPage()
+  const title = `Đảo chìm ${crypto.randomUUID().slice(0, 4)}`
+  const slug = title.replace('Đảo chìm', 'dao-chim').replace(' ', '-').toLowerCase()
+  await signUpAdmin(page)
+  await tab(page, 'Sách và kho')
+
+  await page.getByRole('button', { name: 'Thêm sách' }).click()
+  const form = page.getByRole('dialog', { name: 'Thêm sách' })
+  await form.getByRole('button', { name: 'Lưu sách' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Nhập tên sách.')
+  await form.getByLabel('Tên sách').fill('Số đỏ')
+  await form.getByRole('button', { name: 'Lưu sách' }).click()
+  await expect(form.getByRole('alert')).toContainText('Đã có sách trùng tên')
+  await form.getByLabel('Tên sách').fill(title)
+  await expect(form.getByText(`Địa chỉ trang: /store/${slug}`)).toBeVisible()
+  await form.getByLabel('Tác giả').fill('Người Mới')
+  await form.getByLabel('Mô tả').fill('Một hòn đảo hiện ra khi thủy triều xuống.')
+  await form.getByLabel('Thể loại').selectOption('Lịch sử')
+  await form.getByLabel('Giá (đồng)').fill('70000')
+  await form.getByLabel('Số cuốn nhập kho').fill('2')
+  await form.getByRole('button', { name: 'Lưu sách' }).click()
+  await expect(page.getByText(`Đã thêm ${title}.`)).toBeVisible()
+
+  const row = page.getByRole('article', { name: title })
+  await row.getByRole('spinbutton').fill('3')
+  await row.getByRole('button', { name: `Đổi kho ${title}` }).click()
+  await expect(row.getByText('Còn 5')).toBeVisible()
+  await row.getByRole('spinbutton').fill('-9')
+  await row.getByRole('button', { name: `Đổi kho ${title}` }).click()
+  await expect(page.getByText('Chỉ giảm được tối đa 5 cuốn còn lại.')).toBeVisible()
+  await visitor.goto('/store?category=lich-su')
+  await expect(visitor.getByRole('article').filter({ hasText: title })).toContainText('70.000đ')
+
+  await row.getByRole('button', { name: `Sửa ${title}` }).click()
+  await page.getByLabel('Giá (đồng)').fill('80000')
+  await page.getByRole('button', { name: 'Lưu sách' }).click()
+  await expect(row).toContainText('80.000đ')
+  await expect(row.getByText('Còn 5')).toBeVisible()
+  await row.getByRole('button', { name: `Ẩn ${title}` }).click()
+  await expect(row.getByText('(đang ẩn)')).toBeVisible()
+  await visitor.reload()
+  await expect(visitor.getByRole('article').filter({ hasText: title })).toHaveCount(0)
+  await row.getByRole('button', { name: `Bán lại ${title}` }).click()
+  await expect(page.getByText(`${title} đã bán lại.`)).toBeVisible()
+
+  const code = `DOC${crypto.randomUUID().slice(0, 5).toUpperCase()}`
+  await tab(page, 'Mã giảm giá')
+  await page.getByLabel('Mã', { exact: true }).fill('a b')
+  await page.getByRole('button', { name: 'Lưu mã' }).click()
+  await expect(page.getByText('Mã gồm 3 đến 20 chữ cái')).toBeVisible()
+  await page.getByLabel('Mã', { exact: true }).fill(code.toLowerCase())
+  await page.getByLabel('Phần trăm giảm').fill('20')
+  await page.getByLabel('Tổng số lượt dùng').fill('1')
+  await page.getByRole('button', { name: 'Lưu mã' }).click()
+  await expect(page.getByText(`Đã lưu mã ${code}.`)).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: code })).toContainText('Đã dùng 0 trên 1 lượt')
+
+  const tryCode = async (message: string) => {
+    await visitor.goto(`/store/${slug}`)
+    await visitor.getByRole('button', { name: /Thêm vào giỏ|Xem giỏ hàng/ }).click()
+    await visitor.goto('/checkout')
+    await visitor.getByLabel('Mã giảm giá').fill(code)
+    await visitor.getByRole('button', { name: 'Áp dụng' }).click()
+    await expect(visitor.getByText(message)).toBeVisible()
+  }
+  await tryCode(`Đã áp dụng ${code}.`)
+  await page.getByRole('button', { name: `Tắt mã ${code}` }).click()
+  await expect(page.getByText(`Đã tắt mã ${code}.`)).toBeVisible()
+  await tryCode('Không có mã này.')
+  sql(`delete from public.books where id = '${slug}'; delete from public.promo_codes where code = '${code}'`)
+})

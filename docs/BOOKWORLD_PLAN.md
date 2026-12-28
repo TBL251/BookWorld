@@ -633,8 +633,8 @@ Chưa đụng tới hình ảnh của Hero và trang chủ; phần đó thuộc 
 
 ### D3. Trang quản trị
 
-- [ ] Bốn tab ở Mục 5.4.
-- [ ] Xem bằng ảnh ở máy tính và điện thoại.
+- [x] Bốn tab ở Mục 5.4.
+- [x] Xem bằng ảnh ở máy tính và điện thoại.
 
 **Xong khi:** thêm một cuốn ở `/admin` thì thấy trên cửa hàng; đơn đi từ `pending` tới `delivered` thì khách có thêm điểm và doanh thu tăng đúng số tiền.
 

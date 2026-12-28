@@ -1,13 +1,11 @@
 import { Check } from 'lucide-react'
 import { formatDate } from '../../services/accounts'
-import { describeEvent, statusNames, steps } from '../../services/orderStatus'
+import { statusNames, steps } from '../../services/orderStatus'
 import type { Order, OrderStatus } from '../../types'
-
-const timeFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' })
+import { OrderTimeline } from './OrderTimeline'
 
 /** Where an online order is: four steps, the parcel, and everything that happened. */
 export function OrderProgress({ order, status }: { order: Order; status: OrderStatus }) {
-  const events = order.events ?? []
   const reached = steps.findIndex((step) => step === status)
 
   return (
@@ -41,22 +39,7 @@ export function OrderProgress({ order, status }: { order: Order; status: OrderSt
       )}
 
       <h2 className="mt-8 text-2xl font-extrabold tracking-tight">Lịch sử đơn</h2>
-      <ol reversed className="mt-3 divide-y divide-ink/15">
-        {events
-          .map((event, index) => ({ event, title: describeEvent(event, events[index - 1]) }))
-          .reverse()
-          .map(({ event, title }) => (
-            <li key={`${event.at}-${title}`} className="flex flex-wrap items-baseline justify-between gap-x-6 py-2">
-              <span className="min-w-0 break-words">
-                <span className="font-medium">{title}</span>
-                {event.note && <span className="text-muted">: {event.note}</span>}
-              </span>
-              <time dateTime={event.at} className="text-sm text-muted tabular-nums">
-                {timeFormatter.format(new Date(event.at))}
-              </time>
-            </li>
-          ))}
-      </ol>
+      <OrderTimeline events={order.events ?? []} />
     </section>
   )
 }

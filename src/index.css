@@ -160,6 +160,10 @@
     transform: translateX(100%);
   }
 
+  .wide-drawer {
+    width: min(40rem, 100vw);
+  }
+
   .drawer[open] {
     transform: none;
   }

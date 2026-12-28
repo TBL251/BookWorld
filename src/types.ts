@@ -135,6 +135,8 @@ export interface Owned {
 
 /** The cart, orders and account at the top level belong to whoever is active. */
 export interface ShopState extends Owned {
+  /** Shows the way to the admin pages. The database checks the right again on every call. */
+  isAdmin?: boolean
   /** Null for the guest. */
   accountId: string | null
   /** Everyone who is not active, by account id; the guest is stored as "guest". */

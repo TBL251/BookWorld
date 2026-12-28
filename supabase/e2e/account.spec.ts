@@ -1,24 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
-import { newEmail, readCode, sql } from '../tests/helpers.ts'
+import { readCode, sql } from '../tests/helpers.ts'
+import { password, signUp } from './signUp.ts'
 
 test.describe.configure({ mode: 'default' })
-const password = 'mat-khau-thu-1'
 const cartButton = (page: Page) => page.getByRole('button', { name: /^Giỏ/ })
 const cart = (page: Page) => page.getByRole('dialog', { name: 'Giỏ hàng' })
-
-async function signUp(page: Page) {
-  const email = newEmail()
-  await page.goto('/account')
-  await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel(/^Mật khẩu/).fill(password)
-  await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
-  await expect(page.getByRole('heading', { name: 'Nhập mã OTP trong email' })).toBeFocused()
-  await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))
-  await page.getByRole('button', { name: 'Xác nhận' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
-  return email
-}
 
 async function submitSignIn(page: Page, email: string, secret = password) {
   await page.goto('/account')

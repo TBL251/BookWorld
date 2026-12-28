@@ -48,6 +48,11 @@ function RealAccountPage() {
   return (
     <PageShell title={`Chào ${accountName}`}>
       <p className="mt-2 text-muted">{email}</p>
+      {state.isAdmin && (
+        <Link to="/admin" className="text-link">
+          Vào trang quản trị
+        </Link>
+      )}
       <AccountDetails key={accountId} account={account} orders={orders} />
       <div className="mt-12 flex flex-wrap gap-x-8 border-t-2 border-ink pt-4">
         <button type="button" className="text-link" onClick={() => void signOut()}>

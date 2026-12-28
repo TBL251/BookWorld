@@ -48,10 +48,10 @@ language sql stable set search_path = '' as $$
     'status', o.status, 'paymentMethod', o.payment_method, 'paymentStatus', o.payment_status, 'paidAt', o.paid_at,
     'shippingFee', o.shipping_fee, 'trackingCode', o.tracking_code,
     'expectedFrom', o.expected_from, 'expectedTo', o.expected_to,
-    'lines', (
+    'lines', coalesce((
       select jsonb_agg(jsonb_build_object(
         'bookId', i.book_id, 'title', i.title, 'unitPrice', i.unit_price, 'quantity', i.quantity) order by i.book_id)
-      from public.order_items i where i.order_id = o.id),
+      from public.order_items i where i.order_id = o.id), '[]'),
     'events', coalesce((
       select jsonb_agg(jsonb_build_object(
         'status', e.status, 'paymentStatus', e.payment_status, 'step', e.step, 'note', e.note, 'actor', e.actor, 'at', e.created_at)

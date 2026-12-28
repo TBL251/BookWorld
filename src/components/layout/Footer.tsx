@@ -5,7 +5,7 @@ import { isRemote } from '../../lib/supabase'
 import { Dialog } from '../ui/Dialog'
 
 export function Footer() {
-  const { reset } = useShop()
+  const { state, reset } = useShop()
   const [confirming, setConfirming] = useState(false)
   const [done, setDone] = useState(false)
 
@@ -44,6 +44,11 @@ export function Footer() {
           <Link to="/privacy" className="text-link">
             Quyền riêng tư
           </Link>
+          {state.isAdmin && (
+            <Link to="/admin" className="text-link">
+              Quản trị
+            </Link>
+          )}
           {!isRemote && (
             <button type="button" className="text-link" onClick={() => setConfirming(true)}>
               Đặt lại dữ liệu demo

@@ -19,6 +19,7 @@ interface MyShop {
   cart: CartItem[]
   orders: Order[]
   account: Account | null
+  isAdmin: boolean
   reading: Record<string, Progress>
 }
 
@@ -131,7 +132,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         if (failed) throw failed
         saveTracker(id, toTracker(row?.data))
       }
-      let next: ShopState = { ...guest, sold, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart }
+      let next: ShopState = { ...guest, sold, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, isAdmin: shop.isAdmin }
 
       // The cart filled before signing in moves into the account.
       if (guest.cart.length > 0) {
@@ -279,7 +280,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       // Only used with demo accounts in the browser.
       chooseAccount: () => undefined,
       reset: () => undefined,
-    } satisfies Partial<Shop> & { refresh: () => Promise<boolean> }
+    } satisfies Partial<Shop>
   }, [])
 
   useEffect(() => {
