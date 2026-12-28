@@ -8,6 +8,7 @@ import { isRemote } from '../lib/supabase'
 import { formatDate, periodEnd } from '../services/accounts'
 import { formatPrice } from '../services/pricing'
 import { canRead } from '../services/reading'
+import './MembershipPage.css'
 
 export function MembershipPage() {
   const { state, changeTier } = useShop()
@@ -17,62 +18,59 @@ export function MembershipPage() {
   const chosen = choice && findTier(choice.tier)
 
   return (
-    <section className="container-page pt-10 pb-24">
+    <section className="pt-8 pb-24">
       <title>Thành viên | BookWorld</title>
       <meta name="description" content="So sánh bốn gói thành viên minh họa: mức giảm giá sách, điểm thưởng, ebook và lượt hỏi trợ lý." />
-      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
-        Bốn gói thành viên
-      </h1>
-      <p className="mt-4 max-w-[60ch] text-lg">
-        {account ? (
-          <>
-            Bạn đang dùng gói {findTier(account.tier).name}
-            {account.expiresAt && `, hết hạn ${formatDate(account.expiresAt)}`}. Đổi gói ở đây là mô phỏng, không thu tiền.
-          </>
-        ) : (
-          <>
-            <Link to="/account" className="font-bold underline underline-offset-4">
-              {isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}
-            </Link>{' '}
-            để thử đổi gói. Không thu tiền.
-          </>
-        )}
-      </p>
-      <p role="status" className="min-h-7 font-bold">
-        {status}
-      </p>
+      <div className="container-page">
+        <h1 tabIndex={-1} className="text-display">
+          Bốn gói <em className="serif">thành viên</em>
+        </h1>
+        <p className="mt-4 max-w-[40.6em] text-lg">
+          {account ? (
+            <>
+              Bạn đang dùng gói {findTier(account.tier).name}
+              {account.expiresAt && `, hết hạn ${formatDate(account.expiresAt)}`}. Đổi gói ở đây là mô phỏng, không thu tiền.
+            </>
+          ) : (
+            <>
+              <Link to="/account" className="font-bold underline underline-offset-4">
+                {isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}
+              </Link>{' '}
+              để thử đổi gói. Không thu tiền.
+            </>
+          )}
+        </p>
+        <p role="status" className="min-h-7 font-bold">
+          {status}
+        </p>
+      </div>
 
-      <ul className="mt-6 border-t-2 border-ink">
+      <ul className="tiers">
         {tiers.map((tier) => {
           const isCurrent = account?.tier === tier.id
           return (
-            <li
-              key={tier.id}
-              className="grid items-center gap-x-10 gap-y-2 border-b-2 border-ink py-6 md:grid-cols-[1.1fr_0.9fr_1.2fr_13rem]"
-            >
-              <h2 className="text-section font-extrabold tracking-[-0.03em]">
-                <span className={isCurrent ? 'highlight-mark' : ''}>{tier.name}</span>
-              </h2>
+            <li key={tier.id} data-theme={tier.id === 'platinum' ? 'dark' : 'light'} className={`tier tier-${tier.id}`}>
+              <h2 className="text-4xl font-extrabold tracking-tight">{tier.name}</h2>
               <p>
                 <strong className="text-xl">{formatPrice(tier.price)}</strong>
                 {tier.price > 0 && ' / 30 ngày'}
               </p>
-              <p>
-                {tier.percent > 0 ? `Giảm ${tier.percent}% giá sách` : 'Mua theo giá niêm yết'}
-                <br />
-                {tier.pointRate} điểm cho mỗi 10.000đ
-                <br />
-                Đọc trọn {ebooks.filter((ebook) => canRead(tier.id, ebook)).length} trong {ebooks.length} ebook
-                <br />
-                {tier.questions === null ? 'Hỏi trợ lý không giới hạn' : `${tier.questions} lượt hỏi trợ lý mỗi ngày`}
-              </p>
+              <p className="tier-percent">{tier.percent > 0 ? `−${tier.percent}%` : 'Giá gốc'}</p>
+              <ul className="space-y-1 text-lg">
+                <li>{tier.percent > 0 ? `Giảm ${tier.percent}% giá sách` : 'Mua theo giá niêm yết'}</li>
+                <li>{tier.pointRate} điểm cho mỗi 10.000đ</li>
+                <li>
+                  Đọc trọn {ebooks.filter((ebook) => canRead(tier.id, ebook)).length} trong {ebooks.length} ebook
+                </li>
+                <li>{tier.questions === null ? 'Hỏi trợ lý không giới hạn' : `${tier.questions} lượt hỏi trợ lý mỗi ngày`}</li>
+              </ul>
               {isCurrent ? (
-                <p className="font-bold">Gói hiện tại</p>
+                <p className="mt-6 flex min-h-14 items-center text-lg font-bold">Gói hiện tại</p>
               ) : (
                 account && (
                   <button
                     type="button"
-                    className="button w-full max-md:mt-2"
+                    className="button mt-6 w-full"
                     onClick={() => setChoice({ tier: tier.id, endsAt: periodEnd(tier.id, new Date()) })}
                   >
                     <span className="bw-fold">Chọn {tier.name}</span>
@@ -85,7 +83,7 @@ export function MembershipPage() {
       </ul>
 
       {account && (
-        <>
+        <div className="container-page">
           <h2 className="mt-16 text-2xl font-extrabold tracking-tight">Lịch sử gói</h2>
           <ul className="mt-3 max-w-2xl divide-y divide-ink/15">
             {account.history.map((change) => (
@@ -98,7 +96,7 @@ export function MembershipPage() {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       <Dialog open={choice !== null} onClose={() => setChoice(null)} labelledBy="tier-title" className="modal">

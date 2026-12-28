@@ -116,7 +116,7 @@ export function Reviews({ book }: { book: Book }) {
                     <Stars rating={review.rating} /> <strong className="ml-1 break-words">{review.name}</strong>
                     {review.mine && ' (bạn)'} <span className="text-sm text-muted">{formatDate(review.at)}</span>
                   </p>
-                  {review.body && <p className="mt-1 max-w-[65ch] break-words whitespace-pre-line">{review.body}</p>}
+                  {review.body && <p className="mt-1 max-w-[43.9em] break-words whitespace-pre-line">{review.body}</p>}
                 </li>
               ))}
             </ul>

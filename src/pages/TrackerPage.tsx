@@ -31,11 +31,11 @@ export function TrackerPage() {
   const { state, status } = useShop()
 
   return (
-    <section className="container-page pt-10 pb-24">
+    <section className="container-page pt-8 pb-24">
       <title>Sổ đọc | BookWorld</title>
       <meta name="description" content="Xếp sách lên kệ, ghi lại mỗi lần đọc và theo dõi mục tiêu tuần, tháng." />
-      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
-        Sổ đọc
+      <h1 tabIndex={-1} className="text-display">
+        Sổ <em className="serif">đọc</em>
       </h1>
       {status === 'loading' ? (
         <p className="mt-4">Đang tải…</p>
@@ -43,7 +43,7 @@ export function TrackerPage() {
         <Notebook />
       ) : (
         <>
-          <p className="mt-4 max-w-[60ch] text-lg">
+          <p className="mt-4 max-w-[40.6em] text-lg">
             Xếp sách lên ba kệ, ghi lại mỗi lần đọc và xem mình có theo kịp mục tiêu không.
           </p>
           <Link to="/account" className="button mt-6">
@@ -67,9 +67,10 @@ function Notebook() {
 
   return (
     <>
-      <div className="mt-10 grid gap-x-16 gap-y-14 lg:grid-cols-[1.5fr_1fr]">
+      <div className="mt-6 grid gap-x-16 gap-y-14 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          <div role="group" aria-label="Khoảng thời gian" className="flex gap-6 text-xl font-bold">
+          {/* Above the huge number, whose letter box reaches up over these buttons. */}
+          <div role="group" aria-label="Khoảng thời gian" className="relative z-10 flex gap-6 text-xl font-bold">
             {periods.map(({ id, name }) => (
               <button key={id} type="button" aria-pressed={period === id} className="min-h-11 hover:underline" onClick={() => setPeriod(id)}>
                 <span className={`px-1 ${period === id ? 'highlight-mark' : ''}`}>{name}</span>
@@ -77,8 +78,8 @@ function Notebook() {
             ))}
           </div>
 
-          <p className="mt-4 text-section font-extrabold tracking-[-0.03em]">
-            {formatNumber(pages)} trang
+          <p className="mt-2 text-3xl font-extrabold tracking-tight">
+            <span className="tracker-number">{formatNumber(pages)}</span> trang
             {goal > 0 && <span className="text-2xl font-bold tracking-normal text-muted"> trên {formatNumber(goal)}</span>}
           </p>
           <p className="text-lg text-muted">
@@ -130,7 +131,9 @@ function Notebook() {
         </div>
       </div>
 
-      <h2 className="mt-20 text-3xl font-extrabold tracking-tight">Ba kệ sách</h2>
+      <h2 className="mt-20 text-section font-extrabold tracking-[-0.03em]">
+        Ba <em className="serif">kệ sách</em>
+      </h2>
       <div className="mt-6 grid gap-x-10 gap-y-12 md:grid-cols-3">
         {shelves.map((shelf) => {
           const onShelf = catalogue.filter((book) => tracker.shelves[book.id] === shelf.id)
@@ -166,7 +169,9 @@ function Notebook() {
         })}
       </div>
 
-      <h2 className="mt-20 text-3xl font-extrabold tracking-tight">Các lần đọc gần đây</h2>
+      <h2 className="mt-20 text-section font-extrabold tracking-[-0.03em]">
+        Các lần đọc <em className="serif">gần đây</em>
+      </h2>
       <SessionList sessions={tracker.sessions} onRemove={(id) => change((current) => removeSession(current, id))} />
     </>
   )

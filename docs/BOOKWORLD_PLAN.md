@@ -538,6 +538,8 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 
 > **29/12/2026: G3 và G4 đã được duyệt, phát hành cùng đợt 4.** Bìa bay từ cửa hàng sang trang chi tiết và khi lọc, bằng View Transitions của trình duyệt (320 ms). LCP điện thoại giả lập: cửa hàng 2,47 giây, chi tiết sách 2,18 giây, trang chủ 2,44 giây.
 
+> **29/12/2026: G5 đã làm ở local, chờ duyệt.** Ebook, Thành viên, Sổ đọc, Câu lạc bộ, Trợ lý. Quyền lợi bốn gói luôn hiện, không giấu sau thao tác rê chuột, để so sánh được và dùng được trên điện thoại. Chữ không còn nhảy khi phông tải xong (CLS mọi trang từ 0,055 trở xuống): phông tạm khớp số đo, bề rộng chữ tính bằng `em` thay cho `ch`.
+
 **Các trang trong (G4, G5)** dùng chung một ngôn ngữ, mỗi trang một điểm nhấn:
 
 | Trang | Hướng |
@@ -583,6 +585,8 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 - Thử bằng hộp thư giả có sẵn trong bản Supabase thu nhỏ.
 
 ### 5.14. C1: câu lạc bộ dùng chung
+
+> **29/12/2026: đã làm ở local, chờ duyệt.** Migration `011_clubs.sql`: sáu bảng, trình duyệt không đọc thẳng được bảng nào. Giới hạn 5 bài, 30 bình luận, 20 báo cáo mỗi ngày; xóa bài không lấy lại lượt. Tên giả làm cửa hàng (BookWorld, admin, quản trị) bị từ chối. Nội quy nằm ngay trong trang câu lạc bộ. **Giới hạn đã biết:** muốn mở khóa một người thì cần còn ít nhất một bài hay bình luận của họ trong tab quản trị.
 
 - **Bảng:** `club_posts`, `club_comments`, `club_attendees`, `club_reports`. Ba câu lạc bộ và bài mẫu vẫn ở trong code, giữ nhãn mẫu.
 - Ai cũng đọc được; có tài khoản mới viết. Chỉ hiện tên hiển thị, **không** hiện email.

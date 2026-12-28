@@ -58,6 +58,8 @@ export function DayChart({ days, today, columns, formatAxis = formatNumber }: Da
                       height={height + 4}
                       rx="4"
                       fill="var(--color-indigo)"
+                      className="day-bar"
+                      style={{ animationDelay: `${(index / days.length) * 350}ms` }}
                     />
                   )}
                 </g>

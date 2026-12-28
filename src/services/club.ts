@@ -55,6 +55,11 @@ export const addPost = (notes: ClubNotes, post: Post): ClubNotes => ({
   posts: [{ ...post, title: post.title.trim(), text: post.text.trim() }, ...notes.posts],
 })
 
+export const editPost = (notes: ClubNotes, id: string, { title, text }: { title: string; text: string }): ClubNotes => ({
+  ...notes,
+  posts: notes.posts.map((post) => (post.id === id ? { ...post, title: title.trim(), text: text.trim() } : post)),
+})
+
 /** The comments under the post go with it. */
 export const removePost = (notes: ClubNotes, id: string): ClubNotes => ({
   ...notes,

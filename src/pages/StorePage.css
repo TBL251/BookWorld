@@ -38,6 +38,7 @@
 @media (min-width: 768px) {
   .store-strip {
     flex-wrap: wrap;
+    column-gap: 1rem;
     margin-inline: -4px;
     padding-inline: 0;
   }

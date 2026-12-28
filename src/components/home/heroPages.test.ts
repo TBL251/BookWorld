@@ -15,3 +15,7 @@ test('the handwriting font is asked for every letter of the notes', () => {
   const letters = new Set(decodeURIComponent(link))
   expect([...headlineNote, ...heroPages.flatMap(({ note }) => [...note])].filter((letter) => !letters.has(letter))).toEqual([])
 })
+
+test('an ebook opens with its own first words', async () => {
+  for (const ebook of ebooks) expect((await ebook.load())[0].blocks[0].startsWith(ebook.opening), ebook.title).toBe(true)
+})

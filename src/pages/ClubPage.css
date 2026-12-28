@@ -1,0 +1,66 @@
+.club-room {
+  padding-block: clamp(2.5rem, 6vw, 5rem) 6rem;
+}
+
+.club-van-hoc-viet {
+  background: #c7cbff;
+}
+
+.club-tien-va-viec {
+  background: var(--color-highlight);
+}
+
+.club-cham-lai {
+  background: #f7c6d9;
+}
+
+.club-name {
+  font-size: clamp(2.5rem, 6.5vw, 6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.club-notes {
+  columns: 1;
+  column-gap: 2rem;
+}
+
+/* A sheet of ruled paper with a folded corner. */
+.club-note {
+  break-inside: avoid;
+  padding: 1.75rem 1.5rem 1.25rem;
+  background:
+    linear-gradient(225deg, transparent 1.1rem, rgb(20 22 43 / 0.16) 1.1rem 1.2rem, transparent 1.2rem),
+    linear-gradient(225deg, transparent 1.1rem, #fff 1.1rem);
+}
+
+.club-notes > .club-note {
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 1280px) {
+  .club-notes {
+    columns: 2;
+  }
+
+  .club-notes > .club-note:nth-child(odd) {
+    rotate: -0.7deg;
+  }
+
+  .club-notes > .club-note:nth-child(3n + 2) {
+    rotate: 0.8deg;
+  }
+
+  /* Straight while someone reads or writes in it. */
+  .club-notes > .club-note:is(:hover, :focus-within) {
+    rotate: none;
+  }
+}
+
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .club-notes > .club-note {
+    transition: rotate 200ms;
+  }
+}

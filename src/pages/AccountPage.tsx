@@ -101,7 +101,7 @@ function DemoAccountPage() {
       {account ? (
         <AccountDetails key={accountId} account={account} orders={orders} />
       ) : (
-        <p className="mt-4 max-w-[60ch] text-lg">
+        <p className="mt-4 max-w-[40.6em] text-lg">
           Đây là các tài khoản mẫu, không cần đăng ký hay mật khẩu. Giỏ hàng hiện tại sẽ chuyển vào tài khoản bạn chọn.
         </p>
       )}

@@ -11,6 +11,8 @@ export interface Ebook {
   title: string
   author: string
   description: string
+  /** First words of the book, seen when its cover opens. A test compares them with the text. */
+  opening: string
   requiredTier: TierId
   /** Printed edition in the store. */
   bookId: string
@@ -32,6 +34,7 @@ export const ebooks: Ebook[] = [
     title: 'Ba truyện ngắn',
     author: 'Thạch Lam',
     description: 'Gió lạnh đầu mùa, Nhà mẹ Lê và Dưới bóng hoàng lan. Mỗi truyện đọc trong khoảng mười phút.',
+    opening: 'Buổi sáng hôm nay, mùa đông đột nhiên đến, không báo trước.',
     requiredTier: 'free',
     bookId: 'gio-dau-mua',
     source: { url: wikisource('Gió lạnh đầu mùa'), credit: 'Thạch Lam mất năm 1942' },
@@ -42,6 +45,7 @@ export const ebooks: Ebook[] = [
     title: 'Hà Nội băm sáu phố phường',
     author: 'Thạch Lam',
     description: 'Trọn tập tùy bút về biển hàng, quà rong và những chốn ăn chơi của Hà Nội cũ, 21 bài ngắn.',
+    opening: 'Người Pháp có Paris, người Anh có London, người Tàu có Thượng Hải...',
     requiredTier: 'silver',
     bookId: 'ha-noi-bam-sau-pho-phuong',
     source: {
@@ -55,6 +59,7 @@ export const ebooks: Ebook[] = [
     title: 'Hai truyện ngắn',
     author: 'Nam Cao',
     description: 'Lão Hạc và Đời thừa: một người cha giữ mảnh vườn cho con, một nhà văn không viết nổi điều mình muốn.',
+    opening: 'Lão Hạc thổi cái mồi rơm, châm đóm.',
     requiredTier: 'gold',
     bookId: 'chi-pheo',
     source: { url: wikisource('Lão Hạc'), credit: 'Nam Cao mất năm 1951' },
@@ -65,6 +70,7 @@ export const ebooks: Ebook[] = [
     title: 'Truyện Kiều',
     author: 'Nguyễn Du',
     description: 'Trọn vẹn 3.254 câu lục bát, chia thành mười phần để đọc dần.',
+    opening: 'Trăm năm trong cõi người ta,\nChữ tài chữ mệnh khéo là ghét nhau.',
     requiredTier: 'platinum',
     bookId: 'truyen-kieu',
     verse: true,

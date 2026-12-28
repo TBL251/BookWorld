@@ -56,7 +56,7 @@ export function Footer() {
           )}
           <span role="status">{done && 'Đã đặt lại dữ liệu demo.'}</span>
         </div>
-        <p className="mt-8 max-w-[60ch] text-sm text-(--secondary)">
+        <p className="mt-8 max-w-[40.6em] text-sm text-(--secondary)">
           Website minh họa. Không bán hàng thật, không giao hàng, không thu tiền. {' '}
           {isRemote
             ? 'Tài khoản, giỏ hàng và đơn được lưu trên Supabase; bạn xóa được trong trang Tài khoản.'

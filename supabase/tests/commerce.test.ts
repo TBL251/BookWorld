@@ -54,12 +54,12 @@ test('the previous release can still order, and there is one place_order', async
   expect(sql("select count(*) from pg_proc where proname = 'place_order'")).toBe('1')
 })
 
-test('visitors without a session can only read reviews', () => {
+test('visitors without a session can only read reviews and clubs', () => {
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', ' order by p.proname), '') from pg_proc p
       where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace) and has_function_privilege('anon', p.oid, 'execute')`),
-    // Reviews are public, and the other two ask for the mailer's token.
-  ).toBe('book_reviews(text), claim_emails(text), finish_email(text,bigint,text)')
+    // Reviews and clubs are public, and the other two ask for the mailer's token.
+  ).toBe('book_reviews(text), claim_emails(text), club_feed(text,date,text[]), finish_email(text,bigint,text)')
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', '), '') from pg_proc p
       where p.pronamespace = 'private'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute')`),
@@ -79,6 +79,9 @@ test('only an admin reaches the admin functions and tables', async () => {
     ['admin_reviews', {}],
     ['admin_hide_review', { p_id: 1, p_hidden: true }],
     ['admin_save_promo', { p_promo: { code: 'HACK' } }],
+    ['admin_club_items', {}],
+    ['admin_hide_club_item', { p_kind: 'post', p_id: crypto.randomUUID(), p_hidden: true }],
+    ['admin_ban_club_writer', { p_kind: 'post', p_id: crypto.randomUUID(), p_banned: true }],
   ]
   const known = sql("select string_agg(proname, ',' order by proname) from pg_proc where proname like 'admin\\_%'").split(',')
   expect(calls.map(([name]) => name).sort()).toEqual(known)

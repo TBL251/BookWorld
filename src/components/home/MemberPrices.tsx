@@ -11,7 +11,7 @@ export function MemberPrices() {
           <RevealTitle className="text-section font-extrabold tracking-[-0.03em] text-balance">
             Đọc nhiều <em className="serif">thì trả ít hơn</em>
           </RevealTitle>
-          <p className="mt-4 max-w-[44ch] text-lg">
+          <p className="mt-4 max-w-[29.7em] text-lg">
             {isRemote ? 'Tạo tài khoản' : 'Chọn một tài khoản demo'}, đổi gói và xem giá trong giỏ thay đổi ngay. Không thu tiền.
           </p>
           <Link to="/membership" className="button mt-8">

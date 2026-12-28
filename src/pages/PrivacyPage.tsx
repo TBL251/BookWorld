@@ -9,7 +9,7 @@ export function PrivacyPage() {
         Quyền riêng tư
       </h1>
 
-      <div className="mt-8 max-w-[65ch] space-y-6 text-base leading-relaxed">
+      <div className="mt-8 max-w-[43.9em] space-y-6 text-base leading-relaxed">
         <p>
           <strong>BookWorld</strong> (<code>techcommerce.id.vn</code>) là website thương mại điện tử minh họa, không bán hàng
           thật, không giao hàng và không thu tiền.
@@ -30,7 +30,9 @@ export function PrivacyPage() {
             Đánh giá sách hiện công khai với tên bạn tự nhập khi viết, và bị xóa cùng tài khoản.
           </p>
           <p className="mt-2">
-            Bài viết, bình luận và đăng ký trong Câu lạc bộ chỉ nằm trên trình duyệt của bạn, không gửi lên máy chủ.
+            Bài viết và bình luận trong Câu lạc bộ hiện công khai với tên bạn tự nhập; người khác không thấy email hay tên thật
+            của bạn. Buổi đọc chỉ hiện số người đăng ký. Tất cả bị xóa cùng tài khoản. Bài viết từ trước khi câu lạc bộ dùng
+            chung vẫn nằm trên trình duyệt của bạn, trừ khi bạn tự bấm đăng.
           </p>
         </div>
 

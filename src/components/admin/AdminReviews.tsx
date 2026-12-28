@@ -47,7 +47,7 @@ export function AdminReviews() {
                 <p className="text-sm text-muted">
                   {review.name}, {formatDate(review.at)}
                 </p>
-                {review.body && <p className="mt-1 max-w-[65ch] break-words whitespace-pre-line">{review.body}</p>}
+                {review.body && <p className="mt-1 max-w-[43.9em] break-words whitespace-pre-line">{review.body}</p>}
               </div>
               <button
                 type="button"

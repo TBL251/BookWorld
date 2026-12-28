@@ -1,5 +1,65 @@
 @import 'tailwindcss';
 
+/*
+ * What is shown until the web fonts arrive: fonts of the device, stretched to the same measures, so that lines do not
+ * break elsewhere and buttons do not jump away under a finger. Measured in Chrome with a Vietnamese text.
+ * For the same reason text widths are given in em, never in ch, which follows the font: 1ch is 0.676em here.
+ */
+@font-face {
+  font-family: 'Be Vietnam Fallback';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Arial');
+  size-adjust: 108.9%;
+  ascent-override: 91.8%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Fallback';
+  font-style: normal;
+  font-weight: 500;
+  src: local('Arial');
+  size-adjust: 109.9%;
+  ascent-override: 91.0%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Fallback';
+  font-style: normal;
+  font-weight: 700;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 104.6%;
+  ascent-override: 95.6%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Fallback';
+  font-style: normal;
+  font-weight: 800;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 97.2%;
+  ascent-override: 102.9%;
+  descent-override: 27.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Playfair Fallback';
+  font-style: italic;
+  font-weight: 500;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 93.5%;
+  ascent-override: 115.6%;
+  descent-override: 26.8%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-paper: #f3f4f8;
   --color-ink: #14162b;
@@ -9,8 +69,8 @@
   --color-soft: #b4b8d0;
   --color-error: #b3261e;
 
-  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-  --font-accent: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', 'Be Vietnam Fallback', system-ui, sans-serif;
+  --font-accent: 'Playfair Display', 'Playfair Fallback', Georgia, serif;
   --font-hand: 'Playwrite VN', cursive;
 
   --header-height: 4rem;
@@ -216,10 +276,29 @@
     letter-spacing: -0.03em;
   }
 
+  .tracker-number {
+    font-size: clamp(5.5rem, 17vw, 15rem);
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .day-bar {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .day-bar {
+      animation: day-bar 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+  }
+
   /* The second voice in a title. */
   .serif {
     font-family: var(--font-accent);
     font-weight: 500;
+    /* The title's own line height counts, so nothing moves when this font arrives. */
+    line-height: 0;
     letter-spacing: -0.01em;
   }
 
@@ -326,6 +405,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .highlight-draw {
     animation: highlight-draw 700ms 350ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+}
+
+@keyframes day-bar {
+  from {
+    transform: scaleY(0);
   }
 }
 

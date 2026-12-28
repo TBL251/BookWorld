@@ -43,7 +43,7 @@ export function BookDetailPage() {
               {book.title}
             </h1>
             <p className="mt-3 font-accent text-2xl font-medium italic md:text-3xl">{book.author}</p>
-            <p className="mt-5 max-w-[60ch] md:text-lg">{book.description}</p>
+            <p className="mt-5 max-w-[40.6em] md:text-lg">{book.description}</p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
               <p className="text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">{formatPrice(book.price)}</p>
@@ -72,7 +72,7 @@ export function BookDetailPage() {
             ) : (
               book.stock > 0 &&
               !book.hidden && (
-                <p className="mt-3 max-w-[50ch]">
+                <p className="mt-3 max-w-[33.8em]">
                   {isRemote
                     ? 'Kho dùng chung cho mọi người và cuốn này vừa hết.'
                     : 'Các đơn thử của bạn đã lấy hết sách này. Dùng “Đặt lại dữ liệu demo” ở cuối trang để có hàng trở lại.'}

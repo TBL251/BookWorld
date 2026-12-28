@@ -41,7 +41,7 @@
 }
 
 .half-text {
-  max-width: 34ch;
+  max-width: 23em;
   font-size: 1.125rem;
 }
 
@@ -76,7 +76,7 @@
 
   /* Only the box grows; its words keep their line breaks. */
   .half-text {
-    width: 34ch;
+    width: 23em;
     max-width: 100%;
   }
 }

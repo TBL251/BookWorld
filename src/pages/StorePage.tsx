@@ -112,7 +112,7 @@ export function StorePage() {
             'text-lg font-medium',
           )}
         </div>
-        <div className="grid grid-cols-2 gap-x-5 md:grid-cols-[12rem_12rem]">
+        <div className="grid grid-cols-2 gap-x-5 md:grid-cols-[10.5rem_11rem]">
           {select('price', 'Giá', 'Mọi mức giá', priceRanges)}
           {select('sort', 'Sắp xếp', 'BookWorld chọn', sorts)}
         </div>

@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Cả mười file đã chạy trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung mười file, mỗi file một lần:
+File 1–10 đã chạy trên project này; file 11 chạy khi phát hành đợt 5. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung mười một file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
@@ -29,6 +29,7 @@ Cả mười file đã chạy trên project này. Với project mới: trong **S
 8. `supabase/migrations/008_order_emails.sql`
 9. `supabase/migrations/009_reviews.sql`
 10. `supabase/migrations/010_more_books.sql`
+11. `supabase/migrations/011_clubs.sql`
 
 Kiểm tra: **Table Editor** có 16 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
