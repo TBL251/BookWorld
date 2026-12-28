@@ -76,5 +76,5 @@ test('progress is kept per account; guests save nothing; damaged data is ignored
   stored['bookworld:reading:v1'] = '{"minh/truyen-kieu":{"chapter":-1}}'
   expect(loadProgress('minh', 'truyen-kieu')).toBeNull()
   stored['bookworld:reader:v1'] = '{"size":999}'
-  expect(loadSettings()).toEqual({ size: 18, dark: false })
+  expect(loadSettings()).toEqual({ size: 18, dark: false, rate: 1 })
 })

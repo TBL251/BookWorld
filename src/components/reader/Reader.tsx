@@ -1,5 +1,5 @@
-import { Bookmark, BookmarkCheck, List, Moon, Sun } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Bookmark, BookmarkCheck, Headphones, List, Moon, Sun } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import type { Chapter, Ebook } from '../../data/ebooks'
@@ -22,8 +22,13 @@ import {
   type ReaderSettings,
 } from '../../services/reading'
 import { syncProgress } from '../../services/sync'
+import { isSpeechSupported, narrate, waitForVoice } from '../../services/speech'
+import { ListenBar } from './ListenBar'
 import { MarksDrawer } from './MarksDrawer'
 import './Reader.css'
+
+const NO_VOICE =
+  'Trình duyệt này chưa có giọng đọc tiếng Việt. Trên Windows, mở trang bằng Microsoft Edge; điện thoại và máy Mac thường có sẵn giọng.'
 
 /** The paragraph crossing this share of the screen height is the one being read. */
 const READING_LINE = 0.4
@@ -32,7 +37,8 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
   const { state, setNotice } = useShop()
   const { accountId, account } = state
   const unlocked = canRead(account?.tier, ebook)
-  const chapters = unlocked ? allChapters : sampleOf(allChapters)
+  // One array per book: a new one on each render would restart the voice.
+  const chapters = useMemo(() => (unlocked ? allChapters : sampleOf(allChapters)), [unlocked, allChapters])
 
   const [params, setParams] = useSearchParams()
   const { hash } = useLocation()
@@ -41,13 +47,19 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
   const [settings, setSettings] = useState(loadSettings)
   const [showMarks, setShowMarks] = useState(false)
   const [status, setStatus] = useState('')
+  /** Null while the listening controls are closed. Speech starts at this place and moves on by itself. */
+  const [listen, setListen] = useState<(Position & { voice: SpeechSynthesisVoice | null; playing: boolean }) | null>(null)
+  const [listenMessage, setListenMessage] = useState('')
+  const [spoken, setSpoken] = useState<number | null>(null)
 
   const requested = params.has('phan') ? Number(params.get('phan')) - 1 : (saved?.chapter ?? 0)
   const chapter = chapters[requested] ? requested : 0
   const [block, setBlock] = useState(0)
   const textRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const place: Position = { chapter, block }
+  const playing = listen !== null && listen.playing && listen.chapter === chapter
+  const currentBlock = playing && spoken !== null ? spoken : block
+  const place: Position = { chapter, block: currentBlock }
   const percent = percentAt(allChapters, place)
   const mark = findMark(marks, place)
 
@@ -130,7 +142,53 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
     setMarks(next)
     store(place, next)
   }
-  const goTo = (index: number) => setParams({ phan: String(index + 1) })
+  const goTo = useCallback(
+    (index: number) => {
+      setParams({ phan: String(index + 1) })
+      setListen((now) => now && { ...now, chapter: index, block: 0 })
+    },
+    [setParams],
+  )
+
+  const playFrom = async (index: number) => {
+    setListenMessage('')
+    const voice = listen?.voice ?? (isSpeechSupported() ? await waitForVoice() : null)
+    if (!voice) setListenMessage(NO_VOICE)
+    setListen({ chapter, block: index, voice, playing: voice !== null })
+  }
+  const pause = () => {
+    setBlock(currentBlock)
+    setListen((now) => now && { ...now, playing: false })
+  }
+
+  const { rate } = settings
+  const blocks = chapters[chapter].blocks
+  const hasNext = chapter < chapters.length - 1
+  useEffect(() => {
+    if (!playing || !listen.voice) return
+    return narrate({
+      blocks,
+      from: listen.block,
+      voice: listen.voice,
+      rate,
+      onBlock: (index) => {
+        setSpoken(index)
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        document.getElementById(`d${index}`)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
+      },
+      onEnd: () => {
+        if (hasNext) goTo(chapter + 1)
+        else {
+          setListen((now) => now && { ...now, playing: false })
+          setListenMessage(unlocked ? 'Bạn đã nghe hết cuốn này.' : 'Hết phần nghe thử.')
+        }
+      },
+      onError: () => {
+        setListen((now) => now && { ...now, playing: false })
+        setListenMessage('Giọng đọc bị ngắt. Bấm nghe tiếp để thử lại.')
+      },
+    })
+  }, [playing, listen, blocks, rate, chapter, hasNext, unlocked, goTo])
   const sizeIndex = SIZES.indexOf(settings.size)
   const tool = 'grid size-11 shrink-0 place-items-center disabled:opacity-35'
 
@@ -210,7 +268,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
             <p
               key={index}
               id={`d${index}`}
-              className={`${index === block ? 'is-current' : ''} ${findMark(marks, { chapter, block: index }) ? 'is-marked' : ''}`}
+              className={`${index === currentBlock ? 'is-current' : ''} ${findMark(marks, { chapter, block: index }) ? 'is-marked' : ''}`}
             >
               <span>{text}</span>
             </p>
@@ -252,8 +310,38 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
       <div
         className={`sticky bottom-0 border-t-2 border-current ${settings.dark ? 'bg-ink' : 'bg-paper'}`}
       >
-        <div className="mx-auto flex max-w-[44rem] items-center gap-2 px-5 py-1">
+        {listen && (
+          <ListenBar
+            playing={playing}
+            message={listenMessage}
+            rate={settings.rate}
+            canGoBack={currentBlock > 0}
+            canGoForward={currentBlock < blocks.length - 1}
+            onPlay={() => void playFrom(currentBlock)}
+            onPause={pause}
+            onSkip={(step) => void playFrom(currentBlock + step)}
+            onRate={(next) => {
+              changeSettings({ ...settings, rate: next })
+              if (playing) void playFrom(currentBlock)
+            }}
+            onClose={() => {
+              setBlock(currentBlock)
+              setListen(null)
+            }}
+          />
+        )}
+        <div className="mx-auto flex max-w-[44rem] items-center gap-1 px-5 py-1 sm:gap-2">
           <span className="mr-auto font-medium tabular-nums">{unlocked ? `${percent}%` : 'Đọc thử'}</span>
+          {!listen && (
+            <button
+              type="button"
+              className="flex min-h-11 items-center gap-2 px-2 font-medium"
+              onClick={() => void playFrom(currentBlock)}
+            >
+              <Headphones aria-hidden="true" />
+              Nghe
+            </button>
+          )}
           {accountId && unlocked ? (
             <>
               <button
@@ -266,7 +354,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
                 }}
               >
                 {mark ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />}
-                {mark ? 'Bỏ đánh dấu' : 'Đánh dấu đoạn này'}
+                <span className="max-sm:sr-only">{mark ? 'Bỏ đánh dấu' : 'Đánh dấu đoạn này'}</span>
               </button>
               <button
                 type="button"
@@ -283,7 +371,8 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
           ) : (
             !accountId && (
               <Link to="/account" className="text-link">
-                {isRemote ? 'Đăng nhập để đánh dấu' : 'Chọn tài khoản để đánh dấu'}
+                {isRemote ? 'Đăng nhập' : 'Chọn tài khoản'}
+                <span className="whitespace-pre max-sm:sr-only"> để đánh dấu</span>
               </Link>
             )
           )}

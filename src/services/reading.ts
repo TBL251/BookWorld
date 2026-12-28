@@ -1,6 +1,7 @@
 import type { Chapter, Ebook } from '../data/ebooks'
 import { tiers, type TierId } from '../data/membership'
 import { isRecord, readRecord, writeRecord } from './localRecord'
+import { RATES } from './speech'
 
 export interface Position {
   chapter: number
@@ -20,6 +21,8 @@ export interface Progress extends Position {
 export interface ReaderSettings {
   size: number
   dark: boolean
+  /** Speed of the read-aloud voice. */
+  rate: number
 }
 
 /** Blocks of the first chapter that anyone may read. */
@@ -90,8 +93,12 @@ export function replaceProgress(accountId: string, progress: Record<string, Prog
 }
 
 export function loadSettings(): ReaderSettings {
-  const { size, dark } = readRecord(SETTINGS_KEY)
-  return { size: SIZES.includes(size as number) ? (size as number) : 18, dark: dark === true }
+  const { size, dark, rate } = readRecord(SETTINGS_KEY)
+  return {
+    size: SIZES.includes(size as number) ? (size as number) : 18,
+    dark: dark === true,
+    rate: RATES.includes(rate as number) ? (rate as number) : 1,
+  }
 }
 
 export const saveSettings = (settings: ReaderSettings) => writeRecord(SETTINGS_KEY, settings)

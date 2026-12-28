@@ -19,7 +19,8 @@ export function EbooksPage() {
         Đọc ngay trên web
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg">
-        Bốn tập văn học Việt Nam đã hết thời hạn bảo hộ. Cuốn nào cũng đọc thử được.{' '}
+        Bốn tập văn học Việt Nam đã hết thời hạn bảo hộ. Cuốn nào cũng đọc thử được, và nghe được bằng giọng
+        đọc của thiết bị.{' '}
         {!state.account && (
           <>
             <Link to="/account" className="font-bold underline underline-offset-4">
