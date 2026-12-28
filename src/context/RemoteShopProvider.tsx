@@ -6,6 +6,7 @@ import { quantityInCart, setQuantity } from '../services/orders'
 import { isProgress, replaceProgress, type Progress } from '../services/reading'
 import { loadShop, saveShop } from '../services/storage'
 import { flushAll, isProgressPending, isTrackerPending } from '../services/sync'
+import { saveNotes } from '../services/club'
 import { saveTracker, toTracker } from '../services/tracker'
 import type { Account, CartItem, Order, ShopState } from '../types'
 import { ShopContext, type Shop } from './shop'
@@ -58,7 +59,7 @@ async function fetchSold() {
   return Object.fromEntries(data.map((row) => [row.id, (findBook(row.id)?.stock ?? 0) - (row.stock - row.sold)]))
 }
 
-/** Leaves nothing of the account in this browser. */
+/** Removes what the server also holds. Club notes exist only here, so just deleting the account removes them. */
 const forget = (accountId: string) => {
   replaceProgress(accountId, {})
   saveTracker(accountId, null)
@@ -230,7 +231,10 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         }
         await (await getSupabase()).auth.signOut({ scope: 'local' })
         await refresh()
-        if (accountId) forget(accountId)
+        if (accountId) {
+          forget(accountId)
+          saveNotes(accountId, null)
+        }
         return true
       },
       // Only used with demo accounts in the browser.

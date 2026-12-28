@@ -1,5 +1,5 @@
 import { findBook } from '../data/books'
-import { isRecord, parseRecord, readRaw, writeRecord } from './localRecord'
+import { accountRecord, isRecord, parseRecord, without } from './localRecord'
 
 export const shelves = [
   { id: 'want', name: 'Muốn đọc' },
@@ -57,9 +57,6 @@ export const totalsByDay = (sessions: Session[], days: string[]) =>
       minutes: own.reduce((sum, session) => sum + session.minutes, 0),
     }
   })
-
-const without = <T,>(record: Record<string, T>, key: string) =>
-  Object.fromEntries(Object.entries(record).filter(([item]) => item !== key))
 
 export function setShelf(tracker: Tracker, bookId: string, shelf: ShelfId | null): Tracker {
   const others = without(tracker.shelves, bookId)
@@ -135,30 +132,13 @@ export function toTracker(value: unknown): Tracker {
 }
 
 export const TRACKER_KEY = 'bookworld:tracker:v1'
-const changes = new EventTarget()
+const record = accountRecord(TRACKER_KEY)
 
-export const readTrackers = () => readRaw(TRACKER_KEY)
+export const readTrackers = record.read
+export const onTrackersChanged = record.watch
 export const trackerIn = (raw: string | null, accountId: string | null) =>
   accountId ? toTracker(parseRecord(raw)[accountId]) : emptyTracker
 export const loadTracker = (accountId: string) => trackerIn(readTrackers(), accountId)
 
 /** Null removes the browser copy. */
-export function saveTracker(accountId: string, tracker: Tracker | null) {
-  const others = without(parseRecord(readTrackers()), accountId)
-  const ok = writeRecord(TRACKER_KEY, tracker ? { ...others, [accountId]: tracker } : others)
-  changes.dispatchEvent(new Event('change'))
-  return ok
-}
-
-/** Calls back after a change in this tab or another one. */
-export function onTrackersChanged(callback: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === TRACKER_KEY || event.key === null) callback()
-  }
-  changes.addEventListener('change', callback)
-  window.addEventListener('storage', onStorage)
-  return () => {
-    changes.removeEventListener('change', callback)
-    window.removeEventListener('storage', onStorage)
-  }
-}
+export const saveTracker = (accountId: string, tracker: Tracker | null) => record.save(accountId, tracker)

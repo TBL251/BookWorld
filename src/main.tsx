@@ -34,6 +34,7 @@ const router = createBrowserRouter([
       { path: '/tracker', lazy: async () => ({ Component: (await import('./pages/TrackerPage')).TrackerPage }) },
       { path: '/privacy', lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }) },
       { path: '/assistant', lazy: async () => ({ Component: (await import('./pages/AssistantPage')).AssistantPage }) },
+      { path: '/club', lazy: async () => ({ Component: (await import('./pages/ClubPage')).ClubPage }) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

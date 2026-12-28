@@ -12,6 +12,7 @@ export function Navbar() {
     { to: '/store', label: 'Cửa hàng' },
     { to: '/ebook', label: 'Ebook' },
     { to: '/tracker', label: 'Sổ đọc' },
+    { to: '/club', label: 'Câu lạc bộ' },
     { to: '/membership', label: 'Thành viên' },
     { to: '/account', label: accountName ? `Tài khoản ${accountName}` : 'Tài khoản' },
   ]
@@ -19,21 +20,22 @@ export function Navbar() {
   return (
     <nav aria-label="Chính">
       <div className="container-page flex h-16 items-center justify-between">
-        <Link to="/" className="flex min-h-11 items-center gap-2 text-xl font-extrabold tracking-tight max-[439px]:text-lg">
+        <Link to="/" className="flex min-h-11 shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight max-[439px]:text-lg">
           <img src="/branding/bookworld-logo.svg" alt="" width="30" height="32" className="max-[439px]:w-6" />
           BookWorld
         </Link>
-        <div className="flex items-center gap-4 font-medium lg:gap-8">
+        <div className="flex min-w-0 items-center gap-4 pl-4 font-medium lg:gap-8">
           {links.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
-              className="block max-w-56 truncate py-2.5 underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-lg:hidden"
+              // Only the account name may be cut when space runs out.
+              className={`block py-2.5 underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-lg:hidden ${to === '/account' ? 'max-w-56 truncate' : 'shrink-0'}`}
             >
               {label}
             </NavLink>
           ))}
-          <button type="button" className="flex min-h-11 items-center gap-2" onClick={() => setCartOpen(true)}>
+          <button type="button" className="flex min-h-11 shrink-0 items-center gap-2" onClick={() => setCartOpen(true)}>
             <span>
               Giỏ<span className="max-[439px]:sr-only"> hàng</span>
             </span>

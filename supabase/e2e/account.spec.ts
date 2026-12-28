@@ -199,6 +199,34 @@ test('the book finder counts questions on the server', async ({ page }) => {
   await expect(page.getByText('Còn 2 trên 3 lượt hôm nay.')).toBeVisible()
 })
 
+test('club posts stay in this browser after signing out, and go with the account', async ({ page }) => {
+  const email = await signUp(page)
+  await page.goto('/club')
+  await page.getByLabel('Tiêu đề').fill('Ghi chú riêng')
+  await page.getByLabel('Nội dung').fill('Chỉ ở máy này')
+  await page.getByRole('button', { name: 'Lưu bài viết' }).click()
+  await expect(page.getByRole('article', { name: 'Ghi chú riêng' })).toBeVisible()
+  const stored = () => page.evaluate(() => localStorage.getItem('bookworld:club:v1'))
+
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Đăng xuất' }).click()
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+  expect(await stored()).toContain('Ghi chú riêng')
+  await page.goto('/club')
+  await expect(page.getByRole('link', { name: 'Đăng nhập để viết' })).toBeVisible()
+  await expect(page.getByText('Ghi chú riêng')).toHaveCount(0)
+
+  await signIn(page, email)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await page.goto('/club')
+  await expect(page.getByRole('article', { name: 'Ghi chú riêng' })).toBeVisible()
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
+  await page.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+  await expect.poll(stored).not.toContain('Ghi chú riêng')
+})
+
 test('an account can be deleted', async ({ page }) => {
   const email = await signUp(page)
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()

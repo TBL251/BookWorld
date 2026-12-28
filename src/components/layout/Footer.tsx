@@ -32,6 +32,9 @@ export function Footer() {
           <Link to="/tracker" className="text-link">
             Sổ đọc
           </Link>
+          <Link to="/club" className="text-link">
+            Câu lạc bộ
+          </Link>
           <Link to="/membership" className="text-link">
             Thành viên
           </Link>

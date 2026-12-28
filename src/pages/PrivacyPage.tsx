@@ -22,6 +22,9 @@ export function PrivacyPage() {
             trải nghiệm đọc và mua hàng minh họa trên Supabase: địa chỉ email, tên hiển thị, thông tin nhận hàng minh họa do bạn
             tự nhập, giỏ hàng, đơn thử, điểm thưởng, hạng thành viên, dấu trang, ghi chú và sổ đọc.
           </p>
+          <p className="mt-2">
+            Bài viết, bình luận và đăng ký trong Câu lạc bộ chỉ nằm trên trình duyệt của bạn, không gửi lên máy chủ.
+          </p>
         </div>
 
         <div>
