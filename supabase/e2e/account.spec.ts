@@ -13,18 +13,28 @@ async function signUp(page: Page) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel(/^Mật khẩu/).fill(password)
   await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
-  await expect(page.getByRole('heading', { name: 'Nhập mã trong email' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Nhập mã OTP trong email' })).toBeFocused()
   await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))
   await page.getByRole('button', { name: 'Xác nhận' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
   return email
 }
 
-async function signIn(page: Page, email: string, secret = password) {
+async function submitSignIn(page: Page, email: string, secret = password) {
   await page.goto('/account')
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Mật khẩu').fill(secret)
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+  await page.getByRole('button', { name: 'Tiếp tục & gửi mã OTP', exact: true }).click()
+}
+
+async function signIn(page: Page, email: string, secret = password) {
+  sql(`update auth.users set confirmation_sent_at = now() - interval '1 hour', recovery_sent_at = now() - interval '1 hour' where email = '${email}'`)
+  const before = await readCode(email).catch(() => '')
+  await submitSignIn(page, email, secret)
+  await expect(page.getByRole('heading', { name: 'Nhập mã OTP trong email' })).toBeFocused()
+  await expect.poll(() => readCode(email)).not.toBe(before)
+  await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))
+  await page.getByRole('button', { name: 'Xác nhận' }).click()
 }
 
 const add = async (page: Page, slug: string) => {
@@ -99,7 +109,7 @@ test('the reading notebook follows the account and leaves with it', async ({ pag
 test('wrong password, wrong code, and a forgotten password', async ({ page }) => {
   const email = await signUp(page)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
-  await signIn(page, email, 'sai-mat-khau')
+  await submitSignIn(page, email, 'sai-mat-khau')
   await expect(page.getByRole('alert')).toHaveText('Email hoặc mật khẩu chưa đúng.')
 
   await page.getByRole('button', { name: 'Quên mật khẩu' }).click()

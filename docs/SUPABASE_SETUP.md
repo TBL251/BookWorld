@@ -34,7 +34,6 @@ Trong **Authentication → Sign In / Providers**:
 
 - Bật **Allow new users to sign up**, **Confirm email** và **Allow anonymous sign-ins** (để khách đặt hàng không cần tài khoản).
 - Mục **Email**: độ dài mật khẩu tối thiểu `8`, **Email OTP Length** `6`, **Email OTP Expiration** `600` giây.
-- Mục **Multi-Factor Authentication (MFA)**: đảm bảo **TOTP (App Authenticator)** đang bật (mặc định Supabase đã bật sẵn) để người dùng bật/tắt 2FA bằng Google Authenticator hoặc Authy trong trang `/account`.
 
 ## 3. Gửi mã OTP bằng Gmail
 
@@ -53,6 +52,7 @@ Trong **Authentication → Sign In / Providers**:
 
 4. Trong **Authentication → Emails → Templates**, thay nội dung:
    - **Confirm signup**: dán `supabase/templates/confirmation.html`, tiêu đề `Mã xác nhận BookWorld`.
+   - **Magic Link**: dán `supabase/templates/login_otp.html`, tiêu đề `Mã đăng nhập BookWorld` (dùng cho bước 2 nhập OTP khi đăng nhập).
    - **Reset password**: dán `supabase/templates/recovery.html`, tiêu đề `Đặt lại mật khẩu BookWorld`.
 
 Mẫu mặc định chỉ có đường link, không có mã, nên bỏ qua bước này thì người dùng không thấy OTP.

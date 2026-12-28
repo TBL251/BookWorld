@@ -4,7 +4,7 @@ import {
   isGoogleEnabled,
   sendCode,
   setPassword,
-  signIn,
+  signInWithEmailOtp,
   signInWithGoogle,
   signUp,
   verifyCode,
@@ -18,13 +18,13 @@ const titles: Record<Step, string> = {
   signin: 'Đăng nhập',
   signup: 'Tạo tài khoản',
   forgot: 'Quên mật khẩu',
-  code: 'Nhập mã trong email',
+  code: 'Nhập mã OTP trong email',
   password: 'Đặt mật khẩu mới',
 }
 const RESEND_SECONDS = 60
 
 interface AuthFormsProps {
-  /** Tells the page to keep this form while a recovered account still needs its new password. */
+  /** Keeps this form mounted while completing recovery or 2-step email OTP login. */
   onRecovering: (recovering: boolean) => void
 }
 
@@ -90,10 +90,15 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     setEmail(address)
 
     if (step === 'signin') {
-      const { code } = await run(() => signIn(address, read('password')))
+      // Hold the form so the brief session between password check and local signOut never flashes the account page.
+      onRecovering(true)
+      const { error: failed, code } = await run(() => signInWithEmailOtp(address, read('password')))
+      onRecovering(false)
       if (code === 'email_not_confirmed') {
         await sendCode(address, 'signup')
         askForCode('signup')
+      } else if (!failed) {
+        askForCode('email')
       }
     } else if (step === 'signup') {
       if (!(await run(() => signUp(address, read('password')))).error) askForCode('signup')
@@ -147,9 +152,11 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
         {step === 'code' ? (
           <>
             <p className="mt-3">
-              {codeType === 'signup'
-                ? `Nếu ${email} chưa có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`
-                : `Nếu ${email} có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`}{' '}
+              {codeType === 'email'
+                ? `Mã xác thực đăng nhập gồm 6 chữ số đã được gửi tới ${email}.`
+                : codeType === 'signup'
+                  ? `Nếu ${email} chưa có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`
+                  : `Nếu ${email} có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`}{' '}
               Không thấy thư thì xem mục Thư rác.
             </p>
             <label className="mt-5 block font-medium">
@@ -201,7 +208,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
           <span className="bw-fold">
             {busy
               ? 'Đang gửi…'
-              : { signin: 'Đăng nhập', signup: 'Gửi mã xác nhận', forgot: 'Gửi mã', code: 'Xác nhận', password: 'Lưu mật khẩu' }[step]}
+              : { signin: 'Tiếp tục & gửi mã OTP', signup: 'Gửi mã xác nhận', forgot: 'Gửi mã', code: 'Xác nhận', password: 'Lưu mật khẩu' }[step]}
           </span>
         </button>
       </form>
