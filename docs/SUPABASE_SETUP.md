@@ -8,14 +8,12 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 | Mục | Trạng thái |
 | :--- | :--- |
-| Bảng, hàm, 16 sách (file 001–003) | Xong, đã đối chiếu với bản thử |
-| Bảng sổ đọc (file 004) | Chưa; phải có trước khi bật bước 7 |
-| Đăng ký bằng email | Đã bật, nhưng chưa có Gmail nên chưa gửi được mã cho người ngoài |
-| Khách đặt hàng ẩn danh (bước 2) | Chưa bật |
-| Gmail và mẫu thư (bước 3) | Chưa có |
-| Google (bước 4) | Chưa bật |
-| Địa chỉ website (bước 5) | Chưa kiểm tra được từ bên ngoài |
-| Bật trên website thật (bước 7) | Chưa |
+| Bảng, hàm, 16 sách, sổ đọc (bước 1) | Xong |
+| Khách đặt hàng ẩn danh (bước 2) | Xong, đã thử trên website |
+| Gmail và mẫu thư (bước 3) | Đăng ký và đăng nhập đã nhận được mã; quên mật khẩu chưa thử |
+| Google (bước 4) | Chưa bật, nút đang ẩn |
+| Địa chỉ website (bước 5) | Chưa kiểm tra, cần đúng trước khi bật Google |
+| Bật trên website thật (bước 7) | Xong lúc 17:13 |
 
 ## 1. Tạo bảng
 
