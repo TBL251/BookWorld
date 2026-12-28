@@ -8,12 +8,27 @@ $envFile = Join-Path $PSScriptRoot '.env'
 $failedFile = Join-Path $PSScriptRoot 'failed.txt'
 $logFile = Join-Path $PSScriptRoot 'deploy.log'
 
+# Other programs, such as a virus scanner, may hold a file for a moment.
+function Invoke-WithRetry([scriptblock]$action) {
+    for ($try = 1; ; $try++) {
+        try { & $action; return } catch {
+            if ($try -eq 20) { throw }
+            Start-Sleep -Milliseconds 500
+        }
+    }
+}
+
 function Write-Log([string]$message) {
     $line = '{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $message
     # Not Write-Output: that would become part of the calling function's result.
     Write-Host $line
-    $lines = @(if (Test-Path $logFile) { Get-Content $logFile -Tail 499 }) + $line
-    [IO.File]::WriteAllLines($logFile, [string[]]$lines)
+    # A locked log must never stop an update or a rollback.
+    try {
+        Invoke-WithRetry {
+            $lines = @(if (Test-Path $logFile) { Get-Content $logFile -Tail 499 }) + $line
+            [IO.File]::WriteAllLines($logFile, [string[]]$lines)
+        }
+    } catch { Write-Host "cannot write the log: $($_.Exception.Message)" }
 }
 
 # Docker writes progress to stderr, which PowerShell 5.1 would turn into a terminating error.
@@ -30,10 +45,12 @@ function Read-Setting([string]$name) {
 
 # Replaces .env in one step, so an interrupted run never leaves half a file.
 function Set-ImageTag([string]$tag) {
-    $lines = @(Get-Content $envFile | Where-Object { $_ -notmatch '^IMAGE_TAG=' }) + "IMAGE_TAG=$tag"
     $temporary = "$envFile.tmp"
-    [IO.File]::WriteAllLines($temporary, [string[]]$lines, [Text.Encoding]::ASCII)
-    [IO.File]::Replace($temporary, $envFile, [NullString]::Value)
+    Invoke-WithRetry {
+        $lines = @(Get-Content $envFile | Where-Object { $_ -notmatch '^IMAGE_TAG=' }) + "IMAGE_TAG=$tag"
+        [IO.File]::WriteAllLines($temporary, [string[]]$lines, [Text.Encoding]::ASCII)
+        [IO.File]::Replace($temporary, $envFile, [NullString]::Value)
+    }
 }
 
 function Start-Site {
