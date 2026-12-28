@@ -8,7 +8,7 @@
 | Phần | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
 | Mục 0 | Đã làm xong những gì | Đang chạy trên website |
-| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 đang làm |
+| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 (bìa mẫu, Hero, trang chủ) phát hành 29/12/2026 |
 | Mục 11 | Quy tắc chung phải giữ khi sửa code | Đang áp dụng |
 
 ## 0. Hiện trạng
@@ -532,7 +532,7 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 
 > **29/12/2026: G1 đã làm ở local và được duyệt.** Ba trang in lấy nguyên văn từ Ebook của website (Thạch Lam, Nguyễn Du, Nam Cao). Lớp rọi đèn chỉ dùng CSS, không cần WebGL. Đo với CPU giảm 4 lần: lật trang 144, rọi đèn 80 khung hình/giây. LCP điện thoại giả lập 2,48 giây (Hero cũ 2,56), sát giới hạn 2,5.
 
-> **29/12/2026: G2 đã làm ở local, chờ duyệt.** Câu Kiều chuyển lên trước kệ gáy để đúng thứ tự màu. Chữ luôn đạt tương phản 4,5:1 khi nền đổi màu (`canvas.test.ts`). GSAP và Lenis tải sau khi trang đã hiện: script đầu trang còn 124 kB gzip, LCP điện thoại giả lập 2,31 giây (bản đang chạy 2,55). Cuộn cả trang với CPU giảm 4 lần, đo trước khi tách thư viện: trung bình 123 khung hình/giây, chậm nhất một khung 56 ms.
+> **29/12/2026: G2 đã được duyệt, phát hành cùng đợt 3.** Câu Kiều chuyển lên trước kệ gáy để đúng thứ tự màu. Chữ luôn đạt tương phản 4,5:1 khi nền đổi màu (`canvas.test.ts`). GSAP và Lenis tải sau khi trang đã hiện: script đầu trang còn 124 kB gzip, LCP điện thoại giả lập 2,31 giây (bản đang chạy 2,55). Cuộn cả trang với CPU giảm 4 lần: máy tính 140, điện thoại giả lập 132 khung hình/giây; khung chậm nhất 49 ms.
 
 **Các trang trong (G4, G5)** dùng chung một ngôn ngữ, mỗi trang một điểm nhấn:
 
