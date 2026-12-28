@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { sql } from '../tests/helpers.ts'
+import { signUp } from './signUp.ts'
 
 const total = (page: Page) => page.locator('dd').last()
 const left = (id: string) => Number(sql(`select stock - sold from public.books where id = '${id}'`))
@@ -55,6 +56,21 @@ test('a guest uses a code, pays the pretend transfer, and cancels', async ({ pag
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đơn đã hủy')
   await expect(page.getByText('Bạn đã hủy đơn, tiền đã hoàn (mô phỏng)')).toBeVisible()
   expect(left('luc-van-tien')).toBe(before)
+})
+
+test('what a customer types at checkout survives a slow account', async ({ page }) => {
+  await signUp(page)
+  await page.route('**/rpc/get_my_shop', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    await route.continue()
+  })
+  // Added before the account is known, so the cart already has a book when checkout opens.
+  await add(page, 'gio-dau-mua')
+  await page.getByRole('link', { name: 'Đặt hàng' }).click()
+  await page.getByLabel('Họ tên').fill('Người Gõ Nhanh')
+  await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByLabel('Họ tên')).toHaveValue('Người Gõ Nhanh')
 })
 
 test('the parcel is followed to the door', async ({ page }) => {

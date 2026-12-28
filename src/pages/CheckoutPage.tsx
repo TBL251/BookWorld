@@ -26,7 +26,7 @@ const payments = [
 const newOrderId = () => `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 
 export function CheckoutPage() {
-  const { state, checkPromo, submitOrder, setCartOpen } = useShop()
+  const { state, status, checkPromo, submitOrder, setCartOpen } = useShop()
   const navigate = useNavigate()
   const formRef = useRef<HTMLFormElement>(null)
   const [orderId] = useState(newOrderId)
@@ -101,7 +101,10 @@ export function CheckoutPage() {
         Đặt hàng
       </h1>
 
-      {lines.length === 0 ? (
+      {status === 'loading' ? (
+        // The form starts over when the account arrives, which would lose what was typed.
+        <p className="mt-4">Đang tải giỏ hàng…</p>
+      ) : lines.length === 0 ? (
         <>
           <p className="mt-4">{orderError || 'Giỏ hàng đang trống nên chưa có gì để đặt.'}</p>
           <Link to="/store" className="text-link mt-2">
