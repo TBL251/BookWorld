@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-File 1–10 đã chạy trên project này; file 11 chạy khi phát hành đợt 5. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung mười một file, mỗi file một lần:
+Cả mười một file đã chạy trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung mười một file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
