@@ -1,0 +1,95 @@
+import { expect, test } from 'vitest'
+import type { ShopState } from '../types'
+import { changeTier, expireMembership, saveProfile, switchAccount } from './accounts'
+import { cartPrice, findOrder, placeOrder, setQuantity } from './orders'
+
+const now = new Date('2026-12-28T03:00:00.000Z')
+const later = (days: number) => new Date(now.getTime() + days * 86_400_000)
+const guest: ShopState = { cart: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
+const use = (state: ShopState, id: string | null, at = now) => switchAccount(state, id, at).state
+
+const buy = (state: ShopState, id: string, usePoints = false) => {
+  const result = placeOrder(state, {
+    id,
+    createdAt: now.toISOString(),
+    recipient: { name: 'An', phone: '0900000000', address: 'Hà Nội', note: '' },
+    code: '',
+    usePoints,
+    expectedTotal: cartPrice(state, '', usePoints).total,
+  })
+  if (!result.ok) throw new Error(result.error)
+  return result
+}
+
+test('a paid tier lasts 30 days, then becomes free once', () => {
+  const gold = changeTier(use(guest, 'linh'), 'gold', now)
+  expect(gold.account).toMatchObject({ tier: 'gold', expiresAt: later(30).toISOString() })
+  expect(expireMembership(gold, later(29))).toBe(gold)
+
+  const expired = expireMembership(gold, later(31))
+  expect(expired.account).toMatchObject({ tier: 'free', expiresAt: null, startedAt: later(30).toISOString() })
+  expect(expired.account!.history[0]).toMatchObject({ tier: 'free', expired: true })
+  expect(expireMembership(expired, later(60))).toBe(expired)
+})
+
+test('changing to any paid tier starts a new period; free starts at once', () => {
+  const minh = use(guest, 'minh')
+  expect(changeTier(minh, 'silver', later(5)).account!.expiresAt).toBe(later(35).toISOString())
+  expect(changeTier(minh, 'free', now).account).toMatchObject({ tier: 'free', expiresAt: null })
+  expect(changeTier(guest, 'gold', now)).toBe(guest)
+})
+
+test('an account that expired while another was active opens as free', () => {
+  const back = use(use(use(guest, 'an'), 'linh'), 'an', later(2))
+  expect(back.account!.tier).toBe('free')
+})
+
+test('the cart price follows the tier at once', () => {
+  const cart = setQuantity(use(guest, 'linh'), 'quan-nho-co-lai', 2)
+  expect(cartPrice(cart).total).toBe(298_000)
+  expect(cartPrice(changeTier(cart, 'platinum', now)).total).toBe(253_300)
+})
+
+test('an order moves points and keeps its own tier after a change', () => {
+  const minh = setQuantity(use(guest, 'minh'), 'so-do', 1)
+  // 89.000đ less 10% is 80.100đ; 20% of that allows 16 blocks of points.
+  const { order, state } = buy(minh, 'a', true)
+  expect(order).toMatchObject({ tier: 'gold', pointsUsed: 1_600, total: 64_100, pointsEarned: 96 })
+  expect(state.account!.points).toBe(2_400 - 1_600 + 96)
+  expect(changeTier(state, 'free', now).orders[0]).toEqual(order)
+})
+
+test('the guest cart moves into the account, limited by stock', () => {
+  let state = setQuantity(use(guest, 'linh'), 'may-tinh-nghi-gi', 1)
+  state = use(state, null)
+  expect(state.cart).toEqual([])
+  state = setQuantity(setQuantity(state, 'may-tinh-nghi-gi', 1), 'so-do', 2)
+
+  const merged = switchAccount(state, 'linh', now)
+  expect(merged.reduced).toBe(true)
+  expect(merged.state.cart).toEqual([
+    { bookId: 'may-tinh-nghi-gi', quantity: 1 },
+    { bookId: 'so-do', quantity: 2 },
+  ])
+  expect(use(merged.state, null).cart).toEqual([])
+})
+
+test('accounts keep separate carts, orders and points; stock is shared', () => {
+  const linh = buy(setQuantity(use(guest, 'linh'), 'so-do', 1), 'cua-linh').state
+  const minh = use(setQuantity(linh, 'chi-pheo', 1), 'minh')
+  expect(minh).toMatchObject({ cart: [], orders: [], sold: { 'so-do': 1 } })
+  expect(findOrder(minh, 'cua-linh')).toBeUndefined()
+  expect(use(minh, 'linh')).toMatchObject({ cart: [{ bookId: 'chi-pheo', quantity: 1 }], account: { points: 89 } })
+})
+
+test('a guest order stays reachable and is not added to the account', () => {
+  const linh = use(buy(setQuantity(guest, 'so-do', 1), 'cua-khach').state, 'linh')
+  expect(linh.orders).toEqual([])
+  expect(findOrder(linh, 'cua-khach')).toBeDefined()
+})
+
+test('unknown accounts are ignored and profiles belong to the account', () => {
+  expect(use(guest, 'ai-do')).toBe(guest)
+  const profile = { name: 'Mới', phone: '0900000001', address: 'Địa chỉ mới' }
+  expect(use(use(saveProfile(use(guest, 'linh'), profile), null), 'linh').account!.profile).toEqual(profile)
+})

@@ -2,7 +2,8 @@ import { X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import { findBook } from '../../data/books'
-import { availableCopies, cartHasShortage, cartSubtotal } from '../../services/orders'
+import { findTier } from '../../data/membership'
+import { availableCopies, cartHasShortage, cartPrice } from '../../services/orders'
 import { formatPrice } from '../../services/pricing'
 import { BookCover } from '../book/BookCover'
 import { Dialog } from '../ui/Dialog'
@@ -12,6 +13,7 @@ export function CartDrawer() {
   const { state, isCartOpen, setCartOpen, setQuantity } = useShop()
   const close = () => setCartOpen(false)
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
+  const price = cartPrice(state)
   const shortage = cartHasShortage(state)
 
   return (
@@ -27,7 +29,7 @@ export function CartDrawer() {
         </div>
 
         <p aria-live="polite" className="sr-only">
-          {count > 0 ? `Giỏ có ${count} cuốn, tạm tính ${formatPrice(cartSubtotal(state))}` : 'Giỏ hàng trống'}
+          {count > 0 ? `Giỏ có ${count} cuốn, tạm tính ${formatPrice(price.total)}` : 'Giỏ hàng trống'}
         </p>
 
         {count === 0 ? (
@@ -76,8 +78,13 @@ export function CartDrawer() {
               })}
             </ul>
             <div className="border-t border-ink/15 p-5">
+              {price.memberDiscount > 0 && (
+                <p className="flex items-baseline justify-between">
+                  Gói {findTier(state.account!.tier).name} giảm <span>−{formatPrice(price.memberDiscount)}</span>
+                </p>
+              )}
               <p className="flex items-baseline justify-between text-lg">
-                Tạm tính <strong>{formatPrice(cartSubtotal(state))}</strong>
+                Tạm tính <strong>{formatPrice(price.total)}</strong>
               </p>
               {shortage ? (
                 <p className="mt-4 font-medium text-error">Chỉnh số lượng ở trên để đặt hàng tiếp.</p>

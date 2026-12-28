@@ -1,4 +1,4 @@
-import { formatPrice } from '../../services/pricing'
+import { formatNumber, formatPrice } from '../../services/pricing'
 import type { OrderLine, Price } from '../../types'
 
 export function PriceSummary({ lines, price, code }: { lines: OrderLine[]; price: Price; code: string }) {
@@ -17,10 +17,22 @@ export function PriceSummary({ lines, price, code }: { lines: OrderLine[]; price
       <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t-2 border-ink pt-4 [&_dd]:text-right [&_dd]:tabular-nums">
         <dt>Tiền hàng</dt>
         <dd>{formatPrice(price.subtotal)}</dd>
+        {price.memberDiscount > 0 && (
+          <>
+            <dt>Ưu đãi thành viên</dt>
+            <dd>−{formatPrice(price.memberDiscount)}</dd>
+          </>
+        )}
         {price.codeDiscount > 0 && (
           <>
             <dt>Mã {code}</dt>
             <dd>−{formatPrice(price.codeDiscount)}</dd>
+          </>
+        )}
+        {price.pointsUsed > 0 && (
+          <>
+            <dt>Đổi {formatNumber(price.pointsUsed)} điểm</dt>
+            <dd>−{formatPrice(price.pointsDiscount)}</dd>
           </>
         )}
         <dt>Giao hàng</dt>

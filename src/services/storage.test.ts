@@ -1,5 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import { loadShop, onShopChangedElsewhere, resetShop, saveShop, SHOP_KEY } from './storage'
+import type { ShopState } from '../types'
+import { switchAccount } from './accounts'
+import { loadShop, OLD_SHOP_KEY, onShopChangedElsewhere, resetShop, saveShop, SHOP_KEY } from './storage'
 
 let refuseWrites = false
 
@@ -24,18 +26,26 @@ beforeEach(() => {
   resetShop()
 })
 
-const state = { cart: [{ bookId: 'so-do', quantity: 2 }], sold: { 'chi-pheo': 1 }, orders: [] }
+const empty: ShopState = { cart: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
+const state: ShopState = { ...empty, cart: [{ bookId: 'so-do', quantity: 2 }], sold: { 'chi-pheo': 1 } }
 
 test('saves and loads', () => {
   expect(saveShop(state)).toBe(true)
   expect(loadShop()).toEqual({ state, recovered: false })
 })
 
-test.each(['{hỏng', 'null', '{"cart":{}}', '{"cart":[{"bookId":"so-do","quantity":-1}],"sold":{},"orders":[]}'])(
+test.each([
+  '{hỏng',
+  'null',
+  '{"cart":{}}',
+  JSON.stringify({ ...state, cart: [{ bookId: 'so-do', quantity: -1 }] }),
+  JSON.stringify({ ...state, accountId: 'minh' }),
+  JSON.stringify({ ...state, parked: { minh: { cart: [], orders: [], account: { points: 'nhiều' } } } }),
+])(
   'recovers from damaged data: %s',
   (raw) => {
     localStorage.setItem(SHOP_KEY, raw)
-    expect(loadShop()).toEqual({ state: { cart: [], sold: {}, orders: [] }, recovered: true })
+    expect(loadShop()).toEqual({ state: empty, recovered: true })
   },
 )
 
@@ -68,4 +78,21 @@ test('reports changes made by another tab', () => {
   stop()
   target.dispatchEvent(Object.assign(new Event('storage'), { key: SHOP_KEY }))
   expect(callback).toHaveBeenCalledTimes(1)
+})
+
+test('keeps the cart, stock and orders saved by release 1', () => {
+  const recipient = { name: 'An', phone: '0900000000', address: 'Hà Nội', note: '' }
+  const order = { id: 'BW-1', createdAt: '2026-12-28T00:00:00.000Z', lines: [], recipient, code: '', subtotal: 1, memberDiscount: 0, codeDiscount: 0, total: 1 }
+  localStorage.setItem(OLD_SHOP_KEY, JSON.stringify({ cart: state.cart, sold: state.sold, orders: [order] }))
+  const loaded = loadShop()
+  expect(loaded).toMatchObject({ recovered: false, state: { cart: state.cart, sold: state.sold, accountId: null } })
+  expect(loaded.state.orders[0]).toEqual({ ...order, tier: null, pointsUsed: 0, pointsDiscount: 0, pointsEarned: 0 })
+  localStorage.setItem(OLD_SHOP_KEY, '{"cart":[],"sold":{}}')
+  expect(loadShop().recovered).toBe(true)
+})
+
+test('accounts survive saving', () => {
+  const withAccount = switchAccount(state, 'minh', new Date()).state
+  saveShop(withAccount)
+  expect(loadShop()).toEqual({ state: withAccount, recovered: false })
 })

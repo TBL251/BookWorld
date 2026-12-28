@@ -1,10 +1,13 @@
 import { findBook } from '../data/books'
-import type { ShopState } from '../types'
+import { tiers } from '../data/membership'
+import type { Owned, ShopState } from '../types'
 
 const PREFIX = 'bookworld:'
-export const SHOP_KEY = `${PREFIX}shop:v1`
+export const SHOP_KEY = `${PREFIX}shop:v2`
+/** Release 1, without accounts. Kept after conversion so an older release can still read it. */
+export const OLD_SHOP_KEY = `${PREFIX}shop:v1`
 
-const emptyState = (): ShopState => ({ cart: [], sold: {}, orders: [] })
+const emptyState = (): ShopState => ({ cart: [], orders: [], account: null, accountId: null, sold: {}, parked: {} })
 
 /** Holds the state when the browser refuses to store it. */
 let unsaved: ShopState | null = null
@@ -21,23 +24,57 @@ const isOrder = (order: unknown) =>
   isRecord(order.recipient) &&
   Number.isInteger(order.total)
 
-function parse(raw: string): ShopState | null {
+const isAccount = (account: unknown) =>
+  isRecord(account) &&
+  Number.isInteger(account.points) &&
+  tiers.some((tier) => tier.id === account.tier) &&
+  (account.expiresAt === null || typeof account.expiresAt === 'string') &&
+  Array.isArray(account.history) &&
+  isRecord(account.profile)
+const isOwned = (owned: unknown): owned is Owned =>
+  isRecord(owned) &&
+  Array.isArray(owned.cart) &&
+  owned.cart.every(isCartItem) &&
+  Array.isArray(owned.orders) &&
+  owned.orders.every(isOrder) &&
+  (owned.account === null || isAccount(owned.account))
+
+/** Orders from release 1 had no accounts or points. */
+const convertOld = (data: Record<string, unknown>) => ({
+  ...emptyState(),
+  ...data,
+  orders: Array.isArray(data.orders)
+    ? data.orders.map((order: object) => ({ pointsUsed: 0, pointsDiscount: 0, pointsEarned: 0, tier: null, ...order }))
+    : null,
+})
+
+function parse(raw: string, old: boolean): ShopState | null {
   try {
-    const data: unknown = JSON.parse(raw)
+    const json: unknown = JSON.parse(raw)
+    if (!isRecord(json)) return null
+    const data: unknown = old ? convertOld(json) : json
     if (
       !isRecord(data) ||
-      !Array.isArray(data.cart) ||
-      !data.cart.every(isCartItem) ||
+      !isOwned(data) ||
       !isRecord(data.sold) ||
       !Object.values(data.sold).every(isCount) ||
-      !Array.isArray(data.orders) ||
-      !data.orders.every(isOrder)
+      !isRecord(data.parked) ||
+      !Object.values(data.parked).every(isOwned) ||
+      // An account id always comes with its account.
+      (data.account === null) !== (data.accountId === null)
     ) {
       return null
     }
     const state = data as unknown as ShopState
     // A book can leave the catalogue between two releases.
-    return { ...state, cart: state.cart.filter((item) => findBook(item.bookId)) }
+    const inCatalogue = <T extends Owned>(owned: T): T => ({
+      ...owned,
+      cart: owned.cart.filter((item) => findBook(item.bookId)),
+    })
+    return {
+      ...inCatalogue(state),
+      parked: Object.fromEntries(Object.entries(state.parked).map(([id, owned]) => [id, inCatalogue(owned)])),
+    }
   } catch {
     return null
   }
@@ -46,9 +83,10 @@ function parse(raw: string): ShopState | null {
 export function loadShop(): { state: ShopState; recovered: boolean } {
   if (unsaved) return { state: unsaved, recovered: false }
   try {
-    const raw = localStorage.getItem(SHOP_KEY)
+    const current = localStorage.getItem(SHOP_KEY)
+    const raw = current ?? localStorage.getItem(OLD_SHOP_KEY)
     if (raw === null) return { state: emptyState(), recovered: false }
-    const state = parse(raw)
+    const state = parse(raw, current === null)
     return { state: state ?? emptyState(), recovered: state === null }
   } catch {
     return { state: emptyState(), recovered: false }

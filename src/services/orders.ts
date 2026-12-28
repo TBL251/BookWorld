@@ -1,5 +1,6 @@
 import { findBook } from '../data/books'
-import type { Order, Recipient, ShopState } from '../types'
+import { findTier } from '../data/membership'
+import type { Order, Price, Recipient, ShopState } from '../types'
 import { calculatePrice, normalizeCode } from './pricing'
 
 export const availableCopies = (state: ShopState, bookId: string) =>
@@ -27,6 +28,22 @@ export const cartSubtotal = (state: ShopState) =>
 export const cartHasShortage = (state: ShopState) =>
   state.cart.some((item) => item.quantity > availableCopies(state, item.bookId))
 
+/** Price of the active cart, with the member price and points of the active account. */
+export function cartPrice(state: ShopState, code = '', usePoints = false): Price & { codeError?: string } {
+  const tier = state.account && findTier(state.account.tier)
+  return calculatePrice(cartSubtotal(state), {
+    code,
+    hasOrders: state.orders.length > 0,
+    memberPercent: tier?.percent,
+    pointRate: tier?.pointRate,
+    points: usePoints ? state.account?.points : 0,
+  })
+}
+
+/** Orders of the active customer. Guest orders stay reachable by their link after choosing an account. */
+export const findOrder = (state: ShopState, id: string | undefined) =>
+  [...state.orders, ...(state.parked.guest?.orders ?? [])].find((order) => order.id === id)
+
 export type RecipientErrors = Partial<Record<keyof Recipient, string>>
 
 export function validateRecipient(recipient: Recipient): RecipientErrors {
@@ -45,6 +62,9 @@ export interface OrderRequest {
   createdAt: string
   recipient: Recipient
   code: string
+  usePoints: boolean
+  /** Total on screen when the customer confirmed. */
+  expectedTotal: number
 }
 
 export type OrderResult = { ok: true; state: ShopState; order: Order } | { ok: false; error: string }
@@ -58,16 +78,19 @@ export function placeOrder(state: ShopState, request: OrderRequest): OrderResult
     return { ok: false, error: 'Một số sách không còn đủ số lượng. Chỉnh lại giỏ hàng rồi đặt tiếp.' }
   }
 
-  const { codeError, ...price } = calculatePrice(cartSubtotal(state), {
-    code: request.code,
-    hasOrders: state.orders.length > 0,
-  })
+  const { codeError, ...price } = cartPrice(state, request.code, request.usePoints)
   if (codeError) return { ok: false, error: codeError }
+  if (price.total !== request.expectedTotal) {
+    return { ok: false, error: 'Giá vừa thay đổi theo gói thành viên hoặc giỏ hàng. Xem lại tổng cộng rồi xác nhận.' }
+  }
 
   const order: Order = {
     ...price,
-    ...request,
+    id: request.id,
+    createdAt: request.createdAt,
+    recipient: request.recipient,
     code: normalizeCode(request.code),
+    tier: state.account?.tier ?? null,
     lines: state.cart.map(({ bookId, quantity }) => {
       const book = findBook(bookId)!
       return { bookId, quantity, title: book.title, unitPrice: book.price }
@@ -76,5 +99,9 @@ export function placeOrder(state: ShopState, request: OrderRequest): OrderResult
   const sold = { ...state.sold }
   for (const { bookId, quantity } of state.cart) sold[bookId] = (sold[bookId] ?? 0) + quantity
 
-  return { ok: true, order, state: { cart: [], sold, orders: [order, ...state.orders] } }
+  const account = state.account && {
+    ...state.account,
+    points: state.account.points - order.pointsUsed + order.pointsEarned,
+  }
+  return { ok: true, order, state: { ...state, cart: [], sold, account, orders: [order, ...state.orders] } }
 }

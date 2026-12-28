@@ -2,12 +2,14 @@ import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
 import { availableCopies, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
 
-const empty: ShopState = { cart: [], sold: {}, orders: [] }
+const empty: ShopState = { cart: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const request = {
   id: 'don-1',
   createdAt: '2026-12-28T00:00:00.000Z',
   recipient: { name: 'An', phone: '0900000000', address: 'Hà Nội', note: '' },
   code: '',
+  usePoints: false,
+  expectedTotal: 89_000,
 }
 
 test('quantity never exceeds the copies left', () => {
@@ -20,9 +22,9 @@ test('zero removes a line', () => {
 })
 
 test('an order takes stock, empties the cart and keeps a copy of prices', () => {
-  const result = placeOrder(setQuantity(empty, 'so-do', 2), { ...request, code: 'newmember' })
+  const result = placeOrder(setQuantity(empty, 'so-do', 2), { ...request, code: 'newmember', expectedTotal: 148_000 })
   if (!result.ok) throw new Error(result.error)
-  expect(result.order).toMatchObject({ subtotal: 178_000, total: 148_000, code: 'NEWMEMBER' })
+  expect(result.order).toMatchObject({ subtotal: 178_000, total: 148_000, code: 'NEWMEMBER', tier: null, pointsEarned: 0 })
   expect(result.order.lines).toEqual([{ bookId: 'so-do', title: 'Số đỏ', unitPrice: 89_000, quantity: 2 }])
   expect(result.state.cart).toEqual([])
   expect(availableCopies(result.state, 'so-do')).toBe(6)
@@ -44,6 +46,10 @@ test('stock taken by another tab blocks the order', () => {
 test('a refused code or an empty cart blocks the order', () => {
   expect(placeOrder(setQuantity(empty, 'so-do', 1), { ...request, code: 'SAI' })).toMatchObject({ ok: false })
   expect(placeOrder(empty, request)).toMatchObject({ ok: false })
+})
+
+test('a total that differs from the screen blocks the order', () => {
+  expect(placeOrder(setQuantity(empty, 'so-do', 1), { ...request, expectedTotal: 80_100 })).toMatchObject({ ok: false })
 })
 
 test('recipient details are checked field by field', () => {

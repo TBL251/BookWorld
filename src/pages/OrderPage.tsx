@@ -1,13 +1,16 @@
 import { Link, useParams } from 'react-router-dom'
 import { PriceSummary } from '../components/shop/PriceSummary'
 import { useShop } from '../context/shop'
+import { findTier } from '../data/membership'
+import { findOrder } from '../services/orders'
+import { formatNumber } from '../services/pricing'
 import { NotFoundPage } from './NotFoundPage'
 
 const dateFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'long', timeStyle: 'short' })
 
 export function OrderPage() {
   const { id } = useParams()
-  const order = useShop().state.orders.find((item) => item.id === id)
+  const order = findOrder(useShop().state, id)
   if (!order) return <NotFoundPage />
 
   const { recipient } = order
@@ -24,6 +27,11 @@ export function OrderPage() {
       </p>
       <div className="mt-10">
         <PriceSummary lines={order.lines} price={order} code={order.code} />
+        {order.tier && (
+          <p className="mt-4">
+            Mua với gói {findTier(order.tier).name}, nhận {formatNumber(order.pointsEarned)} điểm.
+          </p>
+        )}
       </div>
       <h2 className="mt-12 text-2xl font-extrabold tracking-tight">Người nhận</h2>
       <address className="mt-2 not-italic">

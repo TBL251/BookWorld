@@ -140,7 +140,7 @@ test('the whole purchase works with the keyboard', async ({ page }) => {
 })
 
 test('damaged saved data is replaced and reported', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('bookworld:shop:v1', '{hỏng'))
+  await page.addInitScript(() => localStorage.setItem('bookworld:shop:v2', '{hỏng'))
   await page.goto('/store')
   await expect(page.getByRole('alert')).toContainText('bị hỏng')
 })
@@ -163,7 +163,7 @@ for (const width of [320, 390, 768, 1440]) {
   test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await addToCart(page, 'so-do')
-    for (const path of ['/', '/store', '/store/ha-noi-bam-sau-pho-phuong', '/checkout', '/khong-co']) {
+    for (const path of ['/', '/store', '/store/ha-noi-bam-sau-pho-phuong', '/checkout', '/account', '/membership', '/khong-co']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)

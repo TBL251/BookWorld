@@ -1,18 +1,15 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PriceSummary } from '../components/shop/PriceSummary'
+import { RecipientFields } from '../components/shop/RecipientFields'
+import { readRecipient } from '../components/shop/readRecipient'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
-import { cartHasShortage, cartSubtotal, validateRecipient, type RecipientErrors } from '../services/orders'
-import { calculatePrice, normalizeCode } from '../services/pricing'
-import type { Recipient } from '../types'
+import { findTier } from '../data/membership'
+import { cartHasShortage, cartPrice, type RecipientErrors } from '../services/orders'
+import { formatNumber, formatPrice, normalizeCode } from '../services/pricing'
 
-const fields = [
-  { name: 'name', label: 'Họ tên', type: 'text', autoComplete: 'name', sample: 'Nguyễn Văn Thử' },
-  { name: 'phone', label: 'Số điện thoại', type: 'tel', autoComplete: 'tel', sample: '0900 000 000' },
-  { name: 'address', label: 'Địa chỉ', type: 'text', autoComplete: 'street-address', sample: '1 Đường Minh Họa, Hà Nội' },
-  { name: 'note', label: 'Ghi chú (không bắt buộc)', type: 'text', autoComplete: 'off', sample: '' },
-] as const
+const sample = { name: 'Nguyễn Văn Thử', phone: '0900 000 000', address: '1 Đường Minh Họa, Hà Nội' }
 
 const newOrderId = () => `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 
@@ -23,10 +20,13 @@ export function CheckoutPage() {
   const [orderId] = useState(newOrderId)
   const [codeInput, setCodeInput] = useState('')
   const [code, setCode] = useState('')
+  const [usePoints, setUsePoints] = useState(false)
   const [errors, setErrors] = useState<RecipientErrors>({})
   const [orderError, setOrderError] = useState('')
 
-  const { codeError, ...price } = calculatePrice(cartSubtotal(state), { code, hasOrders: state.orders.length > 0 })
+  const { codeError, ...price } = cartPrice(state, code, usePoints)
+  const { account } = state
+  const redeemable = cartPrice(state, code, true)
   const lines = state.cart.map(({ bookId, quantity }) => {
     const book = findBook(bookId)!
     return { bookId, quantity, title: book.title, unitPrice: book.price }
@@ -34,26 +34,27 @@ export function CheckoutPage() {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    const recipient = Object.fromEntries(fields.map(({ name }) => [name, String(data.get(name)).trim()])) as unknown as Recipient
-
-    const found = validateRecipient(recipient)
+    const { recipient, errors: found, valid } = readRecipient(event.currentTarget)
     setErrors(found)
     setOrderError('')
-    const firstInvalid = fields.find(({ name }) => found[name])
-    if (firstInvalid) {
-      form.querySelector<HTMLInputElement>(`[name=${firstInvalid.name}]`)!.focus()
-      return
-    }
+    if (!valid) return
 
-    const result = await submitOrder({ id: orderId, createdAt: new Date().toISOString(), recipient, code })
+    const result = await submitOrder({
+      id: orderId,
+      createdAt: new Date().toISOString(),
+      recipient,
+      code,
+      usePoints,
+      expectedTotal: price.total,
+    })
     if (result.ok) navigate(`/order/${result.order.id}`, { replace: true })
     else setOrderError(result.error)
   }
 
   const fillSample = () => {
-    for (const { name, sample } of fields) formRef.current!.querySelector<HTMLInputElement>(`[name=${name}]`)!.value = sample
+    for (const [name, value] of Object.entries(sample)) {
+      formRef.current!.querySelector<HTMLInputElement>(`[name=${name}]`)!.value = value
+    }
     setErrors({})
   }
 
@@ -80,29 +81,8 @@ export function CheckoutPage() {
                 Điền thông tin mẫu
               </button>
             </div>
-            {fields.map(({ name, label, type, autoComplete }) => (
-              <div key={name} className="mt-5">
-                <label htmlFor={name} className="font-medium">
-                  {label}
-                </label>
-                <input
-                  id={name}
-                  name={name}
-                  type={type}
-                  autoComplete={autoComplete}
-                  maxLength={200}
-                  required={name !== 'note'}
-                  aria-invalid={errors[name] ? true : undefined}
-                  aria-describedby={errors[name] ? `${name}-error` : undefined}
-                  className="field mt-1"
-                />
-                {errors[name] && (
-                  <p id={`${name}-error`} className="mt-1 text-sm font-medium text-error">
-                    {errors[name]}
-                  </p>
-                )}
-              </div>
-            ))}
+            {/* A new key refills the fields when the account changes. */}
+            <RecipientFields key={state.accountId} errors={errors} defaults={account?.profile} withNote />
             <div role="alert">
               {(orderError || cartHasShortage(state)) && (
                 <p className="mt-6 font-medium text-error">
@@ -121,6 +101,36 @@ export function CheckoutPage() {
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight">Đơn của bạn</h2>
             <PriceSummary lines={lines} price={price} code={normalizeCode(code)} />
+            {account ? (
+              <div className="mt-6">
+                <p>
+                  Gói {findTier(account.tier).name}: đơn này nhận {formatNumber(price.pointsEarned)} điểm.
+                </p>
+                {redeemable.pointsUsed > 0 ? (
+                  <label className="mt-1 flex min-h-11 items-center gap-3 font-medium">
+                    <input
+                      type="checkbox"
+                      className="size-5 shrink-0 accent-ink"
+                      checked={usePoints}
+                      onChange={(event) => setUsePoints(event.target.checked)}
+                    />
+                    Đổi {formatNumber(redeemable.pointsUsed)} điểm để giảm {formatPrice(redeemable.pointsDiscount)}
+                  </label>
+                ) : (
+                  <p className="text-sm text-muted">
+                    Bạn có {formatNumber(account.points)} điểm. Cần từ 100 điểm và đơn từ 5.000đ để đổi.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-6 text-muted">
+                Bạn đang mua với tư cách khách.{' '}
+                <Link to="/account" className="font-bold text-ink underline underline-offset-4">
+                  Chọn tài khoản demo
+                </Link>{' '}
+                để thử giá thành viên và điểm.
+              </p>
+            )}
             <form
               className="mt-8"
               onSubmit={(event) => {

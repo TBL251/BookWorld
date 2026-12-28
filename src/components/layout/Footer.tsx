@@ -22,6 +22,12 @@ export function Footer() {
           <Link to="/store" className="text-link">
             Cửa hàng
           </Link>
+          <Link to="/membership" className="text-link">
+            Thành viên
+          </Link>
+          <Link to="/account" className="text-link">
+            Tài khoản
+          </Link>
           <button type="button" className="text-link" onClick={() => setConfirming(true)}>
             Đặt lại dữ liệu demo
           </button>
@@ -38,7 +44,7 @@ export function Footer() {
           <h2 id="reset-title" className="text-2xl font-extrabold tracking-tight">
             Đặt lại dữ liệu demo?
           </h2>
-          <p className="mt-3">Giỏ hàng và mọi đơn trên trình duyệt này sẽ mất. Tồn kho trở về ban đầu.</p>
+          <p className="mt-3">Giỏ hàng, mọi đơn, điểm và gói của các tài khoản demo trên trình duyệt này sẽ mất. Tồn kho trở về ban đầu.</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <button
               type="button"

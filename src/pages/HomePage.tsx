@@ -2,6 +2,7 @@ import { FeaturedBooks } from '../components/home/FeaturedBooks'
 import { GenreShelf } from '../components/home/GenreShelf'
 import { Hero } from '../components/home/Hero'
 import { MarkedQuote } from '../components/home/MarkedQuote'
+import { MemberPrices } from '../components/home/MemberPrices'
 import { MoodPicker } from '../components/home/MoodPicker'
 
 export function HomePage() {
@@ -14,6 +15,7 @@ export function HomePage() {
       <MoodPicker />
       <GenreShelf />
       <MarkedQuote />
+      <MemberPrices />
     </>
   )
 }
