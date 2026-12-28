@@ -1,0 +1,32 @@
+.reader-text {
+  line-height: 1.75;
+}
+
+.reader-text p {
+  position: relative;
+  margin-bottom: 1em;
+  /* Just above READING_LINE in Reader.tsx, so a one-line paragraph is still the current one. */
+  scroll-margin-top: calc(40vh - 2px);
+}
+
+.reader-verse p {
+  white-space: pre-line;
+}
+
+/* Pen tick in the margin beside the paragraph being read. */
+.reader-text p.is-current::before {
+  position: absolute;
+  top: 0.35em;
+  bottom: 0.35em;
+  left: -0.75rem;
+  width: 4px;
+  background: currentColor;
+  content: '';
+}
+
+.reader-text p.is-marked > span {
+  background: var(--color-highlight);
+  color: var(--color-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

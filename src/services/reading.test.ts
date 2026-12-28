@@ -1,0 +1,80 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { books } from '../data/books'
+import { ebooks } from '../data/ebooks'
+import { tiers } from '../data/membership'
+import {
+  canRead,
+  findMark,
+  loadProgress,
+  loadSettings,
+  percentAt,
+  SAMPLE_BLOCKS,
+  sampleOf,
+  saveProgress,
+  setNote,
+  toggleMark,
+} from './reading'
+
+let stored: Record<string, string>
+beforeEach(() => {
+  stored = {}
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => stored[key] ?? null,
+    setItem: (key: string, value: string) => (stored[key] = value),
+  })
+})
+
+test('every tier unlocks one more ebook, and guests read like Free', () => {
+  expect(tiers.map((tier) => ebooks.filter((ebook) => canRead(tier.id, ebook)).length)).toEqual([1, 2, 3, 4])
+  expect(ebooks.filter((ebook) => canRead(undefined, ebook)).map((ebook) => ebook.requiredTier)).toEqual(['free'])
+})
+
+test.each(ebooks)('$title has clean text, a store book and more than a sample', async (ebook) => {
+  const chapters = await ebook.load()
+  expect(books.some((book) => book.id === ebook.bookId)).toBe(true)
+  for (const { title, blocks } of chapters) {
+    expect(title).toBeTruthy()
+    expect(blocks.length).toBeGreaterThan(0)
+    for (const block of blocks) expect(block).not.toMatch(/[{}<>|=\u00d0]|Thể loại:/)
+  }
+  const [sample, ...rest] = sampleOf(chapters)
+  expect(rest).toEqual([])
+  expect(sample.blocks.length).toBeLessThanOrEqual(SAMPLE_BLOCKS)
+  expect(chapters.flatMap((chapter) => chapter.blocks).length).toBeGreaterThan(sample.blocks.length)
+})
+
+test('Truyện Kiều is complete', async () => {
+  const chapters = await ebooks.find((ebook) => ebook.id === 'truyen-kieu')!.load()
+  expect(chapters.flatMap((chapter) => chapter.blocks.join('\n').split('\n'))).toHaveLength(3254)
+})
+
+test('percent counts all chapters', () => {
+  const chapters = [
+    { title: 'a', blocks: ['1', '2'] },
+    { title: 'b', blocks: ['3', '4'] },
+  ]
+  expect(percentAt(chapters, { chapter: 0, block: 0 })).toBe(25)
+  expect(percentAt(chapters, { chapter: 1, block: 1 })).toBe(100)
+})
+
+test('marks toggle, stay in reading order and hold a note', () => {
+  let marks = toggleMark(toggleMark([], { chapter: 1, block: 0 }), { chapter: 0, block: 5 })
+  expect(marks.map((mark) => mark.chapter)).toEqual([0, 1])
+  marks = setNote(marks, { chapter: 1, block: 0 }, 'hay')
+  expect(findMark(marks, { chapter: 1, block: 0 })?.note).toBe('hay')
+  expect(toggleMark(marks, { chapter: 1, block: 0 })).toHaveLength(1)
+})
+
+test('progress is kept per account; guests save nothing; damaged data is ignored', () => {
+  const progress = { chapter: 0, block: 3, percent: 10, marks: [] }
+  saveProgress('minh', 'truyen-kieu', () => progress)
+  saveProgress('linh', 'truyen-kieu', (saved) => ({ ...progress, block: saved ? 9 : 1 }))
+  expect(loadProgress('minh', 'truyen-kieu')).toEqual(progress)
+  expect(loadProgress('linh', 'truyen-kieu')?.block).toBe(1)
+  expect(loadProgress(null, 'truyen-kieu')).toBeNull()
+
+  stored['bookworld:reading:v1'] = '{"minh/truyen-kieu":{"chapter":-1}}'
+  expect(loadProgress('minh', 'truyen-kieu')).toBeNull()
+  stored['bookworld:reader:v1'] = '{"size":999}'
+  expect(loadSettings()).toEqual({ size: 18, dark: false })
+})

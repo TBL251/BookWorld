@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 export function useSmoothScroll() {
   const lenisRef = useRef<Lenis | null>(null)
-  const { pathname } = useLocation()
+  const { pathname, search, hash } = useLocation()
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -43,5 +43,5 @@ export function useSmoothScroll() {
   useEffect(() => {
     lenisRef.current?.scrollTo(window.scrollY, { immediate: true, force: true })
     ScrollTrigger.refresh()
-  }, [pathname])
+  }, [pathname, search, hash])
 }

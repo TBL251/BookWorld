@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
+import { ebooks } from '../data/ebooks'
 import { findTier, tiers, type TierId } from '../data/membership'
 import { formatDate, periodEnd } from '../services/accounts'
 import { formatPrice } from '../services/pricing'
+import { canRead } from '../services/reading'
 
 export function MembershipPage() {
   const { state, changeTier } = useShop()
@@ -16,7 +18,7 @@ export function MembershipPage() {
   return (
     <section className="container-page pt-10 pb-24">
       <title>Thành viên | BookWorld</title>
-      <meta name="description" content="So sánh bốn gói thành viên minh họa: mức giảm giá sách và điểm thưởng." />
+      <meta name="description" content="So sánh bốn gói thành viên minh họa: mức giảm giá sách, điểm thưởng và ebook." />
       <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
         Bốn gói thành viên
       </h1>
@@ -58,6 +60,8 @@ export function MembershipPage() {
                 {tier.percent > 0 ? `Giảm ${tier.percent}% giá sách` : 'Mua theo giá niêm yết'}
                 <br />
                 {tier.pointRate} điểm cho mỗi 10.000đ
+                <br />
+                Đọc trọn {ebooks.filter((ebook) => canRead(tier.id, ebook)).length} trong {ebooks.length} ebook
               </p>
               {isCurrent ? (
                 <p className="font-bold">Gói hiện tại</p>
@@ -103,7 +107,7 @@ export function MembershipPage() {
             <p className="mt-3">
               {choice.endsAt
                 ? `Gói bắt đầu ngay và hết hạn ${formatDate(choice.endsAt)}. Giá minh họa ${formatPrice(chosen.price)}, bạn không phải trả tiền.`
-                : 'Gói Free có hiệu lực ngay. Bạn mất mức giảm giá hiện tại.'}
+                : 'Gói Free có hiệu lực ngay. Bạn mất mức giảm giá và các ebook của gói hiện tại; dấu trang vẫn được giữ.'}
             </p>
             {account?.expiresAt && (
               <p className="mt-3">

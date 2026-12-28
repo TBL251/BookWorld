@@ -3,6 +3,7 @@ import { BookCard } from '../components/book/BookCard'
 import { BookCover } from '../components/book/BookCover'
 import { useShop } from '../context/shop'
 import { books, findBook, findCategory, findMood } from '../data/books'
+import { ebooks } from '../data/ebooks'
 import { availableCopies, quantityInCart } from '../services/orders'
 import { formatPrice } from '../services/pricing'
 import { NotFoundPage } from './NotFoundPage'
@@ -16,6 +17,7 @@ export function BookDetailPage() {
   const inCart = quantityInCart(state, book.id)
   const mood = findMood(book.mood)
   const category = findCategory(book.category)
+  const ebook = ebooks.find((item) => item.bookId === book.id)
   const related = books.filter((other) => other.mood === book.mood && other.id !== book.id).slice(0, 4)
 
   return (
@@ -40,6 +42,11 @@ export function BookDetailPage() {
               {category.name}
             </Link>
           </p>
+          {ebook && (
+            <Link to={`/ebook/${ebook.id}`} className="text-link">
+              Đọc trên web: {ebook.title}, {ebook.author}
+            </Link>
+          )}
           {book.fictional && (
             <p className="mt-3 text-sm text-muted">Sách minh họa: cuốn này không có thật, được viết riêng cho bản demo.</p>
           )}

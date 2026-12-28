@@ -29,6 +29,8 @@ const router = createBrowserRouter([
       { path: '/order/:id', lazy: async () => ({ Component: (await import('./pages/OrderPage')).OrderPage }) },
       { path: '/account', lazy: async () => ({ Component: (await import('./pages/AccountPage')).AccountPage }) },
       { path: '/membership', lazy: async () => ({ Component: (await import('./pages/MembershipPage')).MembershipPage }) },
+      { path: '/ebook', lazy: async () => ({ Component: (await import('./pages/EbooksPage')).EbooksPage }) },
+      { path: '/ebook/:slug', lazy: async () => ({ Component: (await import('./pages/ReaderPage')).ReaderPage }) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

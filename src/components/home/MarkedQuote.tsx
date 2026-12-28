@@ -17,7 +17,10 @@ export function MarkedQuote() {
           <Link to="/store/truyen-kieu" className="font-bold underline underline-offset-4">
             Truyện Kiều
           </Link>
-          , Nguyễn Du
+          , Nguyễn Du.{' '}
+          <Link to="/ebook/truyen-kieu" className="font-bold underline underline-offset-4">
+            Đọc trên web
+          </Link>
         </figcaption>
       </figure>
     </section>
