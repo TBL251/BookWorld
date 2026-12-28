@@ -93,7 +93,7 @@ test('the reading notebook follows the account and leaves with it', async ({ pag
   await page.goto('/account')
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('bookworld:tracker:v1'))).toBe('{}')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('bookworld:tracker:v1'))).toBe('{}')
 })
 
 test('wrong password, wrong code, and a forgotten password', async ({ page }) => {

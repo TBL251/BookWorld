@@ -7,6 +7,9 @@ const choose = async (page: Page, name: string) => {
 }
 const current = (page: Page) => page.locator('.reader-text p.is-current')
 const read = async (page: Page, index: number) => {
+  // Scrolling by script while fonts still load would aim at the old text height.
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() => document.fonts.ready)
   await page.locator(`#d${index}`).evaluate((block) => block.scrollIntoView())
   await expect(current(page)).toHaveId(`d${index}`)
 }
@@ -83,6 +86,21 @@ test('opening a one-line paragraph again and again does not drift', async ({ pag
     await expect(current(page)).toHaveId('d9')
     await page.waitForTimeout(600)
   }
+})
+
+test('fonts that arrive late do not move the reading place', async ({ page }) => {
+  await choose(page, 'Minh')
+  await page.goto('/ebook/thach-lam-ba-truyen-ngan')
+  await read(page, 60)
+  await page.waitForTimeout(600)
+  await page.route('https://fonts.gstatic.com/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    await route.continue()
+  })
+  await page.reload()
+  await expect(page.locator('.reader-text')).toBeVisible()
+  await page.waitForTimeout(2500)
+  await expect(current(page)).toHaveId('d60')
 })
 
 test('another account does not see the marks', async ({ page }) => {

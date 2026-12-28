@@ -69,7 +69,18 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
   // Open at the linked paragraph, or where this account stopped.
   const target = hash.startsWith('#d') ? Number(hash.slice(2)) : params.has('phan') ? 0 : (saved?.block ?? 0)
   useLayoutEffect(() => {
-    if (target > 0) document.getElementById(`d${target}`)?.scrollIntoView()
+    const element = target > 0 ? document.getElementById(`d${target}`) : null
+    if (!element) return
+    element.scrollIntoView()
+    // Web fonts arrive later and change the text height: aim again each time, until the reader takes over.
+    const observer = new ResizeObserver(() => element.scrollIntoView())
+    observer.observe(textRef.current!)
+    const stop = new AbortController()
+    stop.signal.addEventListener('abort', () => observer.disconnect())
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(type, () => stop.abort(), { signal: stop.signal, passive: true })
+    }
+    return () => stop.abort()
   }, [chapter, target])
 
   const openedChapter = useRef(chapter)

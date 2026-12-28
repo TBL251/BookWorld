@@ -217,8 +217,9 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         await flushAll()
         const { accountId } = latest.current
         await (await getSupabase()).auth.signOut({ scope: 'local' })
-        if (accountId) forget(accountId)
         await refresh()
+        // Last, because a load that was already running may still have stored the account's data.
+        if (accountId) forget(accountId)
       },
       deleteAccount: async () => {
         const { accountId } = latest.current
@@ -228,8 +229,8 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
           return false
         }
         await (await getSupabase()).auth.signOut({ scope: 'local' })
-        if (accountId) forget(accountId)
         await refresh()
+        if (accountId) forget(accountId)
         return true
       },
       // Only used with demo accounts in the browser.
