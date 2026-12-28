@@ -54,11 +54,12 @@ test('the previous release can still order, and there is one place_order', async
   expect(sql("select count(*) from pg_proc where proname = 'place_order'")).toBe('1')
 })
 
-test('visitors without a session can run no function', () => {
+test('visitors without a session can only read reviews', () => {
   expect(
-    sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', '), '') from pg_proc p
+    sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', ' order by p.proname), '') from pg_proc p
       where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace) and has_function_privilege('anon', p.oid, 'execute')`),
-  ).toBe('')
+    // Reviews are public, and the other two ask for the mailer's token.
+  ).toBe('book_reviews(text), claim_emails(text), finish_email(text,bigint,text)')
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', '), '') from pg_proc p
       where p.pronamespace = 'private'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute')`),
@@ -75,6 +76,8 @@ test('only an admin reaches the admin functions and tables', async () => {
     ['admin_save_book', { p_book: newBook(), p_is_new: true }],
     ['admin_add_stock', { p_book_id: 'so-do', p_change: 5 }],
     ['admin_promos', {}],
+    ['admin_reviews', {}],
+    ['admin_hide_review', { p_id: 1, p_hidden: true }],
     ['admin_save_promo', { p_promo: { code: 'HACK' } }],
   ]
   const known = sql("select string_agg(proname, ',' order by proname) from pg_proc where proname like 'admin\\_%'").split(',')

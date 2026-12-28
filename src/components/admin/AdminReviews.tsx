@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAdminData } from '../../hooks/useAdminData'
+import { formatDate } from '../../services/accounts'
+import { callAdmin } from '../../services/admin'
+import { Stars } from '../book/Stars'
+import { LoadState } from './LoadState'
+
+interface AdminReview {
+  id: number
+  bookId: string
+  title: string
+  name: string
+  rating: number
+  body: string
+  hidden: boolean
+  at: string
+}
+
+export function AdminReviews() {
+  const { data: reviews, error, reload } = useAdminData<AdminReview[]>('admin_reviews')
+  const [status, setStatus] = useState('')
+  const [failed, setFailed] = useState('')
+
+  if (!reviews) return error ? <LoadState error={error} onRetry={reload} /> : <p className="mt-6">Đang tải đánh giá…</p>
+
+  return (
+    <>
+      <LoadState error={error || failed} onRetry={reload} />
+      <p role="status" className="mt-6 min-h-6 font-medium">
+        {status}
+      </p>
+      {reviews.length === 0 ? (
+        <p className="text-lg">Chưa có đánh giá nào.</p>
+      ) : (
+        <ul className="mt-2 border-t-2 border-ink">
+          {reviews.map((review) => (
+            <li key={review.id} className="flex flex-wrap items-baseline gap-x-8 gap-y-1 border-b border-ink/15 py-4">
+              <div className={`min-w-0 flex-1 basis-72 ${review.hidden ? 'text-muted' : ''}`}>
+                <p>
+                  <Stars rating={review.rating} />{' '}
+                  <Link to={`/store/${review.bookId}`} className="font-bold underline underline-offset-4">
+                    {review.title}
+                  </Link>
+                  {review.hidden && ' (đang ẩn)'}
+                </p>
+                <p className="text-sm text-muted">
+                  {review.name}, {formatDate(review.at)}
+                </p>
+                {review.body && <p className="mt-1 max-w-[65ch] break-words whitespace-pre-line">{review.body}</p>}
+              </div>
+              <button
+                type="button"
+                className="min-h-11 font-medium underline underline-offset-4"
+                aria-label={`${review.hidden ? 'Hiện lại' : 'Ẩn'} đánh giá của ${review.name} về ${review.title}`}
+                onClick={async () => {
+                  const result = await callAdmin('admin_hide_review', { p_id: review.id, p_hidden: !review.hidden })
+                  setFailed(result.error ?? '')
+                  setStatus(result.error ? '' : `Đã ${review.hidden ? 'hiện lại' : 'ẩn'} đánh giá của ${review.name}.`)
+                  await reload()
+                }}
+              >
+                {review.hidden ? 'Hiện lại' : 'Ẩn'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}

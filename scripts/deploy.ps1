@@ -70,6 +70,16 @@ function Start-Site {
     return $false
 }
 
+# The emails about orders. Their mailer may fail without any effect on the site, so nothing is rolled back.
+function Start-Mailer {
+    if (-not (Test-Path (Join-Path $PSScriptRoot 'mailer.env'))) { return }
+    $up = Invoke-Docker compose --project-directory $PSScriptRoot --profile mail up -d bookworld-mailer
+    if ($up.Ok) { return }
+    $problem = "mailer did not start: $($up.Output | Select-Object -Last 1)"
+    # This runs every five minutes; the same problem is written once.
+    if (-not "$(Get-Content $logFile -Tail 1 -ErrorAction SilentlyContinue)".EndsWith($problem)) { Write-Log $problem }
+}
+
 $mutex = New-Object Threading.Mutex($false, 'Local\BookWorldDeploy')
 try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
 if (-not $locked) { exit 0 }
@@ -95,7 +105,7 @@ try {
         exit 1
     }
 
-    if ($new -eq $current) { exit 0 }
+    if ($new -eq $current) { Start-Mailer; exit 0 }
     if ((Test-Path $failedFile) -and "$(Get-Content $failedFile -TotalCount 1)".Trim() -eq $new) { exit 0 }
 
     $pull = Invoke-Docker pull --quiet "${image}:$new"
@@ -119,12 +129,13 @@ try {
 
     if (Test-Path $failedFile) { Remove-Item $failedFile }
     Write-Log "deployed $new"
+    Start-Mailer
 
     # Newest first. Only tags of this image are touched; other projects share this Docker.
     $tags = (Invoke-Docker image ls $image --format '{{.Tag}}').Output | Where-Object { $_ -match '^[0-9a-f]{40}$' }
     $keep = @($new, $current) + @($tags | Select-Object -First 3) | Where-Object { $_ } | Select-Object -Unique | Select-Object -First 3
     foreach ($tag in $tags) {
-        if ($keep -notcontains $tag) { [void](Invoke-Docker image rm "${image}:$tag") }
+        if ($keep -notcontains $tag) { [void](Invoke-Docker image rm "${image}:$tag" "${image}:mailer-$tag") }
     }
 } catch {
     Write-Log "deploy script error: $($_.Exception.Message)"

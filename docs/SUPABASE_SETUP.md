@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-File 1–5 đã chạy trên project này; file 6 và 7 chỉ chạy khi phát hành phần quản trị (Mục D4 trong plan). Với project mới: trong **SQL Editor**, chạy lần lượt nội dung bảy file, mỗi file một lần:
+File 1–7 đã chạy trên project này; file 8 và 9 chạy khi phát hành đợt 2. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung chín file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
@@ -26,8 +26,10 @@ File 1–5 đã chạy trên project này; file 6 và 7 chỉ chạy khi phát h
 5. `supabase/migrations/005_assistant.sql`
 6. `supabase/migrations/006_commerce_schema.sql`
 7. `supabase/migrations/007_commerce_functions.sql`
+8. `supabase/migrations/008_order_emails.sql`
+9. `supabase/migrations/009_reviews.sql`
 
-Kiểm tra: **Table Editor** có 12 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `reading_progress`, `trackers`, `assistant_usage`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
+Kiểm tra: **Table Editor** có 16 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
 ## 2. Cách đăng nhập
 
@@ -94,6 +96,29 @@ Trong GitHub, **Settings → Secrets and variables → Actions → Variables**, 
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Khóa bắt đầu bằng `sb_publishable_`, không phải `service_role` hay `sb_secret_` |
 
 Lần build kế tiếp trên `main` sẽ dùng Supabase. Xóa hai biến rồi build lại là quay về bản demo trong trình duyệt.
+
+## 8. Email báo đơn hàng
+
+Chương trình gửi thư chạy trên máy này, dùng lại Gmail ở bước 3.
+
+1. Trong SQL Editor, chạy `select private.new_mailer_token();` và chép mã hiện ra. Mã chỉ hiện một lần; chạy lại thì mã cũ hết tác dụng. Mã này chỉ mở được danh sách thư chờ gửi.
+2. Tạo file `E:\BookWorld\deploy\mailer.env`:
+
+```text
+SUPABASE_URL=https://bpqwumkyfvpaiflkypro.supabase.co
+SUPABASE_PUBLISHABLE_KEY=khóa bắt đầu bằng sb_publishable_
+MAILER_TOKEN=mã ở bước 1
+SITE_URL=https://techcommerce.id.vn
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=địa chỉ Gmail
+SMTP_PASSWORD=mật khẩu ứng dụng 16 ký tự, bỏ dấu cách
+MAIL_FROM=BookWorld <địa chỉ Gmail>
+```
+
+3. Chờ tối đa 5 phút, hoặc chạy `deploy.ps1`. Xem nhật ký: `docker logs bookworld-bookworld-mailer-1`.
+
+Tắt hẳn: xóa `mailer.env` rồi chạy `docker rm -f bookworld-bookworld-mailer-1`. Đặt hàng không phụ thuộc email. Thư chờ quá một ngày sẽ bị bỏ.
 
 ## Vận hành
 

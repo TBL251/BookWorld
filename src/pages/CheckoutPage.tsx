@@ -199,7 +199,7 @@ export function CheckoutPage() {
                 <Link to="/account" className="font-bold text-ink underline underline-offset-4">
                   {isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}
                 </Link>{' '}
-                để thử giá thành viên và điểm.
+                để thử giá thành viên, điểm{isRemote && ' và nhận email báo đơn'}.
               </p>
             )}
             <form

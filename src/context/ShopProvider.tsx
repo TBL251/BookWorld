@@ -51,6 +51,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       cancelOrder: async () => false,
       payDemo: async () => false,
       refresh: async () => true,
+      setOrderEmails: async () => false,
       chooseAccount,
       signOut: async () => chooseAccount(null),
       deleteAccount: async () => false,

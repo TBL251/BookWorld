@@ -30,6 +30,8 @@ export interface Shop {
   /** False when it failed; `notice` then says why. */
   changeTier: (tier: TierId) => Promise<boolean>
   saveProfile: (profile: Account['profile']) => Promise<boolean>
+  /** Online accounts only. */
+  setOrderEmails: (wanted: boolean) => Promise<boolean>
   /** Demo data only. */
   reset: () => void
   isCartOpen: boolean

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { BookCover } from '../components/book/BookCover'
+import { Reviews } from '../components/book/Reviews'
 import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { useShop } from '../context/shop'
 import { isRemote } from '../lib/supabase'
@@ -89,6 +90,7 @@ export function BookDetailPage() {
           )}
         </div>
       </section>
+      {isRemote && <Reviews key={book.id} book={book} />}
       {related.length > 0 && (
         <section className="container-page pb-24">
           <h2 className="text-3xl font-extrabold tracking-tight">Cùng tâm trạng {mood.name.toLowerCase()}</h2>

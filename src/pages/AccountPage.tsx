@@ -139,9 +139,11 @@ function DemoAccountPage() {
 }
 
 function AccountDetails({ account, orders }: { account: Account; orders: Order[] }) {
-  const { saveProfile } = useShop()
+  const { saveProfile, setOrderEmails } = useShop()
   const [errors, setErrors] = useState<RecipientErrors>({})
   const [saved, setSaved] = useState(false)
+  /** What was just chosen, until the server has answered. */
+  const [emails, setEmails] = useState<boolean | null>(null)
 
   return (
     <>
@@ -191,6 +193,21 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
                 </li>
               ))}
             </ul>
+          )}
+          {account.orderEmails !== undefined && (
+            <label className="mt-4 flex min-h-11 items-center gap-3 font-medium">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-ink"
+                checked={emails ?? account.orderEmails}
+                onChange={async (event) => {
+                  setEmails(event.target.checked)
+                  await setOrderEmails(event.target.checked)
+                  setEmails(null)
+                }}
+              />
+              Gửi email khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy
+            </label>
           )}
         </div>
 

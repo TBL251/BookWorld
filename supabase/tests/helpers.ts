@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 
-const env = Object.fromEntries(
+export const env = Object.fromEntries(
   readFileSync('.env.supabase', 'utf8')
     .split('\n')
     .filter(Boolean)

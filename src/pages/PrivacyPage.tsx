@@ -23,6 +23,13 @@ export function PrivacyPage() {
             tự nhập, giỏ hàng, đơn thử, điểm thưởng, hạng thành viên, dấu trang, ghi chú và sổ đọc.
           </p>
           <p className="mt-2">
+            Email của tài khoản được dùng để báo tình trạng đơn hàng; bạn tắt được trong trang Tài khoản. Khách không đăng nhập
+            không nhận email.
+          </p>
+          <p className="mt-2">
+            Đánh giá sách hiện công khai với tên bạn tự nhập khi viết, và bị xóa cùng tài khoản.
+          </p>
+          <p className="mt-2">
             Bài viết, bình luận và đăng ký trong Câu lạc bộ chỉ nằm trên trình duyệt của bạn, không gửi lên máy chủ.
           </p>
         </div>

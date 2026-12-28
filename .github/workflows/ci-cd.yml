@@ -77,3 +77,11 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # In the same package, so it needs no access rights of its own.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: mailer
+          push: true
+          tags: ghcr.io/${{ github.repository }}:mailer-${{ github.sha }}
+          cache-from: type=gha

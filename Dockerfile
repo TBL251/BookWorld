@@ -8,6 +8,14 @@ ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_KEY
 RUN npm run build
 
+# Sends the emails about orders; built with --target mailer.
+FROM node:26-alpine AS mailer
+WORKDIR /app
+COPY --from=builder /app/node_modules/nodemailer ./node_modules/nodemailer
+COPY mailer ./
+USER node
+CMD ["node", "index.mjs"]
+
 FROM nginx:stable-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf

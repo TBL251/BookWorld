@@ -123,6 +123,8 @@ export interface Account {
   /** Null on the free tier. */
   expiresAt: string | null
   history: MembershipChange[]
+  /** Online accounts only: whether they want emails about their orders. */
+  orderEmails?: boolean
   profile: Pick<Recipient, 'name' | 'phone' | 'address' | 'ward' | 'provinceId'>
 }
 

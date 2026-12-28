@@ -8,6 +8,16 @@ services:
       - "127.0.0.1:${APP_PORT:-18090}:80"
     networks: [bookworld-net]
 
+  # Sends the emails about orders. deploy.ps1 starts it when mailer.env exists; a problem here never stops the site.
+  bookworld-mailer:
+    image: ${IMAGE_NAME}:mailer-${IMAGE_TAG}
+    profiles: [mail]
+    restart: unless-stopped
+    env_file:
+      - path: mailer.env
+        required: false
+    networks: [bookworld-net]
+
   # Only started with COMPOSE_PROFILES=public.
   bookworld-tunnel:
     image: cloudflare/cloudflared:latest

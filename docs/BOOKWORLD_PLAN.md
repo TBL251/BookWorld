@@ -8,7 +8,7 @@
 | Phần | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
 | Mục 0 | Đã làm xong những gì | Đang chạy trên website |
-| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** D1 xong ở local |
+| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) xong ở local |
 | Mục 11 | Quy tắc chung phải giữ khi sửa code | Đang áp dụng |
 
 ## 0. Hiện trạng
@@ -21,7 +21,8 @@ Website: https://techcommerce.id.vn, chạy bằng Docker trên máy này, dữ 
 | R2 | Tài khoản, bốn gói thành viên, điểm | Xong |
 | Supabase | Đăng ký và đăng nhập OTP, Google, giỏ và đơn theo tài khoản, kho chung | Xong |
 | R3 | Ebook, Nghe sách, Sổ đọc, Trợ lý tìm sách, Câu lạc bộ | Xong |
-| Đồ án | Mục 1–10 | **Chưa làm** |
+| Đồ án, đợt 1 | Đơn hàng, giao hàng mô phỏng, trang quản trị | Xong |
+| Đồ án, đợt 2–6 | Mục 6 | Đang làm |
 
 **Khác với đặc tả ban đầu:** Nghe sách dùng giọng của trình duyệt thay vì trình phát mô phỏng, nên không có thanh sóng, tua theo giây và yêu thích. Trợ lý không lưu lịch sử tìm kiếm.
 

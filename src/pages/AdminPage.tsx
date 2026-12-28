@@ -3,6 +3,7 @@ import { AdminBooks } from '../components/admin/AdminBooks'
 import { AdminOrders } from '../components/admin/AdminOrders'
 import { AdminOverview } from '../components/admin/AdminOverview'
 import { AdminPromos } from '../components/admin/AdminPromos'
+import { AdminReviews } from '../components/admin/AdminReviews'
 import { useShop } from '../context/shop'
 import { isRemote } from '../lib/supabase'
 
@@ -11,6 +12,7 @@ const tabs = [
   { id: 'don-hang', name: 'Đơn hàng', Panel: AdminOrders },
   { id: 'sach', name: 'Sách và kho', Panel: AdminBooks },
   { id: 'ma', name: 'Mã giảm giá', Panel: AdminPromos },
+  { id: 'danh-gia', name: 'Đánh giá', Panel: AdminReviews },
 ]
 
 export function AdminPage() {

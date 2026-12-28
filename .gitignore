@@ -33,3 +33,4 @@ deploy/
 test-results
 playwright-report
 dist-supabase
+mailer.env

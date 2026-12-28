@@ -254,6 +254,8 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       changeTier: (tier) => change(async () => (await getSupabase()).rpc('change_tier', { p_tier: tier })),
       saveProfile: ({ provinceId = null, ward = '', ...profile }) =>
         change(async () => (await getSupabase()).from('profiles').update({ ...profile, ward, province_id: provinceId || null }).eq('id', latest.current.accountId)),
+      setOrderEmails: (wanted) =>
+        change(async () => (await getSupabase()).from('profiles').update({ order_emails: wanted }).eq('id', latest.current.accountId)),
       signOut: async () => {
         await flushAll()
         const { accountId } = latest.current
