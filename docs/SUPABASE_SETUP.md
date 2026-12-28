@@ -4,9 +4,21 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 **Không đưa vào chat, mã nguồn hay GitHub:** mật khẩu ứng dụng Gmail, Client Secret của Google, khóa `service_role`, mật khẩu cơ sở dữ liệu.
 
+## Hiện trạng ngày 28/12/2026
+
+| Mục | Trạng thái |
+| :--- | :--- |
+| Bảng, hàm, 16 sách (bước 1) | Xong, đã đối chiếu với bản thử |
+| Đăng ký bằng email | Đã bật, nhưng chưa có Gmail nên chưa gửi được mã cho người ngoài |
+| Khách đặt hàng ẩn danh (bước 2) | Chưa bật |
+| Gmail và mẫu thư (bước 3) | Chưa có |
+| Google (bước 4) | Chưa bật |
+| Địa chỉ website (bước 5) | Chưa kiểm tra được từ bên ngoài |
+| Bật trên website thật (bước 7) | Chưa |
+
 ## 1. Tạo bảng
 
-Trong **SQL Editor**, chạy lần lượt nội dung ba file, mỗi file một lần:
+Đã làm trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung ba file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
@@ -68,12 +80,14 @@ Kho là chung và khách đặt hàng không cần email, nên một người c�
 
 ## 7. Bật trên website thật
 
+Chỉ làm khi bước 2, 3 và 5 đã xong. Làm sớm thì tài khoản demo biến mất mà người dùng chưa đăng ký hay đặt hàng được.
+
 Trong GitHub, **Settings → Secrets and variables → Actions → Variables**, tạo hai **Variables** (không phải Secrets), lấy giá trị ở **Project Settings → API Keys**:
 
 | Tên | Giá trị |
 | :--- | :--- |
 | `VITE_SUPABASE_URL` | `https://bpqwumkyfvpaiflkypro.supabase.co` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Khóa **publishable** (hoặc `anon`), không phải `service_role` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Khóa bắt đầu bằng `sb_publishable_`, không phải `service_role` hay `sb_secret_` |
 
 Lần build kế tiếp trên `main` sẽ dùng Supabase. Xóa hai biến rồi build lại là quay về bản demo trong trình duyệt.
 
