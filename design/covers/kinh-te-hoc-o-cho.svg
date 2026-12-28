@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#ff7a59"/>
+<!-- striped market cloth behind the scale -->
+<g filter="url(#rough)">
+  <path d="M0 640H600V776H0Z" fill="#14162b"/>
+  <g fill="#f3f4f8"><path d="M30 640h46l-18 136h-54zM138 640h46l-14 136h-54zM246 640h46l-8 136h-52zM354 640h46l0 136h-50zM462 640h46l10 136h-52zM570 640h30v136h-22z"/></g>
+</g>
+<!-- strings -->
+<g stroke="#14162b" stroke-width="4" fill="none">
+  <path d="M150 432L58 624M150 432L150 640M150 432L244 624"/>
+  <path d="M452 370L368 548M452 370L452 562M452 370L538 548"/>
+</g>
+<!-- beam -->
+<g filter="url(#rough)">
+  <path d="M112 432L492 350L496 368L116 452Z" fill="#14162b"/>
+  <path d="M296 326L312 326L318 402L290 408Z" fill="#14162b"/>
+  <circle cx="304" cy="318" r="20" fill="none" stroke="#14162b" stroke-width="9"/>
+  <circle cx="304" cy="400" r="17" fill="#e3ff3b" stroke="#14162b" stroke-width="7"/>
+  <circle cx="150" cy="436" r="10" fill="#e3ff3b" stroke="#14162b" stroke-width="5"/>
+  <circle cx="452" cy="370" r="10" fill="#e3ff3b" stroke="#14162b" stroke-width="5"/>
+</g>
+<!-- vegetables -->
+<g filter="url(#rough)">
+  <path d="M196 632C210 560 252 528 270 536C276 556 254 600 226 640Z" fill="#e3ff3b"/>
+  <path d="M250 540C262 512 286 506 296 512C290 530 276 544 262 548ZM246 536C240 508 252 490 262 488C268 506 264 526 258 540Z" fill="#0f5c55"/>
+  <circle cx="132" cy="566" r="76" fill="#0f5c55"/>
+  <path d="M132 642C96 640 68 610 60 580C90 572 118 590 132 642ZM132 642C168 640 196 610 204 580C174 572 146 590 132 642Z" fill="#e3ff3b"/>
+  <path d="M132 640C108 590 108 540 132 494C156 540 156 590 132 640Z" fill="#c9e63a"/>
+  <g stroke="#0f5c55" stroke-width="5" fill="none" stroke-linecap="round"><path d="M132 634V520M132 600L112 572M132 600L152 572M132 568L118 546M132 568L146 546M120 628L84 596M144 628L180 596"/></g>
+  <path d="M156 500A76 76 0 0 1 206 584C190 574 176 574 166 580C170 552 166 524 156 500Z" fill="url(#dots)" opacity=".55"/>
+</g>
+<!-- coins with a square hole -->
+<g filter="url(#rough)">
+  <g fill="#e3ff3b" stroke="#14162b" stroke-width="6">
+    <ellipse cx="426" cy="548" rx="44" ry="15"/><ellipse cx="430" cy="530" rx="44" ry="15"/><ellipse cx="424" cy="512" rx="44" ry="15"/>
+    <circle cx="492" cy="512" r="38"/>
+  </g>
+  <rect x="480" y="500" width="24" height="24" fill="#14162b" transform="rotate(14 492 512)"/>
+  <path d="M414 507h20v10h-20z" fill="#14162b"/>
+</g>
+<!-- pans -->
+<g filter="url(#rough)">
+  <path d="M46 622H256C250 676 206 698 151 698C96 698 52 676 46 622Z" fill="#f3f4f8" stroke="#14162b" stroke-width="8"/>
+  <path d="M151 694C206 694 246 672 252 626H204C202 664 184 688 151 694Z" fill="url(#dots)" opacity=".55"/>
+  <path d="M356 546H550C544 594 504 614 453 614C402 614 362 594 356 546Z" fill="#f3f4f8" stroke="#14162b" stroke-width="8"/>
+  <path d="M453 610C504 610 540 590 546 550H502C500 582 484 604 453 610Z" fill="url(#dots)" opacity=".55"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

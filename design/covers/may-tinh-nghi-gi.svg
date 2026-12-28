@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#262b63"/>
+<g fill="#c7cbff"><circle cx="70" cy="330" r="5"/><circle cx="548" cy="300" r="6"/><circle cx="46" cy="560" r="4"/><circle cx="566" cy="610" r="5"/><circle cx="92" cy="468" r="6"/><circle cx="520" cy="694" r="4"/></g>
+<!-- the thought -->
+<g transform="translate(0 -36)" filter="url(#rough)">
+  <path d="M186 486C134 482 122 420 168 398C166 344 238 324 270 356C300 312 384 314 402 356C452 334 512 372 494 420C538 448 512 510 458 502C430 540 366 538 344 512C308 544 212 536 186 486Z" fill="#f3f4f8"/>
+  <circle cx="262" cy="554" r="15" fill="#f3f4f8"/><circle cx="286" cy="588" r="9" fill="#f3f4f8"/>
+</g>
+<!-- half cat, half loaf -->
+<g transform="translate(0 -36)" filter="url(#rough)">
+  <path d="M426 446C470 452 480 414 456 400" fill="none" stroke="#14162b" stroke-width="13" stroke-linecap="round"/>
+  <path d="M214 474C196 412 232 390 268 398C296 376 330 384 342 398C368 384 398 394 408 406C444 408 448 448 432 474C400 486 250 488 214 474Z" fill="#ff7a59"/>
+  <path d="M344 478C400 480 428 476 432 474C448 448 444 408 408 406C402 398 390 392 378 392C392 420 380 456 344 478Z" fill="url(#dots)" opacity=".5"/>
+  <g stroke="#14162b" stroke-width="7" stroke-linecap="round" fill="none"><path d="M322 402C332 414 334 426 330 440M358 402C368 414 370 426 366 440M394 410C402 420 404 430 400 442"/></g>
+  <path d="M212 420L214 372L244 396C254 393 266 393 276 396L304 370L308 420C312 452 290 472 260 472C230 472 208 452 212 420Z" fill="#ff7a59" stroke="#14162b" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="#14162b"><path d="M236 424a9 9 0 0 1 18 0h-6a3 3 0 0 0-6 0zM268 424a9 9 0 0 1 18 0h-6a3 3 0 0 0-6 0z"/><path d="M254 438h14l-7 8z"/></g>
+  <g stroke="#14162b" stroke-width="4" stroke-linecap="round" fill="none"><path d="M261 446C258 456 250 456 246 452M261 446C264 456 272 456 276 452M222 440L196 436M224 450L200 454M298 440L322 444M296 450L318 458"/></g>
+</g>
+<!-- monitor -->
+<g filter="url(#rough)">
+  <path d="M250 780L262 748H372L384 780Z" fill="#c7cbff"/>
+  <path d="M174 574H452Q478 574 478 600V726Q478 752 452 752H174Q148 752 148 726V600Q148 574 174 574Z" fill="#c7cbff"/>
+  <path d="M452 574Q478 574 478 600V726Q478 752 452 752H396C440 716 452 640 430 574Z" fill="url(#dots)" opacity=".45"/>
+  <rect x="172" y="596" width="250" height="132" rx="20" fill="#14162b"/>
+  <circle cx="450" cy="706" r="9" fill="#ff7a59"/>
+  <path d="M440 616h20M440 632h20M440 648h20" stroke="#262b63" stroke-width="5" stroke-linecap="round"/>
+  <!-- eyes looking up at the thought -->
+  <g fill="#e3ff3b"><circle cx="254" cy="652" r="28"/><circle cx="340" cy="652" r="28"/></g>
+  <g fill="#14162b"><circle cx="258" cy="638" r="12"/><circle cx="344" cy="638" r="12"/></g>
+  <path d="M276 700C290 712 306 712 318 698" fill="none" stroke="#e3ff3b" stroke-width="7" stroke-linecap="round"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".26"/>
+</svg>

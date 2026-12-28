@@ -8,7 +8,7 @@
 | Phần | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
 | Mục 0 | Đã làm xong những gì | Đang chạy trên website |
-| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) xong ở local |
+| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 đang làm |
 | Mục 11 | Quy tắc chung phải giữ khi sửa code | Đang áp dụng |
 
 ## 0. Hiện trạng
@@ -470,6 +470,8 @@ Thêm bốn thể loại, mỗi thể loại hai cuốn:
 - Kệ sách ở trang chủ thành tám nhóm; kiểm tra vuốt ngang ở 375 px.
 
 ### 5.10. M5: ảnh bìa minh họa
+
+> **29/12/2026: ba bìa mẫu đã vẽ, chờ duyệt.** `gio-dau-mua` (69 KB), `kinh-te-hoc-o-cho` (33 KB), `may-tinh-nghi-gi` (22 KB). Tranh tự vẽ bằng SVG trong `design/covers/`, không dùng ảnh của bên khác; xuất ảnh bằng `node scripts/render-covers.mjs`. Danh sách bìa nằm ở `src/data/coverPictures.ts` thay cho cột `cover_image`: ảnh chỉ đi cùng bản phát hành, nên không cần migration.
 
 **Vì sao cần:** Bìa vẽ hình khối CSS/SVG hiện tại quá đơn giản, chưa tạo cảm giác như hiệu sách thật khi trình bày đồ án. Tuy nhiên vẫn không được tải ảnh bìa xuất bản có bản quyền.
 

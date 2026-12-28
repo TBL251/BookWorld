@@ -30,7 +30,7 @@ export function BookDetailPage() {
       <meta name="description" content={book.description} />
       <section className="container-page grid gap-x-16 gap-y-10 pt-10 pb-20 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)]">
         <div className="cover-frame mx-auto w-full max-w-64 md:max-w-none">
-          <BookCover book={book} />
+          <BookCover book={book} firstScreen />
         </div>
         <div className="self-center">
           <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
