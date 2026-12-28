@@ -37,9 +37,17 @@ Nộp được một đồ án trọn vẹn, gồm ba thứ:
 2. **Tài liệu:** use case, ERD, sơ đồ, báo cáo, slide.
 3. **Buổi trình diễn không phụ thuộc mạng.**
 
-Chi phí 0đ, giữ hạ tầng hiện có.
+Chi phí 0đ, giữ hạ tầng hiện có: website chạy trên máy của bạn, dữ liệu trên Supabase.
 
-**Giữ nguyên:** bảng màu, chữ, logo, đăng ký và đăng nhập OTP, Google, gói thành viên, Ebook, Nghe sách, Sổ đọc, Trợ lý tìm sách, Câu lạc bộ, chế độ chạy offline.
+**Mô hình: chỉ bán online, giao tận nơi.** Không có cửa hàng, không bán tại quầy, không nhận sách tại chỗ. Vì vậy:
+
+- Mọi đơn đều đặt trên website và đều có địa chỉ giao hàng.
+- Admin chỉ xử lý đơn từ website. Không có màn hình tạo đơn tại quầy, in hóa đơn bán lẻ hay quét mã vạch.
+- Chỉ có một kho.
+- Thanh toán: COD (trả khi nhận hàng) hoặc chuyển khoản QR, ở bản minh họa đều là mô phỏng.
+- Khách theo dõi đơn, hủy đơn và xem điểm ngay trên website, ở mọi thiết bị.
+
+**Giữ nguyên:** bảng màu, chữ, logo, đăng ký và đăng nhập OTP, Google, gói thành viên, Ebook, Nghe sách, Sổ đọc, Trợ lý tìm sách, Câu lạc bộ, bản thử trong trình duyệt (chỉ để chạy test).
 
 | Nhóm | Gồm | Mức |
 | :--- | :--- | :--- |
@@ -51,7 +59,7 @@ Chi phí 0đ, giữ hạ tầng hiện có.
 | **M4–M5** | 24 cuốn; ảnh bìa | Khi còn thời gian |
 | **M6** | Giọng đọc thu sẵn | Mặc định bỏ |
 
-**Không làm:** thanh toán thật, giao hàng thật, giấy tờ kinh doanh, thuế, trả hàng sau khi đã giao, nhiều kho, phân quyền nhiều cấp, upload ảnh động từ `/admin` hay lấy ảnh bìa có bản quyền của nhà xuất bản.
+**Không làm:** bán tại quầy, nhận tại cửa hàng, thanh toán thật, giao hàng thật, giấy tờ kinh doanh, thuế, trả hàng sau khi đã giao, nhiều kho, phân quyền nhiều cấp, upload ảnh động từ `/admin` hay lấy ảnh bìa có bản quyền của nhà xuất bản.
 
 **Vẫn là website minh họa.** Giữ mọi nhãn "minh họa" và câu nhắc đừng nhập thông tin thật.
 
@@ -277,15 +285,17 @@ Dữ liệu chèn vào gồm: một tài khoản có điểm và hai đơn, mộ
 
 20 file trong `src/` đang import từ `src/data/books.ts`, trong đó nhiều hàm thuần gọi thẳng `findBook`. Để sửa gọn mà không dính lỗi không render lại hoặc lây nhiễm trạng thái giữa các test:
 
-- Giữ `src/data/books.ts` với 16 cuốn làm dữ liệu ban đầu và cho chế độ offline.
+- Giữ `src/data/books.ts` với 16 cuốn làm dữ liệu ban đầu và cho bản thử.
 - Thêm `setCatalogue(list)` và `resetCatalogue()` trong chính file đó. `books` chỉ chứa sách đang bán (`is_active = true`); `findBook` tìm trong **mọi** sách, kể cả sách ẩn. Unit test nào gọi `setCatalogue` bắt buộc gọi `resetCatalogue()` trong `afterEach`.
+- **Thứ tự hiển thị:** 16 cuốn ban đầu giữ thứ tự như hiện nay, sách admin thêm xếp sau theo tên.
+- Tên thể loại: khai báo đủ 8 thể loại ngay ở D2, vì admin có thể thêm sách vào thể loại mới từ D3. Thể loại chưa có sách thì ẩn.
 - Thêm `catalogueVersion` (hoặc `catalogue`) vào `ShopContext` (`src/context/shop.ts`), tăng mỗi lần `setCatalogue` chạy trong `RemoteShopProvider`. Mọi component/trang đọc `books` phải subscribe `useShop()` (và đưa `catalogueVersion` vào dependency của `useMemo` nếu có) để tự vẽ lại ngay khi danh mục từ Supabase tải xong hoặc khi admin thêm/ẩn sách.
 - `RemoteShopProvider` tải sách, gọi `setCatalogue`, rồi mới xử lý giỏ và Sổ đọc và cập nhật màn hình. `fetchSold` chỉ còn trả `sold` thật.
 
 | File | Phải sửa |
 | :--- | :--- |
 | `services/tracker.ts` | `toTracker` đang **bỏ** sách không tìm thấy, rồi lần lưu sau ghi mất luôn. Đổi: giữ dữ liệu, chỉ lọc khi hiển thị |
-| `services/storage.ts` | Giỏ của khách bị lọc trước khi danh mục tải xong. Với Supabase thì lọc sau khi tải |
+| `services/storage.ts` | Giỏ của khách bị lọc trước khi danh mục tải xong. Với Supabase thì lọc sau khi tải, và khi lưu giỏ phải giữ lại cuốn chưa nhận ra, để không mất sách mới thêm |
 | `components/home/FeaturedBooks.tsx` | Đang tính sẵn lúc nạp file. Chuyển vào trong component, đọc `useShop()`, bỏ sách ẩn |
 | `GenreShelf`, `MoodPicker`, `StorePage`, `AssistantPage` | Đọc `useShop()` (`catalogueVersion`) để vẽ lại khi danh mục đổi; bỏ qua thể loại chưa có sách |
 | `Hero`, `FeaturedBooks`, `HomePage` | Câu "16 cuốn" đang viết cứng ở cả ba. Đổi thành số sách đang bán, vì admin có thể thêm hoặc ẩn |
@@ -293,13 +303,15 @@ Dữ liệu chèn vào gồm: một tài khoản có điểm và hai đơn, mộ
 | `BookDetailPage` | Sách ẩn vẫn mở được từ đường dẫn cũ, nhưng không mua được. Chờ `status !== 'loading'` mới báo `NotFoundPage` để sách admin mới thêm không bị chớp 404 |
 | `TrackerPage`, `SessionForm` | Đọc `useShop()`, sách ẩn vẫn hiện nếu đã có trên kệ |
 | `ClubPage`, `EbooksPage` | Không lỗi khi sách liên kết bị ẩn |
-| `services/assistant.ts`, `services/books.ts` | Chỉ gợi ý và tìm trong sách đang bán |
+| `services/assistant.ts`, `services/books.ts` | Chỉ gợi ý và tìm trong sách đang bán. Trợ lý đang tính sẵn bảng từ khóa lúc nạp file, nên **sẽ lỗi khi gặp sách admin mới thêm**; phải tính theo danh mục hiện tại |
 
 ### 5.2. Đặt hàng
 
 - Chọn COD (mặc định) hoặc "Chuyển khoản QR (mô phỏng)".
+- Mọi đơn bắt buộc có người nhận, số điện thoại, địa chỉ giao. Không có lựa chọn nhận tại cửa hàng.
 - Bấm Áp dụng mã thì gọi `check_promo`. **Khách chưa đăng nhập chưa có phiên nào ở bước này** (hiện chỉ tạo khi bấm đặt hàng), nên phải gọi `signInAnonymously()` trước. Tách đoạn tạo phiên trong `submitOrder` thành một hàm dùng chung. `calculatePrice` nhận thông tin mã thay vì viết cứng. Đặt đơn vẫn được cơ sở dữ liệu tính lại và so với tổng đang hiện.
-- Bỏ dòng gợi ý cứng "Thử BOOK10…", hoặc chỉ giữ ở chế độ offline.
+- Đổi giỏ sau khi áp mã thì kiểm tra lại ngay trên màn hình (đơn tối thiểu, đơn đầu tiên), với câu báo giống câu của cơ sở dữ liệu.
+- Bỏ dòng gợi ý cứng "Thử BOOK10…", hoặc chỉ giữ ở bản thử.
 
 ### 5.3. Trang đơn `/order/:id`
 
@@ -328,16 +340,21 @@ Tải riêng khi mở. Người không có quyền thấy lời báo, và cơ s�
 - `id` sách tạo từ tên không dấu; trùng thì báo.
 - Dùng lại `Dialog`, `.field`, `.button` và cách vẽ của `PagesChart`.
 
-### 5.5. Chế độ offline
+### 5.5. Bản online và bản thử trong trình duyệt
 
-| Tính năng | Offline |
-| :--- | :--- |
-| Trạng thái, hủy đơn, QR mô phỏng | Có |
-| Mã giảm giá | Hai mã trong `src/data/promos.ts` |
-| Đơn cũ trong trình duyệt | Xem như `delivered`, `paid` |
-| `/admin` | Không. Hiện lời báo cần chạy với Supabase |
+**Bản online (Supabase) là sản phẩm.** Mọi tính năng mới chỉ làm cho bản này.
 
-Offline không có admin nên đơn dừng ở `pending`, điểm không được cộng. Test offline nào đang chờ điểm cộng ngay phải sửa theo quy tắc mới.
+Bản lưu trong trình duyệt chỉ giữ để chạy test nhanh, không thêm tính năng:
+
+| Tính năng | Online | Bản thử |
+| :--- | :-: | :--- |
+| Danh mục từ cơ sở dữ liệu | Có | 16 cuốn trong `src/data/books.ts` |
+| COD, QR, trạng thái, lịch sử, hủy đơn | Có | Không. Trang đơn giữ như hiện nay |
+| Mã giảm giá | Bảng `promo_codes` | Hai mã trong `src/data/promos.ts` |
+| Điểm | Cộng khi đã giao | Cộng ngay, như hiện nay |
+| `/admin` | Có | Không |
+
+Trong code, các trường trạng thái của đơn là tùy chọn: có thì hiện phần theo dõi đơn, không có thì bỏ qua. Nhờ vậy đơn cũ trong trình duyệt vẫn mở được.
 
 ### 5.6. M1: sửa lỗi giao diện
 
@@ -375,7 +392,7 @@ Chỉ người đã nhận hàng mới được viết, nên đánh giá luôn g
 - **`admin_hide_review(…)`:** ẩn hoặc hiện. Đặt trong tab Sách và kho.
 - Xóa tài khoản thì xóa luôn đánh giá.
 - Trang chi tiết: điểm trung bình kèm số lượt, danh sách, biểu mẫu nếu đủ điều kiện. Chưa có đánh giá thì ghi "Chưa có đánh giá", không bịa (Mục 11.1).
-- Offline: không có, vì không có đơn nào đi tới `delivered`.
+- Bản thử: không có, vì không có đơn nào đi tới `delivered`.
 - **Chưa làm:** lọc và sắp xếp cửa hàng theo đánh giá, vì ít dữ liệu nên không có ý nghĩa.
 
 ### 5.8. M3: khóa Ebook ở máy chủ
@@ -384,7 +401,7 @@ Chỉ người đã nhận hàng mới được viết, nên đánh giá luôn g
 
 - **Bảng `ebook_texts`:** `ebook_id`, `required_tier`, `chapters` (JSON). Bật RLS, không cấp quyền đọc.
 - **`get_ebook(p_ebook_id)`:** đủ gói thì trả toàn văn; không đủ thì chỉ trả 12 đoạn đầu (bằng `SAMPLE_BLOCKS`). Khách chưa đăng nhập cũng gọi được và nhận phần đọc thử, riêng sách Free thì nhận đủ. Gói hết hạn phải bị hạ trước khi xét.
-- **Giao diện:** chế độ Supabase gọi `get_ebook`; chế độ offline vẫn đọc file JSON. Trình đọc và Nghe sách dùng chung dữ liệu này.
+- **Giao diện:** bản online gọi `get_ebook`; bản thử vẫn đọc file JSON. Trình đọc và Nghe sách dùng chung dữ liệu này.
 - **Kiểm tra bắt buộc:** bản build cho Supabase không còn chứa nội dung sách. Test tìm một câu ở cuối *Truyện Kiều* trong thư mục build; thấy là lỗi.
 - **Nạp dữ liệu:** script tạo bốn file SQL từ JSON, bạn dán từng file vào SQL Editor. Thử file lớn nhất (khoảng 140 KB) trước.
 - **Nói đúng mức khi bảo vệ:** đây là chứng minh cơ chế phân quyền. Bản thân các tác phẩm đã hết thời hạn bảo hộ, có trên Wikisource và trong repo công khai.
@@ -504,14 +521,19 @@ D1–D4 làm trong worktree riêng, nhánh `feat/admin-ecommerce`. Sau D1, D2, D
 
 **Xong khi:** `npm run test:db` đạt; `006`, `007` chạy đúng trên dữ liệu cũ ở Mục 4.3; hàm `place_order` chỉ có một bản, và lời gọi 6 tham số của trang bản cũ vẫn đặt được đơn.
 
-### D2. Phần khách
+### D2. Phần khách (bản online)
 
-- [ ] Danh mục từ cơ sở dữ liệu (Mục 5.1).
-- [ ] Mã giảm giá (cả với khách chưa đăng nhập), COD, QR mô phỏng.
-- [ ] Trang đơn, hủy đơn, chế độ offline.
+Làm theo thứ tự, mỗi bước chạy test trước khi sang bước sau:
+
+- [ ] **Danh mục** từ cơ sở dữ liệu (Mục 5.1).
+- [ ] **Đặt hàng:** mã giảm giá từ máy chủ (cả với khách chưa đăng nhập), chọn COD hoặc QR.
+- [ ] **Trang đơn:** bốn bước trạng thái, lịch sử, trả QR mô phỏng, hủy đơn; trạng thái trong trang Tài khoản.
 - [ ] Sửa trang Quyền riêng tư, và câu về xóa tài khoản trong `SUPABASE_SETUP.md`.
+- [ ] Xem bằng ảnh ở máy tính và 375 px.
 
-**Xong khi:** đặt rồi hủy thì kho trở lại đúng số cũ; sách thêm bằng SQL đi được hết: tìm, mở, thêm giỏ, đặt, ghi Sổ đọc, tải lại trang.
+Chưa đụng tới hình ảnh của Hero và trang chủ; phần đó thuộc G1–G2.
+
+**Xong khi:** đặt rồi hủy thì kho trở lại đúng số cũ; sách thêm bằng SQL đi được hết: tìm, hỏi trợ lý, mở, thêm giỏ, đặt, ghi Sổ đọc, tải lại trang; khách chưa đăng nhập áp mã và theo dõi được đơn trên trình duyệt đã đặt.
 
 ### D3. Trang quản trị
 
@@ -659,7 +681,7 @@ Bắt đầu sau D4; M1 làm sau G để không sửa hai lần cùng một ch�
 - Với Supabase: admin thêm sách, khách mua; admin ẩn sách, cửa hàng không còn nhưng Sổ đọc còn.
 - Với Supabase: tài khoản thường mở `/admin` bị từ chối.
 - Với Supabase: khách chưa đăng nhập áp mã rồi đặt hàng được.
-- Offline: đặt, hủy, kho hoàn; dữ liệu đơn cũ vẫn mở được.
+- Bản thử: đặt hàng như hiện nay; dữ liệu đơn cũ vẫn mở được.
 - **Kiểm thử trực tiếp trên thiết bị thật (bắt buộc ở D4 và mỗi phần M, không chỉ dùng giả lập DevTools). Bạn làm trên điện thoại, tôi làm trên máy Windows:**
   - Mở trực tiếp website (`https://techcommerce.id.vn` hoặc bản preview qua mạng LAN) trên **trình duyệt desktop Windows** (Chrome/Edge) và trên **điện thoại thật** (Android Chrome và/hoặc iPhone Safari).
   - Kiểm tra kỹ chuyển động trên điện thoại: cuộn trang mượt không giật khi thanh địa chỉ ẩn/hiện, không kẹt cuộn trong `<dialog>`, vuốt ngang kệ sách và chip thể loại không bị tràn ngang, vùng chạm dễ bấm, chuyển đổi giữa chế độ bình thường và giảm chuyển động ổn định.
@@ -675,7 +697,7 @@ Bắt đầu sau D4; M1 làm sau G để không sửa hai lần cùng một ch�
 | 2. **Bản đầy đủ trên máy,** dùng Supabase thu nhỏ | Mất mạng, Supabase hoặc Cloudflare lỗi | **Có** |
 | 3. Video quay sẵn kịch bản | Máy hỏng | Có |
 
-Bản offline lưu trong trình duyệt **không** dùng để dự phòng, vì không có `/admin`.
+Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì không có `/admin`.
 
 **Lớp 2 cần làm thêm:** lệnh `npm run demo:local`, gồm bật Supabase thu nhỏ, nạp dữ liệu trình diễn, build và mở website. Lưu ý:
 
@@ -737,6 +759,8 @@ Bản offline lưu trong trình duyệt **không** dùng để dự phòng, vì 
 | Đơn cũ trên website? | Xem như đã giao, đã trả |
 | Email nào làm admin? | Bạn tự điền ở bước D4, không cần gửi vào chat |
 | Công nghệ? | Đã chốt: không giới hạn, giữ React và Supabase |
+| Cách bán? | Đã chốt: chỉ bán online, giao tận nơi |
+| Chạy ở đâu? | Đã chốt: máy của bạn, qua Cloudflare Tunnel như hiện nay |
 | **Tiêu chí chấm, mẫu báo cáo?** | Theo Mục 1.2 và khung ở T3 |
 | **Ngày nộp, ngày bảo vệ?** | Chưa có. Cần trước D1 |
 | Ai được sửa file plan này? | Một người tại một thời điểm; sửa xong thì commit ngay |
