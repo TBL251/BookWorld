@@ -9,6 +9,7 @@ import { demoAccounts, findTier } from '../data/membership'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import type { RecipientErrors } from '../services/orders'
+import { statusNames } from '../services/orderStatus'
 import { formatNumber, formatPrice } from '../services/pricing'
 import type { Account, Order } from '../types'
 
@@ -180,6 +181,7 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
                     {order.id}
                   </Link>
                   <span className="text-muted">{formatDate(order.createdAt)}</span>
+                  {order.status && <span className="font-medium">{statusNames[order.status]}</span>}
                   <span className="font-medium tabular-nums">{formatPrice(order.total)}</span>
                 </li>
               ))}
@@ -194,8 +196,8 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
             event.preventDefault()
             const { recipient, errors: found, valid } = readRecipient(event.currentTarget)
             setErrors(found)
-            const { name, phone, address } = recipient
-            setSaved(valid && (await saveProfile({ name, phone, address })))
+            const { name, phone, address, ward, provinceId } = recipient
+            setSaved(valid && (await saveProfile({ name, phone, address, ward, provinceId })))
           }}
         >
           <h2 className="text-2xl font-extrabold tracking-tight">Thông tin nhận hàng</h2>

@@ -6,29 +6,48 @@ import { readRecipient } from '../components/shop/readRecipient'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import { findTier } from '../data/membership'
+import { useShipping } from '../hooks/useShipping'
 import { isRemote } from '../lib/supabase'
 import { cartHasShortage, cartPrice, type RecipientErrors } from '../services/orders'
-import { formatNumber, formatPrice, normalizeCode } from '../services/pricing'
+import { formatNumber, formatPrice } from '../services/pricing'
+import type { PaymentMethod, Promo } from '../types'
 
-const sample = { name: 'Nguyễn Văn Thử', phone: '0900 000 000', address: '1 Đường Minh Họa, Hà Nội' }
+const sample = {
+  name: 'Nguyễn Văn Thử',
+  phone: '0900 000 000',
+  ...(isRemote ? { ward: 'Phường Minh Họa', address: '1 Đường Minh Họa' } : { address: '1 Đường Minh Họa, Hà Nội' }),
+}
+
+const payments = [
+  { id: 'cod', name: 'Trả tiền khi nhận hàng (COD)', description: 'Mô phỏng: không ai tới thu tiền.' },
+  { id: 'qr', name: 'Chuyển khoản QR (mô phỏng)', description: 'Đặt xong sẽ thấy mã QR minh họa, không chuyển tiền thật.' },
+] as const
 
 const newOrderId = () => `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 
 export function CheckoutPage() {
-  const { state, submitOrder, setCartOpen } = useShop()
+  const { state, checkPromo, submitOrder, setCartOpen } = useShop()
   const navigate = useNavigate()
   const formRef = useRef<HTMLFormElement>(null)
   const [orderId] = useState(newOrderId)
   const [codeInput, setCodeInput] = useState('')
-  const [code, setCode] = useState('')
+  const [promo, setPromo] = useState<Promo | null>(null)
+  const [promoError, setPromoError] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod')
+  const [chosen, setChosen] = useState<{ accountId: string | null; provinceId: string } | null>(null)
+  const { shipping } = useShipping()
   const [usePoints, setUsePoints] = useState(false)
   const [sending, setSending] = useState(false)
   const [errors, setErrors] = useState<RecipientErrors>({})
   const [orderError, setOrderError] = useState('')
 
-  const { codeError, ...price } = cartPrice(state, code, usePoints)
   const { account } = state
-  const redeemable = cartPrice(state, code, true)
+  const provinceId = chosen?.accountId === state.accountId ? chosen.provinceId : account?.profile.provinceId
+  const zone = shipping?.zones.find(({ id }) => id === shipping.provinces.find((item) => item.id === provinceId)?.zoneId)
+  const { codeError = promoError, ...price } = cartPrice(state, { promo, usePoints, zone })
+  const redeemable = cartPrice(state, { promo, usePoints: true, zone })
+  const goods = price.total - (price.shippingFee ?? 0)
   const lines = state.cart.map(({ bookId, quantity }) => {
     const book = findBook(bookId)!
     return { bookId, quantity, title: book.title, unitPrice: book.price }
@@ -46,13 +65,26 @@ export function CheckoutPage() {
       id: orderId,
       createdAt: new Date().toISOString(),
       recipient,
-      code,
+      promo: codeError ? null : promo,
       usePoints,
+      paymentMethod,
       expectedTotal: price.total,
     })
     setSending(false)
     if (result.ok) navigate(`/order/${result.order.id}`, { replace: true })
     else setOrderError(result.error)
+  }
+
+  const applyCode = async () => {
+    setPromo(null)
+    setPromoError('')
+    setOrderError('')
+    if (!codeInput.trim()) return
+    setChecking(true)
+    const result = await checkPromo(codeInput, price.subtotal)
+    setChecking(false)
+    if (result.ok) setPromo(result.promo)
+    else setPromoError(result.error)
   }
 
   const fillSample = () => {
@@ -86,29 +118,61 @@ export function CheckoutPage() {
               </button>
             </div>
             {/* A new key refills the fields when the account changes. */}
-            <RecipientFields key={state.accountId} errors={errors} defaults={account?.profile} withNote />
+            <RecipientFields key={state.accountId} errors={errors} defaults={account?.profile} withNote onProvince={(id) => setChosen({ accountId: state.accountId, provinceId: id })} />
+            {isRemote && (
+              <>
+                {zone && (
+                  <p role="status" className="mt-4 border-l-8 border-highlight bg-white p-4">
+                    Giao tới {zone.name}: {price.shippingFee ? formatPrice(price.shippingFee) : 'miễn phí'}, nhận sau {zone.daysMin}–{zone.daysMax} ngày (mô
+                    phỏng).{goods < zone.freeFrom && ` Mua thêm ${formatPrice(zone.freeFrom - goods)} để được miễn phí giao.`}
+                  </p>
+                )}
+                <fieldset className="mt-8">
+                  <legend className="text-2xl font-extrabold tracking-tight">Cách thanh toán</legend>
+                  {payments.map(({ id, name, description }) => (
+                    <label key={id} className="mt-3 flex min-h-11 items-start gap-3">
+                      <input
+                        type="radio"
+                        name="payment"
+                        className="mt-1 size-5 shrink-0 accent-ink"
+                        checked={paymentMethod === id}
+                        onChange={() => setPaymentMethod(id)}
+                      />
+                      <span>
+                        <span className="font-bold">{name}</span>
+                        <br />
+                        <span className="text-muted">{description}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              </>
+            )}
             <div role="alert">
               {(orderError || cartHasShortage(state)) && (
                 <p className="mt-6 font-medium text-error">
-                  {orderError || 'Một số sách không còn đủ số lượng.'}{' '}
+                  {orderError || 'Một số sách không còn bán hoặc không đủ số lượng.'}{' '}
                   <button type="button" className="min-h-11 underline" onClick={() => setCartOpen(true)}>
                     Mở giỏ hàng
                   </button>
                 </p>
               )}
             </div>
-            <button type="submit" className="button mt-8" disabled={sending}>
+            {/* On narrow screens the summary comes after this button. */}
+            <p className="mt-8 text-xl font-extrabold lg:hidden">Tổng cộng {formatPrice(price.total)}</p>
+            <button type="submit" className="button mt-3 lg:mt-8" disabled={sending}>
               <span className="bw-fold">{sending ? 'Đang gửi…' : 'Xác nhận đơn minh họa'}</span>
             </button>
           </form>
 
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight">Đơn của bạn</h2>
-            <PriceSummary lines={lines} price={price} code={normalizeCode(code)} />
+            <PriceSummary lines={lines} price={price} code={promo?.code ?? ''} />
+            {isRemote && !zone && <p className="mt-2 text-sm text-muted">Chọn tỉnh, thành phố để tính phí giao.</p>}
             {account ? (
               <div className="mt-6">
                 <p>
-                  Gói {findTier(account.tier).name}: đơn này nhận {formatNumber(price.pointsEarned)} điểm.
+                  Gói {findTier(account.tier).name}: đơn này nhận {formatNumber(price.pointsEarned)} điểm{isRemote && ' khi giao thành công'}.
                 </p>
                 {redeemable.pointsUsed > 0 ? (
                   <label className="mt-1 flex min-h-11 items-center gap-3 font-medium">
@@ -139,8 +203,7 @@ export function CheckoutPage() {
               className="mt-8"
               onSubmit={(event) => {
                 event.preventDefault()
-                setCode(codeInput)
-                setOrderError('')
+                void applyCode()
               }}
             >
               <label htmlFor="code" className="font-medium">
@@ -161,11 +224,13 @@ export function CheckoutPage() {
                 </button>
               </div>
               <p id="code-status" role="status" className={`mt-1 min-h-6 text-sm font-medium ${codeError ? 'text-error' : ''}`}>
-                {codeError ?? (price.codeDiscount > 0 && `Đã áp dụng ${normalizeCode(code)}.`)}
+                {checking ? 'Đang kiểm tra mã…' : codeError || (price.codeDiscount > 0 && `Đã áp dụng ${promo!.code}.`)}
               </p>
-              <p className="text-sm text-muted">
-                Thử BOOK10 (giảm 10%, tối đa 50.000đ) hoặc NEWMEMBER (giảm 30.000đ cho đơn đầu tiên từ 150.000đ).
-              </p>
+              {!isRemote && (
+                <p className="text-sm text-muted">
+                  Thử BOOK10 (giảm 10%, tối đa 50.000đ) hoặc NEWMEMBER (giảm 30.000đ cho đơn đầu tiên từ 150.000đ).
+                </p>
+              )}
             </form>
           </div>
         </div>

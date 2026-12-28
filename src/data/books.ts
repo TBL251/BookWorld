@@ -12,6 +12,10 @@ export const categories = [
   { id: 'kinh-te', name: 'Kinh tế' },
   { id: 'cong-nghe', name: 'Công nghệ' },
   { id: 'ky-nang', name: 'Kỹ năng' },
+  { id: 'lich-su', name: 'Lịch sử' },
+  { id: 'tam-ly', name: 'Tâm lý' },
+  { id: 'khoa-hoc', name: 'Khoa học' },
+  { id: 'thieu-nhi', name: 'Thiếu nhi' },
 ] as const
 
 export type MoodId = (typeof moods)[number]['id']
@@ -28,7 +32,7 @@ const pink = '#f7c6d9'
 
 const demoAuthor = 'BookWorld biên soạn'
 
-export const books: Book[] = [
+const initial: Book[] = [
   {
     id: 'truyen-kieu',
     title: 'Truyện Kiều',
@@ -231,6 +235,23 @@ export const books: Book[] = [
   },
 ]
 
-export const findBook = (id: string | undefined) => books.find((book) => book.id === id)
+/** Every known book, with those no longer on sale. */
+export let catalogue = initial
+/** The books on sale. Components read them through `useCatalogue`, to be drawn again after a change. */
+export let books = initial
+
+/** The site starts with the list above; the server's list replaces it. */
+export function setCatalogue(list: Book[]) {
+  catalogue = list
+  books = list.filter((book) => !book.hidden)
+}
+export const resetCatalogue = () => setCatalogue(initial)
+/** Position in the list above; books added later come after it. */
+export const initialPosition = (id: string) => {
+  const index = initial.findIndex((book) => book.id === id)
+  return index === -1 ? initial.length : index
+}
+
+export const findBook = (id: string | undefined) => catalogue.find((book) => book.id === id)
 export const findMood = (id: MoodId) => moods.find((mood) => mood.id === id)!
 export const findCategory = (id: CategoryId) => categories.find((category) => category.id === id)!

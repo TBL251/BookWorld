@@ -9,6 +9,10 @@ const categoryWords: Record<CategoryId, string[]> = {
   'kinh-te': ['kinh te', 'kinh doanh', 'tai chinh', 'chi tieu', 'tiet kiem', 'ban hang', 'mo quan', 'tien bac'],
   'cong-nghe': ['cong nghe', 'lap trinh', 'may tinh', 'du lieu', 'tin hoc', 'code', 'phan mem', 'bieu do'],
   'ky-nang': ['ky nang', 'thoi quen', 'giao tiep', 'phat trien ban than'],
+  'lich-su': ['lich su', 'su viet', 'trieu dai', 'danh nhan'],
+  'tam-ly': ['tam ly', 'tam ly hoc', 'cam xuc', 'triet hoc'],
+  'khoa-hoc': ['khoa hoc', 'thien nhien', 'vu tru', 'dong vat'],
+  'thieu-nhi': ['thieu nhi', 'tre em', 'cho be', 'co tich'],
 }
 const moodWords: Record<MoodId, string[]> = {
   'cham-lai': ['cham lai', 'nhe nhang', 'thu gian', 'thu thai', 'binh yen', 'buoi toi', 'truoc khi ngu', 'cham rai'],
@@ -114,16 +118,19 @@ export function describe({ category, mood, minPrice, maxPrice, onlyAvailable, ch
   ].filter((part) => typeof part === 'string')
 }
 
-const haystacks = new Map(
-  books.map((book) => {
-    const pad = (text: string) => ` ${normalizeText(text).replace(/[^\p{L}\p{N}]+/gu, ' ')} `
-    return [book.id, { name: pad(`${book.title} ${book.author}`), description: pad(book.description) }]
-  }),
-)
+const pad = (text: string) => ` ${normalizeText(text).replace(/[^\p{L}\p{N}]+/gu, ' ')} `
+const haystacks = new WeakMap<Book, { name: string; description: string }>()
+function haystack(book: Book) {
+  const known = haystacks.get(book)
+  if (known) return known
+  const made = { name: pad(`${book.title} ${book.author}`), description: pad(book.description) }
+  haystacks.set(book, made)
+  return made
+}
 
 /** A word in the title or author counts more than one in the description. */
 const score = (book: Book, words: string[]) => {
-  const { name, description } = haystacks.get(book.id)!
+  const { name, description } = haystack(book)
   return words.reduce((sum, word) => sum + (name.includes(` ${word} `) ? 3 : description.includes(` ${word} `) ? 1 : 0), 0)
 }
 

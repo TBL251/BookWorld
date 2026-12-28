@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { useShop } from '../context/shop'
-import { categories, moods } from '../data/books'
+import { books, categories, moods } from '../data/books'
 import { priceRanges, searchBooks } from '../services/books'
 import { availableCopies } from '../services/orders'
 
@@ -96,7 +96,7 @@ export function StorePage() {
             onChange={(event) => setFilter('q', event.target.value)}
           />
         </label>
-        {select('category', 'Thể loại', 'Tất cả thể loại', categories)}
+        {select('category', 'Thể loại', 'Tất cả thể loại', categories.filter(({ id }) => books.some((book) => book.category === id)))}
         {select('price', 'Giá', 'Mọi mức giá', priceRanges)}
         {select('sort', 'Sắp xếp', 'BookWorld chọn', sorts)}
       </search>

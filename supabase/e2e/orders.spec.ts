@@ -1,0 +1,115 @@
+import { expect, test, type Page } from '@playwright/test'
+import { sql } from '../tests/helpers.ts'
+
+const total = (page: Page) => page.locator('dd').last()
+const left = (id: string) => Number(sql(`select stock - sold from public.books where id = '${id}'`))
+const add = async (page: Page, slug: string) => {
+  await page.goto(`/store/${slug}`)
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toBeVisible()
+}
+
+test('a guest uses a code, pays the pretend transfer, and cancels', async ({ page }) => {
+  const before = left('luc-van-tien')
+  await add(page, 'luc-van-tien')
+  await expect(page.getByText('Chưa gồm phí giao hàng, tính theo nơi nhận.')).toBeVisible()
+  await page.getByRole('link', { name: 'Đặt hàng' }).click()
+
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByLabel('Họ tên')).toBeFocused()
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByLabel('Tỉnh, thành phố')).toBeFocused()
+  await expect(page.getByText('Chọn tỉnh hoặc thành phố.', { exact: true })).toBeVisible()
+
+  await page.getByLabel('Tỉnh, thành phố').selectOption('Đà Nẵng')
+  await expect(page.getByText('Giao tới Miền Trung và Tây Nguyên: 35.000đ')).toContainText('Mua thêm 425.000đ')
+  await expect(total(page)).toHaveText('110.000đ')
+
+  const code = page.getByLabel('Mã giảm giá')
+  await code.fill('khongco')
+  await page.getByRole('button', { name: 'Áp dụng' }).click()
+  await expect(page.getByText('Không có mã này. Kiểm tra lại chính tả.')).toBeVisible()
+  await code.fill('newmember')
+  await page.getByRole('button', { name: 'Áp dụng' }).click()
+  await expect(page.getByText('NEWMEMBER cần tổng tiền hàng từ 150.000đ.')).toBeVisible()
+  await code.fill('book10')
+  await page.getByRole('button', { name: 'Áp dụng' }).click()
+  await expect(page.getByText('Đã áp dụng BOOK10.')).toBeVisible()
+  await expect(total(page)).toHaveText('102.500đ')
+
+  await page.getByLabel('Chuyển khoản QR (mô phỏng)').check()
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByRole('heading', { name: 'Chuyển khoản 102.500đ' })).toBeVisible()
+  expect(left('luc-van-tien')).toBe(before - 1)
+  await page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' }).click()
+  await expect(page.getByText('Đã thanh toán (mô phỏng)', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Chuyển khoản/ })).toBeHidden()
+
+  await page.reload()
+  await expect(page.locator('address')).toContainText('1 Đường Minh Họa, Phường Minh Họa, Đà Nẵng')
+  await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
+  await page.getByRole('button', { name: 'Giữ đơn' }).click()
+  await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
+  await page.getByRole('button', { name: 'Hủy đơn này' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đơn đã hủy')
+  await expect(page.getByText('Bạn đã hủy đơn, tiền đã hoàn (mô phỏng)')).toBeVisible()
+  expect(left('luc-van-tien')).toBe(before)
+})
+
+test('the parcel is followed to the door', async ({ page }) => {
+  await add(page, 'ha-noi-bam-sau-pho-phuong')
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await page.getByLabel('Tỉnh, thành phố').selectOption('Hà Nội')
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByText('Dự kiến nhận từ')).toBeVisible()
+  await expect(page.locator('[aria-current=step]')).toHaveText('Chờ xác nhận')
+  const id = page.url().split('/').at(-1)!
+
+  sql(`update public.orders set status = 'shipping', tracking_code = 'BWX' || lpad(floor(random() * 1e9)::bigint::text, 9, '0') where id = '${id}';
+    insert into public.order_events (order_id, status, payment_status, step, actor, note) values
+      ('${id}', 'confirmed', 'unpaid', null, 'admin', ''), ('${id}', 'shipping', 'unpaid', null, 'admin', ''),
+      ('${id}', 'shipping', 'unpaid', 'attempt_failed', 'admin', 'Khách vắng nhà')`)
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đơn đang trên đường')
+  await expect(page.locator('[aria-current=step]')).toHaveText('Đang giao')
+  await expect(page.getByText(/^BWX\d{9}$/)).toBeVisible()
+  await expect(page.getByText('Phát không thành: Khách vắng nhà')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hủy đơn', exact: true })).toHaveCount(0)
+})
+
+test('a book added on the server can be found and bought, and hidden again', async ({ page }) => {
+  sql(`delete from public.order_items where book_id = 'nui-lua'; delete from public.books where id = 'nui-lua';
+    insert into public.books (id, title, author, description, category, mood, price, stock, cover) values ('nui-lua', 'Núi lửa dưới chân',
+      'Người Mới', 'Dung nham và những ngôi làng ở lại.', 'khoa-hoc', 'cham-lai', 120000, 3,
+      '{"background":"#ff7a59","foreground":"#14162b","layout":"circle"}')`)
+  try {
+    await page.goto('/')
+    await expect(page.getByText('17 cuốn sách để bạn chọn')).toBeVisible()
+    await page.goto('/store?category=khoa-hoc')
+    await expect(page.getByRole('article')).toHaveCount(1)
+    await add(page, 'nui-lua')
+    // The browser knows this book only after the catalogue arrives, and must not drop it before that.
+    await page.route('**/rest/v1/books**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1200))
+      await route.continue()
+    })
+    await page.goto('/store/so-do')
+    await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+    await expect(page.getByRole('dialog', { name: 'Giỏ hàng' }).getByText('Núi lửa dưới chân').first()).toBeVisible()
+    await page.unroute('**/rest/v1/books**')
+
+    sql("update public.books set is_active = false where id = 'nui-lua'")
+    await page.goto('/store/nui-lua')
+    await expect(page.getByRole('button', { name: 'Không còn bán' })).toBeDisabled()
+    await page.getByRole('button', { name: /^Giỏ/ }).click()
+    await expect(page.getByText('Cuốn này không còn bán.')).toBeVisible()
+    await page.getByRole('button', { name: 'Bỏ khỏi giỏ' }).click()
+    await expect(page.getByRole('link', { name: 'Đặt hàng' })).toBeVisible()
+    await page.goto('/store')
+    await expect(page.getByRole('article')).toHaveCount(16)
+  } finally {
+    sql("delete from public.books where id = 'nui-lua'")
+  }
+})

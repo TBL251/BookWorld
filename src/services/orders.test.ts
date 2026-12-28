@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
+import { promos } from '../data/promos'
 import { availableCopies, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
 
 const empty: ShopState = { cart: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
@@ -7,7 +8,8 @@ const request = {
   id: 'don-1',
   createdAt: '2026-12-28T00:00:00.000Z',
   recipient: { name: 'An', phone: '0900000000', address: 'Hà Nội', note: '' },
-  code: '',
+  promo: null,
+  paymentMethod: 'cod' as const,
   usePoints: false,
   expectedTotal: 89_000,
 }
@@ -22,7 +24,7 @@ test('zero removes a line', () => {
 })
 
 test('an order takes stock, empties the cart and keeps a copy of prices', () => {
-  const result = placeOrder(setQuantity(empty, 'so-do', 2), { ...request, code: 'newmember', expectedTotal: 148_000 })
+  const result = placeOrder(setQuantity(empty, 'so-do', 2), { ...request, promo: promos[1], expectedTotal: 148_000 })
   if (!result.ok) throw new Error(result.error)
   expect(result.order).toMatchObject({ subtotal: 178_000, total: 148_000, code: 'NEWMEMBER', tier: null, pointsEarned: 0 })
   expect(result.order.lines).toEqual([{ bookId: 'so-do', title: 'Số đỏ', unitPrice: 89_000, quantity: 2 }])
@@ -44,7 +46,7 @@ test('stock taken by another tab blocks the order', () => {
 })
 
 test('a refused code or an empty cart blocks the order', () => {
-  expect(placeOrder(setQuantity(empty, 'so-do', 1), { ...request, code: 'SAI' })).toMatchObject({ ok: false })
+  expect(placeOrder(setQuantity(empty, 'so-do', 1), { ...request, promo: promos[1] })).toMatchObject({ ok: false })
   expect(placeOrder(empty, request)).toMatchObject({ ok: false })
 })
 
@@ -56,5 +58,8 @@ test('recipient details are checked field by field', () => {
   const valid = { name: 'An', phone: '0900 000 000', address: '1 Tràng Tiền, Hà Nội', note: '' }
   expect(validateRecipient(valid)).toEqual({})
   expect(validateRecipient({ ...valid, phone: '+84900000000' })).toEqual({})
+  const parts = { ...valid, address: '1A', ward: '', provinceId: '' }
+  expect(Object.keys(validateRecipient(parts))).toEqual(['provinceId', 'ward', 'address'])
+  expect(validateRecipient({ ...parts, address: '1 Lê Lợi', ward: 'Bến Thành', provinceId: 'ho-chi-minh' })).toEqual({})
   expect(Object.keys(validateRecipient({ name: '', phone: '0123', address: '', note: '' }))).toEqual(['name', 'phone', 'address'])
 })

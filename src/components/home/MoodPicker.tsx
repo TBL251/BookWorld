@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
-import { books, moods } from '../../data/books'
+import { moods } from '../../data/books'
+import { useCatalogue } from '../../hooks/useCatalogue'
 
 export function MoodPicker() {
+  const books = useCatalogue()
+
   return (
     <section className="py-[clamp(4rem,10vw,9rem)]">
       <div className="container-page">

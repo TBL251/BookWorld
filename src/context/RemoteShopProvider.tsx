@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { findBook } from '../data/books'
+import { findBook, initialPosition, setCatalogue } from '../data/books'
 import { getSupabase } from '../lib/supabase'
 import { quantityInCart, setQuantity } from '../services/orders'
 import { isProgress, replaceProgress, type Progress } from '../services/reading'
@@ -8,7 +8,7 @@ import { loadShop, saveShop } from '../services/storage'
 import { flushAll, isProgressPending, isTrackerPending } from '../services/sync'
 import { saveNotes } from '../services/club'
 import { saveTracker, toTracker } from '../services/tracker'
-import type { Account, CartItem, Order, ShopState } from '../types'
+import type { Account, Book, CartItem, Order, Promo, ShopState } from '../types'
 import { ShopContext, type Shop } from './shop'
 
 const OFFLINE = 'Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'
@@ -27,15 +27,19 @@ const readGuest = () => {
   const { state } = loadShop()
   return state.accountId === null ? state : { ...state, ...(state.parked.guest ?? { cart: [], orders: [] }) }
 }
+const isKnown = (item: CartItem) => findBook(item.bookId) !== undefined
+/** Books not known yet stay in the browser, because the catalogue may still be on its way. */
 const saveGuestCart = (cart: CartItem[]) => {
   const { state } = loadShop()
-  return saveShop({ ...state, ...readGuest(), account: null, accountId: null, parked: {}, cart })
+  const guest = readGuest()
+  const kept = [...cart.filter(isKnown), ...guest.cart.filter((item) => !isKnown(item))]
+  return saveShop({ ...state, ...guest, account: null, accountId: null, parked: {}, cart: kept })
 }
 
 const guestState = (): ShopState => {
   const { cart, orders } = readGuest()
   // Orders placed before accounts moved to the server stay reachable by their link.
-  return { cart, orders: [], account: null, accountId: null, sold: {}, parked: { guest: { cart: [], orders, account: null } } }
+  return { cart: cart.filter(isKnown), orders: [], account: null, accountId: null, sold: {}, parked: { guest: { cart: [], orders, account: null } } }
 }
 
 const customerMessage = (error: { code?: string; message: string }) =>
@@ -51,12 +55,37 @@ function createQueue() {
   }
 }
 
-async function fetchSold() {
+interface BookRow extends Omit<Book, 'fictional' | 'hidden'> {
+  fictional: boolean
+  is_active: boolean
+  sold: number
+}
+
+/** Guests get a hidden session only when they need one, so that their order has an owner. */
+async function ensureSession() {
+  const { auth } = await getSupabase()
+  const { data } = await auth.getSession()
+  if (data.session) return null
+  return (await auth.signInAnonymously()).error
+}
+
+/** Puts the server's books in place and returns how many copies of each are sold. */
+async function fetchCatalogue() {
   const supabase = await getSupabase()
-  const { data, error } = await supabase.from('books').select('id, stock, sold')
+  const { data, error } = await supabase
+    .from('books')
+    .select('id, title, author, description, category, mood, price, stock, sold, cover, fictional, is_active')
+    .returns<BookRow[]>()
   if (error) throw error
-  // Stock can be raised on the server, so express what is left relative to the catalogue.
-  return Object.fromEntries(data.map((row) => [row.id, (findBook(row.id)?.stock ?? 0) - (row.stock - row.sold)]))
+  data.sort((a, b) => initialPosition(a.id) - initialPosition(b.id) || a.title.localeCompare(b.title, 'vi'))
+  setCatalogue(
+    data.map(({ id, title, author, description, category, mood, price, stock, cover, fictional, is_active }) => ({
+      ...{ id, title, author, description, category, mood, price, stock, cover },
+      ...(fictional && { fictional }),
+      ...(!is_active && { hidden: true as const }),
+    })),
+  )
+  return Object.fromEntries(data.map((row) => [row.id, row.sold]))
 }
 
 /** Removes what the server also holds. Club notes exist only here, so just deleting the account removes them. */
@@ -84,8 +113,8 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
     const inOrder = createQueue()
 
     const fetchShop = async (session: Session | null): Promise<ShopState> => {
+      const sold = await fetchCatalogue()
       const guest = guestState()
-      const sold = await fetchSold()
       if (!session) return { ...guest, sold }
 
       const supabase = await getSupabase()
@@ -139,7 +168,8 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
             next = await fetchShop(data.session)
           }
           // Changed in the same account: the change is still on its way to the server, so keep it on screen.
-          if (cartChanges.current !== before) next = { ...next, cart: latest.current.cart }
+          // A guest's cart is already stored, with books that were unknown until now.
+          if (cartChanges.current !== before) next = { ...next, cart: next.accountId ? latest.current.cart : guestState().cart }
           show(next)
           setEmail(data.session?.user.email ?? null)
           setStatus('ready')
@@ -181,22 +211,19 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
           void refresh()
         })
       },
-      submitOrder: async ({ id, recipient, code, usePoints, expectedTotal }) => {
+      submitOrder: async ({ id, recipient, promo, usePoints, expectedTotal, paymentMethod }) => {
         const outcome = await inOrder(async () => {
-          const supabase = await getSupabase()
-          const { data } = await supabase.auth.getSession()
-          // Guests get a hidden session only when they order, so the order has an owner.
-          if (!data.session) {
-            const { error } = await supabase.auth.signInAnonymously()
-            if (error) return { error }
-          }
-          return supabase.rpc('place_order', {
+          const error = await ensureSession()
+          if (error) return { error }
+          return (await getSupabase()).rpc('place_order', {
             p_id: id,
             p_items: latest.current.cart,
-            p_code: code,
+            p_code: promo?.code ?? '',
             p_use_points: usePoints,
             p_expected_total: expectedTotal,
             p_recipient: recipient,
+            p_province_id: recipient.provinceId,
+            p_payment_method: paymentMethod,
           })
         }).catch(() => ({ error: { message: '' } }))
 
@@ -211,9 +238,21 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         void refresh()
         return { ok: true, order, state: next }
       },
+      checkPromo: async (code, subtotal) => {
+        try {
+          const failed = await ensureSession()
+          if (failed) return { ok: false, error: OFFLINE }
+          const { data, error } = await (await getSupabase()).rpc('check_promo', { p_code: code, p_subtotal: subtotal })
+          return error ? { ok: false, error: customerMessage(error) } : { ok: true, promo: data as Promo }
+        } catch {
+          return { ok: false, error: OFFLINE }
+        }
+      },
+      cancelOrder: (id) => change(async () => (await getSupabase()).rpc('cancel_my_order', { p_order_id: id })),
+      payDemo: (id) => change(async () => (await getSupabase()).rpc('confirm_qr_demo', { p_order_id: id })),
       changeTier: (tier) => change(async () => (await getSupabase()).rpc('change_tier', { p_tier: tier })),
-      saveProfile: (profile) =>
-        change(async () => (await getSupabase()).from('profiles').update(profile).eq('id', latest.current.accountId)),
+      saveProfile: ({ provinceId = null, ward = '', ...profile }) =>
+        change(async () => (await getSupabase()).from('profiles').update({ ...profile, ward, province_id: provinceId || null }).eq('id', latest.current.accountId)),
       signOut: async () => {
         await flushAll()
         const { accountId } = latest.current

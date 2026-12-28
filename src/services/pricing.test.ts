@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
+import { promos } from '../data/promos'
 import { calculatePrice } from './pricing'
+
+const promoFor = (code: string) => promos.find((promo) => promo.code === code)
 
 test.each([
   [100_000, 0, '', 0, 100_000],
@@ -7,17 +10,12 @@ test.each([
   [600_000, 0, 'BOOK10', 50_000, 550_000],
   [200_000, 10, 'BOOK10', 18_000, 162_000],
 ])('%i with %i%% off and code "%s"', (subtotal, memberPercent, code, codeDiscount, total) => {
-  expect(calculatePrice(subtotal, { memberPercent, code })).toMatchObject({ codeDiscount, total, codeError: undefined })
-})
-
-test('codes ignore case and surrounding spaces', () => {
-  expect(calculatePrice(100_000, { code: ' book10 ' }).codeDiscount).toBe(10_000)
+  expect(calculatePrice(subtotal, { memberPercent, promo: promoFor(code) })).toMatchObject({ codeDiscount, total, codeError: undefined })
 })
 
 test('refused codes leave the total unchanged and say why', () => {
-  expect(calculatePrice(149_999, { code: 'NEWMEMBER' })).toMatchObject({ total: 149_999, codeError: expect.stringContaining('150.000đ') })
-  expect(calculatePrice(160_000, { code: 'NEWMEMBER', hasOrders: true })).toMatchObject({ total: 160_000, codeError: expect.any(String) })
-  expect(calculatePrice(160_000, { code: 'SAI' })).toMatchObject({ total: 160_000, codeError: expect.any(String) })
+  expect(calculatePrice(149_999, { promo: promos[1] })).toMatchObject({ total: 149_999, codeError: expect.stringContaining('150.000đ') })
+  expect(calculatePrice(160_000, { promo: promos[1], hasOrders: true })).toMatchObject({ total: 160_000, codeError: expect.any(String) })
 })
 
 test.each([
@@ -26,7 +24,7 @@ test.each([
   ['Platinum', 1_000_000, 15, 20, 'BOOK10', 800_000, 1_600],
   ['guest', 160_000, 0, 0, 'NEWMEMBER', 130_000, 0],
 ])('%s earns points on what is paid', (_, subtotal, memberPercent, pointRate, code, total, pointsEarned) => {
-  expect(calculatePrice(subtotal, { memberPercent, pointRate, code })).toMatchObject({ total, pointsEarned })
+  expect(calculatePrice(subtotal, { memberPercent, pointRate, promo: promoFor(code) })).toMatchObject({ total, pointsEarned })
 })
 
 test.each([
@@ -41,4 +39,14 @@ test.each([
     total,
     pointsEarned: Math.floor(total / 1000),
   })
+})
+
+test('shipping is added last, without discounts or points, and is free from the limit', () => {
+  const zone = { id: 'x', name: 'X', fee: 15_000, freeFrom: 300_000, daysMin: 1, daysMax: 2 }
+  const options = { zone, promo: promos[0], memberPercent: 10, points: 1_000, pointRate: 15 }
+  expect(calculatePrice(89_000, options)).toMatchObject({ shippingFee: 15_000, total: 77_090, pointsEarned: 93 })
+  expect(calculatePrice(300_000, { zone })).toMatchObject({ shippingFee: 0, total: 300_000 })
+  expect(calculatePrice(299_999, { zone })).toMatchObject({ shippingFee: 15_000, total: 314_999 })
+  expect(calculatePrice(300_000, { zone, memberPercent: 5 })).toMatchObject({ shippingFee: 15_000, total: 300_000 })
+  expect(calculatePrice(100_000)).not.toHaveProperty('shippingFee')
 })

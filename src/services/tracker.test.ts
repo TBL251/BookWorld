@@ -70,12 +70,12 @@ test('goals stay in range', () => {
   expect(setGoals(emptyTracker, { week: Number.NaN, month: 99.9 }).goals).toEqual({ week: 0, month: 99 })
 })
 
-test('damaged data reads as empty, and books outside the catalogue are dropped', () => {
+test('damaged data reads as empty, and unknown books are kept', () => {
   for (const bad of [null, [], { shelves: {} }, { ...emptyTracker, shelves: { 'so-do': 'x' } }, { ...emptyTracker, sessions: [{}] }]) {
     expect(toTracker(bad)).toEqual(emptyTracker)
   }
   const old = { ...emptyTracker, shelves: { 'da-xoa': 'done', 'so-do': 'done' }, sessions: [session({ bookId: 'da-xoa' })] }
-  expect(toTracker(old)).toEqual({ ...emptyTracker, shelves: { 'so-do': 'done' } })
+  expect(toTracker(old)).toEqual(old)
 })
 
 beforeEach(() => {

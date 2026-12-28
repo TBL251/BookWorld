@@ -11,9 +11,10 @@ import { formatPrice } from '../services/pricing'
 import { NotFoundPage } from './NotFoundPage'
 
 export function BookDetailPage() {
-  const { state, setQuantity, setCartOpen } = useShop()
+  const { state, status, setQuantity, setCartOpen } = useShop()
   const book = findBook(useParams().slug)
-  if (!book) return <NotFoundPage />
+  // It may be a new book whose data is still on the way.
+  if (!book) return status === 'loading' ? <p className="container-page py-20">Đang tải sách…</p> : <NotFoundPage />
 
   const available = availableCopies(state, book.id)
   const inCart = quantityInCart(state, book.id)
@@ -55,6 +56,7 @@ export function BookDetailPage() {
           )}
 
           <p className="mt-8 text-3xl font-extrabold tracking-tight">{formatPrice(book.price)}</p>
+          {isRemote && <p className="text-sm text-muted">Chưa gồm phí giao hàng</p>}
           {available > 0 ? (
             <>
               <p className="mt-1 text-muted">
@@ -74,9 +76,9 @@ export function BookDetailPage() {
           ) : (
             <>
               <button type="button" className="button mt-5" disabled>
-                <span className="bw-fold">Hết hàng</span>
+                <span className="bw-fold">{book.hidden ? 'Không còn bán' : 'Hết hàng'}</span>
               </button>
-              {book.stock > 0 && (
+              {book.stock > 0 && !book.hidden && (
                 <p className="mt-3 max-w-[50ch] text-muted">
                   {isRemote
                     ? 'Kho dùng chung cho mọi người và cuốn này vừa hết.'

@@ -119,5 +119,5 @@ update public.books set stock = stock + 10 where id = 'so-do';
 ```
 
 - Gói Free của Supabase tạm dừng project sau khoảng một tuần không có truy cập. Khi đó website vẫn xem được sách nhưng không đăng nhập hay đặt hàng được; vào Dashboard bấm **Resume**.
-- Người dùng tự xóa tài khoản trong trang Tài khoản; mọi dữ liệu của họ bị xóa theo.
+- Người dùng tự xóa tài khoản trong trang Tài khoản. Dữ liệu cá nhân bị xóa theo; đơn hàng được giữ lại dạng ẩn danh, chỉ còn mã, ngày, sách và số tiền.
 - Giỏ hàng cũ trong trình duyệt được giữ lại. Tài khoản demo, điểm và đơn của tài khoản demo không chuyển lên Supabase.

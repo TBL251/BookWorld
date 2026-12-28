@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
 import { books } from '../../src/data/books'
 import { tiers, type TierId } from '../../src/data/membership'
+import { promos } from '../../src/data/promos'
 import { calculatePrice } from '../../src/services/pricing'
 import { newClient, newEmail, readCode, sql } from './helpers'
 import { guest, newId, order, password, recipient, signUp, sold } from './people'
@@ -89,7 +90,7 @@ test('the server charges exactly what the site shows', async () => {
     sql(`delete from public.orders where user_id = '${id}'; update public.books set sold = 0;
       update public.profiles set tier = '${tier}', points = ${points}, expires_at = ${expires} where id = '${id}'`)
     const info = tiers.find((item) => item.id === tier)!
-    const { codeError, ...price } = calculatePrice(subtotal, { code, memberPercent: info.percent, pointRate: info.pointRate, points })
+    const { codeError, ...price } = calculatePrice(subtotal, { promo: promos.find((promo) => promo.code === code.toUpperCase()), memberPercent: info.percent, pointRate: info.pointRate, points })
     const { data, error } = await order(client, price.total, { p_items: chosen, p_code: code, p_use_points: true })
     if (codeError) expect(error?.message).toBe(codeError)
     else expect(data, JSON.stringify({ tier, code, points, chosen })).toMatchObject({ ...price, tier })

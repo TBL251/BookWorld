@@ -1,12 +1,20 @@
 import { createContext, useContext } from 'react'
 import type { TierId } from '../data/membership'
 import type { OrderRequest, OrderResult } from '../services/orders'
-import type { Account, ShopState } from '../types'
+import type { Account, Promo, ShopState } from '../types'
+
+export type PromoResult = { ok: true; promo: Promo } | { ok: false; error: string }
 
 export interface Shop {
   state: ShopState
   setQuantity: (bookId: string, quantity: number) => void
   submitOrder: (request: OrderRequest) => Promise<OrderResult>
+  /** Looks a code up. Whether it fits the cart is part of the price. */
+  checkPromo: (code: string, subtotal: number) => Promise<PromoResult>
+  /** Online orders only. False when it failed; `notice` then says why. */
+  cancelOrder: (id: string) => Promise<boolean>
+  /** The pretend bank transfer of an online order. */
+  payDemo: (id: string) => Promise<boolean>
   /** Whether the state came from the server yet. Always ready with demo accounts. */
   status: 'loading' | 'ready' | 'error'
   accountName: string | null

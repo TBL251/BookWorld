@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTracker } from '../../hooks/useTracker'
-import { books, findBook } from '../../data/books'
+import { catalogue, findBook } from '../../data/books'
 import { addSession, MAX_MINUTES, MAX_PAGES, validateSession, type SessionErrors } from '../../services/tracker'
 
 export function SessionForm({ today }: { today: string }) {
   const { tracker, change } = useTracker()
   const [errors, setErrors] = useState<SessionErrors>({})
   const [status, setStatus] = useState('')
+  const books = catalogue.filter((book) => !book.hidden || tracker.shelves[book.id])
   const isReading = (id: string) => tracker.shelves[id] === 'reading'
   const groups = [
     { label: 'Đang đọc', books: books.filter((book) => isReading(book.id)) },

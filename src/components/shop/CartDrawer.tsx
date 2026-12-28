@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import { findBook } from '../../data/books'
 import { findTier } from '../../data/membership'
+import { isRemote } from '../../lib/supabase'
 import { availableCopies, cartHasShortage, cartPrice } from '../../services/orders'
 import { formatPrice } from '../../services/pricing'
 import { BookCover } from '../book/BookCover'
@@ -55,7 +56,7 @@ export function CartDrawer() {
                       <p className="text-sm text-muted">{formatPrice(book.price)}</p>
                       {quantity > available && (
                         <p className="mt-1 text-sm font-medium text-error">
-                          {available === 0 ? 'Cuốn này vừa hết hàng.' : `Chỉ còn ${available} cuốn.`}{' '}
+                          {book.hidden ? 'Cuốn này không còn bán.' : available === 0 ? 'Cuốn này vừa hết hàng.' : `Chỉ còn ${available} cuốn.`}{' '}
                           <button type="button" className="min-h-11 underline" onClick={() => setQuantity(bookId, available)}>
                             {available === 0 ? 'Bỏ khỏi giỏ' : `Giảm còn ${available}`}
                           </button>
@@ -86,6 +87,7 @@ export function CartDrawer() {
               <p className="flex items-baseline justify-between text-lg">
                 Tạm tính <strong>{formatPrice(price.total)}</strong>
               </p>
+              {isRemote && <p className="text-sm text-muted">Chưa gồm phí giao hàng, tính theo nơi nhận.</p>}
               {shortage ? (
                 <p className="mt-4 font-medium text-error">Chỉnh số lượng ở trên để đặt hàng tiếp.</p>
               ) : (

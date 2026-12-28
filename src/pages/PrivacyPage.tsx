@@ -42,7 +42,8 @@ export function PrivacyPage() {
             <Link to="/account" className="text-link">
               Tài khoản → Xóa tài khoản
             </Link>
-            . Dữ liệu sẽ bị xóa trực tiếp khỏi máy chủ Supabase và không thể khôi phục.
+            . Dữ liệu sẽ bị xóa trực tiếp khỏi máy chủ Supabase và không thể khôi phục. Đơn chưa giao được hủy. Các đơn cũ chỉ còn
+            mã đơn, ngày, sách và số tiền để thống kê; tên, số điện thoại, địa chỉ và ghi chú đều bị xóa.
           </p>
         </div>
 

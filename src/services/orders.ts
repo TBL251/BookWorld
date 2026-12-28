@@ -1,10 +1,12 @@
 import { findBook } from '../data/books'
 import { findTier } from '../data/membership'
-import type { Order, Price, Recipient, ShopState } from '../types'
-import { calculatePrice, normalizeCode } from './pricing'
+import type { Order, PaymentMethod, Price, Promo, Recipient, ShippingZone, ShopState } from '../types'
+import { calculatePrice } from './pricing'
 
-export const availableCopies = (state: ShopState, bookId: string) =>
-  Math.max(0, (findBook(bookId)?.stock ?? 0) - (state.sold[bookId] ?? 0))
+export function availableCopies(state: ShopState, bookId: string) {
+  const book = findBook(bookId)
+  return book && !book.hidden ? Math.max(0, book.stock - (state.sold[bookId] ?? 0)) : 0
+}
 
 /** Quantity is limited to the copies left; zero removes the line. */
 export function setQuantity(state: ShopState, bookId: string, quantity: number): ShopState {
@@ -29,11 +31,15 @@ export const cartHasShortage = (state: ShopState) =>
   state.cart.some((item) => item.quantity > availableCopies(state, item.bookId))
 
 /** Price of the active cart, with the member price and points of the active account. */
-export function cartPrice(state: ShopState, code = '', usePoints = false): Price & { codeError?: string } {
+export function cartPrice(
+  state: ShopState,
+  { promo, usePoints, zone }: { promo?: Promo | null; usePoints?: boolean; zone?: ShippingZone } = {},
+): Price & { codeError?: string } {
   const tier = state.account && findTier(state.account.tier)
   return calculatePrice(cartSubtotal(state), {
-    code,
-    hasOrders: state.orders.length > 0,
+    promo,
+    zone,
+    hasOrders: state.orders.some((order) => order.status !== 'cancelled'),
     memberPercent: tier?.percent,
     pointRate: tier?.pointRate,
     points: usePoints ? state.account?.points : 0,
@@ -52,7 +58,11 @@ export function validateRecipient(recipient: Recipient): RecipientErrors {
   if (!/^(0|\+84)[35789]\d{8}$/.test(recipient.phone.replace(/[\s.-]/g, ''))) {
     errors.phone = 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 000.'
   }
-  if (recipient.address.length < 10) errors.address = 'Nhập địa chỉ đủ số nhà, đường và tỉnh hoặc thành phố.'
+  if (recipient.provinceId !== undefined) {
+    if (!recipient.provinceId) errors.provinceId = 'Chọn tỉnh hoặc thành phố.'
+    if ((recipient.ward ?? '').length < 2) errors.ward = 'Nhập phường hoặc xã.'
+    if (recipient.address.length < 3) errors.address = 'Nhập số nhà và tên đường.'
+  } else if (recipient.address.length < 10) errors.address = 'Nhập địa chỉ đủ số nhà, đường và tỉnh hoặc thành phố.'
   return errors
 }
 
@@ -61,8 +71,9 @@ export interface OrderRequest {
   id: string
   createdAt: string
   recipient: Recipient
-  code: string
+  promo: Promo | null
   usePoints: boolean
+  paymentMethod: PaymentMethod
   /** Total on screen when the customer confirmed. */
   expectedTotal: number
 }
@@ -78,7 +89,7 @@ export function placeOrder(state: ShopState, request: OrderRequest): OrderResult
     return { ok: false, error: 'Một số sách không còn đủ số lượng. Chỉnh lại giỏ hàng rồi đặt tiếp.' }
   }
 
-  const { codeError, ...price } = cartPrice(state, request.code, request.usePoints)
+  const { codeError, ...price } = cartPrice(state, request)
   if (codeError) return { ok: false, error: codeError }
   if (price.total !== request.expectedTotal) {
     return { ok: false, error: 'Giá vừa thay đổi theo gói thành viên hoặc giỏ hàng. Xem lại tổng cộng rồi xác nhận.' }
@@ -89,7 +100,7 @@ export function placeOrder(state: ShopState, request: OrderRequest): OrderResult
     id: request.id,
     createdAt: request.createdAt,
     recipient: request.recipient,
-    code: normalizeCode(request.code),
+    code: request.promo?.code ?? '',
     tier: state.account?.tier ?? null,
     lines: state.cart.map(({ bookId, quantity }) => {
       const book = findBook(bookId)!

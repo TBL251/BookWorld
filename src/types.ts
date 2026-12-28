@@ -15,6 +15,8 @@ export interface Book {
   cover: { background: string; foreground: string; layout: 'title' | 'band' | 'circle' | 'lines' }
   /** Invented for this demo, as opposed to a public-domain work. */
   fictional?: true
+  /** No longer on sale. Old orders and shelves still show it. */
+  hidden?: true
 }
 
 export interface CartItem {
@@ -25,8 +27,32 @@ export interface CartItem {
 export interface Recipient {
   name: string
   phone: string
+  /** With a province: house number and street. Without: the whole address. */
   address: string
+  ward?: string
+  provinceId?: string
+  /** Name of the province when the order was placed. */
+  province?: string
   note: string
+}
+
+export interface Promo {
+  code: string
+  kind: 'percent' | 'fixed'
+  value: number
+  maxDiscount: number | null
+  minOrder: number
+  firstOrderOnly: boolean
+}
+
+export interface ShippingZone {
+  id: string
+  name: string
+  fee: number
+  /** Paid for the books, after every discount. */
+  freeFrom: number
+  daysMin: number
+  daysMax: number
 }
 
 export interface OrderLine {
@@ -42,11 +68,37 @@ export interface Price {
   codeDiscount: number
   pointsUsed: number
   pointsDiscount: number
+  /** Part of the total. Missing for orders without simulated shipping. */
+  shippingFee?: number
   total: number
   pointsEarned: number
 }
 
-export interface Order extends Price {
+export type OrderStatus = 'pending' | 'confirmed' | 'shipping' | 'delivered' | 'cancelled'
+export type PaymentMethod = 'cod' | 'qr'
+
+export interface OrderEvent {
+  status: OrderStatus
+  paymentStatus: 'unpaid' | 'paid' | 'refunded'
+  /** A stop on the way, while the status stays "shipping". */
+  step: 'picked_up' | 'arrived' | 'out_for_delivery' | 'attempt_failed' | null
+  note: string
+  actor: 'customer' | 'admin' | 'system'
+  at: string
+}
+
+/** Followed on the server. Orders kept only in the browser have none of it. */
+interface OrderProgress {
+  status: OrderStatus
+  paymentMethod: PaymentMethod
+  paymentStatus: OrderEvent['paymentStatus']
+  trackingCode: string | null
+  expectedFrom: string | null
+  expectedTo: string | null
+  events: OrderEvent[]
+}
+
+export interface Order extends Price, Partial<OrderProgress> {
   id: string
   createdAt: string
   lines: OrderLine[]
@@ -71,7 +123,7 @@ export interface Account {
   /** Null on the free tier. */
   expiresAt: string | null
   history: MembershipChange[]
-  profile: Pick<Recipient, 'name' | 'phone' | 'address'>
+  profile: Pick<Recipient, 'name' | 'phone' | 'address' | 'ward' | 'provinceId'>
 }
 
 /** What belongs to one demo account, or to the guest (without an account). */

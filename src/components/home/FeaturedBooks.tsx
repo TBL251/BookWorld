@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { findBook } from '../../data/books'
+import { useCatalogue } from '../../hooks/useCatalogue'
 import { BookCard } from '../book/BookCard'
 
 /** Two shelves; widths differ like real spines and trims do. */
-const featured = [
+const featuredIds = [
   'so-do',
   'truyen-kieu',
   'gio-dau-mua',
@@ -12,19 +12,22 @@ const featured = [
   'ha-noi-bam-sau-pho-phuong',
   'lap-trinh-tu-con-so-khong',
   'tien-di-dau-het',
-].map((id) => findBook(id)!)
+]
 
 export function FeaturedBooks() {
+  const books = useCatalogue()
+  const featured = featuredIds.flatMap((id) => books.find((book) => book.id === id) ?? [])
+
   return (
     <section data-theme="dark" className="bg-ink py-[clamp(4rem,10vw,9rem)] text-paper">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
           <h2 className="text-section font-extrabold tracking-[-0.03em]">Tám cuốn để bắt đầu</h2>
           <Link to="/store" className="text-link">
-            Xem cả 16 cuốn
+            Xem cả {books.length} cuốn
           </Link>
         </div>
-        {[featured.slice(0, 4), featured.slice(4)].map((shelf, row) => (
+        {[featured.slice(0, 4), featured.slice(4)].filter((shelf) => shelf.length > 0).map((shelf, row) => (
           <ul
             key={shelf[0].id}
             className={`mt-12 grid grid-cols-2 gap-x-5 gap-y-12 lg:items-end lg:gap-x-10 ${

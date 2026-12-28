@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useCatalogue } from '../../hooks/useCatalogue'
 import { BookFlip } from './BookFlip'
 
 export function Hero() {
+  const { length } = useCatalogue()
+
   return (
     <section className="ruled-paper flex min-h-[calc(100svh-var(--header-height))] items-center overflow-hidden pt-10 pb-24 lg:pb-10">
       <div className="container-page grid items-center gap-x-10 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
@@ -13,7 +16,7 @@ export function Hero() {
             </em>
           </h1>
           <p className="mt-6 max-w-[34ch] text-lg text-muted">
-            16 cuốn sách để bạn chọn theo tâm trạng, không cần biết trước tên.
+            {length} cuốn sách để bạn chọn theo tâm trạng, không cần biết trước tên.
           </p>
           <Link to="/store" className="button mt-8">
             <span className="bw-fold">KHÁM PHÁ CỬA HÀNG</span>

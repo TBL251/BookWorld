@@ -119,7 +119,8 @@ export function ClubPage() {
             <h3 className="text-2xl font-extrabold tracking-tight">Sách của nhóm</h3>
             <ul className="mt-2">
               {club.bookIds.map((id) => {
-                const book = findBook(id)!
+                const book = findBook(id)
+                if (!book || book.hidden) return null
                 return (
                   <li key={id}>
                     <Link to={`/store/${id}`} className="inline-flex min-h-11 items-center gap-1 hover:underline">

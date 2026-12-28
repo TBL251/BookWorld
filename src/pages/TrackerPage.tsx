@@ -4,7 +4,7 @@ import { PagesChart } from '../components/tracker/PagesChart'
 import { SessionForm } from '../components/tracker/SessionForm'
 import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { useShop } from '../context/shop'
-import { books, findBook } from '../data/books'
+import { catalogue, findBook } from '../data/books'
 import { useTracker } from '../hooks/useTracker'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
@@ -133,7 +133,7 @@ function Notebook() {
       <h2 className="mt-20 text-3xl font-extrabold tracking-tight">Ba kệ sách</h2>
       <div className="mt-6 grid gap-x-10 gap-y-12 md:grid-cols-3">
         {shelves.map((shelf) => {
-          const onShelf = books.filter((book) => tracker.shelves[book.id] === shelf.id)
+          const onShelf = catalogue.filter((book) => tracker.shelves[book.id] === shelf.id)
           return (
             <div key={shelf.id} className="border-t-2 border-ink pt-3">
               <h3 className="text-xl font-bold">
@@ -180,7 +180,7 @@ function SessionList({ sessions, onRemove }: { sessions: Session[]; onRemove: (i
     <>
       <ul className="mt-4 max-w-3xl divide-y divide-ink/15 border-t-2 border-ink">
         {(showAll ? sessions : sessions.slice(0, RECENT)).map((session) => {
-          const title = findBook(session.bookId)!.title
+          const title = findBook(session.bookId)?.title ?? 'Sách không còn trong danh mục'
           return (
             <li key={session.id} className="flex flex-wrap items-center gap-x-6 py-2">
               <span className="min-w-40 flex-1 font-bold">{title}</span>

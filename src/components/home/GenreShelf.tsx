@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom'
-import { books, categories } from '../../data/books'
+import { categories } from '../../data/books'
+import { useCatalogue } from '../../hooks/useCatalogue'
 import './GenreShelf.css'
 
 export function GenreShelf() {
+  const books = useCatalogue()
+  const filled = categories.filter((category) => books.some((book) => book.category === category.id))
+
   return (
     <section data-theme="dark" className="bg-indigo py-[clamp(4rem,10vw,9rem)] text-paper">
       <div className="container-page">
@@ -10,7 +14,7 @@ export function GenreShelf() {
       </div>
       <div className="shelf-scroller mt-12">
         <ul className="shelf">
-          {categories.map((category) => (
+          {filled.map((category) => (
             <li key={category.id}>
               <ul className="spines">
                 {books

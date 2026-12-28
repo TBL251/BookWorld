@@ -57,15 +57,17 @@ test('sign up with a code, then find everything again in another browser', async
   await page.goto('/account')
   await page.getByLabel('Họ tên').fill('Người Thử')
   await page.getByLabel('Số điện thoại').fill('0900 000 000')
-  await page.getByLabel('Địa chỉ').fill('1 Đường Minh Họa, Hà Nội')
+  await page.getByLabel('Tỉnh, thành phố').selectOption('Hà Nội')
+  await page.getByLabel('Phường, xã').fill('Hoàn Kiếm')
+  await page.getByLabel('Số nhà, tên đường').fill('1 Tràng Tiền')
   await page.getByRole('button', { name: 'Lưu thông tin' }).click()
   await expect(page.getByText('Đã lưu.')).toBeVisible()
 
   await page.goto('/checkout')
   await expect(page.getByLabel('Họ tên')).toHaveValue('Người Thử')
-  await expect(page.locator('dd').last()).toHaveText('58.500đ')
+  await expect(page.locator('dd').last()).toHaveText('73.500đ')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
-  await expect(page.getByText('Mua với gói Gold, nhận 87 điểm.')).toBeVisible()
+  await expect(page.getByText('Mua với gói Gold, nhận 87 điểm khi đơn giao thành công.')).toBeVisible()
   const orderId = page.url().split('/').at(-1)!
 
   await page.goto('/ebook/nam-cao-hai-truyen-ngan')
@@ -142,12 +144,13 @@ test('stock is shared: a guest buys the last copy and others see it gone', async
   for (const tab of [page, other]) {
     await tab.goto('/checkout')
     await tab.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+    await tab.getByLabel('Tỉnh, thành phố').selectOption('Cà Mau')
   }
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
   const orderUrl = page.url()
   await page.reload()
-  await expect(page.getByText('159.000đ').first()).toBeVisible()
+  await expect(page.getByText('194.000đ').first()).toBeVisible()
 
   await other.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(other.getByRole('alert')).toContainText('không còn đủ số lượng')

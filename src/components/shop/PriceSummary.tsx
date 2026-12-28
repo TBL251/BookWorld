@@ -36,7 +36,7 @@ export function PriceSummary({ lines, price, code }: { lines: OrderLine[]; price
           </>
         )}
         <dt>Giao hàng</dt>
-        <dd>Miễn phí</dd>
+        <dd>{price.shippingFee ? formatPrice(price.shippingFee) : 'Miễn phí'}</dd>
         <dt className="text-xl font-extrabold">Tổng cộng</dt>
         <dd className="text-xl font-extrabold">{formatPrice(price.total)}</dd>
       </dl>

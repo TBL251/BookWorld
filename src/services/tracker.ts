@@ -110,7 +110,7 @@ const isSession = (value: unknown) =>
   isWhole(value.pages as number, MAX_PAGES) &&
   isWhole(value.minutes as number, MAX_MINUTES)
 
-/** Damaged data reads as an empty notebook; books that left the catalogue are dropped. */
+/** Damaged data reads as an empty notebook. Unknown books are kept: the catalogue may not have arrived yet. */
 export function toTracker(value: unknown): Tracker {
   if (
     !isRecord(value) ||
@@ -123,12 +123,8 @@ export function toTracker(value: unknown): Tracker {
   ) {
     return emptyTracker
   }
-  const tracker = value as unknown as Tracker
-  return {
-    goals: tracker.goals,
-    sessions: tracker.sessions.filter((session) => findBook(session.bookId)),
-    shelves: Object.fromEntries(Object.entries(tracker.shelves).filter(([id]) => findBook(id))),
-  }
+  const { goals, sessions, shelves: placed } = value as unknown as Tracker
+  return { goals, sessions, shelves: placed }
 }
 
 export const TRACKER_KEY = 'bookworld:tracker:v1'

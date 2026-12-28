@@ -13,9 +13,10 @@ const buy = (state: ShopState, id: string, usePoints = false) => {
     id,
     createdAt: now.toISOString(),
     recipient: { name: 'An', phone: '0900000000', address: 'Hà Nội', note: '' },
-    code: '',
+    promo: null,
+    paymentMethod: 'cod',
     usePoints,
-    expectedTotal: cartPrice(state, '', usePoints).total,
+    expectedTotal: cartPrice(state, { usePoints }).total,
   })
   if (!result.ok) throw new Error(result.error)
   return result

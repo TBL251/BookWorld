@@ -612,8 +612,8 @@ D1–D4 làm trong worktree riêng, nhánh `feat/admin-ecommerce`. Sau D1, D2, D
 
 ### D1b. Giao hàng trong cơ sở dữ liệu
 
-- [ ] Bảng khu vực và 34 tỉnh, phí giao, mã vận đơn, mốc giao hàng (Mục 3.6 và 4.1).
-- [ ] Test: từng khu vực; ngay dưới và đúng mức miễn phí; phí không bị giảm giá, không sinh điểm; lời gọi của trang bản cũ vẫn đặt được; thêm mốc khi đơn chưa giao bị từ chối.
+- [x] Bảng khu vực và 34 tỉnh, phí giao, mã vận đơn, mốc giao hàng (Mục 3.6 và 4.1).
+- [x] Test: từng khu vực; ngay dưới và đúng mức miễn phí; phí không bị giảm giá, không sinh điểm; lời gọi của trang bản cũ vẫn đặt được; thêm mốc khi đơn chưa giao bị từ chối.
 
 **Xong khi:** `npm run test:db` đạt, gồm cả test cũ của D1.
 
@@ -621,11 +621,11 @@ D1–D4 làm trong worktree riêng, nhánh `feat/admin-ecommerce`. Sau D1, D2, D
 
 Làm theo thứ tự, mỗi bước chạy test trước khi sang bước sau:
 
-- [ ] **Danh mục** từ cơ sở dữ liệu (Mục 5.1).
-- [ ] **Đặt hàng:** mã giảm giá từ máy chủ (cả với khách chưa đăng nhập), chọn COD hoặc QR, địa chỉ hai cấp, phí giao và ngày dự kiến.
-- [ ] **Trang đơn:** bốn bước trạng thái, lịch sử, mã vận đơn và mốc giao hàng, trả QR mô phỏng, hủy đơn; trạng thái trong trang Tài khoản.
-- [ ] Sửa trang Quyền riêng tư, và câu về xóa tài khoản trong `SUPABASE_SETUP.md`.
-- [ ] Xem bằng ảnh ở máy tính và 375 px.
+- [x] **Danh mục** từ cơ sở dữ liệu (Mục 5.1).
+- [x] **Đặt hàng:** mã giảm giá từ máy chủ (cả với khách chưa đăng nhập), chọn COD hoặc QR, địa chỉ hai cấp, phí giao và ngày dự kiến.
+- [x] **Trang đơn:** bốn bước trạng thái, lịch sử, mã vận đơn và mốc giao hàng, trả QR mô phỏng, hủy đơn; trạng thái trong trang Tài khoản.
+- [x] Sửa trang Quyền riêng tư, và câu về xóa tài khoản trong `SUPABASE_SETUP.md`.
+- [x] Xem bằng ảnh ở máy tính và 375 px.
 
 Chưa đụng tới hình ảnh của Hero và trang chủ; phần đó thuộc đợt 3.
 

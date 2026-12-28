@@ -1,5 +1,6 @@
 import { findBook } from '../data/books'
 import { tiers } from '../data/membership'
+import { isRemote } from '../lib/supabase'
 import type { Owned, ShopState } from '../types'
 
 const PREFIX = 'bookworld:'
@@ -66,6 +67,8 @@ function parse(raw: string, old: boolean): ShopState | null {
       return null
     }
     const state = data as unknown as ShopState
+    // The server's catalogue is not here yet, so nothing can be called unknown.
+    if (isRemote) return state
     // A book can leave the catalogue between two releases.
     const inCatalogue = <T extends Owned>(owned: T): T => ({
       ...owned,
