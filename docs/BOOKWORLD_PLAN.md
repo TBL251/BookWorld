@@ -8,7 +8,7 @@
 | Phần | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
 | Mục 0 | Đã làm xong những gì | Đang chạy trên website |
-| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 (bìa mẫu, Hero, trang chủ) phát hành 29/12/2026 |
+| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 (bìa mẫu, Hero, trang chủ) và đợt 4 (24 cuốn, bìa, cửa hàng, chi tiết sách) phát hành 29/12/2026 |
 | Mục 11 | Quy tắc chung phải giữ khi sửa code | Đang áp dụng |
 
 ## 0. Hiện trạng
@@ -448,7 +448,7 @@ Chỉ người đã nhận hàng mới được viết, nên đánh giá luôn g
 
 ### 5.9. M4: 8 thể loại, 24 cuốn
 
-> **29/12/2026: đã làm ở local, chờ duyệt.** Tám cuốn thêm: *Việt Nam sử lược*, *Việt Nam phong tục* (hết bảo hộ) và sáu cuốn BookWorld biên soạn. Đã tra tên, không thấy trùng sách có thật. Migration `010_more_books.sql`, chạy trên Supabase thật trước khi phát hành.
+> **29/12/2026: phát hành cùng đợt 4.** Tám cuốn thêm: *Việt Nam sử lược*, *Việt Nam phong tục* (hết bảo hộ) và sáu cuốn BookWorld biên soạn. Đã tra tên, không thấy trùng sách có thật. Migration `010_more_books.sql` đã chạy trên Supabase thật.
 
 Thêm bốn thể loại, mỗi thể loại hai cuốn:
 
@@ -536,7 +536,7 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 
 > **29/12/2026: G2 đã được duyệt, phát hành cùng đợt 3.** Câu Kiều chuyển lên trước kệ gáy để đúng thứ tự màu. Chữ luôn đạt tương phản 4,5:1 khi nền đổi màu (`canvas.test.ts`). GSAP và Lenis tải sau khi trang đã hiện: script đầu trang còn 124 kB gzip, LCP điện thoại giả lập 2,31 giây (bản đang chạy 2,55). Cuộn cả trang với CPU giảm 4 lần: máy tính 140, điện thoại giả lập 132 khung hình/giây; khung chậm nhất 49 ms.
 
-> **29/12/2026: G3 và G4 đã làm ở local, chờ duyệt.** Bìa bay từ cửa hàng sang trang chi tiết và khi lọc, bằng View Transitions của trình duyệt (320 ms). LCP điện thoại giả lập: cửa hàng 2,47 giây, chi tiết sách 2,18 giây, trang chủ 2,44 giây.
+> **29/12/2026: G3 và G4 đã được duyệt, phát hành cùng đợt 4.** Bìa bay từ cửa hàng sang trang chi tiết và khi lọc, bằng View Transitions của trình duyệt (320 ms). LCP điện thoại giả lập: cửa hàng 2,47 giây, chi tiết sách 2,18 giây, trang chủ 2,44 giây.
 
 **Các trang trong (G4, G5)** dùng chung một ngôn ngữ, mỗi trang một điểm nhấn:
 
