@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { categories } from '../../data/books'
 import { useCatalogue } from '../../hooks/useCatalogue'
+import { RevealTitle } from '../ui/RevealTitle'
 import './GenreShelf.css'
 
 export function GenreShelf() {
@@ -8,9 +9,11 @@ export function GenreShelf() {
   const filled = categories.filter((category) => books.some((book) => book.category === category.id))
 
   return (
-    <section data-theme="dark" className="bg-indigo py-[clamp(4rem,10vw,9rem)] text-paper">
+    <section data-tone="indigo" data-theme="dark" className="tone pt-[clamp(6rem,14vw,12rem)] pb-[clamp(3rem,8vw,7rem)]">
       <div className="container-page">
-        <h2 className="text-section font-extrabold tracking-[-0.03em]">Cả kệ sách, nhìn từ gáy</h2>
+        <RevealTitle className="text-section font-extrabold tracking-[-0.03em]">
+          Cả kệ sách, <em className="serif">nhìn từ gáy</em>
+        </RevealTitle>
       </div>
       <div className="shelf-scroller mt-12">
         <ul className="shelf">

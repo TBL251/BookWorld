@@ -102,7 +102,7 @@ test('a book added on the server can be found and bought, and hidden again', asy
       '{"background":"#ff7a59","foreground":"#14162b","layout":"circle"}')`)
   try {
     await page.goto('/')
-    await expect(page.getByText('17 cuốn sách để bạn chọn')).toBeVisible()
+    await expect(page.getByText('17 cuốn sách để bạn chọn').filter({ visible: true })).toBeVisible()
     await page.goto('/store?category=khoa-hoc')
     await expect(page.getByRole('article')).toHaveCount(1)
     await add(page, 'nui-lua')

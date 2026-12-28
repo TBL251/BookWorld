@@ -530,7 +530,9 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 | Hai nửa đối nhau, chọn một bên | "Đọc" và "Nghe": hai nửa màn hình dẫn tới Ebook, bên được chọn sáng lên | G2 |
 | Chuyển trang liền mạch | Bấm bìa ở cửa hàng thì chính bìa đó phóng lên trang chi tiết | G3 |
 
-> **29/12/2026: G1 đã làm ở local, chờ duyệt.** Ba trang in lấy nguyên văn từ Ebook của website (Thạch Lam, Nguyễn Du, Nam Cao). Lớp rọi đèn chỉ dùng CSS, không cần WebGL. Đo với CPU giảm 4 lần: lật trang 144, rọi đèn 80 khung hình/giây. LCP điện thoại giả lập 2,48 giây (Hero cũ 2,56), sát giới hạn 2,5.
+> **29/12/2026: G1 đã làm ở local và được duyệt.** Ba trang in lấy nguyên văn từ Ebook của website (Thạch Lam, Nguyễn Du, Nam Cao). Lớp rọi đèn chỉ dùng CSS, không cần WebGL. Đo với CPU giảm 4 lần: lật trang 144, rọi đèn 80 khung hình/giây. LCP điện thoại giả lập 2,48 giây (Hero cũ 2,56), sát giới hạn 2,5.
+
+> **29/12/2026: G2 đã làm ở local, chờ duyệt.** Câu Kiều chuyển lên trước kệ gáy để đúng thứ tự màu. Chữ luôn đạt tương phản 4,5:1 khi nền đổi màu (`canvas.test.ts`). GSAP và Lenis tải sau khi trang đã hiện: script đầu trang còn 124 kB gzip, LCP điện thoại giả lập 2,31 giây (bản đang chạy 2,55). Cuộn cả trang với CPU giảm 4 lần, đo trước khi tách thư viện: trung bình 123 khung hình/giây, chậm nhất một khung 56 ms.
 
 **Các trang trong (G4, G5)** dùng chung một ngôn ngữ, mỗi trang một điểm nhấn:
 

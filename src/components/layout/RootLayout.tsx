@@ -35,7 +35,7 @@ export function RootLayout() {
       <header
         ref={headerRef}
         data-theme={theme}
-        className={`sticky top-0 z-40 transition-colors duration-200 ${theme === 'dark' ? 'bg-ink text-paper' : 'bg-paper'}`}
+        className={`site-header sticky top-0 z-40 transition-colors duration-200 ${theme === 'dark' ? 'bg-ink text-paper' : 'bg-paper'}`}
       >
         <DemoBanner />
         <Navbar />

@@ -1,0 +1,68 @@
+.featured {
+  padding-block: clamp(5rem, 12vw, 9rem);
+}
+
+.featured-title {
+  padding-inline: 20px;
+}
+
+.featured-list {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* Room for the lifted cover and its focus outline, which the scroller would clip. */
+  padding: 0.75rem 20px 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: currentColor transparent;
+}
+
+.featured-list > li {
+  flex: none;
+  width: calc(var(--size) * 11rem);
+}
+
+@media (min-width: 1024px) {
+  .featured-title,
+  .featured-list {
+    padding-inline: max(20px, calc(50vw - 640px));
+  }
+}
+
+.featured-live {
+  padding-block: 0;
+}
+
+.featured-live .featured-window {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+  /* Not `hidden`: that could still be scrolled by the browser itself. */
+  overflow: clip;
+}
+
+.featured-live .featured-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  align-items: center;
+  will-change: transform;
+}
+
+.featured-live .featured-title {
+  width: 52vw;
+  padding-right: 2rem;
+}
+
+.featured-live .featured-list {
+  height: 100%;
+  gap: 7vw;
+  margin: 0;
+  overflow: visible;
+  padding: 2rem 9vw 1.5rem 0;
+}
+
+.featured-live .featured-list > li {
+  width: calc(var(--size) * min(16vw, 25svh));
+}

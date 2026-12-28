@@ -23,7 +23,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await expect(page.getByRole('article')).toHaveCount(3)
     })
 
-    test('repeated navigation leaves one pinned section and a stable height', async ({ page }) => {
+    test('repeated navigation leaves a stable height', async ({ page }) => {
       await page.goto('/')
       await page.evaluate(() => document.fonts.ready)
       const height = () => page.evaluate(() => document.documentElement.scrollHeight)
@@ -34,7 +34,6 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
         await page.getByRole('link', { name: 'BookWorld', exact: true }).click()
         await expect(page.getByRole('heading', { level: 1 })).toContainText('MỞ MỘT TRANG')
       }
-      await expect(page.locator('.pin-spacer')).toHaveCount(reducedMotion === 'reduce' ? 0 : 1)
       expect(Math.abs((await height()) - before)).toBeLessThanOrEqual(2)
     })
   })
@@ -51,13 +50,50 @@ test('the header follows the section under it', async ({ page }) => {
 test.describe('with motion', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
+  test('header, sections and footer share one background and one text colour', async ({ page }) => {
+    await page.goto('/')
+    const parts = page.locator('header, section[data-tone], footer')
+    const themes = () => parts.evaluateAll((all) => [...new Set(all.map((part) => getComputedStyle(part).color))])
+    const header = page.locator('header')
+    await expect.poll(themes).toEqual(['rgb(20, 22, 43)'])
+    await page.getByRole('heading', { name: 'Cả kệ sách, nhìn từ gáy' }).evaluate((h) => window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 200))
+    await expect.poll(themes).toEqual(['rgb(243, 244, 248)'])
+    await expect(header).toHaveCSS('background-color', 'rgb(38, 43, 99)')
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect(header).toHaveCSS('background-color', 'rgb(20, 22, 43)')
+    // Other pages get their own colours back.
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Cửa hàng' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cửa hàng')
+    await expect(header).toHaveCSS('background-color', 'rgb(243, 244, 248)')
+    await expect(page.getByRole('contentinfo')).toHaveCSS('background-color', 'rgb(20, 22, 43)')
+  })
+
+  test('the keyboard brings every book of the sideways shelf into view', async ({ page }) => {
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    await page.getByRole('link', { name: 'Xem cả 16 cuốn' }).focus()
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab')
+      const focused = () =>
+        page.evaluate(() => {
+          const { left, right, top, bottom } = document.activeElement!.getBoundingClientRect()
+          return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight
+        })
+      await expect.poll(focused, { message: `book ${i + 1}` }).toBe(true)
+    }
+    await expect(page.locator(':focus')).toContainText('Tiền đi đâu hết')
+  })
+
   test('the light follows the pointer, and the store link works while a page turns', async ({ page }) => {
     await page.goto('/')
     const hero = page.locator('.hero')
     const x = () => hero.evaluate((element) => parseFloat(getComputedStyle(element).getPropertyValue('--x')))
-    await page.mouse.move(300, 400)
-    await page.mouse.move(320, 420)
-    await expect.poll(x).toBeCloseTo(320, 0)
+    // The animation arrives after the page, so keep moving as a person would.
+    await expect(async () => {
+      await page.mouse.move(300, 400)
+      await page.mouse.move(320, 420)
+      await expect.poll(x, { timeout: 1500 }).toBeCloseTo(320, 0)
+    }).toPass()
     await page.mouse.wheel(0, 250)
     // Halfway: the leaf stands neither flat on the right nor flat on the left.
     await expect.poll(() => page.locator('.hero-leaf').first().evaluate((leaf) => new DOMMatrix(getComputedStyle(leaf).transform).m11)).toBeLessThan(0.9)

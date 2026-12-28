@@ -1,0 +1,100 @@
+.halves {
+  display: grid;
+}
+
+.half {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 22rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 2rem 20px;
+}
+
+/* Lit until the other one is chosen. Colours change at once, so the text is never between two of them. */
+.half-read,
+.half-listen:is(:hover, :focus-visible) {
+  background: var(--color-highlight);
+  color: var(--color-ink);
+}
+
+.halves:has(.half-listen:is(:hover, :focus-visible)) .half-read {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.half:focus-visible {
+  outline-offset: -8px;
+  outline-color: var(--color-ink);
+}
+
+.half-word {
+  font-family: var(--font-accent);
+  font-size: clamp(6rem, 17vw, 17rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.half-text {
+  max-width: 34ch;
+  font-size: 1.125rem;
+}
+
+.half-art {
+  position: absolute;
+  top: 2rem;
+  right: 20px;
+  width: min(40%, 15rem);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+
+@media (min-width: 768px) {
+  .halves {
+    grid-template-columns: 1.35fr 1fr;
+  }
+
+  .halves:has(.half-listen:is(:hover, :focus-visible)) {
+    grid-template-columns: 1fr 1.35fr;
+  }
+
+  .half {
+    min-height: min(36rem, 72svh);
+    padding: 2.5rem max(20px, 3vw);
+  }
+
+  .half-read {
+    padding-left: max(20px, calc(50vw - 640px));
+  }
+
+  /* Only the box grows; its words keep their line breaks. */
+  .half-text {
+    width: 34ch;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .halves {
+    transition: grid-template-columns 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .half-listen:is(:hover, :focus-visible) path {
+    animation: half-sound 900ms ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes half-sound {
+  to {
+    transform: scaleY(0.35);
+  }
+}

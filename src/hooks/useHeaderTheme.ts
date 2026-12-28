@@ -12,6 +12,8 @@ export function useHeaderTheme(header: React.RefObject<HTMLElement | null>) {
     let frame = 0
     const update = () => {
       frame = 0
+      const { canvas } = document.documentElement.dataset
+      if (canvas) return setTheme(canvas as Theme)
       const line = header.current!.getBoundingClientRect().bottom
       const covered = [...document.querySelectorAll<HTMLElement>('section[data-theme], footer[data-theme]')].find((section) => {
         const { top, bottom } = section.getBoundingClientRect()

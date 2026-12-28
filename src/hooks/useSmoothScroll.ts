@@ -1,17 +1,13 @@
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
-import 'lenis/dist/lenis.css'
-import { useEffect, useRef } from 'react'
+import type Lenis from 'lenis'
+import { useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-
-gsap.registerPlugin(ScrollTrigger)
+import { useMotion } from './useMotion'
 
 export function useSmoothScroll() {
   const lenisRef = useRef<Lenis | null>(null)
   const { pathname, search, hash } = useLocation()
 
-  useEffect(() => {
+  useMotion(({ gsap, Lenis, ScrollTrigger }) => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const tick = (seconds: number) => lenisRef.current?.raf(seconds * 1000)
 
@@ -40,8 +36,9 @@ export function useSmoothScroll() {
   }, [])
 
   // ScrollRestoration has already set the position; stop Lenis from easing back to the old one.
-  useEffect(() => {
+  useMotion(({ ScrollTrigger }) => {
     lenisRef.current?.scrollTo(window.scrollY, { immediate: true, force: true })
     ScrollTrigger.refresh()
+    return undefined
   }, [pathname, search, hash])
 }

@@ -10,11 +10,11 @@ export function Footer() {
   const [done, setDone] = useState(false)
 
   return (
-    <footer data-theme="dark" className="bg-ink text-paper">
+    <footer data-tone="ink" data-theme="dark" className="tone">
       <div className="container-page py-[clamp(4rem,10vw,8rem)]">
         <p className="text-section font-extrabold tracking-[-0.03em]">
           Đọc chậm một trang.{' '}
-          <span className="block font-accent font-medium tracking-[-0.01em] text-highlight italic">Nhớ lâu một đời.</span>
+          <span className="block font-accent font-medium tracking-[-0.01em] italic in-data-[theme=dark]:text-highlight">Nhớ lâu một đời.</span>
         </p>
         <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-2">
           <Link to="/" className="text-link">
@@ -56,7 +56,7 @@ export function Footer() {
           )}
           <span role="status">{done && 'Đã đặt lại dữ liệu demo.'}</span>
         </div>
-        <p className="mt-8 max-w-[60ch] text-sm text-soft">
+        <p className="mt-8 max-w-[60ch] text-sm text-(--secondary)">
           Website minh họa. Không bán hàng thật, không giao hàng, không thu tiền. {' '}
           {isRemote
             ? 'Tài khoản, giỏ hàng và đơn được lưu trên Supabase; bạn xóa được trong trang Tài khoản.'

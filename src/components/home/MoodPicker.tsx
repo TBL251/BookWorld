@@ -1,25 +1,33 @@
 import { Link } from 'react-router-dom'
 import { moods } from '../../data/books'
 import { useCatalogue } from '../../hooks/useCatalogue'
+import { RevealTitle } from '../ui/RevealTitle'
 
 export function MoodPicker() {
   const books = useCatalogue()
 
   return (
-    <section className="py-[clamp(4rem,10vw,9rem)]">
+    <section data-tone="paper" className="tone py-[clamp(6rem,14vw,12rem)]">
       <div className="container-page">
-        <h2 className="text-2xl font-bold text-balance">Hôm nay bạn muốn đọc để làm gì?</h2>
-        <ul className="mt-6 border-t-2 border-ink">
+        <RevealTitle className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
+          Hôm nay bạn muốn <em className="serif">đọc để làm gì?</em>
+        </RevealTitle>
+        <ul className="mt-8 border-t-2 border-current">
           {moods.map((mood) => (
-            <li key={mood.id} className="border-b-2 border-ink">
+            <li key={mood.id} className="border-b-2 border-current">
               <Link
                 to={`/store?mood=${mood.id}`}
-                className="group grid items-baseline gap-x-10 gap-y-1 py-6 md:grid-cols-[1.3fr_1fr_auto]"
+                className="mood group grid items-baseline gap-x-10 gap-y-1 py-6 md:grid-cols-[1.5fr_1fr_auto]"
               >
-                <span className="text-section font-extrabold tracking-[-0.03em]">
-                  <span className="highlight-mark highlight-hover">{mood.name}</span>
+                <span className="text-mood">
+                  <span className="relative inline-block">
+                    {mood.name}
+                    <svg aria-hidden="true" viewBox="0 0 400 100" preserveAspectRatio="none" className="mood-ring">
+                      <path pathLength="1" d="M58 22C140 2 300 0 362 26C410 48 384 84 300 92C200 101 70 100 24 72C-10 48 30 18 120 9" />
+                    </svg>
+                  </span>
                 </span>
-                <span className="text-lg text-muted">{mood.description}</span>
+                <span className="text-lg">{mood.description}</span>
                 <span className="font-medium tabular-nums">
                   {books.filter((book) => book.mood === mood.id).length} cuốn
                 </span>

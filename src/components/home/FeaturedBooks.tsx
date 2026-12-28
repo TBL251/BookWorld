@@ -1,46 +1,117 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogue } from '../../hooks/useCatalogue'
+import { useMotion } from '../../hooks/useMotion'
 import { BookCard } from '../book/BookCard'
+import './FeaturedBooks.css'
 
-/** Two shelves; widths differ like real spines and trims do. */
-const featuredIds = [
-  'so-do',
-  'truyen-kieu',
-  'gio-dau-mua',
-  'may-tinh-nghi-gi',
-  'mot-viec-moi-sang',
-  'ha-noi-bam-sau-pho-phuong',
-  'lap-trinh-tu-con-so-khong',
-  'tien-di-dau-het',
+const LIVE_QUERY =
+  '(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+
+/** Sizes, heights and speeds differ, like books that people have taken out and put back. */
+const featured = [
+  { id: 'so-do', size: 1.5, place: 'end', drift: 0 },
+  { id: 'truyen-kieu', size: 0.95, place: 'start', drift: 45 },
+  { id: 'gio-dau-mua', size: 1.3, place: 'center', drift: -15 },
+  { id: 'may-tinh-nghi-gi', size: 1, place: 'end', drift: 40 },
+  { id: 'mot-viec-moi-sang', size: 0.85, place: 'start', drift: -20 },
+  { id: 'ha-noi-bam-sau-pho-phuong', size: 1.4, place: 'end', drift: 25 },
+  { id: 'lap-trinh-tu-con-so-khong', size: 0.95, place: 'center', drift: -30 },
+  { id: 'tien-di-dau-het', size: 1.3, place: 'start', drift: 10 },
 ]
 
 export function FeaturedBooks() {
   const books = useCatalogue()
-  const featured = featuredIds.flatMap((id) => books.find((book) => book.id === id) ?? [])
+  const shown = featured.flatMap((item) => {
+    const book = books.find((other) => other.id === item.id)
+    return book ? { ...item, book } : []
+  })
+  const sectionRef = useRef<HTMLElement>(null)
+  const windowRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+
+  const distance = () => Math.max(0, trackRef.current!.scrollWidth - sectionRef.current!.clientWidth)
+
+  // On a computer the page's own scroll moves the shelf sideways; elsewhere it is a plain strip to swipe. The shelf
+  // is sticky, and the section is taller by the distance to travel. That is settled before the first paint, so that
+  // going back in the history finds a page of the right height.
+  useLayoutEffect(() => {
+    const section = sectionRef.current!
+    const query = window.matchMedia(LIVE_QUERY)
+    const makeRoom = () => {
+      section.classList.toggle('featured-live', query.matches)
+      section.style.height = query.matches ? `${windowRef.current!.offsetHeight + distance()}px` : ''
+    }
+    makeRoom()
+    query.addEventListener('change', makeRoom)
+    window.addEventListener('resize', makeRoom)
+    void document.fonts.ready.then(makeRoom)
+    return () => {
+      query.removeEventListener('change', makeRoom)
+      window.removeEventListener('resize', makeRoom)
+    }
+  }, [shown.length])
+
+  useMotion(
+    ({ gsap }) => {
+      const section = sectionRef.current!
+      const track = trackRef.current!
+      const media = gsap.matchMedia()
+      media.add(LIVE_QUERY, () => {
+        const header = document.querySelector('header')!
+        const timeline = gsap.timeline({
+          defaults: { ease: 'none', duration: 1 },
+          scrollTrigger: {
+            trigger: section,
+            start: () => `top ${header.offsetHeight}px`,
+            end: () => `+=${distance()}`,
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        })
+        timeline.to(track, { x: () => -distance() }, 0)
+        for (const item of track.querySelectorAll<HTMLElement>('li')) {
+          const drift = Number(item.dataset.drift)
+          timeline.fromTo(item, { x: drift }, { x: -drift }, 0)
+        }
+
+        // The browser cannot scroll to a book that is only moved out of sight, so do it for keyboard users.
+        const reveal = ({ target }: FocusEvent) => {
+          if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
+          const { left, width } = target.getBoundingClientRect()
+          if (left >= 0 && left + width <= section.clientWidth) return
+          const x = left - Number(gsap.getProperty(track, 'x')) - (section.clientWidth - width) / 2
+          const { start, end } = timeline.scrollTrigger!
+          window.scrollTo(0, start + Math.min(1, Math.max(0, x / distance())) * (end - start))
+        }
+        section.addEventListener('focusin', reveal)
+        return () => section.removeEventListener('focusin', reveal)
+      })
+      return () => media.revert()
+    },
+    [shown.length],
+  )
 
   return (
-    <section data-theme="dark" className="bg-ink py-[clamp(4rem,10vw,9rem)] text-paper">
-      <div className="container-page">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-          <h2 className="text-section font-extrabold tracking-[-0.03em]">Tám cuốn để bắt đầu</h2>
-          <Link to="/store" className="text-link">
-            Xem cả {books.length} cuốn
-          </Link>
-        </div>
-        {[featured.slice(0, 4), featured.slice(4)].filter((shelf) => shelf.length > 0).map((shelf, row) => (
-          <ul
-            key={shelf[0].id}
-            className={`mt-12 grid grid-cols-2 gap-x-5 gap-y-12 lg:items-end lg:gap-x-10 ${
-              row === 0 ? 'lg:grid-cols-[1.55fr_1fr_1.25fr_0.9fr]' : 'lg:mt-20 lg:grid-cols-[0.9fr_1.25fr_1fr_1.55fr]'
-            }`}
-          >
-            {shelf.map((book) => (
-              <li key={book.id}>
+    <section ref={sectionRef} data-tone="ink" data-theme="dark" className="tone featured">
+      <div ref={windowRef} className="featured-window">
+        <div ref={trackRef} className="featured-track">
+          <div className="featured-title">
+            <h2 className="text-display">
+              Tám cuốn <em className="serif">để bắt đầu</em>
+            </h2>
+            <Link to="/store" className="text-link mt-4">
+              Xem cả {books.length} cuốn
+            </Link>
+          </div>
+          <ul className="featured-list">
+            {shown.map(({ book, size, place, drift }) => (
+              <li key={book.id} data-drift={drift} style={{ '--size': size, alignSelf: place } as React.CSSProperties}>
                 <BookCard book={book} headingLevel="h3" />
               </li>
             ))}
           </ul>
-        ))}
+        </div>
       </div>
     </section>
   )
