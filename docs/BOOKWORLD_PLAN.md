@@ -8,7 +8,7 @@
 | Phần | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
 | Mục 0 | Đã làm xong những gì | Đang chạy trên website |
-| **Mục 1–10** | **Hoàn thiện đồ án.** D1–D4: đơn hàng và quản trị. T1–T4: tài liệu nộp. G1–G3: hình ảnh và chuyển động. M1–M6: mở rộng | **Việc tiếp theo, chưa viết code** |
+| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** D1 xong ở local |
 | Mục 11 | Quy tắc chung phải giữ khi sửa code | Đang áp dụng |
 
 ## 0. Hiện trạng
@@ -44,20 +44,24 @@ Chi phí 0đ, giữ hạ tầng hiện có: website chạy trên máy của bạ
 - Mọi đơn đều đặt trên website và đều có địa chỉ giao hàng.
 - Admin chỉ xử lý đơn từ website. Không có màn hình tạo đơn tại quầy, in hóa đơn bán lẻ hay quét mã vạch.
 - Chỉ có một kho.
-- Thanh toán: COD (trả khi nhận hàng) hoặc chuyển khoản QR, ở bản minh họa đều là mô phỏng.
+- Thanh toán: COD (trả khi nhận hàng) hoặc chuyển khoản QR.
+- **Mô phỏng đầy đủ quy trình của một shop online:** phí giao theo khu vực, ngày dự kiến nhận, mã vận đơn, từng bước giao hàng, email báo đơn. Chỉ khác shop thật ở chỗ không thu tiền và không gửi hàng, và trang ghi rõ điều đó.
 - Khách theo dõi đơn, hủy đơn và xem điểm ngay trên website, ở mọi thiết bị.
 
 **Giữ nguyên:** bảng màu, chữ, logo, đăng ký và đăng nhập OTP, Google, gói thành viên, Ebook, Nghe sách, Sổ đọc, Trợ lý tìm sách, Câu lạc bộ, bản thử trong trình duyệt (chỉ để chạy test).
 
 | Nhóm | Gồm | Mức |
 | :--- | :--- | :--- |
-| **D1–D4** | Đơn hàng, quản trị, phát hành | Bắt buộc |
-| **T1–T4** | Tài liệu nộp và chuẩn bị trình diễn, làm song song từ D1 | Bắt buộc |
-| **G1–G3** | Nâng cấp hình ảnh và chuyển động, cảm hứng từ landonorris.com, **giữ bảng màu hiện tại** | Nên làm, theo yêu cầu của bạn |
+| **D1–D4** | Đơn hàng, giao hàng mô phỏng, quản trị, phát hành | Bắt buộc, làm trước |
+| **T1–T4** | Tài liệu nộp và chuẩn bị trình diễn, làm song song | Bắt buộc |
+| **E1** | Email báo đơn hàng | Bạn chọn |
+| **M2** | Đánh giá sách | Bạn chọn |
+| **M4–M5** | 24 cuốn, 8 thể loại, ảnh bìa minh họa | Bạn chọn |
+| **C1** | Câu lạc bộ dùng chung | Bạn chọn |
+| **G1–G5** | Thiết kế lại **cả website** theo cảm hứng landonorris.com, giữ bảng màu | Bạn chọn |
 | **M1** | Sửa lỗi giao diện trên thiết bị thật | Lỗi Chặn và Cao là bắt buộc |
-| **M2–M3** | Đánh giá sách; khóa Ebook ở server | Nên làm, vì tài liệu yêu cầu gốc có nêu |
-| **M4–M5** | 24 cuốn; ảnh bìa | Khi còn thời gian |
-| **M6** | Giọng đọc thu sẵn | Mặc định bỏ |
+| **M3** | Khóa Ebook ở máy chủ | Nên làm |
+| **M6** | Giọng đọc thu sẵn | Bỏ |
 
 **Không làm:** bán tại quầy, nhận tại cửa hàng, thanh toán thật, giao hàng thật, giấy tờ kinh doanh, thuế, trả hàng sau khi đã giao, nhiều kho, phân quyền nhiều cấp, upload ảnh động từ `/admin` hay lấy ảnh bìa có bản quyền của nhà xuất bản.
 
@@ -71,7 +75,7 @@ Chi phí 0đ, giữ hạ tầng hiện có: website chạy trên máy của bạ
 | 2 | Tiêu chí chấm, mẫu báo cáo | Quyết định T1–T4 và phần nào của M đáng làm | Theo Mục 1.2 |
 | 3 | Ngày nộp và ngày bảo vệ | Quyết định phần bị cắt | Chưa có |
 
-Câu 2 và 3 chưa có thì vẫn làm được D1, nhưng phải có trước khi bắt đầu nhóm G và M.
+Câu 2 và 3 chưa có thì vẫn làm được D1, nhưng nên có trước khi bắt đầu đợt 3.
 
 ### 1.2. Đối chiếu với yêu cầu gốc
 
@@ -94,8 +98,10 @@ Mức ưu tiên lấy từ Mục 14 của tài liệu ý tưởng. Khi có tiêu
 | P1 | Sổ đọc, mục tiêu, biểu đồ | Có | |
 | P1 | Đánh giá sách sau khi mua | Chưa | M2 |
 | P2 | Nghe sách | Có, bằng giọng của trình duyệt | |
-| P2 | Câu lạc bộ, sự kiện | Có, chỉ lưu trên trình duyệt | |
-| | Thông báo, hỗ trợ khách, quản lý tài khoản, cấu hình gói, nhà xuất bản | Chưa | **Không làm.** Nêu trong phần hướng phát triển của báo cáo |
+| P2 | Câu lạc bộ, sự kiện | Có, chỉ lưu trên trình duyệt | C1: dùng chung, có kiểm duyệt |
+| | Thông báo về đơn hàng | Chưa | E1, qua email |
+| | Theo dõi vận chuyển | Chưa | D1, D2, D3, mô phỏng |
+| | Hỗ trợ khách, quản lý tài khoản, cấu hình gói, nhà xuất bản | Chưa | **Không làm.** Nêu trong phần hướng phát triển của báo cáo |
 
 ## 2. Vấn đề cần sửa
 
@@ -177,6 +183,26 @@ Làm bằng trigger `before delete` trên `profiles`, để xóa người dùng 
 
 Sửa câu chữ ở `PrivacyPage.tsx`: đơn được giữ dưới dạng ẩn danh để thống kê.
 
+### 3.6. Giao hàng mô phỏng
+
+Kho đặt ở Hà Nội (giả định). Mọi con số dưới đây là minh họa, không phải bảng giá của hãng nào.
+
+| Khu vực | Phí | Miễn phí từ | Dự kiến |
+| :--- | ---: | ---: | :--- |
+| Hà Nội | 15.000đ | 300.000đ | 1–2 ngày |
+| Miền Bắc | 25.000đ | 300.000đ | 2–3 ngày |
+| Miền Trung và Tây Nguyên | 35.000đ | 500.000đ | 3–5 ngày |
+| Miền Nam | 35.000đ | 500.000đ | 3–5 ngày |
+
+- **Địa chỉ hai cấp** theo đơn vị hành chính từ 01/07/2025: chọn một trong 34 tỉnh, thành phố; tự gõ phường hoặc xã; tự gõ số nhà và đường. Không làm danh sách hơn 3.300 phường, xã.
+- Mức miễn phí xét trên **tiền sách sau mọi giảm giá**.
+- Phí giao cộng sau cùng. Mã giảm giá, giá thành viên và điểm **không** áp dụng cho phí giao; điểm nhận cũng chỉ tính trên tiền sách.
+- Trang sách và giỏ hàng ghi "Chưa gồm phí giao". Trang đặt hàng hiện phí và ngày dự kiến ngay khi chọn tỉnh.
+- **Mã vận đơn** tự sinh khi admin chuyển đơn sang Đang giao, dạng `BWX` và 9 chữ số, có ghi "mã mô phỏng". Không dùng tên hãng giao hàng thật.
+- Khi Đang giao, admin thêm được từng mốc: đã lấy hàng, tới kho tỉnh, đang phát, phát không thành. Khách thấy các mốc này trong lịch sử đơn.
+- Giao không thành thì admin hủy đơn, hàng về kho.
+- Tổng quan của admin tách riêng tiền sách và phí giao.
+
 ## 4. Cơ sở dữ liệu
 
 `004` và `005` đã dùng cho Sổ đọc và Trợ lý. Tạo hai file mới, không sửa file cũ:
@@ -209,6 +235,16 @@ Sửa câu chữ ở `PrivacyPage.tsx`: đơn được giữ dưới dạng ẩn
 - `title` và `unit_price` là bản chụp lúc đặt, nên đổi giá sau đó không làm sai đơn cũ.
 - `order_json` vẫn trả mảng `lines` như cũ, nên giao diện không phải đổi.
 - Hủy đơn, top sách bán chạy và điều kiện đánh giá sách (M2) đều đọc từ bảng này.
+
+**Giao hàng (D1b):**
+
+- Bảng `shipping_zones`: `id`, `name`, `fee`, `free_from`, `days_min`, `days_max`. Bảng `provinces`: `id`, `name`, `zone_id`; đủ 34 dòng, đối chiếu với Nghị quyết 202/2025/QH15. Ai cũng đọc được hai bảng này.
+- `profiles` thêm `province_id`, để lần sau điền sẵn. `orders` thêm `shipping_fee` (mặc định 0), `province_id`, `tracking_code`. `total` gồm cả phí giao.
+- `order_events` thêm loại mốc giao hàng (`kind`), để thêm mốc mà không đổi trạng thái đơn.
+- `place_order` nhận thêm `p_province_id default null`. **Trống thì phí bằng 0:** đây là cách trang bản cũ vẫn đặt được trong lúc chuyển bản. Khi bản mới đã chạy ổn, một migration kế tiếp bắt buộc chọn tỉnh, để không ai bỏ trống mà được miễn phí giao.
+- Hàm mới `admin_add_tracking(p_order_id, p_step, p_note)`, chỉ khi đơn đang giao.
+
+`006` và `007` **chưa áp dụng lên Supabase thật**, nên sửa thẳng trong hai file này, không cần thêm file mới.
 
 **`006` chỉ thêm, không xóa và không đổi hàm nào,** nên trang bản cũ vẫn chạy bình thường sau `006`.
 
@@ -309,14 +345,16 @@ Dữ liệu chèn vào gồm: một tài khoản có điểm và hai đơn, mộ
 ### 5.2. Đặt hàng
 
 - Chọn COD (mặc định) hoặc "Chuyển khoản QR (mô phỏng)".
-- Mọi đơn bắt buộc có người nhận, số điện thoại, địa chỉ giao. Không có lựa chọn nhận tại cửa hàng.
+- Mọi đơn bắt buộc có người nhận, số điện thoại, tỉnh, phường hoặc xã, số nhà và đường. Không có lựa chọn nhận tại cửa hàng.
+- Phí giao, ngày dự kiến và tổng tiền đổi ngay khi chọn tỉnh; còn thiếu bao nhiêu để được miễn phí giao cũng hiện ở đó (Mục 3.6).
+- Hồ sơ trong trang Tài khoản lưu cả tỉnh, để lần sau điền sẵn.
 - Bấm Áp dụng mã thì gọi `check_promo`. **Khách chưa đăng nhập chưa có phiên nào ở bước này** (hiện chỉ tạo khi bấm đặt hàng), nên phải gọi `signInAnonymously()` trước. Tách đoạn tạo phiên trong `submitOrder` thành một hàm dùng chung. `calculatePrice` nhận thông tin mã thay vì viết cứng. Đặt đơn vẫn được cơ sở dữ liệu tính lại và so với tổng đang hiện.
 - Đổi giỏ sau khi áp mã thì kiểm tra lại ngay trên màn hình (đơn tối thiểu, đơn đầu tiên), với câu báo giống câu của cơ sở dữ liệu.
 - Bỏ dòng gợi ý cứng "Thử BOOK10…", hoặc chỉ giữ ở bản thử.
 
 ### 5.3. Trang đơn `/order/:id`
 
-- Bốn bước: Chờ xác nhận, Đã xác nhận, Đang giao, Đã giao; hoặc nhãn Đã hủy. Kèm lịch sử và giờ.
+- Bốn bước: Chờ xác nhận, Đã xác nhận, Đang giao, Đã giao; hoặc nhãn Đã hủy. Kèm lịch sử, giờ, mã vận đơn, các mốc giao hàng và ngày dự kiến.
 - Đơn QR chưa trả: khối QR **vẽ minh họa, không quét được**, số tiền, mã đơn, nút "Xác nhận đã chuyển (mô phỏng)".
 - Nút hủy khi `pending`, có hộp hỏi lại.
 - Ghi: "Bạn nhận N điểm khi đơn giao thành công."
@@ -331,7 +369,7 @@ Tải riêng khi mở. Người không có quyền thấy lời báo, và cơ s�
 | Tab | Nội dung |
 | :--- | :--- |
 | Tổng quan | Tiền đã thu mô phỏng và chờ thu theo Mục 3.4, đơn chờ duyệt, sách sắp hết; biểu đồ SVG 7 ngày kèm bảng số; top 5 theo số bản đã giao |
-| Đơn hàng | Lọc theo trạng thái và "QR chưa trả", hiện đơn đã đặt bao lâu, xem chi tiết (xử lý gọn khi `recipient` rỗng với đơn đã ẩn danh), chuyển bước, ghi chú, hủy có hỏi lại |
+| Đơn hàng | Lọc theo trạng thái và "QR chưa trả", hiện đơn đã đặt bao lâu, xem chi tiết (xử lý gọn khi `recipient` rỗng với đơn đã ẩn danh), chuyển bước, thêm mốc giao hàng, ghi chú khách sẽ thấy, hủy có hỏi lại |
 | Sách và kho | Tìm, thêm, sửa, ẩn hoặc hiện, cộng kho; xem trước bằng `BookCover` |
 | Mã giảm giá | Thêm, sửa, bật hoặc tắt, số lượt đã dùng |
 
@@ -448,7 +486,7 @@ Thêm bốn thể loại, mỗi thể loại hai cuốn:
 - `cover_image` chỉ trỏ tới file đã có trong bản phát hành. Nếu chưa có đường dẫn hoặc sách mới do admin thêm, dùng bìa dự phòng. Cập nhật đường dẫn bằng migration mới nếu cần, sau khi file đã sẵn sàng.
 - Kiểm tra tên dài, dấu tiếng Việt, chữ trên vùng sáng/tối, tỷ lệ ở thẻ 375 px và ảnh thiếu. Ghi dung lượng thực từng ảnh và tổng dung lượng; đo cùng cấu hình trước/sau. Nếu vượt ngân sách hoặc LCP tăng đáng kể, giảm dung lượng hoặc phát hành 8 bìa trước.
 
-### 5.11. M6: giọng đọc thu sẵn (mặc định bỏ)
+### 5.11. M6: giọng đọc thu sẵn (đã bỏ)
 
 Chỉ làm khi mọi phần khác đã xong. Giá trị cho đồ án thấp hơn M2 và M3, lại phụ thuộc tài khoản dịch vụ ngoài.
 
@@ -475,7 +513,7 @@ Chỉ làm khi mọi phần khác đã xong. Giá trị cho đồ án thấp hơ
 
 **Nếu làm tiếp, phải giải quyết trước:** sách khóa theo gói không để ở nơi công khai, vì ai có đường dẫn cũng nghe được; dung lượng tải xuống miễn phí của Supabase; giọng thứ hai, yêu thích và thanh sóng chỉ làm khi còn thời gian.
 
-### 5.12. G1–G3: hình ảnh và chuyển động
+### 5.12. G1–G5: thiết kế lại cả website
 
 Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách làm, không lấy hình, họa tiết, câu chữ hay bố cục của trang đó.** Màu giữ đúng bảng ở Mục 11.4.
 
@@ -489,6 +527,19 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 | Hai nửa đối nhau, chọn một bên | "Đọc" và "Nghe": hai nửa màn hình dẫn tới Ebook, bên được chọn sáng lên | G2 |
 | Chuyển trang liền mạch | Bấm bìa ở cửa hàng thì chính bìa đó phóng lên trang chi tiết | G3 |
 
+**Các trang trong (G4, G5)** dùng chung một ngôn ngữ, mỗi trang một điểm nhấn:
+
+| Trang | Hướng |
+| :--- | :--- |
+| Cửa hàng | Bìa là nhân vật chính: lưới cỡ lệch, chữ tiêu đề rất lớn, lọc bằng dải nút. Lọc thì bìa trượt về chỗ mới |
+| Chi tiết sách | Bìa lớn, nền lấy màu của chính bìa trong bảng màu hiện có; mô tả, giá, nút mua luôn nằm trong màn hình đầu |
+| Ebook, Nghe sách | Kệ ngang; mở sách như lật bìa. **Trang đọc giữ yên tĩnh như hiện nay** |
+| Thành viên | Bốn gói thành bốn khối màu lớn, rê vào thì mở quyền lợi |
+| Sổ đọc | Số liệu cỡ rất lớn, biểu đồ vẽ dần khi cuộn tới |
+| Câu lạc bộ | Bài viết như mảnh giấy ghi chú, tên nhóm cỡ lớn |
+| Trợ lý | Ô hỏi chiếm giữa màn hình, kết quả bay ra thành kệ |
+| Giỏ, đặt hàng, đơn hàng, tài khoản, `/admin` | Theo cùng kiểu chữ và màu, nhưng **không hiệu ứng trang trí**: ưu tiên nhanh và rõ |
+
 **Công nghệ:** dùng thứ đã cài trước.
 
 - GSAP (ScrollTrigger, SplitText, DrawSVG) và Lenis cho cuộn và nét vẽ. View Transitions của trình duyệt cho chuyển trang; trình duyệt không hỗ trợ thì chuyển trang bình thường.
@@ -501,11 +552,48 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 - Điện thoại: không ghim, không rọi đèn; có bản tĩnh thiết kế riêng, không phải bản cắt bớt. Kệ sách vuốt ngang tự nhiên.
 - Giảm chuyển động: nội dung hiện đủ ngay. Bàn phím đi được hết.
 - Cuộn từ 50 khung hình/giây khi CPU giảm 4 lần; LCP từ 2,5 giây trở xuống trên điện thoại; JavaScript tải lần đầu ở trang chủ từ 200 kB gzip trở xuống.
-- Cửa hàng, giỏ, đặt hàng, `/admin` giữ yên tĩnh: chỉ chuyển động phản hồi thao tác.
+- Trang có việc phải làm (lọc, mua, đọc, quản trị): chuyển động không được làm chậm thao tác. Từ bấm tới phản hồi dưới 0,2 giây.
 
-**Cách duyệt:** G1 làm bản thử một màn hình, quay video, bạn xem trên máy thật. Đạt mới làm G2. Không đạt sau hai lần chỉnh thì giữ Hero hiện tại.
+**Cách duyệt:** G1 làm bản thử một màn hình, quay video, bạn xem trên máy thật. Đạt mới làm G2. Không đạt sau hai lần chỉnh thì giữ Hero hiện tại. G4 và G5 cũng duyệt theo từng trang: đưa ảnh trước, sửa code sau.
+
+### 5.13. E1: email báo đơn hàng
+
+| Sự kiện | Gửi cho |
+| :--- | :--- |
+| Đặt đơn, bắt đầu giao (kèm mã vận đơn), đã giao, đã hủy | Khách có tài khoản |
+| Có đơn mới | Admin |
+
+- **Chỉ gửi tới email đã xác minh của tài khoản.** Khách không đăng nhập không nhận email: cho nhập email tùy ý thì người khác có thể dùng website để gửi thư rác. Trang đặt hàng ghi rõ điều này.
+- **Cách chạy:** đơn đổi trạng thái thì cơ sở dữ liệu ghi một dòng vào bảng `email_outbox`, cùng giao dịch với đơn. Một container nhỏ `bookworld-mailer` trên máy bạn đọc bảng này và gửi qua Gmail đang dùng.
+- Máy tắt thì thư chờ, bật lại thì gửi tiếp; thư quá 24 giờ thì bỏ. Gửi lỗi thử lại tối đa năm lần. Mỗi thư chỉ gửi một lần.
+- Đặt hàng **không** chờ email: thư lỗi không làm hỏng đơn.
+- Khóa Supabase và mật khẩu ứng dụng Gmail do bạn tự điền vào file trong `deploy/`, không vào repo hay chat.
+- Mỗi thư ghi "Đơn minh họa, không giao hàng, không thu tiền". Có nút tắt nhận thư trong trang Tài khoản.
+- Thử bằng hộp thư giả có sẵn trong bản Supabase thu nhỏ.
+
+### 5.14. C1: câu lạc bộ dùng chung
+
+- **Bảng:** `club_posts`, `club_comments`, `club_attendees`, `club_reports`. Ba câu lạc bộ và bài mẫu vẫn ở trong code, giữ nhãn mẫu.
+- Ai cũng đọc được; có tài khoản mới viết. Chỉ hiện tên hiển thị, **không** hiện email.
+- Sửa và xóa bài của mình; xóa tài khoản thì xóa bài.
+- **Chống phá:** tối đa 5 bài và 30 bình luận mỗi ngày cho một tài khoản, tính ở cơ sở dữ liệu; chỉ chữ, không ảnh, không biến địa chỉ web thành liên kết.
+- **Kiểm duyệt:** nút báo cáo; ba người báo cáo thì bài tự ẩn chờ xem; admin có tab Câu lạc bộ để ẩn, hiện lại, và khóa quyền viết của một tài khoản. Có trang nội quy ngắn.
+- **Bài cũ trong trình duyệt:** trang hiện đang hứa bài chỉ nằm ở máy người viết, nên **không tự đăng lên**. Người viết thấy nút "Đăng lên câu lạc bộ" cho từng bài.
+- Sửa trang Quyền riêng tư cho khớp.
+- Buổi đọc hằng tuần vẫn là minh họa, có đếm số người đăng ký.
 
 ## 6. Các giai đoạn
+
+| Đợt | Phần | Vì sao ở đây |
+| :-: | :--- | :--- |
+| **1** | D1 → D1b → D2 → D3 → **D4 phát hành** | Bạn chọn đơn hàng trước |
+| **2** | E1 email, M2 đánh giá | Nối tiếp đơn hàng, dùng ngay trạng thái đã giao |
+| **3** | M5 ba bìa mẫu → G1 Hero → G2 trang chủ | Giao diện mới dựa nhiều vào bìa, nên phải có bìa mẫu trước |
+| **4** | M4 24 cuốn, M5 các bìa còn lại → G3 chuyển trang → G4 cửa hàng, chi tiết sách | Thiết kế trang sách khi đã có đủ sách, bìa và đánh giá |
+| **5** | C1 câu lạc bộ → G5 các trang còn lại | Thiết kế trang câu lạc bộ một lần, khi đã có bài thật |
+| **6** | M1 lỗi trên thiết bị thật, M3 khóa Ebook, tập bảo vệ | Soát cuối, sau khi giao diện đã ổn |
+
+Mỗi đợt kết thúc bằng một lần bạn duyệt và phát hành lên website. T1–T4 làm song song từ đợt 1. M6 bỏ.
 
 D1–D4 làm trong worktree riêng, nhánh `feat/admin-ecommerce`. Sau D1, D2, D3 đều dừng để duyệt.
 
@@ -522,17 +610,24 @@ D1–D4 làm trong worktree riêng, nhánh `feat/admin-ecommerce`. Sau D1, D2, D
 
 **Xong khi:** `npm run test:db` đạt; `006`, `007` chạy đúng trên dữ liệu cũ ở Mục 4.3; hàm `place_order` chỉ có một bản, và lời gọi 6 tham số của trang bản cũ vẫn đặt được đơn.
 
+### D1b. Giao hàng trong cơ sở dữ liệu
+
+- [ ] Bảng khu vực và 34 tỉnh, phí giao, mã vận đơn, mốc giao hàng (Mục 3.6 và 4.1).
+- [ ] Test: từng khu vực; ngay dưới và đúng mức miễn phí; phí không bị giảm giá, không sinh điểm; lời gọi của trang bản cũ vẫn đặt được; thêm mốc khi đơn chưa giao bị từ chối.
+
+**Xong khi:** `npm run test:db` đạt, gồm cả test cũ của D1.
+
 ### D2. Phần khách (bản online)
 
 Làm theo thứ tự, mỗi bước chạy test trước khi sang bước sau:
 
 - [ ] **Danh mục** từ cơ sở dữ liệu (Mục 5.1).
-- [ ] **Đặt hàng:** mã giảm giá từ máy chủ (cả với khách chưa đăng nhập), chọn COD hoặc QR.
-- [ ] **Trang đơn:** bốn bước trạng thái, lịch sử, trả QR mô phỏng, hủy đơn; trạng thái trong trang Tài khoản.
+- [ ] **Đặt hàng:** mã giảm giá từ máy chủ (cả với khách chưa đăng nhập), chọn COD hoặc QR, địa chỉ hai cấp, phí giao và ngày dự kiến.
+- [ ] **Trang đơn:** bốn bước trạng thái, lịch sử, mã vận đơn và mốc giao hàng, trả QR mô phỏng, hủy đơn; trạng thái trong trang Tài khoản.
 - [ ] Sửa trang Quyền riêng tư, và câu về xóa tài khoản trong `SUPABASE_SETUP.md`.
 - [ ] Xem bằng ảnh ở máy tính và 375 px.
 
-Chưa đụng tới hình ảnh của Hero và trang chủ; phần đó thuộc G1–G2.
+Chưa đụng tới hình ảnh của Hero và trang chủ; phần đó thuộc đợt 3.
 
 **Xong khi:** đặt rồi hủy thì kho trở lại đúng số cũ; sách thêm bằng SQL đi được hết: tìm, hỏi trợ lý, mở, thêm giỏ, đặt, ghi Sổ đọc, tải lại trang; khách chưa đăng nhập áp mã và theo dõi được đơn trên trình duyệt đã đặt.
 
@@ -589,66 +684,59 @@ Khi website đang ở bản cũ với cơ sở dữ liệu mới, đơn mới d�
 
 - Vì sao chọn React và Supabase thay cho công nghệ đề xuất ban đầu, được gì và mất gì.
 - Vì sao giá và kho tính trong cơ sở dữ liệu, có khóa dòng.
-- Cái gì là thật, cái gì là mô phỏng: thanh toán, giao hàng, đổi gói, câu lạc bộ, trợ lý không phải AI.
+- Cái gì là thật, cái gì là mô phỏng: thanh toán, giao hàng, đổi gói, buổi đọc của câu lạc bộ, trợ lý không phải AI.
 
 **Bạn phải nắm được nội dung,** không chỉ nộp file. Sau mỗi giai đoạn, tôi viết phần giải thích ngắn cho các đoạn quan trọng; bạn đọc và tự nói lại. Nếu trường có quy định về dùng công cụ AI thì làm theo và khai báo.
 
 **Xong khi:** mọi bảng, trạng thái và hàm trong tài liệu khớp với code đã phát hành.
 
-### G1–G3. Hình ảnh và chuyển động
+### Đợt 2–6. Tiêu chí xong
 
-Bắt đầu sau D4, vì D2 cũng sửa `Hero` và `FeaturedBooks`. Nhánh `feat/visual-upgrade`, phát hành sau khi duyệt từng phần.
+Riêng lỗi giao diện mức Chặn và Cao thì sửa ngay khi thấy. Mỗi phần một nhánh.
 
-| Phần | Nội dung | Xong khi |
-| :--- | :--- | :--- |
-| **G1** | Hero mới | Bạn duyệt trên máy thật; đạt giới hạn ở Mục 5.12 |
-| **G2** | Các phần còn lại của trang chủ | Cuộn hết trang mượt ở máy tính và điện thoại; không còn vết cắt giữa các phần |
-| **G3** | Chuyển trang từ bìa sách | Đi và quay lại đúng vị trí cuộn; trình duyệt không hỗ trợ vẫn chạy bình thường |
-
-### M1–M6. Mở rộng
-
-Bắt đầu sau D4; M1 làm sau G để không sửa hai lần cùng một chỗ. Riêng lỗi giao diện mức Chặn và Cao thì sửa ngay khi thấy. Mỗi phần một nhánh, một lần duyệt, một lần phát hành.
-
-| Thứ tự | Phần | Nhánh | Xong khi |
-| :-: | :--- | :--- | :--- |
-| 1 | **M1** (Mục 5.6) | `feat/ux-fixes` | Có danh sách lỗi; hết lỗi Chặn và Cao; đạt bảng tiêu chí |
-| 2 | **M2** (Mục 5.7) | `feat/reviews` | Người đã nhận hàng viết được, người khác bị cơ sở dữ liệu từ chối |
-| 3 | **M3** (Mục 5.8) | `feat/ebook-access` | Tài khoản Free gọi thẳng API chỉ nhận phần đọc thử; bản build không chứa toàn văn |
-| 4 | **M4** (Mục 5.9) | `feat/more-books` | 24 cuốn hiện ở cửa hàng, kệ sách, Trợ lý; mỗi thể loại từ 2 cuốn; trang chủ hiện đúng số |
-| 5 | **M5** (Mục 5.10) | `feat/book-covers` | Duyệt 3 mẫu trước; xong 3–8 bìa; ảnh dự phòng và hiệu năng đạt |
-| 6 | **M6** (Mục 5.11) | `feat/audio-trial` | Mặc định bỏ. Nếu làm: một truyện thử chạy được, rồi bạn quyết |
+| Đợt | Phần | Xong khi |
+| :-: | :--- | :--- |
+| 2 | **E1** (Mục 5.13) | Bạn nhận được đủ bốn loại thư của một đơn thử; tắt container rồi bật lại không mất và không trùng thư |
+| 2 | **M2** (Mục 5.7) | Người đã nhận hàng viết được, người khác bị cơ sở dữ liệu từ chối |
+| 3 | **M5 mẫu** (Mục 5.10) | Bạn duyệt 3 bìa ở thẻ nhỏ và trang chi tiết |
+| 3 | **G1** (Mục 5.12) | Bạn duyệt trên máy thật; đạt giới hạn ở Mục 5.12 |
+| 3 | **G2** | Cuộn hết trang chủ mượt ở máy tính và điện thoại; không còn vết cắt giữa các phần |
+| 4 | **M4, M5** (Mục 5.9, 5.10) | 24 cuốn, 8 thể loại; ít nhất 8 bìa minh họa; ảnh dự phòng và hiệu năng đạt |
+| 4 | **G3, G4** | Đi và quay lại đúng vị trí cuộn; mua một cuốn không chậm hơn giao diện cũ |
+| 5 | **C1** (Mục 5.14) | Hai tài khoản thấy bài của nhau; báo cáo và ẩn bài chạy; vượt hạn mức bị từ chối |
+| 5 | **G5** | Mọi trang cùng một ngôn ngữ; bạn duyệt từng trang |
+| 6 | **M1** (Mục 5.6) | Hết lỗi Chặn và Cao; đạt bảng tiêu chí |
+| 6 | **M3** (Mục 5.8) | Tài khoản Free gọi thẳng API chỉ nhận phần đọc thử; bản build không chứa toàn văn |
 
 ### Lịch và phần cắt
 
-**Ngày nộp và ngày bảo vệ: chưa có.** Chốt ở Mục 1.1, trước D1.
+**Ngày nộp và ngày bảo vệ: chưa có.** Có ngày thì chọn phạm vi theo bảng dưới.
 
 Ước lượng **nếu một người tự làm,** mỗi ngày 4–6 giờ tập trung. Đây là phỏng đoán, chỉnh lại sau D1. Nếu giao Claude viết code thì thời gian chủ yếu nằm ở việc bạn duyệt, thử trên điện thoại và học để trình bày.
 
 | Phần | Ngày |
 | :--- | :-: |
-| D1 | 2–4 |
-| D2 | 2–4 |
-| D3 | 2–3 |
-| D4 | 1–2 |
-| T1–T4 | 4–7 |
-| **Cộng phần bắt buộc** | **11–20** |
-| G1–G3 | 4–8 |
-| M1 | 1–3 |
-| M2 | 1–2 |
-| M3 | 1–2 |
-| M4 | 1–2 |
-| M5 | 2–5 |
+| Đợt 1: D1–D4, D1b | 8–14 |
+| T1–T4, song song | 4–7 |
+| **Cộng phần bắt buộc** | **12–21** |
+| Đợt 2: E1, M2 | 2–4 |
+| Đợt 3: bìa mẫu, G1, G2 | 4–8 |
+| Đợt 4: M4, M5, G3, G4 | 6–11 |
+| Đợt 5: C1, G5 | 5–9 |
+| Đợt 6: M1, M3 | 2–5 |
 | Dự phòng cuối, chỉ sửa lỗi và tập | ≥ 3 |
+| **Tất cả** | **34–61** |
 
-**Còn bao nhiêu ngày thì làm tới đâu:**
+**Đây là phạm vi lớn.** Chưa có ngày bảo vệ nên cứ làm theo đợt: dừng ở cuối đợt nào thì website cũng chạy trọn vẹn ở mức đó.
 
 | Từ nay tới ngày bảo vệ | Phạm vi |
 | :--- | :--- |
-| Dưới 2 tuần | D1–D4 rút gọn (hoãn tab Mã giảm giá, giữ bảng `promo_codes`), T1–T4, lỗi Chặn |
-| 2–4 tuần | D1–D4, T1–T4, G1, M1, thêm G2 hoặc M2 |
-| Trên 4 tuần | Thêm G2, G3, M2, M3, M4; M5 nếu còn dư |
+| Dưới 3 tuần | Đợt 1, T1–T4, lỗi Chặn |
+| 3–6 tuần | Thêm đợt 2 và 3, M1 |
+| 6–9 tuần | Thêm đợt 4, M3 |
+| Trên 9 tuần | Tất cả |
 
-**Cắt theo thứ tự:** M6 → M5 → M4 → G3 → cải tiến không phải lỗi trong M1 → M3 → M2 → G2 → G1 → tab Mã giảm giá.
+**Cắt theo thứ tự:** G5 → C1 → G3 → bìa ngoài 8 cuốn → M3 → G4 → M4 → E1 → M2 → G2 → G1.
 
 **Không cắt:** trạng thái đơn, hủy đơn hoàn kho, phân quyền, tab Đơn hàng, tab Sách và kho, lỗi Chặn và Cao, tài liệu T1–T4.
 
@@ -671,6 +759,9 @@ Bắt đầu sau D4; M1 làm sau G để không sửa hai lần cùng một ch�
 | Phân trang admin | `admin_orders` không bỏ sót hoặc lặp đơn khi hai đơn có cùng `created_at` |
 | Xóa tài khoản | Đơn còn, không còn tên, số điện thoại, địa chỉ, ghi chú; đơn dở được hủy và hoàn kho; đơn có dùng điểm không gây lỗi; xóa cùng lúc admin duyệt không treo |
 | Quyền thực thi | Không hàm nào trong `public` cho `anon` gọi, trừ danh sách cho phép |
+| Giao hàng (D1b) | Phí theo khu vực; mức miễn phí; không giảm giá, không sinh điểm trên phí; tổng tiền khớp trang đặt hàng |
+| Email (E1) | Một sự kiện một thư; không gửi cho khách ẩn danh; người dùng không đọc được bảng thư chờ |
+| Câu lạc bộ (C1) | Khách không viết được; không sửa bài người khác; vượt hạn mức; bài bị ẩn không lộ qua API; tài khoản bị khóa không viết được |
 | Đánh giá (M2) | Chưa mua, chưa nhận, khách ẩn danh đều bị từ chối; không lộ email hay `user_id` |
 | Ebook (M3) | Free, hết hạn, chưa đăng nhập chỉ nhận phần đọc thử; đủ gói nhận toàn văn |
 | Doanh thu | Không tính đơn chưa trả và đã hoàn; đúng ngày ở 23:30 và 00:30 giờ Việt Nam |
@@ -683,10 +774,10 @@ Bắt đầu sau D4; M1 làm sau G để không sửa hai lần cùng một ch�
 - Với Supabase: tài khoản thường mở `/admin` bị từ chối.
 - Với Supabase: khách chưa đăng nhập áp mã rồi đặt hàng được.
 - Bản thử: đặt hàng như hiện nay; dữ liệu đơn cũ vẫn mở được.
-- **Kiểm thử trực tiếp trên thiết bị thật (bắt buộc ở D4 và mỗi phần M, không chỉ dùng giả lập DevTools). Bạn làm trên điện thoại, tôi làm trên máy Windows:**
+- **Kiểm thử trực tiếp trên thiết bị thật (bắt buộc ở cuối mỗi đợt, không chỉ dùng giả lập DevTools). Bạn làm trên điện thoại, tôi làm trên máy Windows:**
   - Mở trực tiếp website (`https://techcommerce.id.vn` hoặc bản preview qua mạng LAN) trên **trình duyệt desktop Windows** (Chrome/Edge) và trên **điện thoại thật** (Android Chrome và/hoặc iPhone Safari).
   - Kiểm tra kỹ chuyển động trên điện thoại: cuộn trang mượt không giật khi thanh địa chỉ ẩn/hiện, không kẹt cuộn trong `<dialog>`, vuốt ngang kệ sách và chip thể loại không bị tràn ngang, vùng chạm dễ bấm, chuyển đổi giữa chế độ bình thường và giảm chuyển động ổn định.
-  - Kiểm tra thao tác thật: đặt hàng COD/QR, hủy đơn, mở `/admin`, đọc Ebook và nghe sách trên cả Windows và điện thoại (ở M6 thêm phát và tua file thu sẵn); ghi lại tên thiết bị, trình duyệt và kết quả vào báo cáo nghiệm thu.
+  - Kiểm tra thao tác thật: đặt hàng COD/QR, hủy đơn, mở `/admin`, đọc Ebook và nghe sách trên cả Windows và điện thoại; ghi lại tên thiết bị, trình duyệt và kết quả vào báo cáo nghiệm thu.
 
 ## 8. Chuẩn bị ngày bảo vệ
 
@@ -748,7 +839,8 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 - Bước OTP với khách thường vẫn do trình duyệt thực hiện. Quyền admin có kiểm tra thêm `amr` (`otp` hoặc Google) để chặn gọi trực tiếp bằng mật khẩu thuần, nhưng đây chưa phải 2FA đầy đủ phía server.
 - `check_promo` không giới hạn số lần thử, nên vẫn dò mã được bằng phiên khách. Giới hạn số phiên ẩn danh theo IP của Supabase giảm bớt việc này.
 - Cho tới khi xong M3, nội dung Ebook trả phí chỉ khóa ở giao diện.
-- Câu lạc bộ chỉ lưu trên trình duyệt, người dùng không thấy bài của nhau.
+- Cho tới khi xong C1, câu lạc bộ chỉ lưu trên trình duyệt, người dùng không thấy bài của nhau.
+- Phí giao, mã vận đơn và mốc giao hàng là mô phỏng, không nối hãng vận chuyển nào.
 - Lên gói thành viên vẫn miễn phí vì là mô phỏng.
 
 ## 10. Cần bạn chốt
@@ -760,7 +852,11 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 | Đơn cũ trên website? | Xem như đã giao, đã trả |
 | Email nào làm admin? | Bạn tự điền ở bước D4, không cần gửi vào chat |
 | Công nghệ? | Đã chốt: không giới hạn, giữ React và Supabase |
-| Cách bán? | Đã chốt: chỉ bán online, giao tận nơi |
+| Cách bán? | Đã chốt: chỉ bán online, giao tận nơi, mô phỏng đầy đủ, không thu tiền |
+| Giao diện? | Đã chốt: thiết kế lại cả website, giữ bảng màu |
+| Tính năng thêm? | Đã chốt: đánh giá, email, thêm sách và bìa, câu lạc bộ dùng chung |
+| Thứ tự? | Đã chốt: đơn hàng trước |
+| Bảng phí giao và kho ở Hà Nội? | Theo Mục 3.6, bạn đổi được |
 | Chạy ở đâu? | Đã chốt: máy của bạn, qua Cloudflare Tunnel như hiện nay |
 | **Tiêu chí chấm, mẫu báo cáo?** | Theo Mục 1.2 và khung ở T3 |
 | **Ngày nộp, ngày bảo vệ?** | Chưa có. Cần trước D1 |
@@ -803,7 +899,7 @@ Số nguyên đồng, làm tròn xuống ở mỗi bước. Thứ tự: tổng t
 | Gold | 200.000 | `BOOK10` | 20.000 | 18.000 | 162.000 | 243 |
 | Platinum | 1.000.000 | `BOOK10` | 150.000 | 50.000 | 800.000 | 1.600 |
 
-Từ Mục 3.3, điểm nhận chỉ được cộng khi đơn đã giao.
+Từ Mục 3.3, điểm nhận chỉ được cộng khi đơn đã giao. Phí giao cộng sau cùng, không giảm giá và không sinh điểm (Mục 3.6).
 
 ### 11.4. Thiết kế
 
