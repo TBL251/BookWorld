@@ -291,7 +291,7 @@ src/
 - Từ khi có `publish`, push vào `main` là phát hành. Việc mới làm trên nhánh riêng, chỉ merge khi người dùng duyệt.
 
 ### 7.3. Deploy trên máy này
-Thư mục `E:\BookWorld-deploy`, nằm ngoài repo:
+Thư mục `E:\BookWorld\deploy`, git và Docker đều bỏ qua:
 
 | File | Nội dung |
 | :--- | :--- |
@@ -322,7 +322,7 @@ Thư mục `E:\BookWorld-deploy`, nằm ngoài repo:
 
 ### 7.4. Việc người dùng phải tự làm
 - Làm cho `techcommerce.id.vn` phân giải được và do Cloudflare quản lý. Ngày 27/12/2026 domain còn báo `Non-existent domain`.
-- Tạo tunnel riêng và hostname `techcommerce.id.vn`, trỏ tới `http://bookworld-web:80`; điền token vào `tunnel.env`. (Đã tạo `bookworld-tunnel` và lưu `E:\BookWorld-deploy\tunnel.env`).
+- Tạo tunnel riêng và hostname `techcommerce.id.vn`, trỏ tới `http://bookworld-web:80`; điền token vào `tunnel.env`. (Đã tạo `bookworld-tunnel` và lưu `E:\BookWorld\deploy\tunnel.env`).
 - Nếu image để private: tự chạy `docker login ghcr.io` bằng token chỉ có quyền `read:packages`.
 
 ---

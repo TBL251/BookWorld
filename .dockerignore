@@ -13,3 +13,4 @@ playwright-report
 .env*
 tunnel.env
 *.log
+deploy

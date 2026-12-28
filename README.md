@@ -59,8 +59,8 @@ Mỗi lần push vào `main`, GitHub build image rồi đẩy lên GHCR. `deploy
 
 1. Domain `techcommerce.id.vn` phân giải được và do Cloudflare quản lý.
 2. Tạo tunnel riêng cho BookWorld trong Cloudflare, hostname `techcommerce.id.vn` trỏ tới `http://bookworld-web:80`. Không dùng chung tunnel của TechCommerce (`techcommerce.store`).
-3. Tạo thư mục `E:\BookWorld-deploy`, chép `docker-compose.yml` và `scripts\deploy.ps1` vào đó.
-4. Tạo `E:\BookWorld-deploy\.env`:
+3. Tạo thư mục `E:\BookWorld\deploy`, chép `docker-compose.yml` và `scripts\deploy.ps1` vào đó.
+4. Tạo `E:\BookWorld\deploy\.env`:
 
    ```text
    IMAGE_NAME=ghcr.io/tbl251/bookworld
@@ -69,7 +69,7 @@ Mỗi lần push vào `main`, GitHub build image rồi đẩy lên GHCR. `deploy
    COMPOSE_PROFILES=public
    ```
 
-5. Tạo `E:\BookWorld-deploy\tunnel.env` có một dòng `TUNNEL_TOKEN=...`. Không commit và không gửi token cho ai.
+5. Tạo `E:\BookWorld\deploy\tunnel.env` có một dòng `TUNNEL_TOKEN=...`. Không commit và không gửi token cho ai.
 6. Nếu image để private, chạy `docker login ghcr.io` bằng token chỉ có quyền `read:packages`.
 7. Tạo tác vụ Task Scheduler tên `BookWorld deploy` chạy `deploy.ps1` mỗi 5 phút khi đã đăng nhập Windows.
 
@@ -80,7 +80,7 @@ Khi `docker-compose.yml` hoặc `deploy.ps1` thay đổi trong repo, chép lại
 Cập nhật ngay, không chờ 5 phút:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File E:\BookWorld-deploy\deploy.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File E:\BookWorld\deploy\deploy.ps1
 ```
 
 | Tình huống | Cách làm |
