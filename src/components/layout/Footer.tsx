@@ -35,6 +35,9 @@ export function Footer() {
           <Link to="/account" className="text-link">
             Tài khoản
           </Link>
+          <Link to="/privacy" className="text-link">
+            Quyền riêng tư
+          </Link>
           {!isRemote && (
             <button type="button" className="text-link" onClick={() => setConfirming(true)}>
               Đặt lại dữ liệu demo
