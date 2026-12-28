@@ -2,7 +2,7 @@
 
 Website tiếng Việt giúp người đọc tìm sách theo tâm trạng, xem chi tiết và đặt mua **mô phỏng**. Không bán hàng thật, không giao hàng, không thu tiền.
 
-React 19, TypeScript, Vite, Tailwind CSS 4, GSAP và Lenis. Kế hoạch và quyết định thiết kế nằm trong [docs](docs/BOOKWORLD_OPUS_PLAN.v1.md).
+React 19, TypeScript, Vite, Tailwind CSS 4, GSAP và Lenis. Kế hoạch và quyết định thiết kế nằm trong [docs/BOOKWORLD_PLAN.md](docs/BOOKWORLD_PLAN.md).
 
 ## Phát triển
 
