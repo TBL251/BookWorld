@@ -35,9 +35,9 @@ Mở `http://127.0.0.1:18090`.
 
 ## Phát hành trên máy Windows này
 
-Trạng thái: script đã được thử ở local, **chưa phát hành ra internet**. Còn thiếu domain, tunnel và job `publish` trong GitHub Actions.
+Trạng thái: **đang chạy** tại https://techcommerce.id.vn từ ngày 28/12/2026. Các bước chuẩn bị bên dưới đã làm xong trên máy này.
 
-Khi đã đủ, GitHub build image rồi đẩy lên GHCR. `deploy.ps1` trên máy này tự kéo image về, nên không cần mở cổng hay cho GitHub truy cập máy.
+Mỗi lần push vào `main`, GitHub build image rồi đẩy lên GHCR. `deploy.ps1` trên máy này tự kéo image về, nên không cần mở cổng hay cho GitHub truy cập máy.
 
 ### Chuẩn bị một lần
 
@@ -55,7 +55,7 @@ Khi đã đủ, GitHub build image rồi đẩy lên GHCR. `deploy.ps1` trên m�
 
 5. Tạo `E:\BookWorld-deploy\tunnel.env` có một dòng `TUNNEL_TOKEN=...`. Không commit và không gửi token cho ai.
 6. Nếu image để private, chạy `docker login ghcr.io` bằng token chỉ có quyền `read:packages`.
-7. Tạo tác vụ Task Scheduler chạy `deploy.ps1` mỗi 5 phút khi đã đăng nhập Windows.
+7. Tạo tác vụ Task Scheduler tên `BookWorld deploy` chạy `deploy.ps1` mỗi 5 phút khi đã đăng nhập Windows.
 
 Khi `docker-compose.yml` hoặc `deploy.ps1` thay đổi trong repo, chép lại vào thư mục deploy.
 
