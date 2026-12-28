@@ -8,7 +8,8 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 | Mục | Trạng thái |
 | :--- | :--- |
-| Bảng, hàm, 16 sách (bước 1) | Xong, đã đối chiếu với bản thử |
+| Bảng, hàm, 16 sách (file 001–003) | Xong, đã đối chiếu với bản thử |
+| Bảng sổ đọc (file 004) | Chưa; phải có trước khi bật bước 7 |
 | Đăng ký bằng email | Đã bật, nhưng chưa có Gmail nên chưa gửi được mã cho người ngoài |
 | Khách đặt hàng ẩn danh (bước 2) | Chưa bật |
 | Gmail và mẫu thư (bước 3) | Chưa có |
@@ -18,13 +19,14 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Đã làm trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung ba file, mỗi file một lần:
+Đã làm trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung bốn file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
 3. `supabase/migrations/003_seed_books.sql`
+4. `supabase/migrations/004_tracker.sql`
 
-Kiểm tra: **Table Editor** có 6 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `reading_progress`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
+Kiểm tra: **Table Editor** có 7 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `reading_progress`, `trackers`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
 ## 2. Cách đăng nhập
 
@@ -32,6 +34,7 @@ Trong **Authentication → Sign In / Providers**:
 
 - Bật **Allow new users to sign up**, **Confirm email** và **Allow anonymous sign-ins** (để khách đặt hàng không cần tài khoản).
 - Mục **Email**: độ dài mật khẩu tối thiểu `8`, **Email OTP Length** `6`, **Email OTP Expiration** `600` giây.
+- Mục **Multi-Factor Authentication (MFA)**: đảm bảo **TOTP (App Authenticator)** đang bật (mặc định Supabase đã bật sẵn) để người dùng bật/tắt 2FA bằng Google Authenticator hoặc Authy trong trang `/account`.
 
 ## 3. Gửi mã OTP bằng Gmail
 

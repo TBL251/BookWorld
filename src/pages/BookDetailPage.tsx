@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { BookCover } from '../components/book/BookCover'
+import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { useShop } from '../context/shop'
 import { isRemote } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
@@ -48,6 +49,7 @@ export function BookDetailPage() {
               Đọc trên web: {ebook.title}, {ebook.author}
             </Link>
           )}
+          {state.account && <ShelfSelect book={book} className="mt-4 max-w-60" />}
           {book.fictional && (
             <p className="mt-3 text-sm text-muted">Sách minh họa: cuốn này không có thật, được viết riêng cho bản demo.</p>
           )}

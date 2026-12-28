@@ -21,7 +21,7 @@ import {
   type Position,
   type ReaderSettings,
 } from '../../services/reading'
-import { syncProgress } from '../../services/readingSync'
+import { syncProgress } from '../../services/sync'
 import { MarksDrawer } from './MarksDrawer'
 import './Reader.css'
 

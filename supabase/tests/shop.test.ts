@@ -68,7 +68,7 @@ test('a new account starts on the free tier with an empty shop', async () => {
 
 test('visitors without a session can read books and nothing else', async () => {
   const client = newClient()
-  for (const table of ['profiles', 'orders', 'cart_items', 'membership_history', 'reading_progress']) {
+  for (const table of ['profiles', 'orders', 'cart_items', 'membership_history', 'reading_progress', 'trackers']) {
     expect((await client.from(table).select()).error?.code, table).toBe('42501')
   }
   for (const name of ['get_my_shop', 'delete_my_account']) expect((await client.rpc(name)).error?.code, name).toBe('42501')
@@ -91,9 +91,10 @@ test('accounts cannot see or change each other', async () => {
   const [a, b] = await Promise.all([signUp(), signUp()])
   await a.client.from('cart_items').insert({ book_id: 'so-do', quantity: 1 })
   await a.client.from('reading_progress').insert({ ebook_id: 'truyen-kieu', chapter: 0, block: 1, percent: 1 })
+  await a.client.from('trackers').insert({ data: { shelves: {} } })
   const { data: placed } = await order(a.client, 89_000, { p_items: [{ bookId: 'so-do', quantity: 1 }] })
 
-  for (const table of ['orders', 'cart_items', 'reading_progress', 'membership_history', 'profiles']) {
+  for (const table of ['orders', 'cart_items', 'reading_progress', 'trackers', 'membership_history', 'profiles']) {
     const { data } = await b.client.from(table).select()
     expect(JSON.stringify(data), table).not.toContain(a.id)
   }

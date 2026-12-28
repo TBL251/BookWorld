@@ -1,0 +1,210 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { PagesChart } from '../components/tracker/PagesChart'
+import { SessionForm } from '../components/tracker/SessionForm'
+import { ShelfSelect } from '../components/tracker/ShelfSelect'
+import { useShop } from '../context/shop'
+import { books, findBook } from '../data/books'
+import { useTracker } from '../hooks/useTracker'
+import { isRemote } from '../lib/supabase'
+import { formatDate } from '../services/accounts'
+import { formatNumber } from '../services/pricing'
+import {
+  dayOf,
+  daysOf,
+  MAX_GOAL,
+  removeSession,
+  setGoals,
+  shelves,
+  totalsByDay,
+  type Period,
+  type Session,
+} from '../services/tracker'
+
+const periods: { id: Period; name: string }[] = [
+  { id: 'week', name: 'Tuần này' },
+  { id: 'month', name: 'Tháng này' },
+]
+const RECENT = 8
+
+export function TrackerPage() {
+  const { state, status } = useShop()
+
+  return (
+    <section className="container-page pt-10 pb-24">
+      <title>Sổ đọc | BookWorld</title>
+      <meta name="description" content="Xếp sách lên kệ, ghi lại mỗi lần đọc và theo dõi mục tiêu tuần, tháng." />
+      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
+        Sổ đọc
+      </h1>
+      {status === 'loading' ? (
+        <p className="mt-4">Đang tải…</p>
+      ) : state.account ? (
+        <Notebook />
+      ) : (
+        <>
+          <p className="mt-4 max-w-[60ch] text-lg">
+            Xếp sách lên ba kệ, ghi lại mỗi lần đọc và xem mình có theo kịp mục tiêu không.
+          </p>
+          <Link to="/account" className="button mt-6">
+            <span className="bw-fold">{isRemote ? 'Đăng nhập để mở sổ' : 'Chọn tài khoản demo'}</span>
+          </Link>
+        </>
+      )}
+    </section>
+  )
+}
+
+function Notebook() {
+  const { tracker, change } = useTracker()
+  const [period, setPeriod] = useState<Period>('week')
+  const today = dayOf(new Date())
+  const days = totalsByDay(tracker.sessions, daysOf(period, today))
+  const pages = days.reduce((sum, day) => sum + day.pages, 0)
+  const minutes = days.reduce((sum, day) => sum + day.minutes, 0)
+  const goal = tracker.goals[period]
+  const remaining = goal - pages
+
+  return (
+    <>
+      <div className="mt-10 grid gap-x-16 gap-y-14 lg:grid-cols-[1.5fr_1fr]">
+        <div>
+          <div role="group" aria-label="Khoảng thời gian" className="flex gap-6 text-xl font-bold">
+            {periods.map(({ id, name }) => (
+              <button key={id} type="button" aria-pressed={period === id} className="min-h-11 hover:underline" onClick={() => setPeriod(id)}>
+                <span className={`px-1 ${period === id ? 'highlight-mark' : ''}`}>{name}</span>
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-4 text-section font-extrabold tracking-[-0.03em]">
+            {formatNumber(pages)} trang
+            {goal > 0 && <span className="text-2xl font-bold tracking-normal text-muted"> trên {formatNumber(goal)}</span>}
+          </p>
+          <p className="text-lg text-muted">
+            {formatNumber(minutes)} phút đọc.{' '}
+            {goal > 0 && (remaining > 0 ? `Còn ${formatNumber(remaining)} trang nữa là đạt mục tiêu.` : 'Đã đạt mục tiêu.')}
+          </p>
+          {goal > 0 && (
+            <div
+              role="progressbar"
+              aria-label="Tiến độ mục tiêu"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(100, Math.round((pages / goal) * 100))}
+              className="mt-4 h-4 border-[1.5px] border-ink bg-white"
+            >
+              <div className="h-full bg-highlight" style={{ width: `${Math.min(100, (pages / goal) * 100)}%` }} />
+            </div>
+          )}
+
+          <h2 className="mt-12 mb-16 text-2xl font-extrabold tracking-tight">Số trang mỗi ngày</h2>
+          <PagesChart days={days} today={today} />
+        </div>
+
+        <div>
+          <SessionForm today={today} />
+          <fieldset className="mt-10 border-t-2 border-ink pt-6">
+            <legend className="sr-only">Mục tiêu</legend>
+            <h2 className="text-2xl font-extrabold tracking-tight">Mục tiêu</h2>
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              {(['week', 'month'] as const).map((id) => (
+                <label key={id} className="font-medium">
+                  {id === 'week' ? 'Trang mỗi tuần' : 'Trang mỗi tháng'}
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={MAX_GOAL}
+                    className="field mt-1"
+                    value={tracker.goals[id] || ''}
+                    placeholder="Chưa đặt"
+                    onChange={(event) =>
+                      change((current) => setGoals(current, { ...current.goals, [id]: Number(event.target.value) }))
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+      <h2 className="mt-20 text-3xl font-extrabold tracking-tight">Ba kệ sách</h2>
+      <div className="mt-6 grid gap-x-10 gap-y-12 md:grid-cols-3">
+        {shelves.map((shelf) => {
+          const onShelf = books.filter((book) => tracker.shelves[book.id] === shelf.id)
+          return (
+            <div key={shelf.id} className="border-t-2 border-ink pt-3">
+              <h3 className="text-xl font-bold">
+                {shelf.name} <span className="font-normal text-muted">{onShelf.length}</span>
+              </h3>
+              {onShelf.length === 0 ? (
+                <p className="mt-3 text-muted">
+                  Kệ đang trống.{' '}
+                  {shelf.id === 'want' && (
+                    <Link to="/store" className="font-bold text-ink underline underline-offset-4">
+                      Tìm sách để thêm
+                    </Link>
+                  )}
+                </p>
+              ) : (
+                <ul className="divide-y divide-ink/15">
+                  {onShelf.map((book) => (
+                    <li key={book.id} className="py-4">
+                      <Link to={`/store/${book.id}`} className="font-bold hover:underline">
+                        {book.title}
+                      </Link>
+                      <p className="text-sm text-muted">{book.author}</p>
+                      <ShelfSelect book={book} className="mt-2" />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      <h2 className="mt-20 text-3xl font-extrabold tracking-tight">Các lần đọc gần đây</h2>
+      <SessionList sessions={tracker.sessions} onRemove={(id) => change((current) => removeSession(current, id))} />
+    </>
+  )
+}
+
+function SessionList({ sessions, onRemove }: { sessions: Session[]; onRemove: (id: string) => void }) {
+  const [showAll, setShowAll] = useState(false)
+  if (sessions.length === 0) return <p className="mt-4 text-muted">Chưa ghi lần đọc nào.</p>
+
+  return (
+    <>
+      <ul className="mt-4 max-w-3xl divide-y divide-ink/15 border-t-2 border-ink">
+        {(showAll ? sessions : sessions.slice(0, RECENT)).map((session) => {
+          const title = findBook(session.bookId)!.title
+          return (
+            <li key={session.id} className="flex flex-wrap items-center gap-x-6 py-2">
+              <span className="min-w-40 flex-1 font-bold">{title}</span>
+              <span className="text-muted">{formatDate(session.date)}</span>
+              <span className="tabular-nums">
+                {formatNumber(session.pages)} trang, {formatNumber(session.minutes)} phút
+              </span>
+              <button
+                type="button"
+                className="min-h-11 font-medium underline underline-offset-4"
+                aria-label={`Xóa lần đọc ${title} ngày ${formatDate(session.date)}`}
+                onClick={() => onRemove(session.id)}
+              >
+                Xóa
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {sessions.length > RECENT && !showAll && (
+        <button type="button" className="text-link mt-2" onClick={() => setShowAll(true)}>
+          Xem cả {sessions.length} lần đọc
+        </button>
+      )}
+    </>
+  )
+}

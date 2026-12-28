@@ -75,6 +75,27 @@ test('sign up with a code, then find everything again in another browser', async
   await expect(other.locator('.is-current')).toHaveId('d20')
 })
 
+test('the reading notebook follows the account and leaves with it', async ({ page, browser }) => {
+  const email = await signUp(page)
+  await page.goto('/tracker')
+  const saved = page.waitForResponse((response) => response.url().includes('/trackers') && response.request().method() === 'POST')
+  await page.getByLabel('Cuốn sách').selectOption({ label: 'Số đỏ' })
+  await page.getByLabel('Số trang').fill('30')
+  await page.getByRole('button', { name: 'Ghi vào sổ' }).click()
+  expect((await saved).ok()).toBe(true)
+
+  const other = await (await browser.newContext({ baseURL: 'http://localhost:4173' })).newPage()
+  await signIn(other, email)
+  await expect(other.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await other.goto('/tracker')
+  await expect(other.getByText('30 trang', { exact: true })).toBeVisible()
+
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Đăng xuất' }).click()
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('bookworld:tracker:v1'))).toBe('{}')
+})
+
 test('wrong password, wrong code, and a forgotten password', async ({ page }) => {
   const email = await signUp(page)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()

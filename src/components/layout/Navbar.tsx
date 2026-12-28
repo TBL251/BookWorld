@@ -11,6 +11,7 @@ export function Navbar() {
   const links = [
     { to: '/store', label: 'Cửa hàng' },
     { to: '/ebook', label: 'Ebook' },
+    { to: '/tracker', label: 'Sổ đọc' },
     { to: '/membership', label: 'Thành viên' },
     { to: '/account', label: accountName ? `Tài khoản ${accountName}` : 'Tài khoản' },
   ]
@@ -22,12 +23,12 @@ export function Navbar() {
           <img src="/branding/bookworld-logo.svg" alt="" width="30" height="32" className="max-[439px]:w-6" />
           BookWorld
         </Link>
-        <div className="flex items-center gap-4 font-medium md:gap-8">
+        <div className="flex items-center gap-4 font-medium lg:gap-8">
           {links.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
-              className="block max-w-56 truncate py-2.5 underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-md:hidden"
+              className="block max-w-56 truncate py-2.5 underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-lg:hidden"
             >
               {label}
             </NavLink>
@@ -43,7 +44,7 @@ export function Navbar() {
           </button>
           <button
             type="button"
-            className="-mr-2 grid size-11 place-items-center md:hidden"
+            className="-mr-2 grid size-11 place-items-center lg:hidden"
             aria-label="Mở menu"
             onClick={() => setMenuOpen(true)}
           >

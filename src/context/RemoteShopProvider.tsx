@@ -4,8 +4,9 @@ import { findBook } from '../data/books'
 import { getSupabase } from '../lib/supabase'
 import { quantityInCart, setQuantity } from '../services/orders'
 import { isProgress, replaceProgress, type Progress } from '../services/reading'
-import { flushProgress, isSyncPending } from '../services/readingSync'
 import { loadShop, saveShop } from '../services/storage'
+import { flushAll, isProgressPending, isTrackerPending } from '../services/sync'
+import { saveTracker, toTracker } from '../services/tracker'
 import type { Account, CartItem, Order, ShopState } from '../types'
 import { ShopContext, type Shop } from './shop'
 
@@ -57,6 +58,12 @@ async function fetchSold() {
   return Object.fromEntries(data.map((row) => [row.id, (findBook(row.id)?.stock ?? 0) - (row.stock - row.sold)]))
 }
 
+/** Leaves nothing of the account in this browser. */
+const forget = (accountId: string) => {
+  replaceProgress(accountId, {})
+  saveTracker(accountId, null)
+}
+
 export function RemoteShopProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(guestState)
   const [email, setEmail] = useState<string | null>(null)
@@ -87,8 +94,13 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       if (!shop.account) return { ...guest, sold, orders: shop.orders }
 
       const { id } = session.user
-      const reading = Object.entries(shop.reading).filter(([ebookId, value]) => isProgress(value) && !isSyncPending(ebookId))
+      const reading = Object.entries(shop.reading).filter(([ebookId, value]) => isProgress(value) && !isProgressPending(ebookId))
       replaceProgress(id, Object.fromEntries(reading))
+      if (!isTrackerPending()) {
+        const { data: row, error: failed } = await supabase.from('trackers').select('data').maybeSingle()
+        if (failed) throw failed
+        saveTracker(id, toTracker(row?.data))
+      }
       let next: ShopState = { ...guest, sold, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart }
 
       // The cart filled before signing in moves into the account.
@@ -202,10 +214,10 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       saveProfile: (profile) =>
         change(async () => (await getSupabase()).from('profiles').update(profile).eq('id', latest.current.accountId)),
       signOut: async () => {
-        await flushProgress()
+        await flushAll()
         const { accountId } = latest.current
         await (await getSupabase()).auth.signOut({ scope: 'local' })
-        if (accountId) replaceProgress(accountId, {})
+        if (accountId) forget(accountId)
         await refresh()
       },
       deleteAccount: async () => {
@@ -216,7 +228,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
           return false
         }
         await (await getSupabase()).auth.signOut({ scope: 'local' })
-        if (accountId) replaceProgress(accountId, {})
+        if (accountId) forget(accountId)
         await refresh()
         return true
       },
