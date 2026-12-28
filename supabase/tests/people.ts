@@ -1,0 +1,34 @@
+import { expect } from 'vitest'
+import { newClient, newEmail, readCode, sql } from './helpers'
+
+export type Client = ReturnType<typeof newClient>
+export const password = 'mat-khau-thu-1'
+export const recipient = { name: 'An', phone: '0900 000 000', address: '1 Đường Minh Họa, Hà Nội', note: '' }
+export const newId = () => `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
+
+export async function signUp() {
+  const client = newClient()
+  const email = newEmail()
+  expect((await client.auth.signUp({ email, password })).error).toBeNull()
+  const { data, error } = await client.auth.verifyOtp({ email, token: await readCode(email), type: 'signup' })
+  expect(error).toBeNull()
+  return { client, email, id: data.user!.id }
+}
+
+export async function guest() {
+  const client = newClient()
+  const { data } = await client.auth.signInAnonymously()
+  return { client, id: data.user!.id }
+}
+
+export const order = (client: Client, total: number, options: Record<string, unknown> = {}) =>
+  client.rpc('place_order', {
+    p_id: newId(),
+    p_items: [{ bookId: 'so-do', quantity: 1 }],
+    p_code: '',
+    p_use_points: false,
+    p_expected_total: total,
+    p_recipient: recipient,
+    ...options,
+  })
+export const sold = (id: string) => Number(sql(`select sold from public.books where id = '${id}'`))

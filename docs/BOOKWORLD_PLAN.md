@@ -257,6 +257,7 @@ Nạp sẵn hai mã, giữ đúng mức hiện tại:
 | `admin_set_order_status(p_order_id, p_from, p_to, p_note)` | `p_from` là trạng thái đang thấy trên màn hình; khác thực tế thì từ chối và báo tải lại |
 | `admin_save_book(…)` | Thêm mới hoặc sửa thông tin sách. Khi **tạo mới**: nhận `p_initial_stock` (mặc định `0`, không âm) để tạo sách và nhập kho đầu trong một bước. Khi **sửa**: không nhận số kho; mọi thay đổi kho phải qua `admin_add_stock` |
 | `admin_add_stock(p_book_id, p_change)` | Cộng hoặc trừ kho. Không được thấp hơn số đã bán. Tách riêng để không ghi đè kho khi có người vừa mua |
+| `admin_promos()` | Danh sách mã và số lượt đã dùng |
 | `admin_save_promo(…)` | Thêm, sửa, bật, tắt. Không cho sửa `used_count` |
 
 **Thứ tự khóa dòng, bắt buộc giống nhau ở mọi hàm:** đơn → hồ sơ khách → sách theo `id` → mã giảm giá. Trong `cancel_my_order`, không gọi `private.current_profile()` trước khi khóa đơn, vì hàm đó khóa hồ sơ. Sai thứ tự thì khách hủy đúng lúc admin duyệt sẽ khóa lẫn nhau.
@@ -267,7 +268,7 @@ Lỗi dành cho người dùng dùng mã `BW001` và câu tiếng Việt, như h
 
 ### 4.3. Thử với dữ liệu cũ
 
-`npm run supabase:dev` đang chạy mọi migration trên cơ sở dữ liệu trống, nên không phát hiện được lỗi với đơn đã có. Sửa `supabase/dev/start.mjs`: chạy tới `005`, chèn `supabase/tests/fixtures/before_006.sql`, chạy `006`, chèn thêm một đơn, rồi chạy `007`.
+`npm run supabase:dev` đang chạy mọi migration trên cơ sở dữ liệu trống, nên không phát hiện được lỗi với đơn đã có. Sửa `supabase/dev/start.mjs`: chạy từng file; sau file nào có `supabase/tests/fixtures/after_00N.sql` thì chèn dữ liệu đó, để có đơn cũ trước `006` và một đơn nữa giữa `006` và `007`.
 
 Dữ liệu chèn vào gồm: một tài khoản có điểm và hai đơn, một đơn của khách ẩn danh, một đơn dùng `NEWMEMBER`, một đơn nhiều sách. Thêm một đơn đặt bằng hàm cũ **sau `006` và trước `007`**. Test kiểm tra sau migration: đơn thành `delivered` và `paid`, điểm không đổi, kho không đổi, dòng hàng đủ và khớp tiền.
 
@@ -495,12 +496,12 @@ D1–D4 làm trong worktree riêng, nhánh `feat/admin-ecommerce`. Sau D1, D2, D
 
 ### D1. Cơ sở dữ liệu
 
-- [ ] Qua cổng ở Mục 1.1.
-- [ ] Viết `006`, `007`, gồm bảng `order_items`.
-- [ ] Sửa `start.mjs` để thử với dữ liệu cũ (Mục 4.3).
-- [ ] Sửa test cũ: "deleting an account removes everything it owned" và test điểm khi đặt đơn.
-- [ ] Mở rộng test so 16 cuốn với `src/data/books.ts` cho mọi cột mới.
-- [ ] Viết test ở Mục 7.1.
+- [x] Chốt công nghệ (Mục 1.1).
+- [x] Viết `006`, `007`, gồm bảng `order_items`.
+- [x] Sửa `start.mjs` để thử với dữ liệu cũ (Mục 4.3).
+- [x] Sửa test cũ: "deleting an account removes everything it owned" và test điểm khi đặt đơn.
+- [x] Mở rộng test so 16 cuốn với `src/data/books.ts` cho mọi cột mới.
+- [x] Viết test ở Mục 7.1 (trừ M2, M3).
 
 **Xong khi:** `npm run test:db` đạt; `006`, `007` chạy đúng trên dữ liệu cũ ở Mục 4.3; hàm `place_order` chỉ có một bản, và lời gọi 6 tham số của trang bản cũ vẫn đặt được đơn.
 

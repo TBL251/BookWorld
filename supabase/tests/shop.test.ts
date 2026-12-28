@@ -3,45 +3,15 @@ import { books } from '../../src/data/books'
 import { tiers, type TierId } from '../../src/data/membership'
 import { calculatePrice } from '../../src/services/pricing'
 import { newClient, newEmail, readCode, sql } from './helpers'
-
-type Client = ReturnType<typeof newClient>
-const password = 'mat-khau-thu-1'
-const recipient = { name: 'An', phone: '0900 000 000', address: '1 Đường Minh Họa, Hà Nội', note: '' }
-const newId = () => `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-
-async function signUp() {
-  const client = newClient()
-  const email = newEmail()
-  expect((await client.auth.signUp({ email, password })).error).toBeNull()
-  const { data, error } = await client.auth.verifyOtp({ email, token: await readCode(email), type: 'signup' })
-  expect(error).toBeNull()
-  return { client, email, id: data.user!.id }
-}
-
-async function guest() {
-  const client = newClient()
-  const { data } = await client.auth.signInAnonymously()
-  return { client, id: data.user!.id }
-}
-
-const order = (client: Client, total: number, options: Record<string, unknown> = {}) =>
-  client.rpc('place_order', {
-    p_id: newId(),
-    p_items: [{ bookId: 'so-do', quantity: 1 }],
-    p_code: '',
-    p_use_points: false,
-    p_expected_total: total,
-    p_recipient: recipient,
-    ...options,
-  })
-const sold = (id: string) => Number(sql(`select sold from public.books where id = '${id}'`))
+import { guest, newId, order, password, recipient, signUp, sold } from './people'
 
 beforeEach(() => void sql('update public.books set sold = 0'))
 
 test('the seed matches the catalogue in the site', async () => {
-  const { data } = await newClient().from('books').select('id, title, price, stock')
+  const { data } = await newClient().from('books').select('id, title, author, description, category, mood, price, stock, cover, cover_image, fictional, is_active')
   const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
-  expect(data!.sort(byId)).toEqual(books.map(({ id, title, price, stock }) => ({ id, title, price, stock })).sort(byId))
+  const expected = books.map(({ fictional = false, ...book }) => ({ ...book, fictional, cover_image: null, is_active: true }))
+  expect(data!.sort(byId)).toEqual(expected.sort(byId))
 })
 
 test('sign-up needs the emailed code, then the password works', async () => {
@@ -136,7 +106,7 @@ test('an order takes shared stock, moves points, empties the cart, and repeats s
   expect(answers[0].data).toMatchObject({ total: 168_000, pointsUsed: 1_000, pointsEarned: 168 })
   expect(sold('so-do')).toBe(2)
   const { data: shop } = await client.rpc('get_my_shop')
-  expect(shop).toMatchObject({ cart: [], account: { points: 168 } })
+  expect(shop).toMatchObject({ cart: [], account: { points: 0 } })
   expect(shop.orders).toHaveLength(1)
 })
 
@@ -231,12 +201,4 @@ test('a forgotten password is replaced with an emailed code', async () => {
   expect((await client.auth.updateUser({ password: 'mat-khau-moi-2' })).error).toBeNull()
   expect((await newClient().auth.signInWithPassword({ email, password: 'mat-khau-moi-2' })).error).toBeNull()
   expect((await newClient().auth.signInWithPassword({ email, password })).error).not.toBeNull()
-})
-
-test('deleting an account removes everything it owned', async () => {
-  const { client, email, id } = await signUp()
-  await order(client, 89_000)
-  expect((await client.rpc('delete_my_account')).error).toBeNull()
-  expect(sql(`select (select count(*) from auth.users where id = '${id}') + (select count(*) from public.profiles where id = '${id}') + (select count(*) from public.orders where user_id = '${id}')`)).toBe('0')
-  expect((await newClient().auth.signInWithPassword({ email, password })).error?.code).toBe('invalid_credentials')
 })

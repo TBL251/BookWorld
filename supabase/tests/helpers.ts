@@ -16,7 +16,8 @@ export const newClient = () =>
 export const sql = (query: string) =>
   execFileSync(
     'docker',
-    ['compose', '-f', 'supabase/dev/docker-compose.yml', 'exec', '-T', 'db', 'psql', '-U', 'postgres', '-tA', '-v', 'ON_ERROR_STOP=1', '-c', query],
+    // Not through compose, which adds a third of a second to every call.
+    ['exec', 'bookworld-supabase-db-1', 'psql', '-U', 'postgres', '-tA', '-v', 'ON_ERROR_STOP=1', '-c', query],
     { encoding: 'utf8' },
   ).trim()
 

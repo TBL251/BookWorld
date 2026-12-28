@@ -79,7 +79,8 @@ test('sign up with a code, then find everything again in another browser', async
   await signIn(other, email)
   await expect(other.getByRole('heading', { level: 1 })).toHaveText('Chào Người Thử')
   await expect(other.getByRole('link', { name: orderId })).toBeVisible()
-  await expect(other.getByText('87', { exact: true })).toBeVisible()
+  // Points arrive when the order is delivered, not when it is placed.
+  expect(sql(`select points from public.profiles p join auth.users u on u.id = p.id where u.email = '${email}'`)).toBe('0')
   await other.goto('/ebook/nam-cao-hai-truyen-ngan')
   await expect(other.locator('#d20')).toHaveClass(/is-marked/)
   await expect(other.locator('.is-current')).toHaveId('d20')

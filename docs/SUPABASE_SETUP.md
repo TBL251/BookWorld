@@ -17,15 +17,17 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Đã làm trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung năm file, mỗi file một lần:
+File 1–5 đã chạy trên project này; file 6 và 7 chỉ chạy khi phát hành phần quản trị (Mục D4 trong plan). Với project mới: trong **SQL Editor**, chạy lần lượt nội dung bảy file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
 3. `supabase/migrations/003_seed_books.sql`
 4. `supabase/migrations/004_tracker.sql`
 5. `supabase/migrations/005_assistant.sql`
+6. `supabase/migrations/006_commerce_schema.sql`
+7. `supabase/migrations/007_commerce_functions.sql`
 
-Kiểm tra: **Table Editor** có 8 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `reading_progress`, `trackers`, `assistant_usage`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
+Kiểm tra: **Table Editor** có 12 bảng `books`, `profiles`, `membership_history`, `cart_items`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `reading_progress`, `trackers`, `assistant_usage`, đều bật RLS; `books` có 16 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
 ## 2. Cách đăng nhập
 
@@ -94,6 +96,15 @@ Trong GitHub, **Settings → Secrets and variables → Actions → Variables**, 
 Lần build kế tiếp trên `main` sẽ dùng Supabase. Xóa hai biến rồi build lại là quay về bản demo trong trình duyệt.
 
 ## Vận hành
+
+Cấp quyền quản trị, thay bằng email của tài khoản đã đăng ký trên website:
+
+```sql
+insert into public.admin_users (user_id)
+select id from auth.users where email = 'EMAIL_CUA_BAN';
+```
+
+Thu lại quyền: thay `insert…` bằng `delete from public.admin_users where user_id = (select id from auth.users where email = 'EMAIL_CUA_BAN');`. Admin phải đăng nhập bằng mã OTP hoặc Google; phiên chỉ dùng mật khẩu bị từ chối.
 
 Xem kho:
 

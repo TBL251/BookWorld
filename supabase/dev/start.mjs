@@ -1,7 +1,7 @@
 // Starts a fresh local Supabase stand-in and applies the migrations. Usage: npm run supabase:dev
 import { execFileSync } from 'node:child_process'
 import { createHmac } from 'node:crypto'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const root = new URL('../../', import.meta.url)
 const compose = (args, options = {}) =>
@@ -22,11 +22,19 @@ for (let tries = 0; ; tries++) {
   await new Promise((resolve) => setTimeout(resolve, 1000))
 }
 
+const run = (sql) =>
+  compose(['exec', '-T', 'db', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-1', '-o', '/dev/null', '-f', '-'], {
+    input: sql,
+  })
 const migrations = new URL('supabase/migrations/', root)
-const sql = readdirSync(migrations).sort().map((file) => readFileSync(new URL(file, migrations), 'utf8'))
-compose(['exec', '-T', 'db', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-1', '-f', '-'], {
-  input: [...sql, "notify pgrst, 'reload schema';"].join('\n'),
-})
+const fixtures = new URL('supabase/tests/fixtures/', root)
+for (const file of readdirSync(migrations).sort()) {
+  run(readFileSync(new URL(file, migrations), 'utf8'))
+  // Rows that later migrations must handle, as on the real project.
+  const fixture = new URL(`after_${file.slice(0, 3)}.sql`, fixtures)
+  if (existsSync(fixture)) run(readFileSync(fixture, 'utf8'))
+}
+run("notify pgrst, 'reload schema'")
 
 const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
 const body = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ role: 'anon', iss: 'supabase', exp: 4102444800 })}`
