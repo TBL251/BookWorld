@@ -60,7 +60,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const isPosition = (value: unknown) =>
   isRecord(value) && [value.chapter, value.block].every((part) => Number.isInteger(part) && (part as number) >= 0)
-const isProgress = (value: unknown): value is Progress =>
+export const isProgress = (value: unknown): value is Progress =>
   isRecord(value) &&
   isPosition(value) &&
   typeof value.percent === 'number' &&
@@ -97,6 +97,15 @@ export function loadProgress(accountId: string | null, ebookId: string): Progres
 export function saveProgress(accountId: string, ebookId: string, change: (saved: Progress | null) => Progress) {
   const next = change(loadProgress(accountId, ebookId))
   return write(READING_KEY, { ...readRecord(READING_KEY), [progressKey(accountId, ebookId)]: next })
+}
+
+/** Makes the browser copy of one account equal to the server's; `{}` removes it. Unsent changes are kept by the caller. */
+export function replaceProgress(accountId: string, progress: Record<string, Progress>) {
+  const others = Object.entries(readRecord(READING_KEY)).filter(
+    ([key]) => !key.startsWith(`${accountId}/`) || (Object.keys(progress).length > 0 && !(key.slice(accountId.length + 1) in progress)),
+  )
+  const own = Object.entries(progress).map(([ebookId, value]) => [progressKey(accountId, ebookId), value])
+  return write(READING_KEY, Object.fromEntries([...others, ...own]))
 }
 
 export function loadSettings(): ReaderSettings {

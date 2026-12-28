@@ -1,0 +1,14 @@
+import { defineConfig } from '@playwright/test'
+import offline from './playwright.config'
+
+/** The site connected to the local Supabase stand-in. Run `npm run supabase:dev` first; stop other previews. */
+export default defineConfig({
+  ...offline,
+  testDir: 'supabase/e2e',
+  webServer: {
+    command: 'npx vite build --mode supabase --outDir dist-supabase && npx vite preview --outDir dist-supabase --strictPort',
+    url: 'http://localhost:4173',
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+})

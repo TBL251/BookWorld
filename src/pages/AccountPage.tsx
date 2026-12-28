@@ -1,25 +1,97 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { AuthForms } from '../components/account/AuthForms'
 import { RecipientFields } from '../components/shop/RecipientFields'
 import { readRecipient } from '../components/shop/readRecipient'
+import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
-import { demoAccounts, findDemoAccount, findTier } from '../data/membership'
+import { demoAccounts, findTier } from '../data/membership'
+import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import type { RecipientErrors } from '../services/orders'
 import { formatNumber, formatPrice } from '../services/pricing'
 import type { Account, Order } from '../types'
 
 export function AccountPage() {
-  const { state, chooseAccount } = useShop()
-  const { account, accountId, orders } = state
+  return isRemote ? <RealAccountPage /> : <DemoAccountPage />
+}
 
+function PageShell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="container-page pt-10 pb-24">
       <title>Tài khoản | BookWorld</title>
-      <meta name="description" content="Chọn tài khoản demo, xem gói, điểm và các đơn minh họa." />
-      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
-        {account ? `Chào ${findDemoAccount(accountId)!.name}` : 'Chọn tài khoản demo'}
+      <meta name="description" content="Tài khoản, gói thành viên, điểm và các đơn minh họa." />
+      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em] break-words">
+        {title}
       </h1>
+      {children}
+    </section>
+  )
+}
+
+function RealAccountPage() {
+  const { state, status, email, accountName, signOut, deleteAccount } = useShop()
+  const { account, accountId, orders } = state
+  const [recovering, setRecovering] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+
+  if (status === 'loading') return <PageShell title="Tài khoản">Đang tải…</PageShell>
+  if (!account || recovering) {
+    return (
+      <PageShell title="Tài khoản">
+        <AuthForms onRecovering={setRecovering} />
+      </PageShell>
+    )
+  }
+
+  return (
+    <PageShell title={`Chào ${accountName}`}>
+      <p className="mt-2 text-muted">{email}</p>
+      <AccountDetails key={accountId} account={account} orders={orders} />
+      <div className="mt-12 flex flex-wrap gap-x-8 border-t-2 border-ink pt-4">
+        <button type="button" className="text-link" onClick={() => void signOut()}>
+          Đăng xuất
+        </button>
+        <button type="button" className="text-link text-error" onClick={() => setConfirming(true)}>
+          Xóa tài khoản
+        </button>
+      </div>
+      <Dialog open={confirming} onClose={() => setConfirming(false)} labelledBy="delete-title" className="modal">
+        <div className="p-6">
+          <h2 id="delete-title" className="text-2xl font-extrabold tracking-tight">
+            Xóa tài khoản này?
+          </h2>
+          <p className="mt-3">
+            Email, thông tin nhận hàng, đơn, điểm, gói, giỏ hàng, dấu trang và ghi chú của bạn sẽ bị xóa khỏi máy chủ. Không
+            khôi phục được.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setConfirming(false)
+                void deleteAccount()
+              }}
+            >
+              <span className="bw-fold">Xóa vĩnh viễn</span>
+            </button>
+            <button type="button" className="text-link" onClick={() => setConfirming(false)}>
+              Giữ tài khoản
+            </button>
+          </div>
+        </div>
+      </Dialog>
+    </PageShell>
+  )
+}
+
+function DemoAccountPage() {
+  const { state, accountName, chooseAccount } = useShop()
+  const { account, accountId, orders } = state
+
+  return (
+    <PageShell title={account ? `Chào ${accountName}` : 'Chọn tài khoản demo'}>
       {account ? (
         <AccountDetails key={accountId} account={account} orders={orders} />
       ) : (
@@ -56,7 +128,7 @@ export function AccountPage() {
           Đăng xuất, về tư cách khách
         </button>
       )}
-    </section>
+    </PageShell>
   )
 }
 
@@ -118,12 +190,12 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
         <form
           noValidate
           onChange={() => setSaved(false)}
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault()
             const { recipient, errors: found, valid } = readRecipient(event.currentTarget)
             setErrors(found)
-            if (valid) saveProfile({ name: recipient.name, phone: recipient.phone, address: recipient.address })
-            setSaved(valid)
+            const { name, phone, address } = recipient
+            setSaved(valid && (await saveProfile({ name, phone, address })))
           }}
         >
           <h2 className="text-2xl font-extrabold tracking-tight">Thông tin nhận hàng</h2>

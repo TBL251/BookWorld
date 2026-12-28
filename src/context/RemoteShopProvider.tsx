@@ -1,0 +1,276 @@
+import type { Session } from '@supabase/supabase-js'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { findBook } from '../data/books'
+import { getSupabase } from '../lib/supabase'
+import { quantityInCart, setQuantity } from '../services/orders'
+import { isProgress, replaceProgress, type Progress } from '../services/reading'
+import { flushProgress, isSyncPending } from '../services/readingSync'
+import { loadShop, saveShop } from '../services/storage'
+import type { Account, CartItem, Order, ShopState } from '../types'
+import { ShopContext, type Shop } from './shop'
+
+const OFFLINE = 'Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'
+/** SQLSTATE of errors whose message is written for customers, see supabase/migrations/002_functions.sql. */
+const CUSTOMER_ERROR = 'BW001'
+
+interface MyShop {
+  cart: CartItem[]
+  orders: Order[]
+  account: Account | null
+  reading: Record<string, Progress>
+}
+
+/** Visitors without an account keep their cart in this browser, in the same place as earlier releases. */
+const readGuest = () => {
+  const { state } = loadShop()
+  return state.accountId === null ? state : { ...state, ...(state.parked.guest ?? { cart: [], orders: [] }) }
+}
+const saveGuestCart = (cart: CartItem[]) => {
+  const { state } = loadShop()
+  return saveShop({ ...state, ...readGuest(), account: null, accountId: null, parked: {}, cart })
+}
+
+const guestState = (): ShopState => {
+  const { cart, orders } = readGuest()
+  // Orders placed before accounts moved to the server stay reachable by their link.
+  return { cart, orders: [], account: null, accountId: null, sold: {}, parked: { guest: { cart: [], orders, account: null } } }
+}
+
+const customerMessage = (error: { code?: string; message: string }) =>
+  error.code === CUSTOMER_ERROR ? error.message : OFFLINE
+
+/** Runs one request at a time, so a slow answer never overwrites a newer change. */
+function createQueue() {
+  let last: Promise<unknown> = Promise.resolve()
+  return <T,>(work: () => Promise<T>): Promise<T> => {
+    const next = last.then(work, work)
+    last = next.catch(() => undefined)
+    return next
+  }
+}
+
+async function fetchSold() {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase.from('books').select('id, stock, sold')
+  if (error) throw error
+  // Stock can be raised on the server, so express what is left relative to the catalogue.
+  return Object.fromEntries(data.map((row) => [row.id, (findBook(row.id)?.stock ?? 0) - (row.stock - row.sold)]))
+}
+
+export function RemoteShopProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState(guestState)
+  const [email, setEmail] = useState<string | null>(null)
+  const [status, setStatus] = useState<Shop['status']>('loading')
+  const [isCartOpen, setCartOpen] = useState(false)
+  const [notice, setNotice] = useState('')
+  const latest = useRef(state)
+  /** Counts cart changes, to notice one made while the server was answering. */
+  const cartChanges = useRef(0)
+
+  const actions = useMemo(() => {
+    const show = (next: ShopState) => {
+      latest.current = next
+      setState(next)
+    }
+
+    const inOrder = createQueue()
+
+    const fetchShop = async (session: Session | null): Promise<ShopState> => {
+      const guest = guestState()
+      const sold = await fetchSold()
+      if (!session) return { ...guest, sold }
+
+      const supabase = await getSupabase()
+      const { data, error } = await supabase.rpc('get_my_shop')
+      if (error) throw error
+      const shop = data as MyShop
+      if (!shop.account) return { ...guest, sold, orders: shop.orders }
+
+      const { id } = session.user
+      const reading = Object.entries(shop.reading).filter(([ebookId, value]) => isProgress(value) && !isSyncPending(ebookId))
+      replaceProgress(id, Object.fromEntries(reading))
+      let next: ShopState = { ...guest, sold, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart }
+
+      // The cart filled before signing in moves into the account.
+      if (guest.cart.length > 0) {
+        let reduced = false
+        for (const item of guest.cart) {
+          const wanted = quantityInCart(next, item.bookId) + item.quantity
+          next = setQuantity(next, item.bookId, wanted)
+          if (quantityInCart(next, item.bookId) < wanted) reduced = true
+        }
+        const rows = next.cart.map((item) => ({ book_id: item.bookId, quantity: item.quantity }))
+        const saved = rows.length > 0 ? await supabase.from('cart_items').upsert(rows) : { error: null }
+        if (saved.error) throw saved.error
+        // Keep what was added to the guest cart since it was read above.
+        const moved = new Map(guest.cart.map((item) => [item.bookId, item.quantity]))
+        saveGuestCart(
+          readGuest()
+            .cart.map((item) => ({ ...item, quantity: item.quantity - (moved.get(item.bookId) ?? 0) }))
+            .filter((item) => item.quantity > 0),
+        )
+        if (reduced) setNotice('Giỏ của bạn đã gộp vào tài khoản. Một số sách giảm số lượng vì không còn đủ hàng.')
+      }
+      return next
+    }
+
+    const refresh = () =>
+      inOrder(async () => {
+        try {
+          const { data } = await (await getSupabase()).auth.getSession()
+          let before = cartChanges.current
+          let next = await fetchShop(data.session)
+          // Added as a guest while the account was loading: fetch again, which moves it into the account.
+          while (cartChanges.current !== before && latest.current.accountId !== next.accountId) {
+            before = cartChanges.current
+            next = await fetchShop(data.session)
+          }
+          // Changed in the same account: the change is still on its way to the server, so keep it on screen.
+          if (cartChanges.current !== before) next = { ...next, cart: latest.current.cart }
+          show(next)
+          setEmail(data.session?.user.email ?? null)
+          setStatus('ready')
+          return true
+        } catch {
+          setStatus('error')
+          setNotice(OFFLINE)
+          return false
+        }
+      })
+
+    const change = async (work: () => PromiseLike<{ error: { code?: string; message: string } | null }>) => {
+      const error = await inOrder(async () => (await work()).error).catch(() => ({ message: '' }))
+      if (error) setNotice(customerMessage(error))
+      return (await refresh()) && !error
+    }
+
+    return {
+      refresh,
+      setQuantity: (bookId: string, quantity: number) => {
+        const next = setQuantity(latest.current, bookId, quantity)
+        cartChanges.current += 1
+        show(next)
+        if (!next.accountId) {
+          if (!saveGuestCart(next.cart)) {
+            setNotice('Trình duyệt không cho lưu dữ liệu. Giỏ hàng sẽ mất khi bạn đóng hoặc tải lại trang.')
+          }
+          return
+        }
+        const saved = quantityInCart(next, bookId)
+        void inOrder(async () => {
+          const table = (await getSupabase()).from('cart_items')
+          const { error } = saved
+            ? await table.upsert({ book_id: bookId, quantity: saved })
+            : await table.delete().eq('book_id', bookId)
+          if (error) throw error
+        }).catch(() => {
+          setNotice(OFFLINE)
+          void refresh()
+        })
+      },
+      submitOrder: async ({ id, recipient, code, usePoints, expectedTotal }) => {
+        const outcome = await inOrder(async () => {
+          const supabase = await getSupabase()
+          const { data } = await supabase.auth.getSession()
+          // Guests get a hidden session only when they order, so the order has an owner.
+          if (!data.session) {
+            const { error } = await supabase.auth.signInAnonymously()
+            if (error) return { error }
+          }
+          return supabase.rpc('place_order', {
+            p_id: id,
+            p_items: latest.current.cart,
+            p_code: code,
+            p_use_points: usePoints,
+            p_expected_total: expectedTotal,
+            p_recipient: recipient,
+          })
+        }).catch(() => ({ error: { message: '' } }))
+
+        if (outcome.error) {
+          await refresh()
+          return { ok: false, error: customerMessage(outcome.error) }
+        }
+        const order = (outcome as { data: Order }).data
+        if (!latest.current.accountId) saveGuestCart([])
+        const next = { ...latest.current, cart: [], orders: [order, ...latest.current.orders.filter((item) => item.id !== order.id)] }
+        show(next)
+        void refresh()
+        return { ok: true, order, state: next }
+      },
+      changeTier: (tier) => change(async () => (await getSupabase()).rpc('change_tier', { p_tier: tier })),
+      saveProfile: (profile) =>
+        change(async () => (await getSupabase()).from('profiles').update(profile).eq('id', latest.current.accountId)),
+      signOut: async () => {
+        await flushProgress()
+        const { accountId } = latest.current
+        await (await getSupabase()).auth.signOut({ scope: 'local' })
+        if (accountId) replaceProgress(accountId, {})
+        await refresh()
+      },
+      deleteAccount: async () => {
+        const { accountId } = latest.current
+        const deleted = await inOrder(async () => !(await (await getSupabase()).rpc('delete_my_account')).error).catch(() => false)
+        if (!deleted) {
+          setNotice(OFFLINE)
+          return false
+        }
+        await (await getSupabase()).auth.signOut({ scope: 'local' })
+        if (accountId) replaceProgress(accountId, {})
+        await refresh()
+        return true
+      },
+      // Only used with demo accounts in the browser.
+      chooseAccount: () => undefined,
+      reset: () => undefined,
+    } satisfies Partial<Shop> & { refresh: () => Promise<boolean> }
+  }, [])
+
+  useEffect(() => {
+    const { refresh } = actions
+    let stop = () => {}
+    let closed = false
+    let user: string | null | undefined
+    void getSupabase()
+      .then((supabase) => {
+        if (closed) return
+        const { data } = supabase.auth.onAuthStateChange((_, session) => {
+          const next = session?.user.id ?? null
+          if (next === user) return
+          user = next
+          // The callback must not wait for other calls to the same client.
+          setTimeout(() => void refresh())
+        })
+        stop = () => data.subscription.unsubscribe()
+      })
+      .catch(() => void refresh())
+
+    // Stock is shared by everyone, so look again when the visitor comes back.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      closed = true
+      stop()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [actions])
+
+  const shop = useMemo<Shop>(
+    () => ({
+      ...actions,
+      state,
+      status,
+      email,
+      accountName: state.account && (state.account.profile.name || email?.split('@')[0] || 'của bạn'),
+      isCartOpen,
+      setCartOpen,
+      notice,
+      setNotice,
+    }),
+    [actions, state, status, email, isCartOpen, notice],
+  )
+
+  return <ShopContext value={shop}>{children}</ShopContext>
+}

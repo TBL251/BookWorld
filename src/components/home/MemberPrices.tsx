@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { tiers } from '../../data/membership'
+import { isRemote } from '../../lib/supabase'
 
 export function MemberPrices() {
   return (
@@ -8,7 +9,7 @@ export function MemberPrices() {
         <div>
           <h2 className="text-section font-extrabold tracking-[-0.03em] text-balance">Đọc nhiều thì trả ít hơn</h2>
           <p className="mt-4 max-w-[44ch] text-lg">
-            Chọn một tài khoản demo, đổi gói và xem giá trong giỏ thay đổi ngay. Không thu tiền.
+            {isRemote ? 'Tạo tài khoản' : 'Chọn một tài khoản demo'}, đổi gói và xem giá trong giỏ thay đổi ngay. Không thu tiền.
           </p>
           <Link to="/membership" className="button mt-8">
             <span className="bw-fold">Xem các gói thành viên</span>

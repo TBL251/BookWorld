@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { BookCover } from '../components/book/BookCover'
 import { useShop } from '../context/shop'
+import { isRemote } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
 import { ebooks } from '../data/ebooks'
 import { availableCopies, quantityInCart } from '../services/orders'
@@ -75,7 +76,9 @@ export function BookDetailPage() {
               </button>
               {book.stock > 0 && (
                 <p className="mt-3 max-w-[50ch] text-muted">
-                  Các đơn thử của bạn đã lấy hết sách này. Dùng “Đặt lại dữ liệu demo” ở cuối trang để có hàng trở lại.
+                  {isRemote
+                    ? 'Kho dùng chung cho mọi người và cuốn này vừa hết.'
+                    : 'Các đơn thử của bạn đã lấy hết sách này. Dùng “Đặt lại dữ liệu demo” ở cuối trang để có hàng trở lại.'}
                 </p>
               )}
             </>

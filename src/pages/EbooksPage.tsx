@@ -4,6 +4,7 @@ import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import { ebooks } from '../data/ebooks'
 import { findTier } from '../data/membership'
+import { isRemote } from '../lib/supabase'
 import { canRead, loadProgress } from '../services/reading'
 
 export function EbooksPage() {
@@ -22,7 +23,7 @@ export function EbooksPage() {
         {!state.account && (
           <>
             <Link to="/account" className="font-bold underline underline-offset-4">
-              Chọn tài khoản demo
+              {isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}
             </Link>{' '}
             để lưu chỗ đang đọc.
           </>

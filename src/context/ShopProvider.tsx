@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { findDemoAccount } from '../data/membership'
 import { changeTier, expireMembership, saveProfile, switchAccount } from '../services/accounts'
 import { placeOrder, setQuantity } from '../services/orders'
 import { loadShop, onShopChangedElsewhere, resetShop, saveShop } from '../services/storage'
@@ -11,6 +12,7 @@ const readShop = () => {
   return { state: expireMembership(state, new Date()), recovered }
 }
 
+/** Everything stays in this browser, with demo accounts. */
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(readShop)
   const [state, setState] = useState(initial.state)
@@ -26,6 +28,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       setState(next)
       if (!saveShop(next)) setNotice('Trình duyệt không cho lưu dữ liệu. Giỏ hàng sẽ mất khi bạn đóng hoặc tải lại trang.')
     }
+    const chooseAccount = (id: string | null) => {
+      const { state: next, reduced } = switchAccount(readShop().state, id, new Date())
+      setNotice(reduced ? 'Giỏ của bạn đã gộp vào tài khoản. Một số sách giảm số lượng vì không còn đủ hàng.' : '')
+      save(next)
+    }
     // Every change starts from the stored state, which another tab may have updated.
     return {
       setQuantity: (bookId, quantity) => save(setQuantity(readShop().state, bookId, quantity)),
@@ -35,13 +42,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         else setState(readShop().state)
         return result
       },
-      chooseAccount: (id) => {
-        const { state: next, reduced } = switchAccount(readShop().state, id, new Date())
-        setNotice(reduced ? 'Giỏ của bạn đã gộp vào tài khoản. Một số sách giảm số lượng vì không còn đủ hàng.' : '')
-        save(next)
+      chooseAccount,
+      signOut: async () => chooseAccount(null),
+      deleteAccount: async () => false,
+      changeTier: async (tier) => {
+        save(changeTier(readShop().state, tier, new Date()))
+        return true
       },
-      changeTier: (tier) => save(changeTier(readShop().state, tier, new Date())),
-      saveProfile: (profile) => save(saveProfile(readShop().state, profile)),
+      saveProfile: async (profile) => {
+        save(saveProfile(readShop().state, profile))
+        return true
+      },
       reset: () => {
         resetShop()
         setState(readShop().state)
@@ -51,7 +62,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const shop = useMemo(
-    () => ({ state, ...actions, isCartOpen, setCartOpen, notice, setNotice }),
+    () => ({
+      state,
+      ...actions,
+      status: 'ready' as const,
+      accountName: findDemoAccount(state.accountId)?.name ?? null,
+      email: null,
+      isCartOpen,
+      setCartOpen,
+      notice,
+      setNotice,
+    }),
     [state, actions, isCartOpen, notice],
   )
 

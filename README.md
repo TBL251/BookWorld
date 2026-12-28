@@ -21,6 +21,22 @@ npm run dev
 | `npm run test:e2e` | Test trình duyệt trên bản build, cần chạy `npm run build` trước và có Google Chrome |
 | `npm run preview` | Xem bản build |
 
+## Tài khoản thật và kho chung (Supabase)
+
+Có hai cách chạy, chọn lúc build:
+
+- **Không có biến môi trường:** dữ liệu nằm trong trình duyệt, dùng tài khoản demo. Test ở trên chạy theo cách này.
+- **Có `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY`:** đăng ký, đăng nhập, giỏ, đơn, điểm và tồn kho nằm trên Supabase.
+
+Cấu hình project thật: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). Thử ở máy này, cần Docker:
+
+| Lệnh | Việc |
+| :--- | :--- |
+| `npm run supabase:dev` | Tạo mới một Supabase thu nhỏ; xem email và mã OTP tại `http://localhost:54324` |
+| `npm run test:db` | Test phân quyền, giá, tồn kho qua API |
+| `npm run test:e2e:supabase` | Test trình duyệt; tắt `npm run preview` trước khi chạy |
+| `docker compose -f supabase/dev/docker-compose.yml down -v` | Tắt và xóa bản thu nhỏ |
+
 ## Chạy bằng Docker ở local
 
 ```powershell
@@ -79,6 +95,7 @@ Máy này còn chạy TechCommerce. Không chạy `docker system prune` hay `doc
 
 ## Giới hạn của bản demo
 
-- Giỏ hàng, tồn kho và đơn chỉ lưu trong trình duyệt của từng người. Hai tab ghi đúng cùng một lúc vẫn có thể đè nhau.
+- Khi không dùng Supabase, giỏ hàng, tồn kho và đơn chỉ lưu trong trình duyệt của từng người.
+- Khi dùng Supabase, kho là chung: một người có thể đặt hết sách. Cách thêm hàng nằm trong hướng dẫn Supabase.
 - Website ngừng khi máy tắt, ngủ, mất mạng hoặc Docker Desktop chưa chạy.
 - Toàn site đặt `noindex` để không xuất hiện trên công cụ tìm kiếm.

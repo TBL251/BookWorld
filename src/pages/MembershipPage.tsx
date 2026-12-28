@@ -4,6 +4,7 @@ import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
 import { ebooks } from '../data/ebooks'
 import { findTier, tiers, type TierId } from '../data/membership'
+import { isRemote } from '../lib/supabase'
 import { formatDate, periodEnd } from '../services/accounts'
 import { formatPrice } from '../services/pricing'
 import { canRead } from '../services/reading'
@@ -31,7 +32,7 @@ export function MembershipPage() {
         ) : (
           <>
             <Link to="/account" className="font-bold underline underline-offset-4">
-              Chọn tài khoản demo
+              {isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}
             </Link>{' '}
             để thử đổi gói. Không thu tiền.
           </>
@@ -118,10 +119,9 @@ export function MembershipPage() {
               <button
                 type="button"
                 className="button"
-                onClick={() => {
-                  changeTier(chosen.id)
-                  setStatus(`Đã đổi sang gói ${chosen.name}.`)
+                onClick={async () => {
                   setChoice(null)
+                  setStatus((await changeTier(chosen.id)) ? `Đã đổi sang gói ${chosen.name}.` : '')
                 }}
               >
                 <span className="bw-fold">Đổi sang {chosen.name}</span>

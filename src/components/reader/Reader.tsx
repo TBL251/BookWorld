@@ -4,6 +4,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import type { Chapter, Ebook } from '../../data/ebooks'
 import { findTier } from '../../data/membership'
+import { isRemote } from '../../lib/supabase'
 import {
   canRead,
   findMark,
@@ -20,6 +21,7 @@ import {
   type Position,
   type ReaderSettings,
 } from '../../services/reading'
+import { syncProgress } from '../../services/readingSync'
 import { MarksDrawer } from './MarksDrawer'
 import './Reader.css'
 
@@ -58,6 +60,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
         percent: percentAt(allChapters, at),
         marks: nextMarks ?? current?.marks ?? [],
       }))
+      syncProgress(accountId, ebook.id)
       if (!ok) setNotice('Trình duyệt không cho lưu dữ liệu. Chỗ đang đọc và dấu trang sẽ mất khi bạn đóng trang.')
     },
     [accountId, unlocked, ebook.id, allChapters, setNotice],
@@ -221,7 +224,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
             <h2 className="text-2xl font-extrabold tracking-tight">Hết phần đọc thử</h2>
             <p className="mt-2">Trọn cuốn mở từ gói {findTier(ebook.requiredTier).name}. Đổi gói là mô phỏng, không thu tiền.</p>
             <Link to={account ? '/membership' : '/account'} className="button mt-5">
-              <span className="bw-fold">{account ? 'Xem các gói' : 'Chọn tài khoản demo'}</span>
+              <span className="bw-fold">{account ? 'Xem các gói' : isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}</span>
             </Link>
           </div>
         )}
@@ -269,7 +272,7 @@ export function Reader({ ebook, chapters: allChapters }: { ebook: Ebook; chapter
           ) : (
             !accountId && (
               <Link to="/account" className="text-link">
-                Chọn tài khoản để đánh dấu
+                {isRemote ? 'Đăng nhập để đánh dấu' : 'Chọn tài khoản để đánh dấu'}
               </Link>
             )
           )}

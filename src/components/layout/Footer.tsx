@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useShop } from '../../context/shop'
+import { isRemote } from '../../lib/supabase'
 import { Dialog } from '../ui/Dialog'
 
 export function Footer() {
@@ -31,14 +32,18 @@ export function Footer() {
           <Link to="/account" className="text-link">
             Tài khoản
           </Link>
-          <button type="button" className="text-link" onClick={() => setConfirming(true)}>
-            Đặt lại dữ liệu demo
-          </button>
+          {!isRemote && (
+            <button type="button" className="text-link" onClick={() => setConfirming(true)}>
+              Đặt lại dữ liệu demo
+            </button>
+          )}
           <span role="status">{done && 'Đã đặt lại dữ liệu demo.'}</span>
         </div>
         <p className="mt-8 max-w-[60ch] text-sm text-soft">
-          Website minh họa. Không bán hàng thật, không giao hàng, không thu tiền. Giỏ hàng và đơn chỉ lưu trên trình
-          duyệt của bạn.
+          Website minh họa. Không bán hàng thật, không giao hàng, không thu tiền. {' '}
+          {isRemote
+            ? 'Tài khoản, giỏ hàng và đơn được lưu trên Supabase; bạn xóa được trong trang Tài khoản.'
+            : 'Giỏ hàng và đơn chỉ lưu trên trình duyệt của bạn.'}
         </p>
       </div>
 

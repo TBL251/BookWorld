@@ -12,7 +12,7 @@ export function ReaderPage() {
 }
 
 function LoadedReader({ ebook }: { ebook: Ebook }) {
-  const { state } = useShop()
+  const { state, status } = useShop()
   const [chapters, setChapters] = useState<Chapter[] | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -27,7 +27,8 @@ function LoadedReader({ ebook }: { ebook: Ebook }) {
     }
   }, [ebook])
 
-  if (!chapters) {
+  // Wait for the account too, or its owner would first see the sample.
+  if (!chapters || status === 'loading') {
     return (
       <section className="container-page py-20">
         <title>{`${ebook.title} | BookWorld`}</title>

@@ -6,6 +6,7 @@ import { readRecipient } from '../components/shop/readRecipient'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import { findTier } from '../data/membership'
+import { isRemote } from '../lib/supabase'
 import { cartHasShortage, cartPrice, type RecipientErrors } from '../services/orders'
 import { formatNumber, formatPrice, normalizeCode } from '../services/pricing'
 
@@ -21,6 +22,7 @@ export function CheckoutPage() {
   const [codeInput, setCodeInput] = useState('')
   const [code, setCode] = useState('')
   const [usePoints, setUsePoints] = useState(false)
+  const [sending, setSending] = useState(false)
   const [errors, setErrors] = useState<RecipientErrors>({})
   const [orderError, setOrderError] = useState('')
 
@@ -39,6 +41,7 @@ export function CheckoutPage() {
     setOrderError('')
     if (!valid) return
 
+    setSending(true)
     const result = await submitOrder({
       id: orderId,
       createdAt: new Date().toISOString(),
@@ -47,6 +50,7 @@ export function CheckoutPage() {
       usePoints,
       expectedTotal: price.total,
     })
+    setSending(false)
     if (result.ok) navigate(`/order/${result.order.id}`, { replace: true })
     else setOrderError(result.error)
   }
@@ -93,8 +97,8 @@ export function CheckoutPage() {
                 </p>
               )}
             </div>
-            <button type="submit" className="button mt-8">
-              <span className="bw-fold">Xác nhận đơn minh họa</span>
+            <button type="submit" className="button mt-8" disabled={sending}>
+              <span className="bw-fold">{sending ? 'Đang gửi…' : 'Xác nhận đơn minh họa'}</span>
             </button>
           </form>
 
@@ -126,7 +130,7 @@ export function CheckoutPage() {
               <p className="mt-6 text-muted">
                 Bạn đang mua với tư cách khách.{' '}
                 <Link to="/account" className="font-bold text-ink underline underline-offset-4">
-                  Chọn tài khoản demo
+                  {isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}
                 </Link>{' '}
                 để thử giá thành viên và điểm.
               </p>

@@ -2,13 +2,11 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useShop } from '../../context/shop'
-import { findDemoAccount } from '../../data/membership'
 import { Dialog } from '../ui/Dialog'
 
 export function Navbar() {
-  const { state, setCartOpen } = useShop()
+  const { state, accountName, setCartOpen } = useShop()
   const [isMenuOpen, setMenuOpen] = useState(false)
-  const accountName = findDemoAccount(state.accountId)?.name
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
   const links = [
     { to: '/store', label: 'Cửa hàng' },
@@ -29,7 +27,7 @@ export function Navbar() {
             <NavLink
               key={to}
               to={to}
-              className="flex min-h-11 items-center underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-md:hidden"
+              className="block max-w-56 truncate py-2.5 underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-md:hidden"
             >
               {label}
             </NavLink>

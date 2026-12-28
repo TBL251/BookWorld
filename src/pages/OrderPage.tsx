@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { PriceSummary } from '../components/shop/PriceSummary'
 import { useShop } from '../context/shop'
 import { findTier } from '../data/membership'
+import { isRemote } from '../lib/supabase'
 import { findOrder } from '../services/orders'
 import { formatNumber } from '../services/pricing'
 import { NotFoundPage } from './NotFoundPage'
@@ -10,8 +11,9 @@ const dateFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'long', time
 
 export function OrderPage() {
   const { id } = useParams()
-  const order = findOrder(useShop().state, id)
-  if (!order) return <NotFoundPage />
+  const { state, status } = useShop()
+  const order = findOrder(state, id)
+  if (!order) return status === 'loading' ? <p className="container-page py-20">Đang tải đơn…</p> : <NotFoundPage />
 
   const { recipient } = order
 
@@ -48,7 +50,11 @@ export function OrderPage() {
         )}
       </address>
       <p className="mt-6 text-sm text-muted">
-        Đơn chỉ lưu trên trình duyệt này. Giữ địa chỉ trang nếu bạn muốn xem lại.
+        {!isRemote
+          ? 'Đơn chỉ lưu trên trình duyệt này. Giữ địa chỉ trang nếu bạn muốn xem lại.'
+          : state.account
+            ? 'Đơn nằm trong tài khoản của bạn, xem lại được ở mọi máy.'
+            : 'Bạn đặt với tư cách khách: chỉ trình duyệt này xem lại được, và đơn không chuyển vào tài khoản khi bạn đăng nhập.'}
       </p>
       <Link to="/store" className="text-link mt-4">
         Tiếp tục xem sách

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
 import { RootLayout } from './components/layout/RootLayout'
-import { ShopProvider } from './context/ShopProvider'
+import { AppProvider } from './context/AppProvider'
 import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -38,8 +38,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ShopProvider>
+    <AppProvider>
       <RouterProvider router={router} />
-    </ShopProvider>
+    </AppProvider>
   </StrictMode>,
 )

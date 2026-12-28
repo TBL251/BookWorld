@@ -7,10 +7,20 @@ export interface Shop {
   state: ShopState
   setQuantity: (bookId: string, quantity: number) => void
   submitOrder: (request: OrderRequest) => Promise<OrderResult>
-  /** Null returns to the guest. */
+  /** Whether the state came from the server yet. Always ready with demo accounts. */
+  status: 'loading' | 'ready' | 'error'
+  accountName: string | null
+  /** Of the signed-in person; null for guests and demo accounts. */
+  email: string | null
+  /** Demo accounts only. Null returns to the guest. */
   chooseAccount: (id: string | null) => void
-  changeTier: (tier: TierId) => void
-  saveProfile: (profile: Account['profile']) => void
+  signOut: () => Promise<void>
+  /** Real accounts only: removes the account and everything it owns. False when it failed. */
+  deleteAccount: () => Promise<boolean>
+  /** False when it failed; `notice` then says why. */
+  changeTier: (tier: TierId) => Promise<boolean>
+  saveProfile: (profile: Account['profile']) => Promise<boolean>
+  /** Demo data only. */
   reset: () => void
   isCartOpen: boolean
   setCartOpen: (open: boolean) => void
