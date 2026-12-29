@@ -35,6 +35,7 @@ Cấu hình project thật: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). Th
 | `npm run supabase:dev` | Tạo mới một Supabase thu nhỏ; xem email và mã OTP tại `http://localhost:54324` |
 | `npm run test:db` | Test phân quyền, giá, tồn kho qua API |
 | `npm run test:e2e:supabase` | Test trình duyệt; tắt `npm run preview` trước khi chạy |
+| `npm run demo:local` | Mở cả cửa hàng trên máy với dữ liệu trình diễn, không cần mạng; xem [04-trinh-dien.md](docs/do-an/04-trinh-dien.md) |
 | `docker compose -f supabase/dev/docker-compose.yml down -v` | Tắt và xóa bản thu nhỏ |
 
 ## Chạy bằng Docker ở local

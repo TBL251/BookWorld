@@ -12,8 +12,8 @@ test('a reader reviews a delivered book, an admin hides it, and emails can be tu
   await expect(visitor.getByRole('button', { name: 'Viết đánh giá' })).toHaveCount(0)
 
   sql(`update public.profiles set name = 'Nguyễn Thị Hoa' where id = ${user};
-    insert into public.orders (id, user_id, subtotal, member_discount, code_discount, points_used, points_discount, total, points_earned, code, recipient, status, payment_status, paid_at)
-      values ('BW-' || upper(substr(md5('${email}'), 1, 8)), ${user}, 99000, 0, 0, 0, 0, 99000, 99, '', '{}', 'delivered', 'paid', now());
+    insert into public.orders (id, user_id, subtotal, member_discount, code_discount, points_used, points_discount, total, points_earned, code, recipient, status, payment_status, paid_at, province_id)
+      values ('BW-' || upper(substr(md5('${email}'), 1, 8)), ${user}, 99000, 0, 0, 0, 0, 99000, 99, '', '{}', 'delivered', 'paid', now(), 'ha-noi');
     insert into public.order_items select id, 'giong-to', 'Giông tố', 99000, 1 from public.orders where user_id = ${user}`)
   await page.goto('/store/giong-to')
   await page.getByRole('button', { name: 'Viết đánh giá' }).click()

@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { newClient, readCode, sql } from './helpers'
-import { guest, order, password, recipient, signUp, sold, type Client } from './people'
+import { FEE, guest, order, password, recipient, signUp, sold, type Client } from './people'
 
 const set = (client: Client, id: string, from: string, to: string, note = '') =>
   client.rpc('admin_set_order_status', { p_order_id: id, p_from: from, p_to: to, p_note: note })
@@ -48,8 +48,13 @@ test('orders of the previous release became delivered, once, with the same money
   ])
 })
 
-test('the previous release can still order, and there is one place_order', async () => {
+test('an order needs a province, and there is one place_order', async () => {
   const { client } = await guest()
+  for (const p_province_id of [undefined, null, 'ha-tay']) {
+    const { error } = await order(client, 89_000, { p_province_id, p_recipient: { ...recipient, address: '1 Đường Minh Họa, Hà Nội' } })
+    expect(error).toMatchObject({ code: 'BW001', message: 'Chọn tỉnh hoặc thành phố nhận hàng.' })
+  }
+  expect(sold('so-do')).toBe(0)
   expect(await place(client, 89_000)).toMatchObject({ status: 'pending', paymentMethod: 'cod', paymentStatus: 'unpaid' })
   expect(sql("select count(*) from pg_proc where proname = 'place_order'")).toBe('1')
 })
@@ -330,8 +335,8 @@ test('an admin adds, edits, hides and restocks a book', async () => {
 
 test('paging skips and repeats nothing when orders share a moment', async () => {
   sql(`insert into public.orders (id, created_at, subtotal, member_discount, code_discount, points_used, points_discount,
-      total, points_earned, code, recipient)
-    select 'BW-FFFF' || lpad(upper(to_hex(n)), 4, '0'), '2020-01-01', 1, 0, 0, 0, 0, 1, 0, '', '{}' from generate_series(1, 120) n`)
+      total, points_earned, code, recipient, province_id)
+    select 'BW-FFFF' || lpad(upper(to_hex(n)), 4, '0'), '2020-01-01', 1, 0, 0, 0, 0, 1, 0, '', '{}', 'ha-noi' from generate_series(1, 120) n`)
   const seen: string[] = []
   let last: { createdAt: string; id: string } | undefined
   for (;;) {
@@ -362,10 +367,10 @@ test('the figures count collected money on the right day in Vietnam', async () =
   pay(early, `${midnight} + interval '30 minutes'`)
   pay(refunded, 'now()', 'refunded')
   const after = await read()
-  expect(after.collected - before.collected).toBe(178_000)
-  expect(after.awaiting - before.awaiting).toBe(89_000)
+  expect(after.collected - before.collected).toBe(2 * (89_000 + FEE))
+  expect(after.awaiting - before.awaiting).toBe(89_000 + FEE)
   expect(after.days).toHaveLength(7)
-  for (const day of [5, 6]) expect(after.days[day].total - before.days[day].total).toBe(89_000)
+  for (const day of [5, 6]) expect(after.days[day].total - before.days[day].total).toBe(89_000 + FEE)
   expect(after.counts.pending - (before.counts.pending ?? 0)).toBe(4)
   expect(after.lowStock.map((item: { bookId: string }) => item.bookId)).toContain('tat-den')
   expect(after.top[0].quantity).toBeGreaterThan(0)

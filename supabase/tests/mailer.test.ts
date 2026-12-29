@@ -57,8 +57,8 @@ test('one order brings one email per step, and one to the admin', async () => {
   expect(last.Text).toContain(`https://example.test/order/${id}`)
   expect(last.Text).toContain('không giao hàng, không thu tiền')
   expect(last.HTML).toContain('Cảm ơn &lt;b&gt;bạn&lt;/b&gt;')
-  expect(last.Text).toContain('Giao hàng: Miễn phí')
-  expect((await inbox(admin.email)).map(({ Subject }) => Subject)).toEqual([`Đơn mới ${id}, 89.000đ`])
+  expect(last.Text).toContain('Giao hàng: 15.000đ')
+  expect((await inbox(admin.email)).map(({ Subject }) => Subject)).toEqual([`Đơn mới ${id}, 104.000đ`])
 })
 
 test('the lines of an email add up to its total', () => {

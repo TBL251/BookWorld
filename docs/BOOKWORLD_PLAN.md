@@ -8,7 +8,7 @@
 | Phần | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
 | Mục 0 | Đã làm xong những gì | Đang chạy trên website |
-| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đang làm.** Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 (bìa mẫu, Hero, trang chủ) và đợt 4 (24 cuốn, bìa, cửa hàng, chi tiết sách), đợt 5 (câu lạc bộ dùng chung, năm trang mới), đợt 6 (khóa ebook, lỗi thiết bị) phát hành 29/12/2026 |
+| **Mục 1–10** | **Hoàn thiện đồ án,** chia sáu đợt ở Mục 6. Đợt 1: đơn hàng, giao hàng mô phỏng, quản trị | **Đã làm xong phần code và tài liệu;** còn việc cần người làm, xem [REPORT](do-an/REPORT.md), Mục 4. Đợt 1 đã phát hành 28/12/2026 lúc 23:08; đợt 2 (email, đánh giá) đã phát hành lúc 23:41; đợt 3 (bìa mẫu, Hero, trang chủ) và đợt 4 (24 cuốn, bìa, cửa hàng, chi tiết sách), đợt 5 (câu lạc bộ dùng chung, năm trang mới), đợt 6 (khóa ebook, lỗi thiết bị) phát hành 29/12/2026 |
 | Mục 11 | Quy tắc chung phải giữ khi sửa code | Đang áp dụng |
 
 ## 0. Hiện trạng
@@ -22,7 +22,8 @@ Website: https://techcommerce.id.vn, chạy bằng Docker trên máy này, dữ 
 | Supabase | Đăng ký và đăng nhập OTP, Google, giỏ và đơn theo tài khoản, kho chung | Xong |
 | R3 | Ebook, Nghe sách, Sổ đọc, Trợ lý tìm sách, Câu lạc bộ | Xong |
 | Đồ án, đợt 1 | Đơn hàng, giao hàng mô phỏng, trang quản trị | Xong |
-| Đồ án, đợt 2–6 | Mục 6 | Đang làm |
+| Đồ án, đợt 2–6 | Mục 6 | Xong, trừ thử trên điện thoại thật |
+| Tài liệu T1–T4 | [docs/do-an](do-an/README.md) | Xong bản đầu, chờ điền thông tin sinh viên và mẫu của trường |
 
 **Khác với đặc tả ban đầu:** Nghe sách dùng giọng của trình duyệt thay vì trình phát mô phỏng, nên không có thanh sóng, tua theo giây và yêu thích. Trợ lý không lưu lịch sử tìm kiếm.
 
@@ -85,23 +86,23 @@ Mức ưu tiên lấy từ Mục 14 của tài liệu ý tưởng. Khi có tiêu
 | Mức | Yêu cầu | Hiện tại | Sẽ làm ở |
 | :-: | :--- | :--- | :--- |
 | P0 | Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | Có | |
-| P0 | Phân quyền | Chưa | D1, D3: hai vai trò, khách và admin. Không làm vai trò nhân viên |
+| P0 | Phân quyền | Có | D1, D3: hai vai trò, khách và admin. Không làm vai trò nhân viên |
 | P0 | Tìm, lọc, xem chi tiết sách | Có, trừ lọc theo đánh giá và nhà xuất bản | |
-| P0 | Quản lý sách và kho | Chưa | D1, D3 |
-| P0 | Giỏ hàng, đặt hàng, chọn cách trả | Có, trừ chọn cách trả | D2 |
-| P0 | Theo dõi, hủy, hoàn tiền | Chưa | D1, D2. Hoàn tiền là mô phỏng |
-| P0 | Quản lý đơn, tổng quan doanh thu | Chưa | D3 |
+| P0 | Quản lý sách và kho | Có | D1, D3 |
+| P0 | Giỏ hàng, đặt hàng, chọn cách trả | Có | D2 |
+| P0 | Theo dõi, hủy, hoàn tiền | Có | D1, D2. Hoàn tiền là mô phỏng |
+| P0 | Quản lý đơn, tổng quan doanh thu | Có | D3 |
 | P0 | Thành viên bốn gói, tự hết hạn, lịch sử gói | Có | |
-| P1 | Mã giảm giá, điểm thưởng | Có, mã viết cứng | D1, D3 |
+| P1 | Mã giảm giá, điểm thưởng | Có | D1, D3 |
 | P1 | Ebook, dấu trang, ghi chú, tiến độ | Có | |
 | P1 | Kiểm tra quyền Ebook ở máy chủ | Có | M3 |
 | P1 | Trợ lý tìm sách | Có, theo từ khóa, không phải AI | |
 | P1 | Sổ đọc, mục tiêu, biểu đồ | Có | |
-| P1 | Đánh giá sách sau khi mua | Chưa | M2 |
+| P1 | Đánh giá sách sau khi mua | Có | M2 |
 | P2 | Nghe sách | Có, bằng giọng của trình duyệt | |
-| P2 | Câu lạc bộ, sự kiện | Có, chỉ lưu trên trình duyệt | C1: dùng chung, có kiểm duyệt |
-| | Thông báo về đơn hàng | Chưa | E1, qua email |
-| | Theo dõi vận chuyển | Chưa | D1, D2, D3, mô phỏng |
+| P2 | Câu lạc bộ, sự kiện | Có, dùng chung | C1: dùng chung, có kiểm duyệt |
+| | Thông báo về đơn hàng | Có | E1, qua email |
+| | Theo dõi vận chuyển | Có | D1, D2, D3, mô phỏng |
 | | Hỗ trợ khách, quản lý tài khoản, cấu hình gói, nhà xuất bản | Chưa | **Không làm.** Nêu trong phần hướng phát triển của báo cáo |
 
 ## 2. Vấn đề cần sửa
@@ -242,7 +243,7 @@ Kho đặt ở Hà Nội (giả định). Mọi con số dưới đây là minh 
 - Bảng `shipping_zones`: `id`, `name`, `fee`, `free_from`, `days_min`, `days_max`. Bảng `provinces`: `id`, `name`, `zone_id`; đủ 34 dòng, đối chiếu với Nghị quyết 202/2025/QH15. Ai cũng đọc được hai bảng này.
 - `profiles` thêm `province_id`, để lần sau điền sẵn. `orders` thêm `shipping_fee` (mặc định 0), `province_id`, `tracking_code`. `total` gồm cả phí giao.
 - `order_events` thêm loại mốc giao hàng (`kind`), để thêm mốc mà không đổi trạng thái đơn.
-- `place_order` nhận thêm `p_province_id default null`. **Trống thì phí bằng 0:** đây là cách trang bản cũ vẫn đặt được trong lúc chuyển bản. Khi bản mới đã chạy ổn, một migration kế tiếp bắt buộc chọn tỉnh, để không ai bỏ trống mà được miễn phí giao.
+- `place_order` nhận thêm `p_province_id default null`. **Trống thì phí bằng 0:** đây là cách trang bản cũ vẫn đặt được trong lúc chuyển bản. Khi bản mới đã chạy ổn, một migration kế tiếp bắt buộc chọn tỉnh, để không ai bỏ trống mà được miễn phí giao. **Đã làm 29/12/2026: `014_require_province.sql`.**
 - Hàm mới `admin_add_tracking(p_order_id, p_step, p_note)`, chỉ khi đơn đang giao.
 
 `006` và `007` **chưa áp dụng lên Supabase thật**, nên sửa thẳng trong hai file này, không cần thêm file mới.
@@ -690,6 +691,8 @@ Khi website đang ở bản cũ với cơ sở dữ liệu mới, đơn mới d�
 
 ### T1–T4. Tài liệu nộp
 
+> **29/12/2026: đã viết xong bản đầu** trong [docs/do-an](do-an/README.md). Bản Word và slide ở `output/` trên máy.
+
 Đặt trong `docs/do-an/`. Sơ đồ viết bằng Mermaid để sửa được và GitHub hiển thị được; xuất ảnh khi đưa vào báo cáo.
 
 | Phần | Nội dung | Làm khi |
@@ -810,7 +813,9 @@ Riêng lỗi giao diện mức Chặn và Cao thì sửa ngay khi thấy. Mỗi 
 
 Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì không có `/admin`.
 
-**Lớp 2 cần làm thêm:** lệnh `npm run demo:local`, gồm bật Supabase thu nhỏ, nạp dữ liệu trình diễn, build và mở website. Lưu ý:
+> **29/12/2026: đã làm.** Cách dùng ở [04-trinh-dien.md](do-an/04-trinh-dien.md).
+
+**Lớp 2:** lệnh `npm run demo:local`, gồm bật Supabase thu nhỏ, nạp dữ liệu trình diễn, build và mở website. Lưu ý:
 
 - `npm run supabase:dev` **xóa dữ liệu mỗi lần chạy,** nên dữ liệu trình diễn phải nạp bằng script.
 - Mã OTP xem ở `http://localhost:54324`. Đăng nhập Google không dùng được ở lớp này.

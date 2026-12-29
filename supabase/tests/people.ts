@@ -3,7 +3,7 @@ import { newClient, newEmail, readCode, sql } from './helpers'
 
 export type Client = ReturnType<typeof newClient>
 export const password = 'mat-khau-thu-1'
-export const recipient = { name: 'An', phone: '0900 000 000', address: '1 Đường Minh Họa, Hà Nội', note: '' }
+export const recipient = { name: 'An', phone: '0900 000 000', address: '1 Đường Minh Họa', ward: 'Hoàn Kiếm', note: '' }
 export const newId = () => `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 
 export async function signUp() {
@@ -21,13 +21,17 @@ export async function guest() {
   return { client, id: data.user!.id }
 }
 
-export const order = (client: Client, total: number, options: Record<string, unknown> = {}) =>
+/** Delivery inside Hà Nội, added to every price below that does not name another province. */
+export const FEE = 15_000
+/** `goods` is what the books cost after every discount. */
+export const order = (client: Client, goods: number, options: Record<string, unknown> = {}) =>
   client.rpc('place_order', {
     p_id: newId(),
     p_items: [{ bookId: 'so-do', quantity: 1 }],
     p_code: '',
     p_use_points: false,
-    p_expected_total: total,
+    p_province_id: 'ha-noi',
+    p_expected_total: goods + ('p_province_id' in options || goods >= 300_000 ? 0 : FEE),
     p_recipient: recipient,
     ...options,
   })

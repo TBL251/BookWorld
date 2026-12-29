@@ -4,7 +4,7 @@ import { tiers, type TierId } from '../../src/data/membership'
 import { promos } from '../../src/data/promos'
 import { calculatePrice } from '../../src/services/pricing'
 import { newClient, newEmail, readCode, sql } from './helpers'
-import { guest, newId, order, password, recipient, signUp, sold } from './people'
+import { FEE, guest, newId, order, password, recipient, signUp, sold } from './people'
 
 beforeEach(() => void sql('update public.books set sold = 0'))
 
@@ -93,7 +93,7 @@ test('the server charges exactly what the site shows', async () => {
     const { codeError, ...price } = calculatePrice(subtotal, { promo: promos.find((promo) => promo.code === code.toUpperCase()), memberPercent: info.percent, pointRate: info.pointRate, points })
     const { data, error } = await order(client, price.total, { p_items: chosen, p_code: code, p_use_points: true })
     if (codeError) expect(error?.message).toBe(codeError)
-    else expect(data, JSON.stringify({ tier, code, points, chosen })).toMatchObject({ ...price, tier })
+    else expect(data, JSON.stringify({ tier, code, points, chosen })).toMatchObject({ ...price, tier, total: price.total + (price.total < 300_000 ? FEE : 0) })
   }
 }, 40_000)
 
@@ -104,7 +104,7 @@ test('an order takes shared stock, moves points, empties the cart, and repeats s
   const request = { p_id: newId(), p_items: [{ bookId: 'so-do', quantity: 2 }], p_use_points: true }
   const answers = await Promise.all([order(client, 168_000, request), order(client, 168_000, request), order(client, 168_000, request)])
   for (const { data, error } of answers) expect(error ?? data).toEqual(answers[0].data)
-  expect(answers[0].data).toMatchObject({ total: 168_000, pointsUsed: 1_000, pointsEarned: 168 })
+  expect(answers[0].data).toMatchObject({ total: 168_000 + FEE, pointsUsed: 1_000, pointsEarned: 168 })
   expect(sold('so-do')).toBe(2)
   const { data: shop } = await client.rpc('get_my_shop')
   expect(shop).toMatchObject({ cart: [], account: { points: 0 } })
@@ -155,7 +155,7 @@ test('a guest can order but has no tier, points or membership', async () => {
   const { client } = await guest()
   expect((await order(client, 89_000, { p_use_points: true })).data).toMatchObject({ tier: null, pointsEarned: 0 })
   expect((await client.rpc('change_tier', { p_tier: 'gold' })).error?.code).toBe('BW001')
-  expect((await client.rpc('get_my_shop')).data).toMatchObject({ account: null, orders: [{ total: 89_000 }] })
+  expect((await client.rpc('get_my_shop')).data).toMatchObject({ account: null, orders: [{ total: 89_000 + FEE }] })
 })
 
 test('a paid tier lasts 30 days and ends by itself', async () => {

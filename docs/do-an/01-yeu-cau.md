@@ -1,0 +1,198 @@
+# T1. Yêu cầu
+
+**Đề tài:** Xây dựng website bán sách trực tuyến (BookWorld). Website chỉ bán online, giao tận nơi. Toàn bộ thanh toán và giao hàng là mô phỏng.
+
+## 1. Tác nhân
+
+| Tác nhân | Là ai | Làm được gì |
+| :--- | :--- | :--- |
+| **Khách** | Người chưa đăng nhập, được cấp một phiên ẩn danh | Tìm và xem sách, giỏ hàng, áp mã, đặt đơn, theo dõi và hủy đơn trên trình duyệt đã đặt, đọc thử ebook, đọc câu lạc bộ |
+| **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; thêm giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
+| **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
+| **Mailer** | Chương trình gửi thư, có khóa riêng | Lấy thư chờ và báo đã gửi |
+
+Chỉ có hai vai trò người dùng là khách/thành viên và quản trị. Không có vai trò nhân viên.
+
+## 2. Use case tổng quát
+
+```mermaid
+flowchart LR
+  K([Khách])
+  T([Thành viên])
+  A([Quản trị])
+  subgraph BookWorld
+    U1(Tìm và xem sách)
+    U2(Đặt hàng)
+    U3(Theo dõi đơn)
+    U4(Hủy đơn)
+    U5(Đọc thử ebook)
+    U6(Đổi gói thành viên)
+    U7(Đọc và nghe ebook theo gói)
+    U8(Ghi Sổ đọc)
+    U9(Hỏi Trợ lý tìm sách)
+    U10(Đánh giá sách đã nhận)
+    U11(Viết trong câu lạc bộ)
+    U12(Duyệt và giao đơn)
+    U13(Quản lý sách và kho)
+    U14(Quản lý mã giảm giá)
+    U15(Kiểm duyệt nội dung)
+    U16(Xem tổng quan)
+  end
+  K --- U1 & U2 & U3 & U4 & U5
+  T --- U6 & U7 & U8 & U9 & U10 & U11
+  A --- U12 & U13 & U14 & U15 & U16
+```
+
+Thành viên làm được mọi việc của khách; quản trị làm được mọi việc của thành viên.
+
+## 3. Đặc tả năm use case
+
+### UC1. Đặt hàng
+
+| Mục | Nội dung |
+| :--- | :--- |
+| Tác nhân | Khách, thành viên |
+| Điều kiện trước | Giỏ có từ 1 đến 50 đầu sách còn bán |
+| Kết quả | Có đơn `pending`; kho giữ sách; điểm đã dùng bị trừ; giỏ rỗng; thư chờ gửi được ghi nếu là thành viên |
+
+**Luồng chính**
+
+1. Người mua mở trang Đặt hàng, nhập họ tên, số điện thoại, tỉnh, phường xã, địa chỉ.
+2. Website hiện phí giao và ngày dự kiến theo tỉnh.
+3. Người mua áp mã giảm giá, chọn dùng điểm (nếu là thành viên), chọn COD hoặc QR.
+4. Người mua bấm **Xác nhận đơn minh họa**.
+5. Máy chủ khóa các dòng sách, kiểm tra kho, tự tính lại tổng tiền và so với số tiền website đã hiện.
+6. Máy chủ ghi đơn, dòng hàng, lịch sử; trừ kho và điểm trong cùng một giao dịch.
+7. Website mở trang đơn. Đơn QR có thêm nút xác nhận đã chuyển (mô phỏng).
+
+**Luồng khác**
+
+| Khi | Xử lý |
+| :--- | :--- |
+| Không đủ sách | Từ chối, không ghi gì. Người mua chỉnh giỏ |
+| Tổng tiền lệch | Từ chối và báo giá vừa đổi, để người mua xem lại |
+| Mã sai, hết hạn, hết lượt, chưa đủ mức | Báo đúng lý do, giữ nguyên tổng |
+| Chưa chọn tỉnh | Từ chối, để không ai được miễn phí giao do bỏ trống |
+| Bấm hai lần hoặc mất mạng rồi gửi lại | Cùng mã đơn nên trả lại đơn đã có, không tạo đơn thứ hai |
+
+### UC2. Hủy đơn
+
+| Mục | Nội dung |
+| :--- | :--- |
+| Tác nhân | Người đặt đơn; quản trị |
+| Điều kiện trước | Người đặt: đơn đang `pending`. Quản trị: đơn chưa `delivered` và chưa `cancelled` |
+| Kết quả | Đơn `cancelled`; sách, điểm đã dùng và lượt mã được trả lại đúng một lần; tiền đã trả thành `refunded` |
+
+**Luồng chính:** mở đơn, bấm **Hủy đơn**, xác nhận trong hộp thoại; máy chủ khóa đơn rồi hoàn lại mọi thứ.
+
+**Luồng khác:** hủy lần hai không làm gì thêm. Nếu quản trị vừa duyệt đơn, khách nhận thông báo không tự hủy được nữa.
+
+### UC3. Duyệt và giao đơn
+
+| Mục | Nội dung |
+| :--- | :--- |
+| Tác nhân | Quản trị |
+| Điều kiện trước | Đăng nhập bằng OTP hoặc Google; có tên trong `admin_users` |
+| Kết quả | Đơn đi qua `confirmed`, `shipping`, `delivered`; khách thấy từng bước; khi giao xong khách được cộng điểm |
+
+**Luồng chính**
+
+1. Quản trị mở tab Đơn hàng, chọn đơn `pending`, bấm **Xác nhận đơn**.
+2. Bấm **Bắt đầu giao**: máy chủ sinh mã vận đơn mô phỏng `BWX` và 9 chữ số.
+3. Thêm các mốc trên đường, có thể kèm ghi chú khách sẽ thấy.
+4. Bấm **Đã giao xong**: đơn COD thành đã trả, điểm được cộng một lần.
+
+**Luồng khác:** đơn QR chưa trả thì không duyệt được. Đơn vừa bị người khác thay đổi thì báo tải lại, không ghi đè. Giao không thành thì hủy, sách về kho.
+
+### UC4. Quản lý sách và kho
+
+| Mục | Nội dung |
+| :--- | :--- |
+| Tác nhân | Quản trị |
+| Kết quả | Sách mới hoặc thay đổi hiện trên cửa hàng ngay lần tải tiếp theo, không cần phát hành lại website |
+
+**Luồng chính:** thêm sách với tên, tác giả, mô tả, thể loại, tâm trạng, giá, bìa vẽ bằng code và số cuốn ban đầu; sửa; ẩn hoặc bán lại; nhập thêm hay giảm kho.
+
+**Luồng khác:** trùng tên thì từ chối. Không giảm kho xuống dưới số đã giữ hoặc đã bán. Sách ẩn không mua được nhưng đơn cũ và Sổ đọc vẫn còn.
+
+### UC5. Đổi gói thành viên
+
+| Mục | Nội dung |
+| :--- | :--- |
+| Tác nhân | Thành viên |
+| Kết quả | Gói mới có hiệu lực 30 ngày kể từ lúc đổi; lịch sử gói có thêm một dòng |
+
+**Luồng chính:** mở trang Thành viên, so bốn gói, chọn, xác nhận. Không thu tiền.
+
+**Luồng khác:** gói hết hạn tự về Free ở lần thao tác tiếp theo, kể cả khi đang đặt hàng. Đơn cũ giữ quyền lợi của gói lúc đặt.
+
+## 4. Quy tắc nghiệp vụ
+
+### 4.1. Trạng thái đơn
+
+| Từ | Sang | Ai làm | Điều kiện |
+| :--- | :--- | :--- | :--- |
+| *(đặt đơn)* | `pending` | Người mua | Đủ kho, đúng giá |
+| `pending` | `confirmed` | Quản trị | Đơn QR phải `paid` trước |
+| `pending` | `cancelled` | Người mua hoặc quản trị | |
+| `confirmed` | `shipping` | Quản trị | |
+| `confirmed` | `cancelled` | Quản trị | |
+| `shipping` | `delivered` | Quản trị | |
+| `shipping` | `cancelled` | Quản trị | Giao không thành |
+
+Trạng thái tiền tách riêng: `unpaid`, `paid`, `refunded`.
+
+### 4.2. Kho, điểm, mã
+
+| Việc | Đặt đơn | Hủy đơn | Đã giao |
+| :--- | :--- | :--- | :--- |
+| Số sách đã giữ (`books.sold`) | Tăng | Giảm lại | Giữ |
+| Điểm đã dùng | Trừ | Trả lại | Giữ |
+| Điểm được nhận | Chưa cộng | Không cộng | Cộng một lần |
+| Lượt dùng mã | Tăng | Giảm lại | Giữ |
+
+Số còn bán = `stock - sold`, không bao giờ âm.
+
+### 4.3. Tính tiền, theo đúng thứ tự
+
+1. Tiền sách.
+2. Trừ phần trăm theo gói.
+3. Trừ mã giảm giá, mỗi đơn một mã.
+4. Trừ điểm: 100 điểm đổi 1.000đ, tối đa 20% số tiền còn lại.
+5. Cộng phí giao. Không giảm giá nào áp dụng cho phí giao, và phí giao không sinh điểm.
+
+### 4.4. Bốn gói
+
+| Gói | Giá minh họa/30 ngày | Giảm giá sách | Điểm cho mỗi 10.000đ | Lượt hỏi trợ lý/ngày | Ebook |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| Free | 0đ | 0% | 10 | 3 | 1 cuốn, đọc thử ba cuốn còn lại |
+| Silver | 29.000đ | 5% | 12 | 10 | 2 cuốn |
+| Gold | 59.000đ | 10% | 15 | 25 | 3 cuốn |
+| Platinum | 99.000đ | 15% | 20 | Không giới hạn | 4 cuốn |
+
+### 4.5. Phí giao
+
+| Khu vực | Phí | Miễn phí từ | Dự kiến |
+| :--- | ---: | ---: | :--- |
+| Hà Nội | 15.000đ | 300.000đ | 1–2 ngày |
+| Miền Bắc | 25.000đ | 300.000đ | 2–3 ngày |
+| Miền Trung và Tây Nguyên | 35.000đ | 500.000đ | 3–5 ngày |
+| Miền Nam | 35.000đ | 500.000đ | 3–5 ngày |
+
+Kho giả định ở Hà Nội. Mức miễn phí xét trên tiền sách sau mọi giảm giá. Địa chỉ hai cấp với 34 tỉnh, thành phố.
+
+### 4.6. Đánh giá và câu lạc bộ
+
+- Chỉ người có đơn `delivered` chứa cuốn đó mới viết đánh giá. Mỗi người một đánh giá cho mỗi cuốn.
+- Câu lạc bộ: mỗi ngày tối đa 5 bài, 30 bình luận, 20 báo cáo. Ba người báo cáo thì nội dung tạm ẩn chờ quản trị xem.
+
+## 5. Yêu cầu phi chức năng
+
+| Nhóm | Yêu cầu |
+| :--- | :--- |
+| An toàn | Giá, kho, điểm, gói và quyền chỉ do cơ sở dữ liệu quyết định. Mọi bảng bật Row Level Security |
+| Riêng tư | Xóa tài khoản thì xóa thông tin cá nhân; đơn giữ lại ở dạng ẩn danh để thống kê |
+| Truy cập | Dùng được bằng bàn phím; vùng chạm từ 44×44 px; tôn trọng thiết lập giảm chuyển động |
+| Hiệu năng | Trang chủ trên điện thoại: LCP từ 2,5 giây trở xuống, CLS từ 0,1 trở xuống |
+| Trung thực | Ghi rõ website là minh họa; không bịa đánh giá hay lượt bán |
+| Vận hành | Bản mới lỗi thì tự quay về bản cũ |
