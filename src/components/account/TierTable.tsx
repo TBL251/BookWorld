@@ -1,68 +1,82 @@
 import { useState } from 'react'
-import { ebooks } from '../../data/ebooks'
+import { Link } from 'react-router-dom'
 import { tiers, type TierId } from '../../data/membership'
-import { formatPrice } from '../../services/pricing'
-import { canRead } from '../../services/reading'
 import { useVouchers } from '../../hooks/useVouchers'
-import { tierVouchers } from '../../services/vouchers'
-import { freeDelivery, type Tier } from '../../services/tiers'
+import { formatPrice } from '../../services/pricing'
+import { ebooksInWords, freeDelivery, pointsInWords, type Tier } from '../../services/tiers'
+import { tierVouchers, voucherInWords } from '../../services/vouchers'
 
 const PRICE = 'Giá cho 30 ngày'
-const rows: { name: string; value: (tier: Tier) => string }[] = [
-  { name: PRICE, value: ({ price }) => formatPrice(price) },
-  { name: 'Giảm giá sách', value: ({ percent }) => (percent > 0 ? `${percent}%` : 'Không') },
-  { name: 'Miễn phí giao, Hà Nội và miền Bắc', value: (tier) => freeDelivery(tier).near },
-  { name: 'Miễn phí giao, miền Trung và miền Nam', value: (tier) => freeDelivery(tier).far },
-  { name: 'Điểm cho mỗi 10.000đ', value: ({ pointRate }) => String(pointRate) },
-  { name: 'Trợ lý tìm sách', value: () => 'Không giới hạn' },
-  ...ebooks.map((ebook) => ({
-    name: `Ebook ${ebook.title}, ${ebook.author}`,
-    value: ({ id }: Tier) => (canRead(id, ebook) ? 'Trọn cuốn' : 'Đọc thử'),
-  })),
-]
+interface Row {
+  name: string
+  /** One line for each entry. */
+  value: (tier: Tier, index: number) => string[]
+}
 
 /** Every benefit side by side. On a narrow screen it moves inside its own frame. */
 export function TierTable({ current }: { current?: TierId }) {
   const { vouchers } = useVouchers()
   const [now] = useState(() => new Date())
-  // As they are now: an admin can add codes for a tier and switch them off.
-  const codes = (tier: Tier) => tierVouchers(vouchers ?? [], tiers.findIndex(({ id }) => id === tier.id), now).map(({ code }) => code).join(', ')
-  const shown = codes(tiers.at(-1)!) ? [...rows, { name: 'Voucher riêng', value: (tier: Tier) => codes(tier) || 'Không' }] : rows
+  const rows: Row[] = [
+    { name: PRICE, value: ({ price }) => [formatPrice(price)] },
+    // As they are now: an admin can change the codes of a tier and switch them off.
+    ...(vouchers ? [{ name: 'Voucher', value: (_: Tier, index: number) => tierVouchers(vouchers, index, now).map(voucherInWords) }] : []),
+    { name: 'Giảm giá sách', value: ({ percent }) => (percent > 0 ? [`${percent}%`] : []) },
+    { name: 'Miễn phí giao, Hà Nội và miền Bắc', value: (tier) => [freeDelivery(tier).near] },
+    { name: 'Miễn phí giao, miền Trung và miền Nam', value: (tier) => [freeDelivery(tier).far] },
+    { name: 'Điểm thưởng', value: (tier) => [pointsInWords(tier)] },
+    { name: 'Ebook đọc trọn', value: (tier) => [ebooksInWords(tier)] },
+    { name: 'Trợ lý tìm sách', value: () => ['Không giới hạn'] },
+  ]
 
   return (
-    <div role="region" aria-labelledby="compare" tabIndex={0} className="tier-table">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="sr-only">Quyền lợi</span>
-            </th>
-            {tiers.map(({ id, name }) => (
-              <th key={id} scope="col" className={id === current ? 'is-current' : ''}>
-                {name}
-                {id === current && <span className="block text-sm font-medium">Đang dùng</span>}
+    <>
+      <div role="region" aria-labelledby="compare" tabIndex={0} className="tier-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="sr-only">Quyền lợi</span>
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map(({ name, value }) => (
-            <tr key={name}>
-              <th scope="row">{name}</th>
-              {tiers.map((tier, index) => {
-                const text = value(tier)
-                // Bold where a tier gives more than the one before it.
-                const better = index > 0 && name !== PRICE && text !== value(tiers[index - 1])
-                return (
-                  <td key={tier.id} className={`${tier.id === current ? 'is-current' : ''} ${better ? 'font-bold' : ''} ${text === 'Đọc thử' || text === 'Không' ? 'text-muted' : ''}`}>
-                    {text}
-                  </td>
-                )
-              })}
+              {tiers.map(({ id, name }) => (
+                <th key={id} scope="col" className={id === current ? 'is-current' : ''}>
+                  {name}
+                  {id === current && <span className="block text-sm font-medium">Đang dùng</span>}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map(({ name, value }) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                {tiers.map((tier, index) => {
+                  const lines = value(tier, index)
+                  const before = index > 0 ? value(tiers[index - 1], index - 1) : lines
+                  return (
+                    <td key={tier.id} className={`${tier.id === current ? 'is-current' : ''} ${lines.length > 0 ? '' : 'text-muted'}`}>
+                      {lines.length > 0
+                        ? lines.map((line) => (
+                            // Bold where a tier gives more than the one before it.
+                            <span key={line} className={`block ${name !== PRICE && !before.includes(line) ? 'font-bold' : ''}`}>
+                              {line}
+                            </span>
+                          ))
+                        : 'Không'}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 max-w-[47.3em]">
+        Mỗi đơn dùng một voucher. Mỗi mã dùng lại được sau 30 ngày kể từ lần dùng trước. 100 điểm đổi được 1.000đ.{' '}
+        <Link to="/vouchers" className="font-bold underline underline-offset-4">
+          Xem điều kiện voucher
+        </Link>
+      </p>
+    </>
   )
 }

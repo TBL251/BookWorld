@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { ShopState, Voucher } from '../types'
 import { switchAccount } from './accounts'
 import { cartPrice, placeOrder, setQuantity } from './orders'
-import { demoVouchers, offersFor, tierVouchers, voucherTerms } from './vouchers'
+import { demoVouchers, offersFor, tierVouchers, voucherInWords, voucherTerms } from './vouchers'
 
 const now = new Date('2026-12-29T03:00:00.000Z')
 const guest: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
@@ -51,11 +51,16 @@ test('a demo voucher is used once in thirty days', () => {
   expect(find(after, 'SILVER25').refusal).toBeNull()
 })
 
-test('a tier opens its own codes and those below, once they have begun and while some are left', () => {
+test('a tier has its own codes and those below every month, once they have begun and while some are left', () => {
   const all = demoVouchers(guest)
   const codes = (vouchers: Voucher[], index: number) => tierVouchers(vouchers, index, now).map(({ code }) => code)
-  expect([0, 1, 2, 3].map((index) => codes(all, index))).toEqual([[], ['SILVER25'], ['SILVER25', 'GOLD40'], ['SILVER25', 'GOLD40', 'PLATINUM60']])
-  expect(codes([{ ...find(all, 'GOLD40'), left: 0 }, { ...find(all, 'SILVER25'), startsAt: '2027-01-01T00:00:00Z' }], 3)).toEqual([])
+  expect([0, 1, 2, 3].map((index) => codes(all, index))).toEqual([
+    ['BOOK10'], ['BOOK10', 'SILVER25'], ['BOOK10', 'SILVER25', 'GOLD40'], ['BOOK10', 'SILVER25', 'GOLD40', 'PLATINUM60'],
+  ])
+  const gone = [{ ...find(all, 'GOLD40'), left: 0 }, { ...find(all, 'SILVER25'), startsAt: '2027-01-01T00:00:00Z' }, { ...find(all, 'PLATINUM60'), perUserDays: null }]
+  expect(codes(gone, 3)).toEqual([])
+  expect(['BOOK10', 'GOLD40'].map((code) => voucherInWords(find(all, code)))).toEqual(['10%, tối đa 10.000đ', '40.000đ cho đơn từ 200.000đ'])
+  expect(voucherInWords({ ...find(all, 'GOLD40'), perUserLimit: 2 })).toBe('2 lần 40.000đ cho đơn từ 200.000đ')
 })
 
 test('the terms say everything that limits a voucher', () => {

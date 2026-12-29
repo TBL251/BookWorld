@@ -62,7 +62,12 @@ test('a guest sees every voucher and is asked for an account to use one', async 
 
   await page.goto('/membership')
   const table = page.getByRole('region', { name: 'So sánh từng quyền lợi' })
-  await expect(table.getByRole('row', { name: /^Voucher riêng/ }).getByRole('cell')).toHaveText(['Không', 'SILVER25', 'SILVER25, GOLD40', 'SILVER25, GOLD40, PLATINUM60'])
+  await expect(table.getByRole('row', { name: /^Voucher/ }).getByRole('cell')).toHaveText([
+    '10%, tối đa 10.000đ',
+    '10%, tối đa 10.000đ25.000đ cho đơn từ 50.000đ',
+    '10%, tối đa 10.000đ25.000đ cho đơn từ 50.000đ40.000đ cho đơn từ 200.000đ',
+    '10%, tối đa 10.000đ25.000đ cho đơn từ 50.000đ40.000đ cho đơn từ 200.000đ60.000đ cho đơn từ 200.000đ',
+  ])
 })
 
 test('a code is copied, or read out when the browser refuses', async ({ page, context, browserName }) => {

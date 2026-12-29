@@ -35,7 +35,7 @@ test('the way up costs the difference, is paid for once and can be renewed, and 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thanh toán gói Platinum')
   await expect(page.getByText('Gói Platinum 89.000đ, trừ 26.000đ chưa dùng của gói Gold, còn 63.000đ.')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Chuyển khoản 63.000đ' })).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: 'Đọc trọn ebook Truyện Kiều' })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Đọc trọn mọi ebook, gồm sách mới' })).toBeVisible()
   await expect(page.getByText('Mã này không quét được và không có tài khoản nào nhận tiền.')).toBeVisible()
   const payment = (await page.getByText(/^Nội dung: GT-/).textContent())!.slice('Nội dung: '.length)
   await page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' }).dblclick()
@@ -87,7 +87,8 @@ test('the tiers are compared side by side, with the current one marked', async (
   const table = page.getByRole('region', { name: 'So sánh từng quyền lợi' })
   await expect(table.getByRole('columnheader', { name: 'Gold Đang dùng' })).toBeVisible()
   await expect(table.getByRole('row', { name: /^Miễn phí giao, Hà Nội/ }).getByRole('cell')).toHaveText(['Đơn từ 300.000đ', 'Đơn từ 210.000đ', 'Đơn từ 120.000đ', 'Mọi đơn'])
-  await expect(table.getByRole('row', { name: /^Ebook Truyện Kiều/ }).getByRole('cell')).toHaveText(['Đọc thử', 'Đọc thử', 'Đọc thử', 'Trọn cuốn'])
+  await expect(table.getByRole('row', { name: /^Ebook đọc trọn/ }).getByRole('cell')).toHaveText(['1 cuốn', '2 cuốn', '3 cuốn', 'Tất cả, gồm sách mới'])
+  await expect(table.getByRole('row', { name: /^Trợ lý tìm sách/ }).getByRole('cell')).toHaveText(Array(4).fill('Không giới hạn'))
   // The table moves inside its frame, with the keyboard too; the page does not.
   await table.focus()
   await page.keyboard.press('ArrowRight')
@@ -95,6 +96,37 @@ test('the tiers are compared side by side, with the current one marked', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   await page.getByRole('button', { name: 'Mở menu' }).click()
   await expect(page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Tài khoản Minh Gold' })).toBeVisible()
+})
+
+test('the page works out which tier pays for the way someone buys', async ({ page }) => {
+  const tier = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  await page.goto('/membership')
+  await expect(tier('Gold')).toContainText('BookWorld gợi ý')
+  const [count, orders] = [page.getByLabel('Mỗi tháng mua'), page.getByLabel('Chia thành')]
+  await expect(orders.getByRole('option')).toHaveCount(1)
+  await count.selectOption('6 cuốn')
+  await orders.selectOption('3 đơn')
+  const answer = page.getByRole('status').filter({ hasText: 'Hợp với bạn nhất' })
+  await expect(answer).toContainText('gói Platinum')
+  await expect(answer).toContainText('Tính theo giá sách trung bình 115.000đ, chưa gồm phí giao; tính cho tháng đầu, đã kể mã NEWMEMBER')
+  await expect(tier('Platinum')).toContainText('Hợp với bạn nhất')
+  await expect(tier('Gold')).not.toContainText('BookWorld gợi ý')
+  await expect(tier('Silver')).toContainText(/Tiết kiệm khoảng [\d.]+đ mỗi tháng, thêm \d+ điểm/)
+  // One book cannot be split into three orders.
+  await count.selectOption('1 cuốn')
+  await expect(orders).toHaveValue('1')
+  await expect(tier('Silver')).toContainText('Hợp với bạn nhất')
+  await expect(tier('Platinum')).toContainText('Chưa lợi bằng gói Free')
+  await count.selectOption('Chọn số cuốn')
+  await expect(tier('Gold')).toContainText('BookWorld gợi ý')
+
+  // Someone on a higher tier is not told to go down.
+  await chooseAccount(page, 'Minh')
+  await page.goto('/membership')
+  await expect(tier('Gold')).toContainText('Gói của bạn')
+  await expect(tier('Gold')).not.toContainText('BookWorld gợi ý')
+  await expect(tier('Platinum').getByRole('link', { name: 'Lên Platinum, trả 63.000đ' })).toBeVisible()
+  await expect(tier('Silver')).toContainText('Mua được khi gói Gold hết hạn')
 })
 
 test('a guest who wants a tier chooses an account first and comes back', async ({ page }) => {

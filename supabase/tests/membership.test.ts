@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { sql } from './helpers'
+import { newClient, sql } from './helpers'
+import { books } from '../../src/data/books'
 import { findTier, tiers } from '../../src/data/membership'
+import { adviseTier, averagePrice } from '../../src/services/advice'
 import { calculatePrice } from '../../src/services/pricing'
 import { freeDelivery, quote } from '../../src/services/tiers'
-import type { Account } from '../../src/types'
+import type { Account, ShippingZone, Voucher } from '../../src/types'
 import { buyTier as buy, guest, newPaymentId, order, signUp, type Client } from './people'
 
 const profile = (id: string) => {
@@ -83,6 +85,19 @@ test('the way up costs the difference, on the server as on the site, and there i
   expect(await Promise.all([1, 2, 3].map(() => buy(client, 'gold', payment, 0)))).toEqual([null, null, null])
   expect(profile(id)).toEqual({ tier: 'gold', days: 34 })
   expect((await history(client)).filter(({ paymentId }) => paymentId === payment)).toMatchObject([{ price: 0 }])
+})
+
+test('each tier is the best one for those it says it is for, wherever they live', async () => {
+  const client = newClient()
+  const vouchers = (await client.rpc('my_vouchers')).data as Voucher[]
+  const zones = (await client.from('shipping_zones').select('id, name, fee, freeFrom:free_from, daysMin:days_min, daysMax:days_max')).data as ShippingZone[]
+  expect(zones).toHaveLength(4)
+  const best = (count: number, orders: number, zone: ShippingZone) => adviseTier({ books: count, orders, zone, hasOrders: true }, vouchers, averagePrice(books), new Date()).best
+  for (const zone of zones) {
+    expect(best(1, 1, zone), zone.name).toBe('silver')
+    for (const count of [2, 3]) expect(best(count, 1, zone), `${count} to ${zone.name}`).toBe('gold')
+    for (const count of [4, 5, 6]) for (const orders of [2, 3]) expect(best(count, orders, zone), `${count} in ${orders} to ${zone.name}`).toBe('platinum')
+  }
 })
 
 test('taking the release back leaves the tiers and brings the daily questions back', async () => {

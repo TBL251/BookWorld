@@ -21,6 +21,18 @@ test('a guest who wants a tier signs up and comes back to pay for it', async ({ 
   await expect(page.getByText(/mã giao dịch GT-/)).toBeVisible()
 })
 
+test('the advice knows the delivery fees of the server', async ({ page }) => {
+  await page.goto('/membership')
+  await page.getByLabel('Mỗi tháng mua').selectOption('2 cuốn')
+  const answer = page.getByRole('status').filter({ hasText: 'Hợp với bạn nhất' })
+  // The first month of a new customer, who has the code for a first order without a tier too.
+  await expect(answer).toContainText('gói Silver')
+  await expect(answer).not.toContainText('chưa gồm phí giao')
+  await page.getByLabel('Giao tới').selectOption('Miền Nam')
+  await expect(answer).toContainText('gói Gold')
+  await expect(page.getByLabel('Giao tới').getByRole('option')).toHaveCount(4)
+})
+
 test('someone who forgot the password sets a new one before going back', async ({ page }) => {
   const email = await signUp(page)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()

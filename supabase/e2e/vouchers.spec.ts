@@ -5,7 +5,7 @@ import { addToCart } from './addToCart.ts'
 import { signUp } from './signUp.ts'
 
 const card = (page: Page, code: string) => page.getByRole('main').getByRole('listitem').filter({ hasText: `Mã ${code}` })
-const tableRow = (page: Page) => page.getByRole('region', { name: 'So sánh từng quyền lợi' }).getByRole('row', { name: /^Voucher riêng/ })
+const tableRow = (page: Page) => page.getByRole('region', { name: 'So sánh từng quyền lợi' }).getByRole('row', { name: /^Voucher/ })
 
 test('a gold member picks the voucher of the tier, orders, and finds it used', async ({ page }) => {
   await signUp(page)
@@ -56,14 +56,15 @@ test('a voucher made by an admin is found by guests, until it is switched off', 
     await expect(card(visitor, code).getByRole('link', { name: 'Xem gói Gold' })).toBeVisible()
     await expect(card(visitor, 'BOOK10').getByRole('button', { name: 'Đăng nhập để dùng' })).toBeVisible()
     await visitor.goto('/membership')
-    await expect(tableRow(visitor).getByRole('cell').nth(2)).toContainText(code)
-    await expect(tableRow(visitor).getByRole('cell').nth(1)).not.toContainText(code)
+    // Not one that comes back after thirty days, so the tier page does not promise it.
+    await expect(tableRow(visitor)).toContainText('40.000đ cho đơn từ 200.000đ')
+    await expect(tableRow(visitor)).not.toContainText('15%')
 
     await page.getByRole('button', { name: `Tắt mã ${code}` }).click()
     await expect(page.getByText(`Đã tắt mã ${code}.`)).toBeVisible()
-    await visitor.reload()
-    await expect(tableRow(visitor)).toContainText('GOLD40')
-    await expect(tableRow(visitor)).not.toContainText(code)
+    await visitor.goto('/vouchers')
+    await expect(card(visitor, 'GOLD40')).toBeVisible()
+    await expect(card(visitor, code)).toHaveCount(0)
   } finally {
     sql(`delete from public.promo_codes where code = '${code}'`)
   }

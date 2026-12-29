@@ -63,12 +63,19 @@ export function offersFor(state: ShopState, vouchers: Voucher[]): Offer[] {
     .sort((a, b) => b.discount - a.discount)
 }
 
-/** The codes that a tier opens, its own and those of the tiers below. */
+/** Whether it can be used by now, and some are left. */
+export const hasBegun = ({ startsAt, left }: Voucher, now: Date) => left !== 0 && (startsAt === null || Date.parse(startsAt) <= now.getTime())
+
+/** The codes that a tier has again every thirty days, its own and those of the tiers below. */
 export const tierVouchers = (vouchers: Voucher[], tierIndex: number, now: Date) =>
-  vouchers.filter(
-    ({ minTier, startsAt, left }) =>
-      minTier !== 'free' &&
-      left !== 0 &&
-      (startsAt === null || Date.parse(startsAt) <= now.getTime()) &&
-      tiers.findIndex(({ id }) => id === minTier) <= tierIndex,
-  )
+  vouchers.filter((voucher) => voucher.perUserDays === 30 && hasBegun(voucher, now) && tiers.findIndex(({ id }) => id === voucher.minTier) <= tierIndex)
+
+/** "25.000đ cho đơn từ 50.000đ" */
+export const voucherInWords = (voucher: Voucher) =>
+  [
+    (voucher.perUserLimit ?? 1) > 1 && `${voucher.perUserLimit} lần`,
+    `${voucherAmount(voucher)}${voucher.maxDiscount === null ? '' : `, tối đa ${formatPrice(voucher.maxDiscount)}`}`,
+    voucher.minOrder > 0 && `cho đơn từ ${formatPrice(voucher.minOrder)}`,
+  ]
+    .filter(Boolean)
+    .join(' ')

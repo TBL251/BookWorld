@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { findTier } from '../data/membership'
 import type { Account } from '../types'
-import { breakEven, daysLeft, quote, tierAbove, tierGains } from './tiers'
+import { daysLeft, quote, tierAbove, tierGains } from './tiers'
 
 const now = new Date('2026-12-28T05:00:00Z')
 const later = (days: number) => new Date(now.getTime() + days * 86_400_000)
@@ -11,30 +11,28 @@ const words = (...pair: Parameters<typeof tierGains>) => tierGains(...pair).map(
 
 test('a tier is described by what it adds to another', () => {
   expect(words(findTier('gold'), findTier('silver'))).toEqual([
-    'Giảm 10% giá sách',
+    'Giảm 10% giá sách, thay vì 5%',
     'Miễn phí giao: đơn từ 120.000đ ở miền Bắc, từ 200.000đ ở nơi khác',
-    '30 điểm cho mỗi 10.000đ',
-    'Đọc trọn ebook Hai truyện ngắn',
+    'Điểm thưởng ×3, bằng 3% tiền sách',
+    'Đọc trọn 3 cuốn ebook',
   ])
   expect(words(findTier('platinum'), findTier('gold'))).toEqual([
-    'Giảm 15% giá sách',
+    'Giảm 15% giá sách, thay vì 10%',
     'Miễn phí giao mọi đơn',
-    '40 điểm cho mỗi 10.000đ',
-    'Đọc trọn ebook Truyện Kiều',
+    'Điểm thưởng ×4, bằng 4% tiền sách',
+    'Đọc trọn mọi ebook, gồm sách mới',
   ])
-  expect(words(findTier('platinum'), findTier('silver'))).toContain('Đọc trọn ebook Hai truyện ngắn, Truyện Kiều')
   expect(tierGains(findTier('silver'), findTier('platinum'))).toEqual([])
   expect(words(findTier('free'))).toEqual([
     'Miễn phí giao: đơn từ 300.000đ ở miền Bắc, từ 500.000đ ở nơi khác',
-    '10 điểm cho mỗi 10.000đ',
-    'Đọc trọn ebook Ba truyện ngắn',
+    'Điểm thưởng ×1, bằng 1% tiền sách',
+    'Đọc trọn 1 cuốn ebook',
     'Hỏi trợ lý tìm sách không giới hạn',
   ])
 })
 
-test('the tier above, and what its discount has to earn', () => {
+test('the tier above', () => {
   expect([undefined, 'free', 'silver', 'gold', 'platinum'].map((id) => tierAbove(id as never)?.id)).toEqual(['silver', 'silver', 'gold', 'platinum', undefined])
-  expect(['silver', 'gold', 'platinum'].map((id) => breakEven(findTier(id as never)))).toEqual([300_000, 390_000, 593_334])
 })
 
 const costs = (account: Account | null, tier: 'silver' | 'gold' | 'platinum') => {
@@ -60,6 +58,7 @@ test('a higher tier starts now and costs the difference, a lower one has to wait
   expect(costs(on('silver', 78), 'gold')).toEqual([0, 39_000, 30])
   expect(costs(on('silver', 90), 'gold')).toEqual([0, 45_000, 34])
   expect(costs(on('platinum', 3), 'gold')).toBeNull()
+  for (const anybody of [null, on('free', 0), on('gold', 3)]) expect(quote(anybody, findTier('free'), now)).toBeNull()
 })
 
 test('the answer of the server counts when there is one', () => {

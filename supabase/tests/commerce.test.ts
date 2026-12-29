@@ -148,17 +148,17 @@ test('a delivery moves through every step, takes the money, and gives the points
   ])
 })
 
-test('shipping depends on the zone and what is paid for the books, and earns no points', async () => {
+test('shipping depends on the zone and what the books cost, and earns no points', async () => {
   const { client, id } = await signUp()
   sql(`update public.profiles set points = 1000, tier = 'gold', expires_at = now() + interval '1 day' where id = '${id}'`)
   const send = (total: number, p_province_id: string, options = {}) =>
     order(client, total, { p_province_id, p_recipient: { ...recipient, address: '1 Tràng Tiền', ward: 'Hoàn Kiếm' }, ...options })
   expect((await newClient().from('provinces').select('id')).data).toHaveLength(34)
 
-  // 89.000 with 10% off is 80.100, then 15.000 for Hà Nội. Points come from the books only: 80.100 x 15 / 10.000.
+  // 89.000 with 10% off is 80.100, then 15.000 for Hà Nội. Points come from the books only: 80.100 x 30 / 10.000.
   const { data, error } = await send(95_100, 'ha-noi')
   expect(error).toBeNull()
-  expect(data).toMatchObject({ shippingFee: 15_000, total: 95_100, pointsEarned: 120, trackingCode: null })
+  expect(data).toMatchObject({ shippingFee: 15_000, total: 95_100, pointsEarned: 240, trackingCode: null })
   expect(data.recipient).toMatchObject({ address: '1 Tràng Tiền', ward: 'Hoàn Kiếm', province: 'Hà Nội' })
   expect((Date.parse(data.expectedTo) - Date.parse(data.expectedFrom)) / 86_400_000).toBe(1)
   expect((await send(105_100, 'bac-ninh')).data.shippingFee).toBe(25_000)

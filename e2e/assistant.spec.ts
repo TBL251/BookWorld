@@ -31,7 +31,7 @@ test('the free tier asks as often as it likes, and an empty question is explaine
     await ask(page, question)
     await expect(page.getByText(`Bạn hỏi: “${question}”`)).toBeVisible()
   }
-  await expect(page.getByRole('alert')).toHaveText('')
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
 test('a guest is sent to sign in or to the store', async ({ page }) => {

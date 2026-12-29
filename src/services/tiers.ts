@@ -22,8 +22,12 @@ export function freeDelivery({ freeShipShare }: Tier) {
   return { near: from(NEAR), far: from(FAR) }
 }
 
-/** What must be bought in the thirty days of a tier until its discount on books alone is worth its price. */
-export const breakEven = ({ price, percent }: Tier) => Math.ceil((price * 100) / percent)
+/** How many ebooks a tier opens. The highest opens all, so also those that come later. */
+export const ebooksInWords = (tier: Tier) =>
+  tier.id === tiers.at(-1)!.id ? 'Tất cả, gồm sách mới' : `${ebooks.filter((ebook) => canRead(tier.id, ebook)).length} cuốn`
+
+/** "×2, bằng 2% tiền sách": a hundred points are worth 1.000đ. */
+export const pointsInWords = ({ pointRate }: Tier) => `×${pointRate / tiers[0].pointRate}, bằng ${pointRate / 10}% tiền sách`
 
 export interface Gain {
   id: 'percent' | 'delivery' | 'points' | 'ebooks' | 'questions'
@@ -32,16 +36,21 @@ export interface Gain {
 
 /** What a tier gives beyond another one, or everything it gives, in words for the customer. */
 export function tierGains(tier: Tier, below?: Tier): Gain[] {
-  const opened = ebooks.filter((ebook) => canRead(tier.id, ebook) && !(below && canRead(below.id, ebook)))
   const { near, far } = freeDelivery(tier)
   const gains: (Gain | false)[] = [
-    tier.percent > (below?.percent ?? 0) && { id: 'percent', text: `Giảm ${tier.percent}% giá sách` },
+    tier.percent > (below?.percent ?? 0) && {
+      id: 'percent',
+      text: `Giảm ${tier.percent}% giá sách${below?.percent ? `, thay vì ${below.percent}%` : ''}`,
+    },
     tier.freeShipShare < (below?.freeShipShare ?? 101) && {
       id: 'delivery',
       text: tier.freeShipShare === 0 ? 'Miễn phí giao mọi đơn' : `Miễn phí giao: ${near.toLowerCase()} ở miền Bắc, ${far.slice('Đơn '.length)} ở nơi khác`,
     },
-    tier.pointRate > (below?.pointRate ?? 0) && { id: 'points', text: `${tier.pointRate} điểm cho mỗi 10.000đ` },
-    opened.length > 0 && { id: 'ebooks', text: `Đọc trọn ebook ${opened.map(({ title }) => title).join(', ')}` },
+    tier.pointRate > (below?.pointRate ?? 0) && { id: 'points', text: `Điểm thưởng ${pointsInWords(tier)}` },
+    ebooks.some((ebook) => canRead(tier.id, ebook) && !(below && canRead(below.id, ebook))) && {
+      id: 'ebooks',
+      text: tier.id === tiers.at(-1)!.id ? 'Đọc trọn mọi ebook, gồm sách mới' : `Đọc trọn ${ebooksInWords(tier)} ebook`,
+    },
     !below && { id: 'questions', text: 'Hỏi trợ lý tìm sách không giới hạn' },
   ]
   return gains.filter((gain) => gain !== false)
@@ -55,10 +64,11 @@ export const daysLeft = (account: Account, now: Date) =>
   account.expiresAt ? Math.max(0, Math.ceil((Date.parse(account.expiresAt) - now.getTime()) / DAY)) : 0
 
 /**
- * What a paid tier costs this person now, or null when it cannot be bought: a lower one while a dearer one runs, or the
- * same one for more than a year ahead. The server has the same rules in `tier_quote`, and its answer counts.
+ * What a paid tier costs this person now, or null when it cannot be bought: the free one, a lower one while a dearer
+ * one runs, or the same one for more than a year ahead. The server has the same rules in `tier_quote`, and its answer counts.
  */
 export function quote(account: Account | null, tier: Tier, now: Date): Quote | null {
+  if (tier.price === 0) return null
   if (account?.quotes) return account.quotes[tier.id] ?? null
   const current = tiers.find(({ id }) => id === account?.tier) ?? tiers[0]
   const until = (from: number, days: number) => new Date(from + days * DAY).toISOString()

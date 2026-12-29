@@ -131,7 +131,7 @@ test('tier, voucher, points and delivery come after the sale price, as on the si
   sql(`update public.profiles set points = 450 where id = '${id}'`)
   expect(await save([item('so-do', 62_300, 5)])).toBeNull()
   const { codeError, ...price } = calculatePrice(2 * 62_300 + 65_000, {
-    tier: 'gold', memberPercent: 10, pointRate: 15, points: 450, freeShipShare: 40,
+    tier: 'gold', memberPercent: 10, pointRate: 30, points: 450, freeShipShare: 40,
     promo: promos.find(({ code }) => code === 'SILVER25'),
     zone: { id: 'ha-noi', name: '', fee: 15_000, freeFrom: 300_000, daysMin: 1, daysMax: 2 },
   })
