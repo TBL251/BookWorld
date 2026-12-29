@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Cả hai mươi file đã chạy trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi file, mỗi file một lần:
+Cả hai mươi mốt file đã chạy trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi mốt file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
@@ -38,9 +38,10 @@ Cả hai mươi file đã chạy trên project này. Với project mới: trong 
 17. `supabase/migrations/017_tier_shipping.sql`
 18. `supabase/migrations/018_accounts_only.sql`
 19. `supabase/migrations/019_favorites.sql`
-20. `supabase/migrations/020_vouchers.sql`; từ `015` trở đi, lùi lại bằng file cùng tên trong `supabase/rollback/`, file sau lùi trước
+20. `supabase/migrations/020_vouchers.sql`
+21. `supabase/migrations/021_flash_sales.sql`; từ `015` trở đi, lùi lại bằng file cùng tên trong `supabase/rollback/`, file sau lùi trước
 
-Kiểm tra: **Table Editor** có 24 bảng `books`, `profiles`, `membership_history`, `cart_items`, `favorites`, `orders`, `order_items`, `order_events`, `promo_codes`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, `club_posts`, `club_comments`, `club_attendees`, `club_reports`, `club_usage`, `club_bans`, `ebook_texts`, đều bật RLS; `books` có 24 dòng, `ebook_texts` có 4 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
+Kiểm tra: **Table Editor** có 26 bảng `books`, `profiles`, `membership_history`, `cart_items`, `favorites`, `orders`, `order_items`, `order_events`, `promo_codes`, `flash_sales`, `flash_sale_items`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `assistant_usage`, `club_posts`, `club_comments`, `club_attendees`, `club_reports`, `club_usage`, `club_bans`, `ebook_texts`, đều bật RLS; `books` có 24 dòng, `ebook_texts` có 4 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 
 ## 2. Cách đăng nhập
 
