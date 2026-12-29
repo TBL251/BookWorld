@@ -84,7 +84,10 @@ test('a slow account is not mistaken for a guest', async ({ page }) => {
 test('checkout tells how much is missing for free delivery with this tier', async ({ page }) => {
   await signUp(page)
   await page.goto('/store/so-do')
+  // Loading another page at once would stop the cart from being saved.
+  const saved = page.waitForResponse((response) => response.url().includes('cart_items'))
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await saved
   const checkout = async () => {
     await page.goto('/checkout')
     await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()

@@ -28,6 +28,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --trace retain-on-failure
       - if: ${{ !cancelled() }}
-        run: npm run supabase:dev && npm run test:e2e:supabase
+        run: npm run supabase:dev && npm run test:e2e:supabase -- --trace retain-on-failure --output test-results-supabase
+      # Open with `npx playwright show-trace`. These browsers are not on every developer's machine.
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: traces-${{ matrix.browser }}
+          path: test-results*
+          retention-days: 7
