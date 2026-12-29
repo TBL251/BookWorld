@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Hai mươi ba file đầu đã chạy trên project này; `024` chạy khi phát hành phần vào flash sale sớm, trước khi cập nhật website. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi bốn file, mỗi file một lần:
+Cả hai mươi bốn file đã chạy trên project này. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi bốn file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`

@@ -212,7 +212,7 @@ Số còn bán = `stock - sold`, không bao giờ âm.
 | Gold | 39.000đ | 10% | Từ 120.000đ | Từ 200.000đ | 30 | 3 cuốn |
 | Platinum | 89.000đ | 15% | Mọi đơn | Mọi đơn | 40 | Tất cả, gồm sách mới |
 
-Mức miễn phí giao tính trên tiền sách sau giảm giá của gói, trước voucher và điểm, nên dùng voucher không làm đơn mất miễn phí giao. Trợ lý tìm sách không giới hạn lượt hỏi ở cả bốn gói.
+Mức miễn phí giao tính trên tiền sách sau giảm giá của gói, trước voucher và điểm, nên dùng voucher không làm đơn mất miễn phí giao. Trợ lý tìm sách không giới hạn lượt hỏi ở cả bốn gói. Gold vào flash sale sớm 30 phút, Platinum sớm 2 giờ (Mục 4.2).
 
 ### 4.5. Phí giao
 

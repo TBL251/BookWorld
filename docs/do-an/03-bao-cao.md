@@ -188,7 +188,7 @@ Chạy ngày 30/12/2026 trên bản cuối cùng:
 | Trình duyệt, nối cơ sở dữ liệu | 47 | 47 | Trọn quy trình khách và quản trị |
 | **Tổng** | **386** | **386** | |
 
-Hai bộ test trình duyệt (121 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **121/121 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+Hai bộ test trình duyệt (123 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **123/123 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
 
 ### 5.2. Những ca quan trọng
 
@@ -250,7 +250,7 @@ Hai bộ test trình duyệt (121 ca) còn được chạy lại trên nhân Web
 
 ## 7. Công cụ hỗ trợ
 
-Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm bốn đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale; giá mới và cách tính lợi ích của gói), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
+Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm năm đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale; giá mới và cách tính lợi ích của gói; vào flash sale sớm theo gói), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
 
 Nguồn dùng trong đồ án: văn bản ebook từ Wikisource tiếng Việt, các tác giả mất trên 50 năm; phông chữ Google Fonts; thư viện mã nguồn mở ghi trong `package.json`.
 
