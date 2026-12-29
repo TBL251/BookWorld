@@ -25,6 +25,8 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
 
     test('repeated navigation leaves a stable height', async ({ page }) => {
       await page.goto('/')
+      // Before the page is drawn no font has been asked for, and `ready` would mean nothing.
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('MỞ MỘT TRANG')
       await page.evaluate(() => document.fonts.ready)
       const height = () => page.evaluate(() => document.documentElement.scrollHeight)
       const before = await height()
@@ -34,7 +36,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
         await page.getByRole('link', { name: 'BookWorld', exact: true }).click()
         await expect(page.getByRole('heading', { level: 1 })).toContainText('MỞ MỘT TRANG')
       }
-      expect(Math.abs((await height()) - before)).toBeLessThanOrEqual(2)
+      await expect.poll(async () => Math.abs((await height()) - before)).toBeLessThanOrEqual(2)
     })
   })
 }

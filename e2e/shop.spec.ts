@@ -202,6 +202,8 @@ test('a cover travels from the store to its book and back to the same place', as
   await book.click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nói ít hơn')
   await expect.poll(seen).toContain('::view-transition-group(cover-noi-it-hon)')
+  // Long enough for Lenis to have measured this shorter page.
+  await page.waitForTimeout(400)
   await page.goBack()
   await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place)).toBeLessThan(3)
   await context.close()

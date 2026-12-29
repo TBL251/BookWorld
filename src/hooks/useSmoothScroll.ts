@@ -37,6 +37,8 @@ export function useSmoothScroll() {
 
   // ScrollRestoration has already set the position; stop Lenis from easing back to the old one.
   useMotion(({ ScrollTrigger }) => {
+    // Lenis measures a new page a moment later; until then it would cut the position off at the height of the old one.
+    lenisRef.current?.resize()
     lenisRef.current?.scrollTo(window.scrollY, { immediate: true, force: true })
     ScrollTrigger.refresh()
     return undefined
