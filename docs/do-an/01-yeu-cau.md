@@ -128,13 +128,15 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | Tác nhân | Thành viên |
 | Kết quả | Gói mới có hiệu lực 30 ngày kể từ lúc thanh toán; lịch sử gói có thêm một dòng kèm mã giao dịch |
 
-**Luồng chính:** mở trang Thành viên, so bốn gói, bấm mua; trang thanh toán hiện giá, ngày hết hạn, quyền lợi được thêm và mã QR minh họa; bấm xác nhận đã chuyển. Thanh toán là mô phỏng, không thu tiền.
+**Luồng chính:** mở trang Thành viên, so bốn gói, chọn số cuốn và số đơn mỗi tháng để xem gói nào lợi nhất, bấm mua; trang thanh toán hiện giá phải trả, ngày hết hạn, quyền lợi được thêm và mã QR minh họa; bấm xác nhận đã chuyển. Thanh toán là mô phỏng, không thu tiền.
 
 | Tình huống | Xử lý |
 | :--- | :--- |
 | Chưa đăng nhập | Đăng nhập hoặc tạo tài khoản, rồi quay lại đúng trang thanh toán |
 | Đang dùng chính gói đó | Cộng thêm 30 ngày, không quá 365 ngày kể từ hôm nay |
-| Gói khác còn hạn | Báo số ngày sẽ mất; gói mới bắt đầu ngay, không bù trừ |
+| Lên gói cao hơn khi gói cũ còn hạn | Gói mới bắt đầu ngay, 30 ngày; trừ phần tiền chưa dùng của gói cũ, tính theo giá hiện hành và số ngày còn lại |
+| Phần chưa dùng đủ trả gói mới | Trả 0đ, phần dư đổi thành thêm ngày |
+| Chọn gói thấp hơn khi gói cao còn hạn | Không cho mua, báo ngày mua được |
 | Bấm hai lần, hoặc mất mạng rồi gửi lại | Cùng mã giao dịch chỉ tính một kỳ |
 | Về gói Free | Không thanh toán, chỉ hỏi lại |
 | Quá 10 lần trong 24 giờ | Từ chối |
@@ -169,7 +171,14 @@ Trạng thái tiền tách riêng: `unpaid`, `paid`, `refunded`.
 
 Số còn bán = `stock - sold`, không bao giờ âm.
 
-**Voucher** là mã giảm giá có thể kèm điều kiện: từ gói nào, từ ngày nào tới ngày nào, tổng số lượt, số lượt mỗi người, đơn tối thiểu, chỉ đơn đầu tiên. Mã công khai hiện ở trang Voucher cho mọi người, kể cả khách chưa đăng nhập; mã không công khai thì chỉ người biết mới dùng được. Danh sách và lúc đặt hàng dùng chung một bộ quy tắc, nên không nói khác nhau. Hủy đơn thì người mua được dùng lại lượt đó.
+**Voucher** là mã giảm giá có thể kèm điều kiện: từ gói nào, từ ngày nào tới ngày nào, tổng số lượt, số lượt mỗi người (tính cả đời, hoặc chỉ trong một số ngày gần nhất), đơn tối thiểu, chỉ đơn đầu tiên. Mã công khai hiện ở trang Voucher cho mọi người, kể cả khách chưa đăng nhập; mã không công khai thì chỉ người biết mới dùng được. Danh sách và lúc đặt hàng dùng chung một bộ quy tắc, nên không nói khác nhau. Hủy đơn thì người mua được dùng lại lượt đó. Mỗi gói trả phí có voucher riêng, dùng lại được sau 30 ngày kể từ lần dùng trước, kể cả khi đổi gói:
+
+| Mã | Giảm | Đơn từ | Dành cho |
+| :--- | ---: | ---: | :--- |
+| `BOOK10` | 10%, tối đa 10.000đ | 0đ | Mọi tài khoản |
+| `SILVER25` | 25.000đ | 50.000đ | Silver trở lên |
+| `GOLD40` | 40.000đ | 200.000đ | Gold trở lên |
+| `PLATINUM60` | 60.000đ | 200.000đ | Platinum |
 
 **Flash sale** là đợt giảm giá vài cuốn trong một khoảng giờ, mỗi cuốn có số suất và giới hạn mỗi người (mặc định 2). Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày, chạy theo giờ máy chủ.
 
@@ -192,14 +201,14 @@ Số còn bán = `stock - sold`, không bao giờ âm.
 
 ### 4.4. Bốn gói
 
-| Gói | Giá minh họa/30 ngày | Giảm giá sách | Miễn phí giao, Hà Nội và miền Bắc | Miễn phí giao, miền Trung và Nam | Điểm cho mỗi 10.000đ | Lượt hỏi trợ lý/ngày | Ebook |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| Free | 0đ | 0% | Từ 300.000đ | Từ 500.000đ | 10 | 3 | 1 cuốn, đọc thử ba cuốn còn lại |
-| Silver | 29.000đ | 5% | Từ 210.000đ | Từ 350.000đ | 12 | 10 | 2 cuốn |
-| Gold | 59.000đ | 10% | Từ 120.000đ | Từ 200.000đ | 15 | 25 | 3 cuốn |
-| Platinum | 99.000đ | 15% | Mọi đơn | Mọi đơn | 20 | Không giới hạn | 4 cuốn |
+| Gói | Giá minh họa/30 ngày | Giảm giá sách | Miễn phí giao, Hà Nội và miền Bắc | Miễn phí giao, miền Trung và Nam | Điểm cho mỗi 10.000đ | Ebook đọc trọn |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| Free | 0đ | 0% | Từ 300.000đ | Từ 500.000đ | 10 | 1 cuốn, đọc thử ba cuốn còn lại |
+| Silver | 15.000đ | 5% | Từ 210.000đ | Từ 350.000đ | 20 | 2 cuốn |
+| Gold | 39.000đ | 10% | Từ 120.000đ | Từ 200.000đ | 30 | 3 cuốn |
+| Platinum | 89.000đ | 15% | Mọi đơn | Mọi đơn | 40 | Tất cả, gồm sách mới |
 
-Mức miễn phí giao tính trên tiền sách sau mọi khoản giảm.
+Mức miễn phí giao tính trên tiền sách sau giảm giá của gói, trước voucher và điểm, nên dùng voucher không làm đơn mất miễn phí giao. Trợ lý tìm sách không giới hạn lượt hỏi ở cả bốn gói.
 
 ### 4.5. Phí giao
 
@@ -210,7 +219,7 @@ Mức miễn phí giao tính trên tiền sách sau mọi khoản giảm.
 | Miền Trung và Tây Nguyên | 35.000đ | 500.000đ | 3–5 ngày |
 | Miền Nam | 35.000đ | 500.000đ | 3–5 ngày |
 
-Kho giả định ở Hà Nội. Mức miễn phí ở bảng này là của gói Free, thấp hơn với gói cao hơn (Mục 4.4), và xét trên tiền sách sau mọi giảm giá. Địa chỉ hai cấp với 34 tỉnh, thành phố.
+Kho giả định ở Hà Nội. Mức miễn phí ở bảng này là của gói Free, thấp hơn với gói cao hơn (Mục 4.4), và xét trên tiền sách sau giảm giá của gói. Địa chỉ hai cấp với 34 tỉnh, thành phố.
 
 ### 4.6. Đánh giá và câu lạc bộ
 

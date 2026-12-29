@@ -84,7 +84,7 @@ Tài liệu ý tưởng ban đầu đề xuất Spring Boot và SQL Server. Đ�
 
 ### 3.3. Cơ sở dữ liệu
 
-26 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 41 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
+25 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 41 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
 
 Vài quyết định đáng chú ý:
 
@@ -126,9 +126,9 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 
 | Nhóm | Tính năng |
 | :--- | :--- |
-| Mua hàng | Tìm kiếm không dấu, lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng; mã giảm giá và voucher (công khai, hoặc riêng theo gói); flash sale có giờ, số suất và giới hạn mỗi người; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
+| Mua hàng | Tìm kiếm không dấu, lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng; mã giảm giá và voucher (công khai, hoặc riêng theo gói và dùng lại được sau 30 ngày); flash sale có giờ, số suất và giới hạn mỗi người; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
 | Sau mua | Trang đơn, mã vận đơn, các mốc giao hàng, hủy đơn, email khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy, đánh giá sách đã nhận |
-| Thành viên | Đăng ký OTP, Google, quên mật khẩu, bốn gói, thanh toán gói mô phỏng và gia hạn, lịch sử gói, xóa tài khoản |
+| Thành viên | Đăng ký OTP, Google, quên mật khẩu, bốn gói, phần tính gói nào lợi nhất theo cách mua, thanh toán gói mô phỏng, gia hạn, lên gói chỉ trả phần chênh, lịch sử gói, xóa tài khoản |
 | Đọc sách | Bốn ebook, dấu trang, ghi chú, cỡ chữ, giãn dòng, nền tối, nghe bằng giọng của trình duyệt, sổ đọc, trợ lý tìm sách theo từ khóa |
 | Cộng đồng | Ba câu lạc bộ, bài viết, bình luận, đăng ký buổi đọc, báo cáo, hạn mức ngày |
 | Quản trị | Tổng quan, đơn hàng, sách và kho, mã giảm giá, flash sale, đánh giá, câu lạc bộ |
@@ -198,12 +198,14 @@ Hai bộ test trình duyệt (118 ca) còn được chạy lại trên nhân Web
 | Sáu người đặt cùng hai cuốn theo thứ tự ngược nhau | Tất cả đặt được, không khóa vòng tròn |
 | Gửi cùng một đơn ba lần cùng lúc | Một đơn, trừ kho và điểm một lần |
 | Đổi tổng tiền gửi lên máy chủ | Bị từ chối |
-| Giá máy chủ so với giá trên màn hình, 60 tổ hợp gói, mã, điểm | Khớp cả 60: cùng giá, hoặc cùng lý do không dùng được mã |
+| Giá máy chủ so với giá trên màn hình, 72 tổ hợp gói, mã, điểm | Khớp cả 72: cùng giá, hoặc cùng lý do không dùng được mã |
 | Tám người cùng mua ba suất flash sale | Đúng ba người được giá sale; người còn lại được báo giá đã đổi và vẫn mua được giá thường |
 | Mua nhiều đơn để vượt giới hạn mỗi người của flash sale | Không vượt được; hủy một đơn ba lần cùng lúc chỉ trả suất một lần |
 | Quản trị lưu đợt sale đúng lúc khách đặt đơn | Cả hai xong, không khóa vòng tròn |
 | Gửi hai đơn cùng lúc khi voucher chỉ còn một lượt cho người đó | Một đơn dùng được, đơn kia bị từ chối kèm lý do |
-| Gửi một lần trả tiền gói ba lần cùng lúc | Tính một lần |
+| Dùng lại voucher của gói sau 30 ngày | Đúng 30 ngày thì dùng được, trước đó 20 giây thì chưa; mua hay đổi gói không sinh thêm lượt |
+| Giá lên gói ở mọi cặp gói, còn từ 1 đến 365 ngày | Máy chủ và trang ra cùng giá, cùng ngày hết hạn |
+| Gửi một lần trả tiền gói ba lần cùng lúc | Tính một lần, kể cả khi phải trả 0đ |
 | Khách chưa có tài khoản gọi thẳng API để thêm giỏ, đặt đơn, mua gói | Bị từ chối |
 | Tài khoản thường gọi từng hàm quản trị | Bị từ chối |
 | Tài khoản Free gọi thẳng API lấy ebook Platinum | Chỉ nhận 12 đoạn đầu |
@@ -227,6 +229,7 @@ Hai bộ test trình duyệt (118 ca) còn được chạy lại trên nhân Web
 
 - Website chạy trên máy cá nhân: máy tắt hoặc mất mạng thì website dừng.
 - Đơn chưa trả tiền vẫn giữ suất flash sale cho tới khi khách hoặc quản trị hủy; với mỗi cuốn trong đợt, mỗi tài khoản giữ nhiều nhất bằng giới hạn mỗi người của cuốn đó.
+- Voucher của gói cộng với miễn phí giao mọi đơn có thể làm cửa hàng lỗ với khách Platinum ở xa đặt nhiều đơn nhỏ. Tiền là mô phỏng nên chấp nhận; bán thật thì cần mức đơn tối thiểu.
 - Giới hạn mỗi người của voucher và flash sale tính theo tài khoản, nên người lập thêm tài khoản dùng được thêm.
 - Một người có thể giữ kho bằng tối đa 10 đơn chờ xác nhận, mỗi đơn 30 cuốn; lập thêm tài khoản thì giữ được nhiều hơn. Quản trị phải hủy tay; đơn QR chưa trả không tự hết hạn.
 - Bước nhập OTP sau mật khẩu do trình duyệt thực hiện. Riêng quyền quản trị được máy chủ kiểm tra thêm.

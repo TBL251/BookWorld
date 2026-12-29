@@ -136,7 +136,6 @@ erDiagram
   auth_users ||--|| profiles : "hồ sơ"
   auth_users ||--o| admin_users : "có quyền"
   profiles ||--o{ membership_history : "đổi gói"
-  profiles ||--o| assistant_usage : "lượt hỏi"
   profiles ||--o{ reading_progress : "đang đọc"
   ebook_texts ||--o{ reading_progress : "được đọc"
   profiles ||--o| trackers : "Sổ đọc"
@@ -178,7 +177,7 @@ erDiagram
 
 ## 3. Từ điển dữ liệu
 
-26 bảng, 178 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
+25 bảng, 176 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
 
 ### 3.1. Danh mục và giao hàng
 
@@ -208,7 +207,7 @@ erDiagram
 | `id` | text | Có | PK | Mã khu vực |
 | `name` | text | Có |  | Tên |
 | `fee` | integer | Có |  | Phí giao |
-| `free_from` | integer | Có |  | Gói Free được miễn phí từ mức tiền sách này (sau mọi giảm giá); Silver từ 70%, Gold từ 40% mức này, Platinum luôn miễn phí |
+| `free_from` | integer | Có |  | Gói Free được miễn phí từ mức tiền sách này (sau giảm giá của gói, trước voucher và điểm); Silver từ 70%, Gold từ 40% mức này, Platinum luôn miễn phí |
 | `days_min` | integer | Có |  | Số ngày sớm nhất |
 | `days_max` | integer | Có |  | Số ngày muộn nhất |
 
@@ -239,6 +238,7 @@ erDiagram
 | `starts_at` | timestamptz |  |  | Dùng được từ lúc |
 | `min_tier` | text | Có |  | Gói thấp nhất được dùng |
 | `per_user_limit` | integer |  |  | Số đơn không hủy mà mỗi người được dùng; trống là không giới hạn |
+| `per_user_days` | integer |  |  | Chỉ đếm đơn trong chừng này ngày gần nhất, 1 đến 365; trống là đếm cả đời |
 
 **`flash_sales`**: Đợt flash sale.
 
@@ -384,14 +384,6 @@ erDiagram
 | :--- | :--- | :-: | :--- | :--- |
 | `user_id` | uuid | Có | PK, FK `auth.users` | Tài khoản |
 | `created_at` | timestamptz | Có |  | Lúc cấp quyền |
-
-**`assistant_usage`**: Lượt hỏi trợ lý trong ngày.
-
-| Cột | Kiểu | Bắt buộc | Khóa | Ý nghĩa |
-| :--- | :--- | :-: | :--- | :--- |
-| `user_id` | uuid | Có | PK, FK `profiles` | Thành viên |
-| `day` | date | Có |  | Ngày, giờ Việt Nam |
-| `used` | integer | Có |  | Số lượt đã dùng |
 
 ### 3.4. Đọc sách
 
@@ -598,7 +590,7 @@ sequenceDiagram
 - Người có phiên đọc được dữ liệu của chính mình, và chỉ ghi thẳng vào `cart_items`, `favorites`, `reading_progress`, `trackers` cùng vài cột liên lạc của `profiles`. Phiên khách ẩn danh còn lại từ bản trước không ghi được vào `cart_items` và `favorites`.
 - Mọi thay đổi về tiền, kho, điểm, gói và trạng thái phải đi qua hàm. Hàm chạy bằng quyền chủ (`security definer`) với `search_path` rỗng, tự kiểm tra người gọi.
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
-- Bảng không có chính sách nào (`admin_users`, `promo_codes`, `flash_sales`, `flash_sale_items`, `order_items`, `order_events`, `assistant_usage`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
+- Bảng không có chính sách nào (`admin_users`, `promo_codes`, `flash_sales`, `flash_sale_items`, `order_items`, `order_events`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
 
 ### 6.1. 41 hàm API
 
@@ -613,10 +605,10 @@ sequenceDiagram
 | `my_vouchers` | Mọi người | Voucher công khai và lý do người gọi chưa dùng được |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |
 | `confirm_qr_demo` | Có phiên | Giả làm đã chuyển khoản |
-| `buy_tier` | Thành viên | Trả tiền gói (mô phỏng): 30 ngày, hoặc cộng 30 ngày nếu cùng gói |
+| `buy_tier` | Thành viên | Trả tiền gói (mô phỏng): 30 ngày, cộng 30 ngày nếu cùng gói, trừ phần chưa dùng nếu lên gói |
 | `change_tier` | Thành viên | Về gói Free |
 | `delete_my_account` | Có phiên | Xóa tài khoản, giữ đơn ẩn danh |
-| `ask_assistant` | Thành viên | Đếm và giới hạn lượt hỏi |
+| `ask_assistant` | Thành viên | Trả lời "không giới hạn" cho trang mở từ bản cũ; website không còn gọi |
 | `get_ebook` | Mọi người | Trả trọn cuốn hoặc 12 đoạn đọc thử, tùy gói |
 | `book_reviews` | Mọi người | Đánh giá của một cuốn, không lộ người viết |
 | `save_review` | Thành viên | Viết hoặc sửa đánh giá, chỉ người đã nhận sách |
@@ -648,7 +640,7 @@ sequenceDiagram
 | `claim_emails` | Mailer | Mailer lấy thư chờ; cần khóa của mailer |
 | `finish_email` | Mailer | Mailer báo kết quả; cần khóa của mailer |
 
-### 6.2. 25 hàm nội bộ
+### 6.2. 26 hàm nội bộ
 
 Nằm trong schema `private`, không ai gọi được qua API.
 
@@ -659,6 +651,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `current_profile` | Khóa hồ sơ người gọi và hạ gói đã hết hạn |
 | `is_guest` | Phiên này có phải khách ẩn danh |
 | `tier_turn` | Giới hạn 10 lần đổi gói trong 24 giờ |
+| `tier_quote` | Giá một gói với một người lúc này: phần được trừ, ngày hết hạn; trống nếu chưa mua được |
 | `is_admin` | Có trong `admin_users` và đã đăng nhập bằng OTP hoặc Google |
 | `require_admin` | Dừng lại nếu không phải quản trị |
 | `order_json` | Dạng JSON của một đơn |

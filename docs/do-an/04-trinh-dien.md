@@ -18,7 +18,7 @@ npm run demo:local
 
 Lệnh này xóa dữ liệu thử cũ, tạo lại từ đầu trong khoảng một phút, rồi in ra địa chỉ, tài khoản và **mật khẩu của lần chạy đó**. Giữ cửa sổ mở trong lúc trình diễn.
 
-- Có sẵn: khách gói Gold, quản trị, một độc giả khác; đơn ở mọi trạng thái; biểu đồ bảy ngày; một cuốn còn 2 bản; voucher `GOLD30` của gói Gold chưa dùng; đợt flash sale "Giờ vàng" ba cuốn, giảm 30%.
+- Có sẵn: khách gói Gold, quản trị, một độc giả khác; đơn ở mọi trạng thái; biểu đồ bảy ngày; một cuốn còn 2 bản; voucher `GOLD40` của gói Gold chưa dùng; đợt flash sale "Giờ vàng" ba cuốn, giảm 30%.
 - Đợt "Giờ vàng" mở **24 giờ** kể từ lúc chạy lệnh, nên chạy lại trong ngày trình diễn.
 - Mã OTP và email xem ở `http://localhost:14324`.
 - Đăng nhập Google không dùng được ở lớp này.
@@ -31,7 +31,7 @@ Quay lại video, dùng mật khẩu vừa in ra:
 npm run demo:video -- MAT_KHAU_VUA_IN
 ```
 
-Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, chặn mọi kết nối ra ngoài và báo lỗi nếu bước nào sai, nên cũng là một lần tập không mạng cho website. Mỗi lần quay cần chạy lại `demo:local` trước, vì mỗi người chỉ dùng `GOLD30` được một lần.
+Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, chặn mọi kết nối ra ngoài và báo lỗi nếu bước nào sai, nên cũng là một lần tập không mạng cho website. Mỗi lần quay cần chạy lại `demo:local` trước, vì mỗi người dùng `GOLD40` một lần trong 30 ngày.
 
 ## 2. Kịch bản 5 phút
 
@@ -40,16 +40,16 @@ Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, ch
 | Phút | Làm | Nói |
 | :-: | :--- | :--- |
 | 0:00 | Trang chủ, cuộn tới flash sale | "BookWorld bán sách online, giao tận nơi. Tiền và giao hàng là mô phỏng, còn đơn, kho và quyền là thật." |
-| 0:30 | Khách tìm "tien di dau", mở sách, thêm hai cuốn | "Tìm không dấu vẫn ra. Giá, số suất và giờ của flash sale do máy chủ giữ, mỗi người tối đa hai cuốn." |
-| 1:10 | Đặt hàng, bấm voucher `GOLD30`, chọn QR | "Voucher này chỉ gói Gold trở lên dùng được. Giá máy chủ tính lại. Sửa bằng DevTools thì đơn bị từ chối." |
+| 0:30 | Khách tìm "tien di dau", mở sách, thêm hai cuốn; mở "Nói ít hơn", thêm một cuốn | "Tìm không dấu vẫn ra. Giá, số suất và giờ của flash sale do máy chủ giữ, mỗi người tối đa hai cuốn." |
+| 1:10 | Đặt hàng, bấm voucher `GOLD40`, chọn QR | "Voucher này chỉ gói Gold trở lên dùng được. Giá máy chủ tính lại. Sửa bằng DevTools thì đơn bị từ chối." |
 | 1:50 | Quản trị duyệt, giao, giao xong | "Đơn QR chưa trả thì không duyệt được. Mã vận đơn là mô phỏng." |
 | 2:30 | Khách mở đơn, rồi trang Tài khoản | "Điểm chỉ cộng khi giao xong, nên hủy đơn không để lại điểm thừa." |
-| 2:50 | Khách bấm "Xem và đổi gói", gia hạn Gold, trả tiền mô phỏng | "Gói cao hơn thì giảm nhiều hơn và miễn phí giao sớm hơn. Gia hạn cộng thêm 30 ngày." |
+| 2:50 | Khách bấm "Xem và đổi gói", chọn 4 cuốn, 2 đơn; lên Platinum, trả tiền mô phỏng | "Trang tính ra gói nào lợi nhất. Lên gói chỉ trả phần chênh, 50.000đ thay vì 89.000đ." |
 | 3:25 | Khách đặt cuốn khác rồi hủy | "Kho giảm một rồi trở lại đúng số cũ. Hủy lần hai không cộng thêm." |
 | 4:00 | Quản trị xem tổng quan, tab Flash sale, thêm một sách | "Đã bán 2 trên 8 suất. Khách thấy sách mới ngay, không cần sửa code." |
 | 4:40 | Khách tìm sách vừa thêm | "Em xin hết phần trình diễn." |
 
-**Trên website thật** cần chuẩn bị trước: mở một đợt flash sale trong `/admin`, dùng tài khoản gói Gold chưa dùng `GOLD30`. Không có thì dùng `BOOK10`. Đơn đặt ở đó gửi email thật cho quản trị.
+**Trên website thật** cần chuẩn bị trước: mở một đợt flash sale trong `/admin`, dùng tài khoản gói Gold chưa dùng `GOLD40` trong 30 ngày qua. Không có thì dùng `BOOK10`. Đơn đặt ở đó gửi email thật cho quản trị.
 
 ## 3. Trước ngày bảo vệ
 
@@ -74,6 +74,7 @@ Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, ch
 | Người thường gọi API quản trị? | Mỗi hàm kiểm tra quyền ở dòng đầu. Có test từng hàm |
 | Vì sao không dùng Spring Boot? | Xem Mục 3.2 của báo cáo: chống bán quá kho vẫn phải khóa trong cơ sở dữ liệu |
 | Logic nằm trong cơ sở dữ liệu có khó bảo trì? | Khó gỡ lỗi hơn Java. Bù lại có 83 test chạy qua API thật |
+| Gói thành viên có lợi thật không? | Có phần tính ngay trên trang, theo số cuốn, số đơn và nơi nhận, đã trừ tiền gói. Mua 1 cuốn mỗi tháng thì Silver, 2–3 cuốn một đơn thì Gold, từ 4 cuốn chia 2 đơn thì Platinum |
 | Thanh toán có thật không? | Không, cả đơn hàng lẫn gói thành viên. Khi nối cổng thật, thông báo có chữ ký từ ngân hàng thay cho nút mô phỏng |
 | Trợ lý có phải AI không? | Không, chỉ dò từ khóa. Trang ghi rõ |
 | Ebook khóa thế nào? | Máy chủ xét gói rồi mới gửi nội dung. Website không chứa văn bản sách |
