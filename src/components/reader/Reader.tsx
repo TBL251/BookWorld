@@ -20,7 +20,7 @@ import {
   type ReaderSettings,
 } from '../../services/reading'
 import { syncProgress } from '../../services/sync'
-import { isSpeechSupported, narrate, waitForVoice } from '../../services/speech'
+import { findVietnameseVoice, isSpeechSupported, narrate, waitForVoice } from '../../services/speech'
 import { ListenBar } from './ListenBar'
 import { MarksDrawer } from './MarksDrawer'
 import './Reader.css'
@@ -147,10 +147,19 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
   )
 
   const playFrom = async (index: number) => {
-    setListenMessage('')
-    const voice = listen?.voice ?? (isSpeechSupported() ? await waitForVoice() : null)
-    if (!voice) setListenMessage(NO_VOICE)
-    setListen({ chapter, block: index, voice, playing: voice !== null })
+    const start = (voice: SpeechSynthesisVoice | null) => ({ chapter, block: index, voice, playing: voice !== null })
+    const known = listen?.voice ?? (isSpeechSupported() ? findVietnameseVoice() : null)
+    const first = start(known)
+    setListen(first)
+    if (known || !isSpeechSupported()) {
+      setListenMessage(known ? '' : NO_VOICE)
+      return
+    }
+    setListenMessage('Đang tìm giọng đọc…')
+    const voice = await waitForVoice()
+    setListenMessage(voice ? '' : NO_VOICE)
+    // Closed or moved on while waiting: leave it at that.
+    setListen((now) => (now === first ? start(voice) : now))
   }
   const pause = () => {
     setBlock(currentBlock)

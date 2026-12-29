@@ -36,6 +36,7 @@ export function CheckoutPage() {
   const [checking, setChecking] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod')
   const [chosen, setChosen] = useState<{ accountId: string | null; provinceId: string } | null>(null)
+  const chooseProvince = (provinceId: string) => setChosen({ accountId: state.accountId, provinceId })
   const { shipping } = useShipping()
   const [usePoints, setUsePoints] = useState(false)
   const [sending, setSending] = useState(false)
@@ -91,6 +92,7 @@ export function CheckoutPage() {
     for (const [name, value] of Object.entries(sample)) {
       formRef.current!.querySelector<HTMLInputElement>(`[name=${name}]`)!.value = value
     }
+    chooseProvince('ha-noi')
     setErrors({})
   }
 
@@ -121,7 +123,14 @@ export function CheckoutPage() {
               </button>
             </div>
             {/* A new key refills the fields when the account changes. */}
-            <RecipientFields key={state.accountId} errors={errors} defaults={account?.profile} withNote onProvince={(id) => setChosen({ accountId: state.accountId, provinceId: id })} />
+            <RecipientFields
+              key={state.accountId}
+              errors={errors}
+              defaults={account?.profile}
+              withNote
+              provinceId={provinceId ?? ''}
+              onProvince={chooseProvince}
+            />
             {isRemote && (
               <>
                 {zone && (
@@ -170,7 +179,7 @@ export function CheckoutPage() {
 
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight">Đơn của bạn</h2>
-            <PriceSummary lines={lines} price={price} code={promo?.code ?? ''} />
+            <PriceSummary lines={lines} price={price} code={promo?.code ?? ''} feeUnknown={isRemote && !zone} />
             {isRemote && !zone && <p className="mt-2 text-sm text-muted">Chọn tỉnh, thành phố để tính phí giao.</p>}
             {account ? (
               <div className="mt-6">

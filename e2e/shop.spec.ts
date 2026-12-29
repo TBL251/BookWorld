@@ -171,6 +171,25 @@ for (const width of [320, 390, 768, 1440]) {
   })
 }
 
+test('filters changed one after another all count, without errors', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/store')
+  await expect(page.getByRole('article')).toHaveCount(24)
+  // Clicked inside the page, because Playwright would wait for each picture transition to end.
+  await page.evaluate(async () => {
+    const buttons = [...document.querySelectorAll<HTMLElement>('[aria-label="Lọc theo tâm trạng"] button')]
+    for (const item of [...buttons, buttons[0], document.querySelector<HTMLElement>('input[type=checkbox]')!]) {
+      item.click()
+      await new Promise((resolve) => setTimeout(resolve, 30))
+    }
+  })
+  await expect(page).toHaveURL('/store?mood=cham-lai&con-hang=1')
+  await expect(page.getByRole('checkbox', { name: 'Chỉ sách còn hàng' })).toBeChecked()
+  await page.waitForTimeout(600)
+  expect(errors).toEqual([])
+})
+
 test('a cover travels from the store to its book and back to the same place', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' })
   const page = await context.newPage()

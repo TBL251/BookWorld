@@ -39,15 +39,13 @@ export function StorePage() {
   const suggested = (alike.length > 0 ? alike : near).slice(0, 4)
 
   /** Buttons let the covers slide to their new places. Not while typing: every letter would have to wait for it. */
-  const setFilter = (name: string, value: string, viewTransition = true) =>
-    setParams(
-      (current) => {
-        if (value) current.set(name, value)
-        else current.delete(name)
-        return current
-      },
-      { replace: true, preventScrollReset: true, viewTransition },
-    )
+  const setFilter = (name: string, value: string, viewTransition = true) => {
+    // From the address, not from `params`: on a slow phone the next choice comes before the last one is drawn.
+    const next = new URLSearchParams(window.location.search)
+    if (value) next.set(name, value)
+    else next.delete(name)
+    setParams(next, { replace: true, preventScrollReset: true, viewTransition })
+  }
 
   // The field is uncontrolled so Vietnamese input methods are never interrupted by a URL update.
   useEffect(() => {
@@ -119,7 +117,7 @@ export function StorePage() {
         </div>
         <div className="grid grid-cols-2 gap-x-5 md:grid-cols-[10.5rem_11rem]">
           {select('price', 'Giá', 'Mọi mức giá', priceRanges)}
-          {select('sort', 'Sắp xếp', 'BookWorld chọn', sorts)}
+          {select('sort', 'Sắp xếp', 'Gợi ý', sorts)}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-8">

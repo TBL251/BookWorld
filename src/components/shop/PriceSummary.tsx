@@ -1,7 +1,15 @@
 import { formatNumber, formatPrice } from '../../services/pricing'
 import type { OrderLine, Price } from '../../types'
 
-export function PriceSummary({ lines, price, code }: { lines: OrderLine[]; price: Price; code: string }) {
+interface PriceSummaryProps {
+  lines: OrderLine[]
+  price: Price
+  code: string
+  /** The place of delivery is not known yet, so neither is its fee. */
+  feeUnknown?: boolean
+}
+
+export function PriceSummary({ lines, price, code, feeUnknown }: PriceSummaryProps) {
   return (
     <>
       <ul className="divide-y divide-ink/15">
@@ -36,7 +44,7 @@ export function PriceSummary({ lines, price, code }: { lines: OrderLine[]; price
           </>
         )}
         <dt>Giao hàng</dt>
-        <dd>{price.shippingFee ? formatPrice(price.shippingFee) : 'Miễn phí'}</dd>
+        <dd>{feeUnknown ? 'Chưa tính' : price.shippingFee ? formatPrice(price.shippingFee) : 'Miễn phí'}</dd>
         <dt className="text-xl font-extrabold">Tổng cộng</dt>
         <dd className="text-xl font-extrabold">{formatPrice(price.total)}</dd>
       </dl>

@@ -22,6 +22,12 @@ window.addEventListener('vite:preloadError', () => {
   window.location.reload()
 })
 
+// Choosing two filters quickly cuts the first picture transition short. The router leaves that promise unhandled.
+window.addEventListener('unhandledrejection', (event) => {
+  const { name, message } = (event.reason ?? {}) as Partial<Error>
+  if (name === 'AbortError' && /transition/i.test(message ?? '')) event.preventDefault()
+})
+
 const router = createBrowserRouter([
   {
     element: <RootLayout />,

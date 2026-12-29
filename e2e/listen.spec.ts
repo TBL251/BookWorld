@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** A pretend speech engine: each piece "takes" `ms`, and everything said is recorded. */
-const fakeSpeech = (page: Page, { ms = 250, lang = 'vi-VN' } = {}) =>
+/** A pretend speech engine: each piece "takes" `ms`, and everything said is recorded. Voices are known `late` ms after they are first asked for. */
+const fakeSpeech = (page: Page, { ms = 250, lang = 'vi-VN', late = 0 } = {}) =>
   page.addInitScript(
-    ({ ms, lang }) => {
+    ({ ms, lang, late }) => {
+      let known = late === 0
+      let asked = false
       const said: { text: string; rate: number }[] = []
       let timer = 0
       class Utterance {
@@ -15,7 +17,16 @@ const fakeSpeech = (page: Page, { ms = 250, lang = 'vi-VN' } = {}) =>
         }
       }
       const engine = Object.assign(new EventTarget(), {
-        getVoices: () => [{ lang, name: 'Giả' }],
+        getVoices: () => {
+          if (!known && !asked) {
+            asked = true
+            setTimeout(() => {
+              known = true
+              engine.dispatchEvent(new Event('voiceschanged'))
+            }, late)
+          }
+          return known ? [{ lang, name: 'Giả' }] : []
+        },
         cancel: () => clearTimeout(timer),
         speak: (utterance: Utterance) => {
           said.push({ text: utterance.text, rate: utterance.rate })
@@ -25,7 +36,7 @@ const fakeSpeech = (page: Page, { ms = 250, lang = 'vi-VN' } = {}) =>
       Object.defineProperty(window, 'speechSynthesis', { value: engine })
       Object.assign(window, { SpeechSynthesisUtterance: Utterance, said })
     },
-    { ms, lang },
+    { ms, lang, late },
   )
 const said = (page: Page) => page.evaluate(() => (window as unknown as { said: { text: string; rate: number }[] }).said)
 const current = (page: Page) => page.locator('.reader-text p.is-current')
@@ -80,7 +91,27 @@ test('without a Vietnamese voice the page says what to do', async ({ page }) => 
   await fakeSpeech(page, { lang: 'en-US' })
   await page.goto('/ebook/truyen-kieu')
   await page.getByRole('button', { name: 'Nghe', exact: true }).click()
+  await expect(page.getByText('Đang tìm giọng đọc…')).toBeVisible()
   await expect(page.getByText('chưa có giọng đọc tiếng Việt')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nghe tiếp' })).toBeVisible()
   expect(await said(page)).toHaveLength(0)
+})
+
+test('a voice that arrives late starts to read, but not after the controls were closed', async ({ page }) => {
+  await fakeSpeech(page, { late: 1000 })
+  await page.goto('/ebook/truyen-kieu')
+  const listen = page.getByRole('button', { name: 'Nghe', exact: true })
+  await listen.click()
+  await expect(page.getByText('Đang tìm giọng đọc…')).toBeVisible()
+  await page.getByRole('button', { name: 'Đóng phần nghe' }).click()
+  await page.waitForTimeout(1300)
+  await expect(page.getByRole('group', { name: 'Nghe sách' })).toBeHidden()
+  expect(await said(page)).toHaveLength(0)
+
+  await page.reload()
+  await listen.click()
+  await expect(page.getByText('Đang tìm giọng đọc…')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible()
+  await expect(page.getByText('Đang tìm giọng đọc…')).toBeHidden()
+  await expect.poll(async () => (await said(page)).length).toBeGreaterThan(0)
 })

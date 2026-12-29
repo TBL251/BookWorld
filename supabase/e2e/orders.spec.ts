@@ -3,6 +3,7 @@ import { sql } from '../tests/helpers.ts'
 import { signUp } from './signUp.ts'
 
 const total = (page: Page) => page.locator('dd').last()
+const fee = (page: Page) => page.locator('dt', { hasText: 'Giao hàng' }).locator('+ dd')
 const left = (id: string) => Number(sql(`select stock - sold from public.books where id = '${id}'`))
 const add = async (page: Page, slug: string) => {
   await page.goto(`/store/${slug}`)
@@ -18,7 +19,11 @@ test('a guest uses a code, pays the pretend transfer, and cancels', async ({ pag
 
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page.getByLabel('Họ tên')).toBeFocused()
+  await expect(fee(page)).toHaveText('Chưa tính')
   await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await expect(fee(page)).toHaveText('15.000đ')
+  await page.getByLabel('Tỉnh, thành phố').selectOption('')
+  await expect(fee(page)).toHaveText('Chưa tính')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page.getByLabel('Tỉnh, thành phố')).toBeFocused()
   await expect(page.getByText('Chọn tỉnh hoặc thành phố.', { exact: true })).toBeVisible()
@@ -75,9 +80,15 @@ test('what a customer types at checkout survives a slow account', async ({ page 
 
 test('the parcel is followed to the door', async ({ page }) => {
   await add(page, 'ha-noi-bam-sau-pho-phuong')
+  await page.route('**/rest/v1/provinces**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await route.continue()
+  })
   await page.goto('/checkout')
+  // The sample is enough for an order, also when it is asked for before the list of provinces is there.
   await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
-  await page.getByLabel('Tỉnh, thành phố').selectOption('Hà Nội')
+  await expect(page.getByLabel('Tỉnh, thành phố')).toContainText('Đang tải…')
+  await expect(page.getByLabel('Tỉnh, thành phố')).toHaveValue('ha-noi')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page.getByText('Dự kiến nhận từ')).toBeVisible()
   await expect(page.locator('[aria-current=step]')).toHaveText('Chờ xác nhận')

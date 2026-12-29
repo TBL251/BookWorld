@@ -163,11 +163,12 @@
     padding-inline: 2rem;
     background: var(--color-ink);
     color: var(--color-highlight);
-    transition: background-color 150ms;
   }
 
+  /* Only here: when the page turns dark or light, a fading button would have the colour of its text for a moment. */
   .button:hover > span {
     background: var(--color-indigo);
+    transition: background-color 150ms;
   }
 
   /* On a dark page a dark button would have no edge. */

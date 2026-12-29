@@ -8,16 +8,19 @@ interface RecipientFieldsProps {
   errors: RecipientErrors
   defaults?: Partial<Recipient>
   withNote?: boolean
+  /** Given by a page that needs the province itself; otherwise the choice is kept here. */
+  provinceId?: string
   onProvince?: (id: string) => void
 }
 
 type FieldName = keyof RecipientErrors
 
 /** Read the values with `readRecipient`. Online orders have a province and ward; the test version has one address line. */
-export function RecipientFields({ errors, defaults, withNote, onProvince }: RecipientFieldsProps) {
+export function RecipientFields({ errors, defaults, withNote, provinceId, onProvince }: RecipientFieldsProps) {
   const { shipping, failed } = useShipping()
   // Controlled, because the list arrives after the first drawing.
-  const [province, setProvince] = useState(defaults?.provinceId ?? '')
+  const [ownProvince, setProvince] = useState(defaults?.provinceId ?? '')
+  const province = provinceId ?? ownProvince
 
   const wrap = (name: FieldName, label: string, children: ReactNode) => (
     <div key={name} className="mt-5">
