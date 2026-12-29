@@ -15,7 +15,7 @@ flowchart TB
     M[Mailer Node.js]
   end
   subgraph SB[Supabase]
-    AU[Đăng nhập: OTP, Google, ẩn danh]
+    AU[Đăng nhập: mật khẩu và OTP, Google]
     API[API PostgREST]
     DB[(PostgreSQL: bảng, RLS, hàm)]
   end
@@ -60,7 +60,7 @@ sequenceDiagram
   end
 ```
 
-Migration cơ sở dữ liệu chạy **trước** khi website cập nhật và chỉ thêm, để bản website cũ vẫn chạy được trong lúc chuyển.
+Migration cơ sở dữ liệu chạy **trước** khi website cập nhật và giữ những gì bản website cũ còn đọc, để bản cũ vẫn chạy được trong lúc chuyển; thao tác đã đổi quy tắc thì báo tải lại trang hoặc đăng nhập.
 
 ## 2. ERD
 
@@ -138,6 +138,7 @@ erDiagram
   profiles ||--o{ membership_history : "đổi gói"
   profiles ||--o| assistant_usage : "lượt hỏi"
   profiles ||--o{ reading_progress : "đang đọc"
+  ebook_texts ||--o{ reading_progress : "được đọc"
   profiles ||--o| trackers : "Sổ đọc"
   profiles ||--o{ reviews : "viết"
   books ||--o{ reviews : "được đánh giá"
@@ -177,7 +178,7 @@ erDiagram
 
 ## 3. Từ điển dữ liệu
 
-26 bảng, 177 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
+26 bảng, 178 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
 
 ### 3.1. Danh mục và giao hàng
 
@@ -207,7 +208,7 @@ erDiagram
 | `id` | text | Có | PK | Mã khu vực |
 | `name` | text | Có |  | Tên |
 | `fee` | integer | Có |  | Phí giao |
-| `free_from` | integer | Có |  | Miễn phí từ mức tiền sách này |
+| `free_from` | integer | Có |  | Gói Free được miễn phí từ mức tiền sách này (sau mọi giảm giá); Silver từ 70%, Gold từ 40% mức này, Platinum luôn miễn phí |
 | `days_min` | integer | Có |  | Số ngày sớm nhất |
 | `days_max` | integer | Có |  | Số ngày muộn nhất |
 
@@ -270,7 +271,7 @@ erDiagram
 | `id` | text | Có | PK | Mã đơn `BW-` và 8 ký tự, do trình duyệt tạo để gửi lại không trùng |
 | `user_id` | uuid |  | FK `profiles` | Người đặt; trống khi tài khoản đã xóa |
 | `created_at` | timestamptz | Có |  | Lúc đặt |
-| `subtotal` | integer | Có |  | Tiền sách theo giá niêm yết |
+| `subtotal` | integer | Có |  | Tiền sách theo giá lúc mua (giá flash sale nếu có), trước mọi khoản giảm |
 | `member_discount` | integer | Có |  | Giảm theo gói |
 | `code_discount` | integer | Có |  | Giảm theo mã |
 | `points_used` | integer | Có |  | Số điểm đã dùng |
@@ -302,7 +303,7 @@ erDiagram
 | `flash_sale_id` | bigint |  | FK `flash_sales` | Đợt đã bán giá này; trống nếu mua giá thường |
 | `list_price` | integer |  |  | Giá thường lúc đó, để hiện giá gạch; trống nếu mua giá thường |
 
-**`order_events`**: Lịch sử đơn, chỉ thêm không sửa.
+**`order_events`**: Lịch sử đơn, chỉ thêm không sửa; riêng khi xóa tài khoản thì ghi chú bị xóa trắng.
 
 | Cột | Kiểu | Bắt buộc | Khóa | Ý nghĩa |
 | :--- | :--- | :-: | :--- | :--- |
@@ -375,7 +376,7 @@ erDiagram
 | `price` | integer | Có |  | Giá minh họa lúc đổi |
 | `expired` | boolean | Có |  | Tự về Free do hết hạn |
 | `changed_at` | timestamptz | Có |  | Lúc đổi |
-| `payment_id` | text |  | Duy nhất | Mã giao dịch mô phỏng, dạng `GT-` và 8 ký tự; trống khi về Free |
+| `payment_id` | text |  | Duy nhất | Mã giao dịch mô phỏng, dạng `GT-` và 8 ký tự; trống khi về Free và với các lần đổi gói trước khi có trang thanh toán |
 
 **`admin_users`**: Người quản trị, thêm bằng tay trong SQL Editor.
 
@@ -408,7 +409,7 @@ erDiagram
 | Cột | Kiểu | Bắt buộc | Khóa | Ý nghĩa |
 | :--- | :--- | :-: | :--- | :--- |
 | `user_id` | uuid | Có | PK, FK `profiles` | Người đọc |
-| `ebook_id` | text | Có | PK | Ebook |
+| `ebook_id` | text | Có | PK, FK `ebook_texts` | Ebook |
 | `chapter` | integer | Có |  | Phần |
 | `block` | integer | Có |  | Đoạn |
 | `percent` | integer | Có |  | Phần trăm cả cuốn |
@@ -510,13 +511,13 @@ Ngoài ra có bảng `private.mailer_token` giữ mã băm của khóa mailer; A
 stateDiagram-v2
   [*] --> pending : đặt đơn, giữ kho
   pending --> confirmed : quản trị duyệt (QR phải đã trả)
-  pending --> cancelled : khách hoặc quản trị hủy
+  pending --> cancelled : khách hoặc quản trị hủy, hoặc khách xóa tài khoản
   confirmed --> shipping : bắt đầu giao, sinh mã vận đơn
-  confirmed --> cancelled : quản trị hủy
+  confirmed --> cancelled : quản trị hủy, hoặc khách xóa tài khoản
   shipping --> delivered : giao xong, cộng điểm
-  shipping --> cancelled : giao không thành
+  shipping --> cancelled : giao không thành, hoặc khách xóa tài khoản
   delivered --> [*]
-  cancelled --> [*] : trả kho, điểm, lượt mã
+  cancelled --> [*] : trả kho, suất flash sale, điểm, lượt mã
 ```
 
 Trạng thái tiền chạy riêng:
@@ -547,13 +548,16 @@ sequenceDiagram
     F-->>W: Trả lại đơn cũ
   else Chưa có
     F->>D: Khóa các dòng sách theo thứ tự mã
-    F->>F: Kiểm tra kho, tính lại giá, mã, điểm, phí giao
-    alt Thiếu sách hoặc tổng lệch
+    F->>F: Kiểm tra kho
+    F->>D: Khóa suất flash sale của các sách đó, rồi mã giảm giá
+    F->>F: Tính lại giá, mã, điểm, phí giao
+    alt Phiên khách, sách ẩn hoặc thiếu, quá số suất, mã không dùng được, tổng lệch, quá 30 cuốn hoặc 10 đơn chờ
       F-->>W: Lỗi BW001, không ghi gì
     else Hợp lệ
-      F->>D: Tăng sold, ghi orders, order_items, order_events
-      F->>D: Trừ điểm, xóa giỏ
+      F->>D: Tăng sold của sách, suất đã bán và lượt dùng mã
+      F->>D: Ghi orders, order_items, order_events
       D->>D: Trigger ghi email_outbox
+      F->>D: Trừ điểm, xóa giỏ
       F-->>W: Đơn pending
     end
   end
@@ -574,6 +578,7 @@ sequenceDiagram
     F->>C: hủy, có trả điểm
     C->>D: Trả điểm đã dùng
     C->>D: Khóa sách, giảm sold
+    C->>D: Khóa suất flash sale của đơn, giảm số suất đã bán
     C->>D: Giảm lượt dùng mã
     C->>D: status = cancelled, tiền đã trả thành refunded
     C->>D: Ghi order_events
@@ -591,11 +596,11 @@ sequenceDiagram
 - Người có phiên đọc được dữ liệu của chính mình, và chỉ ghi thẳng vào `cart_items`, `favorites`, `reading_progress`, `trackers` cùng vài cột liên lạc của `profiles`. Phiên khách ẩn danh còn lại từ bản trước không ghi được vào `cart_items` và `favorites`.
 - Mọi thay đổi về tiền, kho, điểm, gói và trạng thái phải đi qua hàm. Hàm chạy bằng quyền chủ (`security definer`) với `search_path` rỗng, tự kiểm tra người gọi.
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
-- Bảng không có chính sách nào (`admin_users`, `promo_codes`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
+- Bảng không có chính sách nào (`admin_users`, `promo_codes`, `flash_sales`, `flash_sale_items`, `order_items`, `order_events`, `assistant_usage`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
 
 ### 6.1. 41 hàm API
 
-"Có phiên" gồm cả khách ẩn danh; hàm tự từ chối khách ở những việc cần tài khoản.
+"Có phiên" gồm cả phiên khách ẩn danh có từ trước, nay website không tạo mới; "Thành viên" nghĩa là hàm tự từ chối phiên khách.
 
 | Hàm | Ai gọi được | Việc |
 | :--- | :--- | :--- |
@@ -606,22 +611,22 @@ sequenceDiagram
 | `my_vouchers` | Mọi người | Voucher công khai và lý do người gọi chưa dùng được |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |
 | `confirm_qr_demo` | Có phiên | Giả làm đã chuyển khoản |
-| `buy_tier` | Có phiên | Trả tiền gói (mô phỏng): 30 ngày, hoặc cộng 30 ngày nếu cùng gói |
-| `change_tier` | Có phiên | Về gói Free |
+| `buy_tier` | Thành viên | Trả tiền gói (mô phỏng): 30 ngày, hoặc cộng 30 ngày nếu cùng gói |
+| `change_tier` | Thành viên | Về gói Free |
 | `delete_my_account` | Có phiên | Xóa tài khoản, giữ đơn ẩn danh |
-| `ask_assistant` | Có phiên | Đếm và giới hạn lượt hỏi |
+| `ask_assistant` | Thành viên | Đếm và giới hạn lượt hỏi |
 | `get_ebook` | Mọi người | Trả trọn cuốn hoặc 12 đoạn đọc thử, tùy gói |
 | `book_reviews` | Mọi người | Đánh giá của một cuốn, không lộ người viết |
-| `save_review` | Có phiên | Viết hoặc sửa đánh giá, chỉ người đã nhận sách |
+| `save_review` | Thành viên | Viết hoặc sửa đánh giá, chỉ người đã nhận sách |
 | `delete_my_review` | Có phiên | Xóa đánh giá của mình |
 | `club_feed` | Mọi người | Bài, bình luận và số người đăng ký của một câu lạc bộ |
-| `save_club_post` | Có phiên | Viết bài |
+| `save_club_post` | Thành viên | Viết bài |
 | `edit_club_post` | Có phiên | Sửa bài của mình |
 | `delete_club_post` | Có phiên | Xóa bài của mình |
-| `add_club_comment` | Có phiên | Bình luận |
+| `add_club_comment` | Thành viên | Bình luận |
 | `delete_club_comment` | Có phiên | Xóa bình luận của mình |
-| `set_club_attendance` | Có phiên | Đăng ký hoặc hủy buổi đọc |
-| `report_club_item` | Có phiên | Báo cáo nội dung |
+| `set_club_attendance` | Thành viên | Đăng ký hoặc hủy buổi đọc |
+| `report_club_item` | Thành viên | Báo cáo nội dung |
 | `admin_dashboard` | Quản trị | Số liệu tổng quan |
 | `admin_orders` | Quản trị | Danh sách đơn, 50 đơn mỗi trang |
 | `admin_set_order_status` | Quản trị | Chuyển trạng thái đơn |
@@ -655,7 +660,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `is_admin` | Có trong `admin_users` và đã đăng nhập bằng OTP hoặc Google |
 | `require_admin` | Dừng lại nếu không phải quản trị |
 | `order_json` | Dạng JSON của một đơn |
-| `find_promo` | Tìm và khóa mã, báo lý do nếu không dùng được |
+| `find_promo` | Tìm mã, báo lý do nếu không dùng được; chỉ khóa mã khi đặt đơn |
 | `flash_bought` | Số cuốn một người đã mua trong đợt, không tính đơn đã hủy |
 | `promo_refusal` | Lý do một người chưa dùng được mã; danh sách voucher và lúc đặt hàng cùng hỏi hàm này |
 | `my_order` | Khóa một đơn của người gọi |
@@ -664,7 +669,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `require_province` | Trigger: đơn mới phải có tỉnh |
 | `limit_open_orders` | Trigger: mỗi tài khoản có tối đa 10 đơn chờ xác nhận |
 | `limit_order_size` | Trigger: tối đa 30 cuốn mỗi đơn |
-| `queue_emails` | Trigger: ghi thư chờ khi đơn đổi trạng thái |
+| `queue_emails` | Trigger: ghi thư chờ khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy; tối đa 20 thư mỗi khách trong 24 giờ |
 | `new_mailer_token` | Tạo khóa mới cho mailer |
 | `check_mailer` | Kiểm tra khóa của mailer |
 | `may_review` | Người gọi đã nhận cuốn này chưa |

@@ -6,7 +6,7 @@
 
 | Tác nhân | Là ai | Làm được gì |
 | :--- | :--- | :--- |
-| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, xem voucher và flash sale, đọc thử ebook, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
+| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, xem voucher và flash sale, đọc trọn ebook miễn phí, đọc thử ba cuốn còn lại, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
 | **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng, sách yêu thích, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
 | **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, flash sale, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
 | **Mailer** | Chương trình gửi thư, có khóa riêng | Lấy thư chờ và báo đã gửi |
@@ -25,7 +25,7 @@ flowchart LR
     U2(Đặt hàng)
     U3(Theo dõi đơn)
     U4(Hủy đơn)
-    U5(Đọc thử ebook)
+    U5(Đọc ebook miễn phí, đọc thử cuốn khác)
     U6(Đổi gói thành viên)
     U7(Đọc và nghe ebook theo gói)
     U8(Ghi Sổ đọc)
@@ -38,8 +38,8 @@ flowchart LR
     U15(Kiểm duyệt nội dung)
     U16(Xem tổng quan)
     U17(Lưu sách yêu thích)
-    U18(Xem và dùng voucher)
-    U19(Xem flash sale)
+    U18(Dùng voucher)
+    U19(Xem voucher và flash sale)
     U20(Quản lý flash sale)
   end
   K --- U1 & U5 & U19
@@ -56,8 +56,8 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | Mục | Nội dung |
 | :--- | :--- |
 | Tác nhân | Thành viên |
-| Điều kiện trước | Đã đăng nhập; giỏ có từ 1 đến 50 đầu sách còn bán, tối đa 30 cuốn |
-| Kết quả | Có đơn `pending`; kho giữ sách; điểm đã dùng bị trừ; giỏ rỗng; thư chờ gửi được ghi nếu người mua nhận thư |
+| Điều kiện trước | Đã đăng nhập; giỏ có từ 1 đến 50 đầu sách còn bán, tối đa 30 cuốn; đang có dưới 10 đơn chờ xác nhận |
+| Kết quả | Có đơn `pending`; kho giữ sách; suất flash sale và lượt mã tăng; điểm đã dùng bị trừ; giỏ rỗng; thư chờ gửi được ghi nếu người mua nhận thư |
 
 **Luồng chính**
 
@@ -66,7 +66,7 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 3. Người mua chọn một voucher trong danh sách, hoặc gõ mã; chọn dùng điểm, chọn COD hoặc QR.
 4. Người mua bấm **Xác nhận đơn minh họa**.
 5. Máy chủ khóa các dòng sách, kiểm tra kho, tự tính lại tổng tiền và so với số tiền website đã hiện.
-6. Máy chủ ghi đơn, dòng hàng, lịch sử; trừ kho và điểm trong cùng một giao dịch.
+6. Máy chủ ghi đơn, dòng hàng, lịch sử; trừ kho, suất flash sale, lượt mã và điểm trong cùng một giao dịch.
 7. Website mở trang đơn. Đơn QR có thêm nút xác nhận đã chuyển (mô phỏng).
 
 **Luồng khác**
@@ -77,7 +77,7 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | Giỏ có từ trước khi bắt buộc đăng nhập | Tự chuyển vào tài khoản khi đăng nhập, không mất |
 | Không đủ sách | Từ chối, không ghi gì. Người mua chỉnh giỏ |
 | Tổng tiền lệch | Từ chối và báo giá vừa đổi, để người mua xem lại |
-| Mã sai, chưa tới ngày, hết hạn, hết lượt, chưa đủ gói, chưa đủ mức | Báo đúng lý do, giữ nguyên tổng |
+| Mã sai, chưa tới ngày, hết hạn, hết lượt (chung hoặc của riêng người đó), chưa đủ gói, không phải đơn đầu tiên, chưa đủ mức | Báo đúng lý do, giữ nguyên tổng |
 | Chưa chọn tỉnh | Từ chối, để không ai được miễn phí giao do bỏ trống |
 | Bấm hai lần hoặc mất mạng rồi gửi lại | Cùng mã đơn nên trả lại đơn đã có, không tạo đơn thứ hai |
 
@@ -87,7 +87,7 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | :--- | :--- |
 | Tác nhân | Người đặt đơn; quản trị |
 | Điều kiện trước | Người đặt: đơn đang `pending`. Quản trị: đơn chưa `delivered` và chưa `cancelled` |
-| Kết quả | Đơn `cancelled`; sách, điểm đã dùng và lượt mã được trả lại đúng một lần; tiền đã trả thành `refunded` |
+| Kết quả | Đơn `cancelled`; sách, suất flash sale, điểm đã dùng và lượt mã được trả lại đúng một lần; tiền đã trả thành `refunded` |
 
 **Luồng chính:** mở đơn, bấm **Hủy đơn**, xác nhận trong hộp thoại; máy chủ khóa đơn rồi hoàn lại mọi thứ.
 
@@ -119,7 +119,7 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 
 **Luồng chính:** thêm sách với tên, tác giả, mô tả, thể loại, tâm trạng, giá, bìa vẽ bằng code và số cuốn ban đầu; sửa; ẩn hoặc bán lại; nhập thêm hay giảm kho.
 
-**Luồng khác:** trùng tên thì từ chối. Không giảm kho xuống dưới số đã giữ hoặc đã bán. Sách ẩn không mua được nhưng đơn cũ và Sổ đọc vẫn còn.
+**Luồng khác:** thêm sách trùng tên thì từ chối. Không giảm kho xuống dưới số đã giữ hoặc đã bán. Sách ẩn không mua được nhưng đơn cũ và Sổ đọc vẫn còn.
 
 ### UC5. Đổi gói thành viên
 
@@ -149,11 +149,11 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | :--- | :--- | :--- | :--- |
 | *(đặt đơn)* | `pending` | Người mua | Đủ kho, đúng giá |
 | `pending` | `confirmed` | Quản trị | Đơn QR phải `paid` trước |
-| `pending` | `cancelled` | Người mua hoặc quản trị | |
+| `pending` | `cancelled` | Người mua hoặc quản trị; hệ thống, khi người mua xóa tài khoản | |
 | `confirmed` | `shipping` | Quản trị | |
-| `confirmed` | `cancelled` | Quản trị | |
+| `confirmed` | `cancelled` | Quản trị; hệ thống, khi người mua xóa tài khoản | |
 | `shipping` | `delivered` | Quản trị | |
-| `shipping` | `cancelled` | Quản trị | Giao không thành |
+| `shipping` | `cancelled` | Quản trị; hệ thống, khi người mua xóa tài khoản | Quản trị: giao không thành |
 
 Trạng thái tiền tách riêng: `unpaid`, `paid`, `refunded`.
 

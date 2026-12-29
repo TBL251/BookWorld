@@ -29,12 +29,14 @@ Ngày 29/12/2026, chủ dự án giao làm hết phần còn lại của plan, t
 | 11 | Chỗ tên, mã sinh viên, lớp, giảng viên để trống | Không có thông tin và không được đoán | Điền trong file Word và slide 1 |
 | 12 | File Word, slide, video không đưa lên GitHub | Repo công khai, mà file nộp sẽ có thông tin cá nhân. Bản Markdown thì công khai | Xóa `output` khỏi `.gitignore` |
 | 13 | Có test so tài liệu thiết kế với cơ sở dữ liệu | Plan yêu cầu tài liệu khớp code. Thêm bảng mà quên ghi thì test báo lỗi | |
-| 14 | Không vẽ bìa cho ebook "Hai truyện ngắn" | Plan chỉ yêu cầu ít nhất 8 bìa, đã có 9 | Nói nếu muốn thêm |
+| 14 | Lúc đầu không vẽ bìa cho ebook "Hai truyện ngắn" | Plan chỉ yêu cầu ít nhất 8 bìa, khi đó đã có 9. Sau đó đã vẽ đủ 24 cuốn; ebook này dùng bìa của *Chí Phèo* | Không cần |
 | 15 | Phát hành phần cuối mà không dừng chờ duyệt | Theo yêu cầu giao ở đầu file. Mọi test đạt trước khi đẩy lên; giao diện không đổi | Lùi bản theo README |
 | 16 | Chạy test trên nhân Safari (WebKit) và Firefox bằng GitHub Actions, trong file riêng `browsers.yml` | Plan ghi hai trình duyệt này chưa kiểm tra. Chạy ở GitHub nên không phải cài gì lên máy; tách riêng để lỗi ở đó không chặn việc phát hành | Xóa file đó |
 | 17 | Sửa quy tắc tự tải lại trang trong `src/main.tsx` | Test trên Firefox cho thấy nó hủy việc rời trang: lỗi 11/40 lần trước khi sửa, 0/40 sau khi sửa | |
 
-## 3. Kiểm thử bản cuối
+## 3. Kiểm thử bản sáng 29/12/2026
+
+Trước khi thêm thanh toán gói, sách yêu thích, voucher và flash sale. Số của bản hiện tại ở Mục 5 của [báo cáo](03-bao-cao.md).
 
 | Bộ test | Đạt |
 | :--- | ---: |

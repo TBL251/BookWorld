@@ -4,7 +4,7 @@
 
 ## 1. Đặt hàng: khóa trước, kiểm tra sau
 
-File `supabase/migrations/007_commerce_functions.sql`, hàm `place_order`.
+File `supabase/migrations/021_flash_sales.sql`, hàm `place_order`. Hàm này có từ `002`; mỗi lần đổi luật thì một migration sau viết lại cả hàm (`007`, `017`, `018`, `021`). Bản đang chạy là bản ở file cuối cùng.
 
 ```sql
 perform 1 from public.books b join pg_temp.wanted w on w.book_id = b.id
@@ -89,6 +89,6 @@ Thay vào đó trigger ghi một dòng vào `email_outbox`, cùng giao dịch v�
 
 File `scripts/deploy.ps1`. Máy tự hỏi GitHub có image mới không, khởi động nó, chờ Docker báo `healthy`. Không khỏe thì chạy lại image cũ và ghi mã lỗi để khỏi thử lại mãi.
 
-Migration chỉ thêm, chạy trước website. Vì vậy trong vài phút chuyển bản, website cũ vẫn dùng được cơ sở dữ liệu mới.
+Migration chạy trước website và không xóa thứ website cũ còn đọc. Vì vậy trong vài phút chuyển bản, website cũ vẫn xem sách và đặt đơn được. Việc nào vừa đổi luật thì máy chủ từ chối kèm lời nhắn, ví dụ mua gói bằng trang cũ sẽ thấy "Trang vừa có bản mới. Tải lại trang rồi chọn gói."
 
 **Tự hỏi:** nếu migration xóa một cột mà website cũ còn đọc thì sao?

@@ -11,7 +11,7 @@
 
 ## Tóm tắt
 
-BookWorld là website bán sách trực tuyến, chỉ bán online và giao tận nơi. Người mua tìm sách theo tên, tác giả hoặc tâm trạng, đặt hàng, theo dõi từng bước giao và nhận điểm. Người quản trị duyệt đơn, quản lý sách, kho và mã giảm giá ngay trên website. Thành viên có thêm ebook theo gói, sổ đọc, trợ lý tìm sách và câu lạc bộ.
+BookWorld là website bán sách trực tuyến, chỉ bán online và giao tận nơi. Người mua tìm sách theo tên, tác giả hoặc tâm trạng, đặt hàng, theo dõi từng bước giao và nhận điểm. Người quản trị duyệt đơn, quản lý sách, kho, mã giảm giá và flash sale ngay trên website. Thành viên có thêm ebook theo gói, sổ đọc, trợ lý tìm sách và câu lạc bộ.
 
 Toàn bộ quy trình chạy thật trên dữ liệu thật trong cơ sở dữ liệu, riêng **thanh toán và giao hàng là mô phỏng**: website không thu tiền, không gửi hàng, và ghi rõ điều đó cho người dùng.
 
@@ -30,7 +30,7 @@ Người đọc thường không biết tên cuốn mình cần, chỉ biết m�
 | Khách hàng | Người đọc tiếng Việt, mua lẻ |
 | Giá trị mang lại | Tìm sách theo tâm trạng; đọc thử ngay trên web; giá thành viên; biết đơn đang ở đâu |
 | Nguồn thu (mô phỏng) | Bán sách; phí thành viên 30 ngày |
-| Giữ chân khách | Điểm thưởng, ebook theo gói, sổ đọc, câu lạc bộ, đánh giá của người đã mua |
+| Giữ chân khách | Điểm thưởng, voucher riêng theo gói, ebook theo gói, sổ đọc, câu lạc bộ, đánh giá của người đã mua |
 | Chi phí vận hành | 0đ: máy cá nhân, gói miễn phí của Supabase, Cloudflare và GitHub. Tên miền là chi phí riêng |
 
 ### 1.3. Cái gì thật, cái gì mô phỏng
@@ -55,7 +55,7 @@ Ba yêu cầu định hình toàn bộ thiết kế:
 
 1. **Không bán quá số sách có trong kho,** kể cả khi nhiều người đặt cuốn cuối cùng một lúc.
 2. **Người mua không tự sửa được giá, điểm hay quyền,** dù trình duyệt nằm trong tay họ.
-3. **Hủy đơn phải trả lại mọi thứ đúng một lần:** sách, điểm, lượt mã giảm giá.
+3. **Hủy đơn phải trả lại mọi thứ đúng một lần:** sách, suất flash sale, điểm, lượt mã giảm giá.
 
 ## 3. Thiết kế
 
@@ -90,7 +90,8 @@ Vài quyết định đáng chú ý:
 
 - `order_items` chép lại tên và giá lúc mua. Sửa giá sách sau này không làm đổi đơn cũ.
 - Kho lưu hai số `stock` (đã nhập) và `sold` (đang giữ hoặc đã bán). Hủy đơn chỉ giảm `sold`, nên luôn đối chiếu được với số nhập.
-- `order_events` chỉ thêm, không sửa, để có lịch sử đầy đủ.
+- `order_events` chỉ thêm, không sửa, để có lịch sử đầy đủ. Ngoại lệ duy nhất: khi xóa tài khoản, ghi chú trong lịch sử bị xóa trắng vì có thể chứa thông tin cá nhân.
+- Giá flash sale nằm ở bảng riêng, không ghi đè giá sách. Đợt sale hết giờ thì giá tự trở về, không cần tác vụ nào chạy.
 - Mã đơn do trình duyệt tạo. Gửi lại vì mất mạng thì máy chủ nhận ra đơn cũ thay vì tạo đơn mới.
 
 ### 3.4. Vòng đời đơn
@@ -107,7 +108,7 @@ stateDiagram-v2
   shipping --> cancelled
 ```
 
-Khách tự hủy được khi đơn còn `pending`. Từ `confirmed` trở đi chỉ quản trị hủy được.
+Khách tự hủy được khi đơn còn `pending`. Từ `confirmed` trở đi chỉ quản trị hủy được, trừ khi khách xóa tài khoản: lúc đó hệ thống tự hủy mọi đơn chưa giao xong.
 
 ### 3.5. Giao diện
 
@@ -117,7 +118,7 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 
 ![Cửa hàng](anh/cua-hang.jpg)
 
-![Trang chi tiết sách](anh/chi-tiet.jpg)
+![Trang chi tiết sách, đang có flash sale](anh/chi-tiet.jpg)
 
 ## 4. Cài đặt
 
@@ -125,14 +126,18 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 
 | Nhóm | Tính năng |
 | :--- | :--- |
-| Mua hàng | Tìm kiếm không dấu, lọc theo tâm trạng, thể loại, giá; giỏ hàng; mã giảm giá; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh |
-| Sau mua | Trang đơn, mã vận đơn, các mốc giao hàng, hủy đơn, email báo từng bước, đánh giá sách đã nhận |
-| Thành viên | Đăng ký OTP, Google, quên mật khẩu, bốn gói, lịch sử gói, xóa tài khoản |
-| Đọc sách | Bốn ebook, dấu trang, ghi chú, cỡ chữ, giãn dòng, nền tối, nghe bằng giọng của trình duyệt, sổ đọc |
-| Cộng đồng | Ba câu lạc bộ, bài viết, bình luận, báo cáo, hạn mức ngày |
-| Quản trị | Tổng quan, đơn hàng, sách và kho, mã giảm giá, đánh giá, câu lạc bộ |
+| Mua hàng | Tìm kiếm không dấu, lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng; mã giảm giá và voucher (công khai, hoặc riêng theo gói); flash sale có giờ, số suất và giới hạn mỗi người; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
+| Sau mua | Trang đơn, mã vận đơn, các mốc giao hàng, hủy đơn, email khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy, đánh giá sách đã nhận |
+| Thành viên | Đăng ký OTP, Google, quên mật khẩu, bốn gói, thanh toán gói mô phỏng và gia hạn, lịch sử gói, xóa tài khoản |
+| Đọc sách | Bốn ebook, dấu trang, ghi chú, cỡ chữ, giãn dòng, nền tối, nghe bằng giọng của trình duyệt, sổ đọc, trợ lý tìm sách theo từ khóa |
+| Cộng đồng | Ba câu lạc bộ, bài viết, bình luận, đăng ký buổi đọc, báo cáo, hạn mức ngày |
+| Quản trị | Tổng quan, đơn hàng, sách và kho, mã giảm giá, flash sale, đánh giá, câu lạc bộ |
 
-![Đặt hàng](anh/dat-hang.jpg)
+![Flash sale trên trang chủ](anh/flash-sale.jpg)
+
+![Bốn gói thành viên](anh/thanh-vien.jpg)
+
+![Đặt hàng với giá flash sale và voucher của gói](anh/dat-hang.jpg)
 
 ![Đơn đang giao](anh/don-hang.jpg)
 
@@ -145,16 +150,17 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 Hàm `place_order` làm mọi việc trong một giao dịch:
 
 1. Khóa hồ sơ người mua; gói đã hết hạn thì hạ về Free trước khi tính giá.
-2. Nếu mã đơn đã có và là của người này, trả lại đơn đó.
+2. Nếu mã đơn đã có và là của người này, trả lại đơn đó. Chưa đăng nhập bằng tài khoản thì từ chối.
 3. Khóa các dòng sách **theo thứ tự mã** rồi mới kiểm tra kho.
-4. Tính lại toàn bộ giá. Tổng khác số người mua đã thấy thì từ chối.
-5. Tăng `sold`, ghi đơn, trừ điểm, xóa giỏ.
+4. Khóa rồi trừ suất flash sale: còn suất nhưng ít hơn số muốn mua thì từ chối, hết suất thì tính giá thường. Khóa mã giảm giá và tăng lượt dùng.
+5. Tính lại toàn bộ giá. Tổng khác số người mua đã thấy thì từ chối.
+6. Tăng `sold`, ghi đơn, trừ điểm, xóa giỏ.
 
 Lỗi ở bất kỳ bước nào thì không có gì được ghi.
 
 ### 4.3. Phân quyền
 
-Mọi bảng bật Row Level Security. Trình duyệt không đọc được bảng quản trị, mã giảm giá, nội dung ebook hay người viết đánh giá. Mỗi hàm quản trị kiểm tra quyền ở dòng đầu, và không chấp nhận phiên chỉ đăng nhập bằng mật khẩu.
+Mọi bảng bật Row Level Security. Trình duyệt không đọc thẳng được bảng quản trị, mã giảm giá, flash sale hay nội dung ebook; hàm chỉ trả ra phần được phép, ví dụ các voucher công khai. Không hàm nào cho biết ai viết đánh giá. Mỗi hàm quản trị kiểm tra quyền ở dòng đầu, và không chấp nhận phiên chỉ đăng nhập bằng mật khẩu.
 
 Ebook trả phí được khóa ở máy chủ: `get_ebook` xét gói rồi trả trọn cuốn hoặc tối đa 12 đoạn đọc thử. Website không mang theo nội dung sách. Phần này chứng minh cơ chế phân quyền; bản thân các tác phẩm đã hết thời hạn bảo hộ và có công khai trên Wikisource.
 
@@ -176,13 +182,13 @@ Chạy ngày 29/12/2026 trên bản cuối cùng:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 112 | 112 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý |
-| Cơ sở dữ liệu, qua API thật | 50 | 50 | Quyền, tranh chấp, đơn, điểm, email, câu lạc bộ, ebook, tài liệu khớp thiết kế |
-| Trình duyệt, bản lưu tại máy | 59 | 59 | Giao diện, bàn phím, chuyển động, tràn ngang |
-| Trình duyệt, nối cơ sở dữ liệu | 24 | 24 | Trọn quy trình khách và quản trị |
-| **Tổng** | **245** | **245** | |
+| Unit test | 151 | 151 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Cơ sở dữ liệu, qua API thật | 83 | 83 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
+| Trình duyệt, bản lưu tại máy | 74 | 74 | Giao diện, bàn phím, chuyển động, tràn ngang |
+| Trình duyệt, nối cơ sở dữ liệu | 44 | 44 | Trọn quy trình khách và quản trị |
+| **Tổng** | **352** | **352** | |
 
-Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **83/83 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+Hai bộ test trình duyệt (118 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **118/118 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
 
 ### 5.2. Những ca quan trọng
 
@@ -192,7 +198,13 @@ Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebK
 | Sáu người đặt cùng hai cuốn theo thứ tự ngược nhau | Tất cả đặt được, không khóa vòng tròn |
 | Gửi cùng một đơn ba lần cùng lúc | Một đơn, trừ kho và điểm một lần |
 | Đổi tổng tiền gửi lên máy chủ | Bị từ chối |
-| Giá máy chủ so với giá trên màn hình, 36 tổ hợp gói, mã, điểm | Khớp cả 36 |
+| Giá máy chủ so với giá trên màn hình, 60 tổ hợp gói, mã, điểm | Khớp cả 60: cùng giá, hoặc cùng lý do không dùng được mã |
+| Tám người cùng mua ba suất flash sale | Đúng ba người được giá sale; người còn lại được báo giá đã đổi và vẫn mua được giá thường |
+| Mua nhiều đơn để vượt giới hạn mỗi người của flash sale | Không vượt được; hủy một đơn ba lần cùng lúc chỉ trả suất một lần |
+| Quản trị lưu đợt sale đúng lúc khách đặt đơn | Cả hai xong, không khóa vòng tròn |
+| Gửi hai đơn cùng lúc khi voucher chỉ còn một lượt cho người đó | Một đơn dùng được, đơn kia bị từ chối kèm lý do |
+| Gửi một lần trả tiền gói ba lần cùng lúc | Tính một lần |
+| Khách chưa có tài khoản gọi thẳng API để thêm giỏ, đặt đơn, mua gói | Bị từ chối |
 | Tài khoản thường gọi từng hàm quản trị | Bị từ chối |
 | Tài khoản Free gọi thẳng API lấy ebook Platinum | Chỉ nhận 12 đoạn đầu |
 | Xóa tài khoản khi còn đơn dở | Đơn được hủy, sách về kho, không còn thông tin cá nhân |
@@ -201,11 +213,11 @@ Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebK
 
 | Mục | Kết quả đo |
 | :--- | :--- |
-| Tràn ngang ở 320, 375, 768 px | Không có, trên mọi trang đã đo |
+| Tràn ngang ở sáu bề rộng từ 320 đến 1440 px | Không có, trên mọi trang đã đo |
 | Vùng chạm | Mọi nút đo được từ 44×44 px |
-| Lighthouse Accessibility | 100 ở 13 trang |
-| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | Khoảng 2,1 giây |
-| CLS | Từ 0,022 trở xuống trên các trang đã đo |
+| Lighthouse Accessibility | 100 ở cả 18 trang đã đo, gồm trang yêu thích, voucher, flash sale và thanh toán gói |
+| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | Khoảng 2,2 giây khi đang có flash sale |
+| CLS | Cao nhất 0,094 ở trang sách đang có flash sale; các trang khác từ 0,053 trở xuống. Mức tốt là dưới 0,1 |
 
 **Chưa kiểm thử:** điện thoại thật, và ứng dụng Safari trên máy Apple (mới thử nhân WebKit của nó). Các số trong bảng trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
 
@@ -214,7 +226,8 @@ Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebK
 ### 6.1. Hạn chế
 
 - Website chạy trên máy cá nhân: máy tắt hoặc mất mạng thì website dừng.
-- Đơn chưa trả tiền vẫn giữ suất flash sale cho tới khi khách hoặc quản trị hủy; mỗi tài khoản giữ nhiều nhất bằng giới hạn mỗi người của đợt.
+- Đơn chưa trả tiền vẫn giữ suất flash sale cho tới khi khách hoặc quản trị hủy; với mỗi cuốn trong đợt, mỗi tài khoản giữ nhiều nhất bằng giới hạn mỗi người của cuốn đó.
+- Giới hạn mỗi người của voucher và flash sale tính theo tài khoản, nên người lập thêm tài khoản dùng được thêm.
 - Một người có thể giữ kho bằng tối đa 10 đơn chờ xác nhận, mỗi đơn 30 cuốn; lập thêm tài khoản thì giữ được nhiều hơn. Quản trị phải hủy tay; đơn QR chưa trả không tự hết hạn.
 - Bước nhập OTP sau mật khẩu do trình duyệt thực hiện. Riêng quyền quản trị được máy chủ kiểm tra thêm.
 - Trợ lý chỉ dò từ khóa, không hiểu câu phức tạp.
@@ -225,15 +238,16 @@ Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebK
 - **Thanh toán thật:** nối cổng QR ngân hàng. Khi đó máy chủ nhận thông báo có chữ ký từ ngân hàng, thay cho nút xác nhận mô phỏng.
 - **Giao hàng thật:** nối API của hãng vận chuyển để lấy phí, mã vận đơn và mốc giao.
 - Trả hàng sau khi giao, nhiều kho, vai trò nhân viên, hỗ trợ khách.
-- Đơn chưa trả tự hết hạn; chặn đặt giữ kho.
+- Đơn chưa trả tự hết hạn, trả lại kho và suất flash sale; chặn đặt giữ kho.
+- Gia hạn gói tự động và hoàn tiền gói, khi đã có thanh toán thật.
 - Trước khi bán thật cần đăng ký kinh doanh, thông báo website với cơ quan quản lý và xử lý thuế.
 
 ## 7. Công cụ hỗ trợ
 
-Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
+Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm ba đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
 
 Nguồn dùng trong đồ án: văn bản ebook từ Wikisource tiếng Việt, các tác giả mất trên 50 năm; phông chữ Google Fonts; thư viện mã nguồn mở ghi trong `package.json`.
 
 ## 8. Kết luận
 
-Đồ án hoàn thành một quy trình bán hàng online trọn vẹn, từ tìm sách tới nhận hàng và tích điểm, có trang quản trị và phân quyền ở máy chủ. Phần khó nhất là giữ kho, tiền và điểm luôn đúng khi nhiều người thao tác cùng lúc; phần này đã được kiểm chứng bằng test chạy trên cơ sở dữ liệu thật. Để thành cửa hàng thật, website còn cần thanh toán, giao hàng và thủ tục pháp lý.
+Đồ án hoàn thành một quy trình bán hàng online trọn vẹn, từ tìm sách tới nhận hàng và tích điểm, có trang quản trị và phân quyền ở máy chủ. Phần khó nhất là giữ kho, tiền và điểm luôn đúng khi nhiều người thao tác cùng lúc; phần này đã được kiểm chứng bằng test chạy trên PostgreSQL tại máy, với đúng các migration của bản thật. Để thành cửa hàng thật, website còn cần thanh toán, giao hàng và thủ tục pháp lý.

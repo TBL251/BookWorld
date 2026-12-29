@@ -4,12 +4,12 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 **Không đưa vào chat, mã nguồn hay GitHub:** mật khẩu ứng dụng Gmail, Client Secret của Google, khóa `service_role`, mật khẩu cơ sở dữ liệu.
 
-## Hiện trạng ngày 28/12/2026
+## Hiện trạng ngày 29/12/2026
 
 | Mục | Trạng thái |
 | :--- | :--- |
-| Bảng, hàm, 16 sách, sổ đọc (bước 1) | Xong |
-| Khách đặt hàng ẩn danh (bước 2) | Xong, đã thử trên website |
+| 26 bảng, các hàm, 24 sách, 4 ebook (bước 1) | Xong, đã chạy tới `021` |
+| Đăng nhập ẩn danh (bước 2) | Đã tắt ngày 29/12/2026; từ `018` đặt hàng cần tài khoản |
 | Gmail và mẫu thư (bước 3) | Đăng ký và đăng nhập đã nhận được mã; quên mật khẩu chưa thử |
 | Google (bước 4) | Xong, đã đăng nhập thử trên website |
 | Địa chỉ website (bước 5) | Xong, đăng nhập Google quay về đúng trang |
@@ -156,5 +156,5 @@ update public.books set stock = stock + 10 where id = 'so-do';
 ```
 
 - Gói Free của Supabase tạm dừng project sau khoảng một tuần không có truy cập. Khi đó website vẫn xem được sách nhưng không đăng nhập hay đặt hàng được; vào Dashboard bấm **Resume**.
-- Người dùng tự xóa tài khoản trong trang Tài khoản. Dữ liệu cá nhân bị xóa theo; đơn hàng được giữ lại dạng ẩn danh, chỉ còn mã, ngày, sách và số tiền.
+- Người dùng tự xóa tài khoản trong trang Tài khoản. Đơn chưa giao xong bị hủy. Đơn được giữ lại dạng ẩn danh để thống kê: tên, số điện thoại, địa chỉ, ghi chú và liên kết tới tài khoản bị xóa; sách, số tiền, tỉnh nhận, gói lúc đặt, mã đã dùng, trạng thái và các mốc thời gian vẫn còn.
 - Giỏ hàng cũ trong trình duyệt được giữ lại. Tài khoản demo, điểm và đơn của tài khoản demo không chuyển lên Supabase.
