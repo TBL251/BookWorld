@@ -19,6 +19,8 @@ CMD ["node", "index.mjs"]
 FROM nginx:stable-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf
+ARG VITE_SUPABASE_URL
+RUN sed -i "s| SUPABASE_URL;| $VITE_SUPABASE_URL;|" /etc/nginx/security-headers.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --start-interval=1s --retries=3 \
