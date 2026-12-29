@@ -5,7 +5,8 @@ import { findBook } from '../../data/books'
 import { findTier } from '../../data/membership'
 import { isRemote } from '../../lib/supabase'
 import { availableCopies, cartHasShortage, cartPrice } from '../../services/orders'
-import { formatPrice } from '../../services/pricing'
+import { calculatePrice, formatPrice } from '../../services/pricing'
+import { tierAbove } from '../../services/tiers'
 import { BookCover } from '../book/BookCover'
 import { Dialog } from '../ui/Dialog'
 import { QuantityControl } from './QuantityControl'
@@ -16,6 +17,8 @@ export function CartDrawer() {
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
   const price = cartPrice(state)
   const shortage = cartHasShortage(state)
+  const above = tierAbove(state.account?.tier)
+  const saving = above ? calculatePrice(price.subtotal, { memberPercent: above.percent }).memberDiscount - price.memberDiscount : 0
 
   return (
     <Dialog open={isCartOpen} onClose={close} labelledBy="cart-title" className="drawer">
@@ -88,6 +91,14 @@ export function CartDrawer() {
                 Tạm tính <strong>{formatPrice(price.total)}</strong>
               </p>
               {isRemote && <p className="text-sm text-muted">Chưa gồm phí giao hàng, tính theo nơi nhận.</p>}
+              {above && saving > 0 && (
+                <p className="mt-3 text-sm">
+                  Gói {above.name}, {formatPrice(above.price)} cho 30 ngày, giảm thêm {formatPrice(saving)} cho giỏ này.{' '}
+                  <Link to="/membership" className="font-bold underline underline-offset-4" onClick={close}>
+                    Xem các gói
+                  </Link>
+                </p>
+              )}
               {shortage ? (
                 <p className="mt-4 font-medium text-error">Chỉnh số lượng ở trên để đặt hàng tiếp.</p>
               ) : (

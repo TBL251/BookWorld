@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { TierTable } from '../components/account/TierTable'
 import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
-import { ebooks } from '../data/ebooks'
 import { findTier, tiers, type TierId } from '../data/membership'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import { formatPrice } from '../services/pricing'
-import { canRead } from '../services/reading'
-import { canPay } from '../services/tiers'
+import { breakEven, canPay, tierGains } from '../services/tiers'
 import './MembershipPage.css'
 
 export function MembershipPage() {
@@ -52,8 +51,9 @@ export function MembershipPage() {
       </div>
 
       <ul className="tiers">
-        {tiers.map((tier) => {
+        {tiers.map((tier, index) => {
           const isCurrent = account?.tier === tier.id
+          const below = index > 0 ? tiers[index - 1] : undefined
           return (
             <li key={tier.id} data-theme={tier.id === 'platinum' ? 'dark' : 'light'} className={`tier tier-${tier.id}`}>
               <h2 className="text-4xl font-extrabold tracking-tight">{tier.name}</h2>
@@ -61,36 +61,53 @@ export function MembershipPage() {
                 <strong className="text-xl">{formatPrice(tier.price)}</strong>
                 {tier.price > 0 && ' / 30 ngày'}
               </p>
-              <p className="tier-percent">{tier.percent > 0 ? `−${tier.percent}%` : 'Giá gốc'}</p>
-              <ul className="space-y-1 text-lg">
-                <li>{tier.percent > 0 ? `Giảm ${tier.percent}% giá sách` : 'Mua theo giá niêm yết'}</li>
-                <li>{tier.pointRate} điểm cho mỗi 10.000đ</li>
-                <li>
-                  Đọc trọn {ebooks.filter((ebook) => canRead(tier.id, ebook)).length} trong {ebooks.length} ebook
-                </li>
-                <li>{tier.questions === null ? 'Hỏi trợ lý không giới hạn' : `${tier.questions} lượt hỏi trợ lý mỗi ngày`}</li>
+              <p className="tier-percent">
+                {tier.percent > 0 ? `−${tier.percent}%` : 'Giá gốc'}
+                <span className="block text-base font-medium tracking-normal">{tier.percent > 0 ? 'giá mọi cuốn sách' : 'cho mọi cuốn sách'}</span>
+              </p>
+              <p className="font-bold">{below ? `Mọi thứ của ${below.name}, thêm:` : 'Có sẵn khi tạo tài khoản:'}</p>
+              <ul className="mt-2 mb-6 list-disc space-y-1.5 pl-5">
+                {tierGains(tier, below)
+                  .filter(({ id }) => id !== 'percent')
+                  .map(({ id, text }) => (
+                    <li key={id}>{text}</li>
+                  ))}
               </ul>
-              {isCurrent && <p className="mt-6 text-lg font-bold">Gói hiện tại</p>}
-              {tier.price > 0 ? (
-                isCurrent && !canPay(account, tier, now) ? (
-                  <p className="mt-3 flex min-h-14 items-center">Đã gia hạn tối đa</p>
-                ) : (
-                  <Link to={`/membership/pay?goi=${tier.id}`} className={`button w-full ${isCurrent ? 'mt-3' : 'mt-6'}`}>
-                    <span className="bw-fold">{isCurrent ? 'Gia hạn 30 ngày' : `Mua ${tier.name}, ${formatPrice(tier.price)}`}</span>
-                  </Link>
-                )
-              ) : (
-                account &&
-                !isCurrent && (
-                  <button type="button" className="button mt-6 w-full" onClick={() => setLeaving(true)}>
-                    <span className="bw-fold">Về gói {tier.name}</span>
-                  </button>
-                )
+              {tier.percent > 0 && (
+                <p className="mb-6 text-sm">
+                  Riêng phần giảm giá sách: mua từ {formatPrice(breakEven(tier))} trong 30 ngày là bằng tiền gói.
+                </p>
               )}
+              <div className="mt-auto">
+                {isCurrent && <p className="mb-3 text-lg font-bold">Gói hiện tại</p>}
+                {tier.price > 0 ? (
+                  isCurrent && !canPay(account, tier, now) ? (
+                    <p className="flex min-h-14 items-center">Đã gia hạn tối đa</p>
+                  ) : (
+                    <Link to={`/membership/pay?goi=${tier.id}`} className="button w-full">
+                      <span className="bw-fold">{isCurrent ? 'Gia hạn 30 ngày' : `Mua ${tier.name}, ${formatPrice(tier.price)}`}</span>
+                    </Link>
+                  )
+                ) : (
+                  account &&
+                  !isCurrent && (
+                    <button type="button" className="button w-full" onClick={() => setLeaving(true)}>
+                      <span className="bw-fold">Về gói {tier.name}</span>
+                    </button>
+                  )
+                )}
+              </div>
             </li>
           )
         })}
       </ul>
+
+      <div className="container-page">
+        <h2 id="compare" className="mt-20 text-section font-extrabold tracking-[-0.03em]">
+          So sánh <em className="serif">từng quyền lợi</em>
+        </h2>
+        <TierTable current={account?.tier} />
+      </div>
 
       {account && (
         <div className="container-page">

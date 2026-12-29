@@ -45,7 +45,7 @@ export function PretendTransfer({ id, amount, onPay }: PretendTransferProps) {
         <p className="mt-2 text-sm text-soft">Mã này không quét được và không có tài khoản nào nhận tiền. Bấm nút dưới để giả làm đã chuyển.</p>
         <button
           type="button"
-          className="text-link mt-3"
+          className="button mt-4 max-sm:w-full [&>span]:px-4 [&>span]:py-3"
           disabled={sending}
           onClick={async () => {
             setSending(true)
@@ -53,7 +53,7 @@ export function PretendTransfer({ id, amount, onPay }: PretendTransferProps) {
             setSending(false)
           }}
         >
-          {sending ? 'Đang ghi nhận…' : 'Xác nhận đã chuyển (mô phỏng)'}
+          <span className="bw-fold">{sending ? 'Đang ghi nhận…' : 'Xác nhận đã chuyển (mô phỏng)'}</span>
         </button>
       </div>
     </section>

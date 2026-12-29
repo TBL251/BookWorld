@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newEmail, readCode, sql } from '../tests/helpers.ts'
+import { buyTier } from '../../e2e/buyTier.ts'
 import { password, signUp } from './signUp.ts'
 
 const pay = (page: Page) => page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' })
@@ -78,4 +79,24 @@ test('a slow account is not mistaken for a guest', async ({ page }) => {
   await expect(page.getByText('Đang tải tài khoản…')).toBeVisible()
   await expect(pay(page)).toBeVisible()
   expect(new Set(visited)).toEqual(new Set(['/membership/pay']))
+})
+
+test('checkout tells how much is missing for free delivery with this tier', async ({ page }) => {
+  await signUp(page)
+  await page.goto('/store/so-do')
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  const checkout = async () => {
+    await page.goto('/checkout')
+    await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+    return page.getByRole('status').filter({ hasText: 'Giao tới Hà Nội' })
+  }
+  await expect(await checkout()).toContainText('Mua thêm 211.000đ để được miễn phí giao.')
+  await buyTier(page, 'Gold')
+  await expect(await checkout()).toContainText('Mua thêm 39.900đ để được miễn phí giao.')
+  await buyTier(page, 'Platinum')
+  await expect(await checkout()).toContainText('Giao tới Hà Nội: miễn phí')
+  await expect(page.getByText('Mua thêm')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByText('Dự kiến nhận từ')).toBeVisible()
+  await expect(page.locator('dt', { hasText: 'Giao hàng' }).locator('+ dd')).toHaveText('Miễn phí')
 })

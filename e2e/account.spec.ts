@@ -19,6 +19,7 @@ test('changing the tier reprices the cart, and the order lands in the account', 
 
   await page.getByRole('button', { name: /^Giỏ hàng/ }).click()
   await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toContainText('134.100đ')
+  await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toContainText('Gói Platinum, 99.000đ cho 30 ngày, giảm thêm 7.450đ cho giỏ này.')
   await page.getByRole('dialog', { name: 'Giỏ hàng' }).getByRole('link', { name: 'Đặt hàng' }).click()
   await expect(page.getByLabel('Họ tên')).toHaveValue('Linh (mẫu)')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
@@ -59,6 +60,23 @@ test('a tier is paid for once, can be renewed, and warns about days that are los
     await page.goto(`/membership/pay?goi=${wrong}`)
     await expect(page).toHaveURL('/membership')
   }
+})
+
+test('the tiers are compared side by side, with the current one marked', async ({ page }) => {
+  await choose(page, 'Minh')
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('/membership')
+  const table = page.getByRole('region', { name: 'So sánh từng quyền lợi' })
+  await expect(table.getByRole('columnheader', { name: 'Gold Đang dùng' })).toBeVisible()
+  await expect(table.getByRole('row', { name: /^Miễn phí giao, Hà Nội/ }).getByRole('cell')).toHaveText(['Đơn từ 300.000đ', 'Đơn từ 210.000đ', 'Đơn từ 120.000đ', 'Mọi đơn'])
+  await expect(table.getByRole('row', { name: /^Ebook Truyện Kiều/ }).getByRole('cell')).toHaveText(['Đọc thử', 'Đọc thử', 'Đọc thử', 'Trọn cuốn'])
+  // The table moves inside its frame, with the keyboard too; the page does not.
+  await table.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(() => table.evaluate((frame) => frame.scrollLeft)).toBeGreaterThan(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await expect(page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Tài khoản Minh Gold' })).toBeVisible()
 })
 
 test('a guest who wants a tier chooses an account first and comes back', async ({ page }) => {
@@ -102,7 +120,7 @@ test('accounts do not see each other, and signing out returns to the guest', asy
 test('an expired tier becomes free the next time the site opens', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-28T03:00:00Z') })
   await choose(page, 'An')
-  await expect(page.getByText('Silver', { exact: true })).toBeVisible()
+  await expect(page.getByRole('main').getByText('Silver', { exact: true })).toBeVisible()
   await page.clock.setSystemTime(new Date('2026-12-30T03:00:00Z'))
   await page.goto('/membership')
   await expect(page.getByText('Bạn đang dùng gói Free')).toBeVisible()

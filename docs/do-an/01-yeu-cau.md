@@ -172,12 +172,14 @@ Số còn bán = `stock - sold`, không bao giờ âm.
 
 ### 4.4. Bốn gói
 
-| Gói | Giá minh họa/30 ngày | Giảm giá sách | Điểm cho mỗi 10.000đ | Lượt hỏi trợ lý/ngày | Ebook |
-| :--- | ---: | ---: | ---: | ---: | :--- |
-| Free | 0đ | 0% | 10 | 3 | 1 cuốn, đọc thử ba cuốn còn lại |
-| Silver | 29.000đ | 5% | 12 | 10 | 2 cuốn |
-| Gold | 59.000đ | 10% | 15 | 25 | 3 cuốn |
-| Platinum | 99.000đ | 15% | 20 | Không giới hạn | 4 cuốn |
+| Gói | Giá minh họa/30 ngày | Giảm giá sách | Miễn phí giao, Hà Nội và miền Bắc | Miễn phí giao, miền Trung và Nam | Điểm cho mỗi 10.000đ | Lượt hỏi trợ lý/ngày | Ebook |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| Free | 0đ | 0% | Từ 300.000đ | Từ 500.000đ | 10 | 3 | 1 cuốn, đọc thử ba cuốn còn lại |
+| Silver | 29.000đ | 5% | Từ 210.000đ | Từ 350.000đ | 12 | 10 | 2 cuốn |
+| Gold | 59.000đ | 10% | Từ 120.000đ | Từ 200.000đ | 15 | 25 | 3 cuốn |
+| Platinum | 99.000đ | 15% | Mọi đơn | Mọi đơn | 20 | Không giới hạn | 4 cuốn |
+
+Mức miễn phí giao tính trên tiền sách sau mọi khoản giảm. Khách chưa đăng nhập tính như gói Free.
 
 ### 4.5. Phí giao
 
@@ -188,7 +190,7 @@ Số còn bán = `stock - sold`, không bao giờ âm.
 | Miền Trung và Tây Nguyên | 35.000đ | 500.000đ | 3–5 ngày |
 | Miền Nam | 35.000đ | 500.000đ | 3–5 ngày |
 
-Kho giả định ở Hà Nội. Mức miễn phí xét trên tiền sách sau mọi giảm giá. Địa chỉ hai cấp với 34 tỉnh, thành phố.
+Kho giả định ở Hà Nội. Mức miễn phí ở bảng này là của gói Free, thấp hơn với gói cao hơn (Mục 4.4), và xét trên tiền sách sau mọi giảm giá. Địa chỉ hai cấp với 34 tỉnh, thành phố.
 
 ### 4.6. Đánh giá và câu lạc bộ
 

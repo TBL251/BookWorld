@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import { Dialog } from '../ui/Dialog'
+import { TierBadge } from '../ui/TierBadge'
 
 export function Navbar() {
   const { state, accountName, setCartOpen } = useShop()
@@ -73,7 +74,11 @@ export function Navbar() {
                   className="block py-4 text-3xl font-extrabold tracking-tight aria-[current=page]:underline"
                   onClick={() => setMenuOpen(false)}
                 >
-                  {label}
+                  {label} {to === '/account' && state.account && (
+                    <span className="align-middle text-base tracking-normal">
+                      <TierBadge tier={state.account.tier} />
+                    </span>
+                  )}
                 </NavLink>
               </li>
             ))}

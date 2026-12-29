@@ -10,6 +10,8 @@ interface PriceOptions {
   pointRate?: number
   /** Where the order goes. Without it the price has no shipping. */
   zone?: ShippingZone
+  /** Of the tier; guests pay for delivery like the free tier. */
+  freeShipShare?: number
 }
 
 const POINT_BLOCK = 100
@@ -27,10 +29,13 @@ function refusal(promo: Promo, subtotal: number, hasOrders: boolean) {
   if (subtotal < promo.minOrder) return `${promo.code} cần tổng tiền hàng từ ${formatPrice(promo.minOrder)}.`
 }
 
+/** What the books must cost, after every discount, for free delivery. */
+export const freeShippingFrom = (zone: ShippingZone, share: number) => Math.floor((zone.freeFrom * share) / 100)
+
 /** All amounts are whole đồng, rounded down at each step. Same rules as place_order in the database. */
 export function calculatePrice(
   subtotal: number,
-  { promo, hasOrders = false, memberPercent = 0, points = 0, pointRate = 0, zone }: PriceOptions = {},
+  { promo, hasOrders = false, memberPercent = 0, points = 0, pointRate = 0, zone, freeShipShare = 100 }: PriceOptions = {},
 ): Price & { codeError?: string } {
   const memberDiscount = Math.floor((subtotal * memberPercent) / 100)
   const remaining = subtotal - memberDiscount
@@ -50,7 +55,7 @@ export function calculatePrice(
   const pointsDiscount = blocks * POINT_BLOCK_VALUE
   const goods = afterCode - pointsDiscount
   // No discount applies to shipping, and it earns no points.
-  const shippingFee = zone && (goods >= zone.freeFrom ? 0 : zone.fee)
+  const shippingFee = zone && (goods >= freeShippingFrom(zone, freeShipShare) ? 0 : zone.fee)
 
   return {
     subtotal,

@@ -904,14 +904,14 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 
 ### 11.2. Quyền lợi theo gói
 
-| Gói | Giá minh họa/30 ngày | Giảm giá | Điểm cho mỗi 10.000đ | Lượt hỏi/ngày | Ebook |
-| :--- | ---: | ---: | ---: | ---: | :--- |
-| Free | 0đ | 0% | 10 | 3 | Nhóm `free`, đọc thử phần còn lại |
-| Silver | 29.000đ | 5% | 12 | 10 | Thêm nhóm `silver` |
-| Gold | 59.000đ | 10% | 15 | 25 | Thêm nhóm `gold` |
-| Platinum | 99.000đ | 15% | 20 | Không giới hạn | Tất cả |
+| Gói | Giá minh họa/30 ngày | Giảm giá | Mức miễn phí giao so với khu vực | Điểm cho mỗi 10.000đ | Lượt hỏi/ngày | Ebook |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| Free | 0đ | 0% | 100% | 10 | 3 | Nhóm `free`, đọc thử phần còn lại |
+| Silver | 29.000đ | 5% | 70% | 12 | 10 | Thêm nhóm `silver` |
+| Gold | 59.000đ | 10% | 40% | 15 | 25 | Thêm nhóm `gold` |
+| Platinum | 99.000đ | 15% | 0%, mọi đơn | 20 | Không giới hạn | Tất cả |
 
-- Gói trả phí kéo dài 30 ngày, hết hạn thì về Free. Đổi gói bắt đầu chu kỳ mới, không bù trừ. Dấu trang và ghi chú được giữ.
+- Gói trả phí kéo dài 30 ngày, hết hạn thì về Free. Mua gói khác bắt đầu chu kỳ mới, không bù trừ; mua lại cùng gói thì cộng thêm 30 ngày. Dấu trang và ghi chú được giữ.
 - Khách vẫn đặt hàng được nhưng không có giá thành viên và điểm.
 
 ### 11.3. Tính tiền

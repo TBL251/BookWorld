@@ -51,8 +51,8 @@ function Payment({ tier }: { tier: Tier }) {
             <>
               <h2 className="mt-8 text-2xl font-extrabold tracking-tight">So với gói {current!.name}, bạn có thêm</h2>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-lg">
-                {gains.map((gain) => (
-                  <li key={gain}>{gain}</li>
+                {gains.map(({ id, text }) => (
+                  <li key={id}>{text}</li>
                 ))}
               </ul>
             </>

@@ -42,6 +42,7 @@ export function cartPrice(
     hasOrders: state.orders.some((order) => order.status !== 'cancelled'),
     memberPercent: tier?.percent,
     pointRate: tier?.pointRate,
+    freeShipShare: tier?.freeShipShare,
     points: usePoints ? state.account?.points : 0,
   })
 }

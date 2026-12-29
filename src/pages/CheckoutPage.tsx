@@ -9,7 +9,7 @@ import { findTier } from '../data/membership'
 import { useShipping } from '../hooks/useShipping'
 import { isRemote } from '../lib/supabase'
 import { cartHasShortage, cartPrice, type RecipientErrors } from '../services/orders'
-import { formatNumber, formatPrice } from '../services/pricing'
+import { formatNumber, formatPrice, freeShippingFrom } from '../services/pricing'
 import type { PaymentMethod, Promo } from '../types'
 
 const sample = {
@@ -49,6 +49,7 @@ export function CheckoutPage() {
   const { codeError = promoError, ...price } = cartPrice(state, { promo, usePoints, zone })
   const redeemable = cartPrice(state, { promo, usePoints: true, zone })
   const goods = price.total - (price.shippingFee ?? 0)
+  const freeFrom = zone && freeShippingFrom(zone, account ? findTier(account.tier).freeShipShare : 100)
   const lines = state.cart.map(({ bookId, quantity }) => {
     const book = findBook(bookId)!
     return { bookId, quantity, title: book.title, unitPrice: book.price }
@@ -136,7 +137,7 @@ export function CheckoutPage() {
                 {zone && (
                   <p role="status" className="mt-4 border-l-8 border-highlight bg-white p-4">
                     Giao tới {zone.name}: {price.shippingFee ? formatPrice(price.shippingFee) : 'miễn phí'}, nhận sau {zone.daysMin}–{zone.daysMax} ngày (mô
-                    phỏng).{goods < zone.freeFrom && ` Mua thêm ${formatPrice(zone.freeFrom - goods)} để được miễn phí giao.`}
+                    phỏng).{goods < freeFrom! && ` Mua thêm ${formatPrice(freeFrom! - goods)} để được miễn phí giao.`}
                   </p>
                 )}
                 <fieldset className="mt-8">

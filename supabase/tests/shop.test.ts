@@ -79,6 +79,10 @@ test('accounts cannot see or change each other', async () => {
 
 test('the server charges exactly what the site shows', async () => {
   const { client, id } = await signUp()
+  const zones = [
+    { province: 'ha-noi', id: 'ha-noi', name: '', fee: 15_000, freeFrom: 300_000, daysMin: 1, daysMax: 2 },
+    { province: 'da-nang', id: 'trung', name: '', fee: 35_000, freeFrom: 500_000, daysMin: 3, daysMax: 5 },
+  ]
   const cases = tiers.flatMap((tier) =>
     ['', 'book10', 'NEWMEMBER'].flatMap((code) => [0, 450, 25_000].map((points) => ({ tier: tier.id as TierId, code, points }))),
   )
@@ -90,10 +94,14 @@ test('the server charges exactly what the site shows', async () => {
     sql(`delete from public.orders where user_id = '${id}'; update public.books set sold = 0;
       update public.profiles set tier = '${tier}', points = ${points}, expires_at = ${expires} where id = '${id}'`)
     const info = tiers.find((item) => item.id === tier)!
-    const { codeError, ...price } = calculatePrice(subtotal, { promo: promos.find((promo) => promo.code === code.toUpperCase()), memberPercent: info.percent, pointRate: info.pointRate, points })
-    const { data, error } = await order(client, price.total, { p_items: chosen, p_code: code, p_use_points: true })
+    const { province, ...zone } = zones[index % 2]
+    const { codeError, ...price } = calculatePrice(subtotal, {
+      ...{ zone, points, memberPercent: info.percent, pointRate: info.pointRate, freeShipShare: info.freeShipShare },
+      promo: promos.find((promo) => promo.code === code.toUpperCase()),
+    })
+    const { data, error } = await order(client, 0, { p_items: chosen, p_code: code, p_use_points: true, p_province_id: province, p_expected_total: price.total })
     if (codeError) expect(error?.message).toBe(codeError)
-    else expect(data, JSON.stringify({ tier, code, points, chosen })).toMatchObject({ ...price, tier, total: price.total + (price.total < 300_000 ? FEE : 0) })
+    else expect(data, JSON.stringify({ tier, code, points, chosen })).toMatchObject({ ...price, tier })
   }
 }, 40_000)
 

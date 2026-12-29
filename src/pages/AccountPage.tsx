@@ -4,6 +4,7 @@ import { AuthForms } from '../components/account/AuthForms'
 import { RecipientFields } from '../components/shop/RecipientFields'
 import { readRecipient } from '../components/shop/readRecipient'
 import { Dialog } from '../components/ui/Dialog'
+import { TierBadge } from '../components/ui/TierBadge'
 import { useShop } from '../context/shop'
 import { demoAccounts, findTier } from '../data/membership'
 import { isRemote } from '../lib/supabase'
@@ -168,7 +169,7 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
         <div>
           <dt className="text-muted">Gói thành viên</dt>
           <dd>
-            <span className="text-3xl font-extrabold tracking-tight">{findTier(account.tier).name}</span>
+            <span className="text-3xl font-extrabold tracking-tight">{account.tier === 'free' ? findTier('free').name : <TierBadge tier={account.tier} />}</span>
             <br />
             {account.expiresAt ? `Hết hạn ${formatDate(account.expiresAt)}` : 'Không có ngày hết hạn'}
             <br />

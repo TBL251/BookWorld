@@ -1,22 +1,42 @@
 import { expect, test } from 'vitest'
 import { findTier } from '../data/membership'
 import type { Account } from '../types'
-import { canPay, daysLeft, paidUntil, tierGains } from './tiers'
+import { breakEven, canPay, daysLeft, paidUntil, tierAbove, tierGains } from './tiers'
 
 const now = new Date('2026-12-28T05:00:00Z')
 const later = (days: number) => new Date(now.getTime() + days * 86_400_000)
 const on = (tier: Account['tier'], days: number) => ({ tier, expiresAt: tier === 'free' ? null : later(days).toISOString() }) as Account
 
+const words = (...pair: Parameters<typeof tierGains>) => tierGains(...pair).map(({ text }) => text)
+
 test('a tier is described by what it adds to another', () => {
-  expect(tierGains(findTier('gold'), findTier('silver'))).toEqual([
+  expect(words(findTier('gold'), findTier('silver'))).toEqual([
     'Giảm 10% giá sách',
+    'Miễn phí giao: đơn từ 120.000đ ở miền Bắc, từ 200.000đ ở nơi khác',
     '15 điểm cho mỗi 10.000đ',
     'Đọc trọn ebook Hai truyện ngắn',
     '25 lượt hỏi trợ lý mỗi ngày',
   ])
-  expect(tierGains(findTier('platinum'), findTier('free'))).toContain('Hỏi trợ lý không giới hạn')
-  expect(tierGains(findTier('platinum'), findTier('silver'))).toContain('Đọc trọn ebook Hai truyện ngắn, Truyện Kiều')
+  expect(words(findTier('platinum'), findTier('gold'))).toEqual([
+    'Giảm 15% giá sách',
+    'Miễn phí giao mọi đơn',
+    '20 điểm cho mỗi 10.000đ',
+    'Đọc trọn ebook Truyện Kiều',
+    'Hỏi trợ lý không giới hạn',
+  ])
+  expect(words(findTier('platinum'), findTier('silver'))).toContain('Đọc trọn ebook Hai truyện ngắn, Truyện Kiều')
   expect(tierGains(findTier('silver'), findTier('platinum'))).toEqual([])
+  expect(words(findTier('free'))).toEqual([
+    'Miễn phí giao: đơn từ 300.000đ ở miền Bắc, từ 500.000đ ở nơi khác',
+    '10 điểm cho mỗi 10.000đ',
+    'Đọc trọn ebook Ba truyện ngắn',
+    '3 lượt hỏi trợ lý mỗi ngày',
+  ])
+})
+
+test('the tier above, and what its discount has to earn', () => {
+  expect([undefined, 'free', 'silver', 'gold', 'platinum'].map((id) => tierAbove(id as never)?.id)).toEqual(['silver', 'silver', 'gold', 'platinum', undefined])
+  expect(['silver', 'gold', 'platinum'].map((id) => breakEven(findTier(id as never)))).toEqual([580_000, 590_000, 660_000])
 })
 
 test('the same tier goes on from its end, another starts now', () => {

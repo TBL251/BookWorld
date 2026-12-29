@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 import { sql } from './helpers'
-import { buyTier as buy, guest, newPaymentId, signUp, type Client } from './people'
+import { findTier, tiers } from '../../src/data/membership'
+import { calculatePrice } from '../../src/services/pricing'
+import { freeDelivery } from '../../src/services/tiers'
+import { buyTier as buy, guest, newPaymentId, order, signUp, type Client } from './people'
 
 const profile = (id: string) => {
   const [tier, days] = sql(`select tier, round(extract(epoch from expires_at - now()) / 86400, 2) from public.profiles where id = '${id}'`).split('|')
@@ -77,4 +80,43 @@ test('nothing else gives a paid tier', async () => {
   await buy(client, 'gold')
   expect((await client.rpc('change_tier', { p_tier: 'free' })).error).toBeNull()
   expect(profile(id).tier).toBe('free')
+})
+
+test('delivery is free from the amount of the tier, for the server as for the site', async () => {
+  const [member, visitor] = await Promise.all([signUp(), guest()])
+  const zones = sql("select id, free_from, fee from public.shipping_zones where id in ('ha-noi', 'trung')").split('\n').map((line) => {
+    const [id, freeFrom, fee] = line.trim().split('|')
+    return { province: id === 'trung' ? 'da-nang' : 'ha-noi', zone: { id, name: id, freeFrom: Number(freeFrom), fee: Number(fee), daysMin: 1, daysMax: 2 } }
+  })
+  const before = sql("select price from public.books where id = 'so-do'")
+  try {
+    for (const { client, id, tier } of [{ ...visitor, tier: undefined }, ...tiers.map((tier) => ({ ...member, tier }))]) {
+      if (tier) sql(`update public.profiles set tier = '${tier.id}', expires_at = ${tier.id === 'free' ? 'null' : "now() + interval '1 day'"} where id = '${id}'`)
+      for (const { province, zone } of zones) {
+        const options = { zone, memberPercent: tier?.percent, freeShipShare: tier?.freeShipShare }
+        // The cheapest book that goes for free after the discount of the tier, and one 1đ cheaper.
+        const limit = Math.floor((zone.freeFrom * (tier?.freeShipShare ?? 100)) / 100)
+        let price = Math.max(1, limit)
+        while (calculatePrice(price, options).shippingFee! > 0) price++
+        for (const subtotal of price > 1 ? [price - 1, price] : [price]) {
+          sql(`delete from public.orders where user_id = '${id}'; update public.books set price = ${subtotal}, sold = 0 where id = 'so-do'`)
+          const { shippingFee, total } = calculatePrice(subtotal, options)
+          const what = `${tier?.id ?? 'guest'} to ${province}, ${subtotal}đ`
+          expect(shippingFee, what).toBe(subtotal < price ? zone.fee : 0)
+          const { data, error } = await order(client, 0, { p_province_id: province, p_expected_total: total })
+          expect(error ?? data, what).toMatchObject({ shippingFee, total })
+        }
+      }
+    }
+  } finally {
+    sql(`update public.books set price = ${before}, sold = 0 where id = 'so-do'`)
+  }
+}, 40_000)
+
+test('the amounts written on the tier page are those of the zones', () => {
+  const [near, far] = ['ha-noi', 'trung'].map((id) => Number(sql(`select free_from from public.shipping_zones where id = '${id}'`)))
+  expect(sql("select count(distinct free_from) from public.shipping_zones where id in ('ha-noi', 'bac')")).toBe('1')
+  expect(sql("select count(distinct free_from) from public.shipping_zones where id in ('trung', 'nam')")).toBe('1')
+  const inWords = (amount: number) => `${new Intl.NumberFormat('vi-VN').format(amount)}đ`
+  expect(freeDelivery(findTier('free'))).toEqual({ near: `Đơn từ ${inWords(near)}`, far: `Đơn từ ${inWords(far)}` })
 })

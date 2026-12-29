@@ -41,6 +41,26 @@ test.each([
   })
 })
 
+test.each([
+  ['a guest', undefined, 300_000, 300_000],
+  ['a guest', undefined, 500_000, 500_000],
+  ['Free', 100, 300_000, 300_000],
+  ['Free', 100, 500_000, 500_000],
+  ['Silver', 70, 300_000, 210_000],
+  ['Silver', 70, 500_000, 350_000],
+  ['Gold', 40, 300_000, 120_000],
+  ['Gold', 40, 500_000, 200_000],
+])('%s (%s%) in a zone of %i has free delivery from %i', (_, freeShipShare, freeFrom, limit) => {
+  const options = { zone: { id: 'x', name: 'X', fee: 15_000, freeFrom, daysMin: 1, daysMax: 2 }, freeShipShare }
+  expect(calculatePrice(limit - 1, options).shippingFee).toBe(15_000)
+  expect(calculatePrice(limit, options).shippingFee).toBe(0)
+})
+
+test('Platinum never pays for delivery', () => {
+  const zone = { id: 'x', name: 'X', fee: 35_000, freeFrom: 500_000, daysMin: 1, daysMax: 2 }
+  expect(calculatePrice(1, { zone, freeShipShare: 0 })).toMatchObject({ shippingFee: 0, total: 1 })
+})
+
 test('shipping is added last, without discounts or points, and is free from the limit', () => {
   const zone = { id: 'x', name: 'X', fee: 15_000, freeFrom: 300_000, daysMin: 1, daysMax: 2 }
   const options = { zone, promo: promos[0], memberPercent: 10, points: 1_000, pointRate: 15 }
