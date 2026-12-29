@@ -46,7 +46,8 @@ export function RootLayout() {
           </div>
         )}
       </header>
-      <main id="noi-dung" tabIndex={-1} className="min-h-[70svh] outline-none">
+      {/* As high as the window, so that the footer is not pushed down in plain sight when a page has loaded. */}
+      <main id="noi-dung" tabIndex={-1} className="min-h-[calc(100svh-var(--header-height))] outline-none">
         <Outlet />
       </main>
       <Footer />

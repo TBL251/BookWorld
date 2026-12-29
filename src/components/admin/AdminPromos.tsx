@@ -51,9 +51,9 @@ export function AdminPromos() {
           {promos.map((promo) => (
             <li key={promo.code} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-ink/15 py-4">
               <div className="min-w-56 flex-1">
-                <h3 className="text-xl font-extrabold">
+                <h2 className="text-xl font-extrabold">
                   <span className={promo.active ? 'highlight-mark px-1' : 'px-1 text-muted'}>{promo.code}</span>
-                </h3>
+                </h2>
                 {promo.title && <p className="font-medium">{promo.title}</p>}
                 <p>{describe(promo)}</p>
                 <p className="text-sm text-muted">
