@@ -61,6 +61,8 @@ test('listening goes on to the next chapter and stops when the page is left', as
   await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible()
   await page.getByRole('link', { name: 'Cửa hàng' }).first().click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cửa hàng')
+  // The new page shows a moment before the old one is taken down, and a piece takes only 15 ms here.
+  await page.waitForTimeout(100)
   const { length } = await said(page)
   await page.waitForTimeout(300)
   expect(await said(page)).toHaveLength(length)

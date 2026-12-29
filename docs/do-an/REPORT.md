@@ -31,6 +31,8 @@ Ngày 29/12/2026, chủ dự án giao làm hết phần còn lại của plan, t
 | 13 | Có test so tài liệu thiết kế với cơ sở dữ liệu | Plan yêu cầu tài liệu khớp code. Thêm bảng mà quên ghi thì test báo lỗi | |
 | 14 | Không vẽ bìa cho ebook "Hai truyện ngắn" | Plan chỉ yêu cầu ít nhất 8 bìa, đã có 9 | Nói nếu muốn thêm |
 | 15 | Phát hành phần cuối mà không dừng chờ duyệt | Theo yêu cầu giao ở đầu file. Mọi test đạt trước khi đẩy lên; giao diện không đổi | Lùi bản theo README |
+| 16 | Chạy test trên nhân Safari (WebKit) và Firefox bằng GitHub Actions, trong file riêng `browsers.yml` | Plan ghi hai trình duyệt này chưa kiểm tra. Chạy ở GitHub nên không phải cài gì lên máy; tách riêng để lỗi ở đó không chặn việc phát hành | Xóa file đó |
+| 17 | Sửa quy tắc tự tải lại trang trong `src/main.tsx` | Test trên Firefox cho thấy nó hủy việc rời trang: lỗi 11/40 lần trước khi sửa, 0/40 sau khi sửa | |
 
 ## 3. Kiểm thử bản cuối
 
@@ -40,6 +42,8 @@ Ngày 29/12/2026, chủ dự án giao làm hết phần còn lại của plan, t
 | Cơ sở dữ liệu | 50/50 |
 | Trình duyệt, bản lưu tại máy | 59/59 |
 | Trình duyệt, nối cơ sở dữ liệu | 24/24 |
+| Hai bộ test trình duyệt trên WebKit (nhân Safari) | 83/83 |
+| Hai bộ test trình duyệt trên Firefox | 83/83 |
 
 Kịch bản trình diễn chạy trọn năm bước với mọi kết nối ra ngoài bị chặn ở trình duyệt; website không cần gì từ internet. Đây chưa phải thử rút mạng của cả máy.
 

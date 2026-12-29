@@ -55,6 +55,7 @@ test('posts and comments survive a reload, stay in their club, and can be delete
   await page.getByRole('button', { name: 'Chuyện tiền, chuyện việc' }).click()
   await expect(own).toHaveCount(0)
   await page.goBack()
+  await page.waitForURL('**/account')
   await page.goto('/club')
 
   await sample.getByRole('button', { name: 'Xóa bình luận: Đồng ý' }).click()

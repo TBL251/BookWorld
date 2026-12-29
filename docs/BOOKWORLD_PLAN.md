@@ -27,7 +27,7 @@ Website: https://techcommerce.id.vn, chạy bằng Docker trên máy này, dữ 
 
 **Khác với đặc tả ban đầu:** Nghe sách dùng giọng của trình duyệt thay vì trình phát mô phỏng, nên không có thanh sóng, tua theo giây và yêu thích. Trợ lý không lưu lịch sử tìm kiếm.
 
-**Chưa kiểm tra:** điện thoại thật, Safari, Firefox; quên mật khẩu với Gmail thật; Trợ lý trên website thật khi đã đăng nhập; website tự chạy lại sau khi khởi động lại máy.
+**Chưa kiểm tra:** điện thoại thật (kể cả Safari trên iPhone); quên mật khẩu với Gmail thật; Trợ lý trên website thật khi đã đăng nhập; website tự chạy lại sau khi khởi động lại máy.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -399,7 +399,7 @@ Trong code, các trường trạng thái của đơn là tùy chọn: có thì h
 
 ### 5.6. M1: sửa lỗi giao diện
 
-> **29/12/2026: phần đo được trên máy đã phát hành. Chưa thử trên điện thoại thật, Safari, Firefox.** Đo bằng Chrome và Edge ở 320, 375, 768 px, gồm cả trang sau đăng nhập và `/admin`: không tràn ngang; mọi nút từ 44×44 px; Lighthouse Accessibility 100 ở 13 trang; LCP trang chủ khoảng 2,1 giây (giả lập mạng và máy chậm); CLS mọi trang từ 0,022 trở xuống. Đã sửa: chỗ đang đọc trong ebook tính theo `vh` nên có thể lùi một đoạn khi thanh địa chỉ điện thoại đang hiện (đổi sang `dvh`); nút hẹp ở trang đọc và quản trị; trang câu lạc bộ nhảy khi số người đăng ký tới; tên tác giả đè lên hình ở bìa nhỏ. Cải tiến đã thêm: giãn dòng, gợi ý sách khi không tìm thấy, mục cùng thể loại.
+> **29/12/2026: phần đo được trên máy đã phát hành. Nhân Safari (WebKit) và Firefox đạt 83/83 test. Chưa thử trên điện thoại thật.** Đo bằng Chrome và Edge ở 320, 375, 768 px, gồm cả trang sau đăng nhập và `/admin`: không tràn ngang; mọi nút từ 44×44 px; Lighthouse Accessibility 100 ở 13 trang; LCP trang chủ khoảng 2,1 giây (giả lập mạng và máy chậm); CLS mọi trang từ 0,022 trở xuống. Đã sửa: chỗ đang đọc trong ebook tính theo `vh` nên có thể lùi một đoạn khi thanh địa chỉ điện thoại đang hiện (đổi sang `dvh`); nút hẹp ở trang đọc và quản trị; trang câu lạc bộ nhảy khi số người đăng ký tới; tên tác giả đè lên hình ở bìa nhỏ. Cải tiến đã thêm: giãn dòng, gợi ý sách khi không tìm thấy, mục cùng thể loại.
 
 Làm theo hai bước, không sửa theo cảm tính:
 

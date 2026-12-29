@@ -10,6 +10,8 @@ export default defineConfig({
   workers: 4,
   use: {
     baseURL: url,
+    // `BROWSER=webkit` (the engine of Safari) or `firefox`, see .github/workflows/browsers.yml.
+    browserName: (process.env.BROWSER || 'chromium') as 'chromium' | 'firefox' | 'webkit',
     // CI downloads Chromium; a developer machine uses the installed Chrome.
     channel: process.env.CI ? undefined : 'chrome',
     viewport: { width: 1280, height: 800 },

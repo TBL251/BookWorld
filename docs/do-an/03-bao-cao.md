@@ -182,6 +182,8 @@ Chạy ngày 29/12/2026 trên bản cuối cùng:
 | Trình duyệt, nối cơ sở dữ liệu | 24 | 24 | Trọn quy trình khách và quản trị |
 | **Tổng** | **245** | **245** | |
 
+Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **83/83 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+
 ### 5.2. Những ca quan trọng
 
 | Tình huống | Kết quả |
@@ -205,7 +207,7 @@ Chạy ngày 29/12/2026 trên bản cuối cùng:
 | LCP trang chủ, giả lập điện thoại với mạng và máy chậm | Khoảng 2,1 giây |
 | CLS | Từ 0,022 trở xuống trên các trang đã đo |
 
-**Chưa kiểm thử:** điện thoại thật, Safari, Firefox. Các số trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
+**Chưa kiểm thử:** điện thoại thật, và ứng dụng Safari trên máy Apple (mới thử nhân WebKit của nó). Các số trong bảng trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
 
 ## 6. Hạn chế và hướng phát triển
 

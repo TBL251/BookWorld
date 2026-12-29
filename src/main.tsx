@@ -10,7 +10,13 @@ import { NotFoundPage } from './pages/NotFoundPage'
 
 // A new release removes the old page files, so a tab opened before it must reload once.
 const RELOADED_AT = 'bookworld:reloaded-at'
+let leftAt = 0
+window.addEventListener('beforeunload', () => {
+  leftAt = Date.now()
+})
 window.addEventListener('vite:preloadError', () => {
+  // Firefox stops the downloads of a page that is being left; a reload would then cancel the leaving.
+  if (Date.now() - leftAt < 10_000) return
   if (Date.now() - Number(sessionStorage.getItem(RELOADED_AT)) < 10_000) return
   sessionStorage.setItem(RELOADED_AT, String(Date.now()))
   window.location.reload()

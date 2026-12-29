@@ -1,0 +1,33 @@
+name: Other browsers
+
+# The engines of Safari and Firefox. Apart from ci.yml, so a problem there never holds back a release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'feat/browsers']
+    paths-ignore: ['docs/**', '**.md']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e
+      - if: ${{ !cancelled() }}
+        run: npm run supabase:dev && npm run test:e2e:supabase
