@@ -24,7 +24,10 @@ test('only someone who received the book may review it', async () => {
   const id = await buy(reader.client)
   expect((await save(reader.client)).error?.message).toContain('đã nhận cuốn này')
   deliver(id)
-  deliver(await buy(visitor.client))
+  // Ordered as a guest, before orders needed an account.
+  const theirs = await buy(reader.client)
+  sql(`update public.orders set user_id = '${visitor.id}' where id = '${theirs}'`)
+  deliver(theirs)
   expect((await save(visitor.client)).error?.code).toBe('BW001')
   expect((await save(newClient())).error?.code).toBe('42501')
   expect((await save(reader.client, { p_book_id: 'so-do' })).error?.code).toBe('BW001')

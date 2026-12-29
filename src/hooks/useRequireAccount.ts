@@ -28,7 +28,8 @@ export function useRequireAccount() {
       else if (status === 'loading') waiting.current = request
       else if (status === 'error') setNotice('Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.')
       else {
-        rememberPlace(pathname + search, request.reason)
+        // From the cart opened over the account page: the place remembered earlier still counts.
+        if (pathname !== '/account') rememberPlace(pathname + search, request.reason)
         navigate('/account', { replace: request.replace })
       }
     },

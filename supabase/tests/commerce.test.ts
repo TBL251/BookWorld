@@ -49,7 +49,7 @@ test('orders of the previous release became delivered, once, with the same money
 })
 
 test('an order needs a province, and there is one place_order', async () => {
-  const { client } = await guest()
+  const { client } = await signUp()
   for (const p_province_id of [undefined, null, 'ha-tay']) {
     const { error } = await order(client, 89_000, { p_province_id, p_recipient: { ...recipient, address: '1 Đường Minh Họa, Hà Nội' } })
     expect(error).toMatchObject({ code: 'BW001', message: 'Chọn tỉnh hoặc thành phố nhận hàng.' })
@@ -182,7 +182,7 @@ test('shipping depends on the zone and what is paid for the books, and earns no 
 })
 
 test('a parcel gets a tracking code and stops on the way', async () => {
-  const { client } = await guest()
+  const { client } = await signUp()
   const placed = await place(client, 89_000)
   const stop = (step: string | null, note = '') => admin.client.rpc('admin_add_tracking', { p_order_id: placed.id, p_step: step, p_note: note })
   expect((await stop('arrived')).error?.message).toContain('đang giao')
@@ -198,7 +198,7 @@ test('a parcel gets a tracking code and stops on the way', async () => {
 })
 
 test('no step can be skipped or undone', async () => {
-  const { client } = await guest()
+  const { client } = await signUp()
   const all = ['pending', 'confirmed', 'shipping', 'delivered', 'cancelled']
   const allowed = ['pending>confirmed', 'pending>cancelled', 'confirmed>shipping', 'confirmed>cancelled', 'shipping>delivered', 'shipping>cancelled']
   const placed = await place(client, 89_000)
@@ -243,7 +243,7 @@ test('a customer cancels while an admin confirms: one wins and nobody waits fore
 })
 
 test('a pretend transfer is paid once, waits for an admin, and is refunded when cancelled', async () => {
-  const [{ client }, other] = await Promise.all([guest(), guest()])
+  const [{ client }, other] = await Promise.all([signUp(), signUp()])
   const placed = await place(client, 89_000, { p_payment_method: 'qr' })
   expect((await set(admin.client, placed.id, 'pending', 'confirmed')).error?.message).toContain('chưa được thanh toán')
   expect((await admin.client.rpc('admin_orders', { p_unpaid_qr: true })).data.map((item: { id: string }) => item.id)).toContain(placed.id)
@@ -263,7 +263,7 @@ test('a code follows its own rules, and its last use is given once', async () =>
   const save = (changes = {}) => admin.client.rpc('admin_save_promo', { p_promo: { ...promo, ...changes } })
   expect((await save()).error).toBeNull()
 
-  const people = await Promise.all(Array.from({ length: 5 }, guest))
+  const people = await Promise.all(Array.from({ length: 5 }, signUp))
   const answers = await Promise.all(people.map(({ client }) => order(client, 79_000, { p_code: code })))
   expect(answers.filter(({ error }) => !error)).toHaveLength(1)
   for (const { error } of answers) if (error) expect(error.message).toContain('hết lượt')
@@ -290,7 +290,7 @@ test('a code follows its own rules, and its last use is given once', async () =>
 })
 
 test('an admin adds, edits, hides and restocks a book', async () => {
-  const { client } = await guest()
+  const { client } = await signUp()
   const book = newBook()
   const save = (changes = {}, isNew = false, stock?: number) =>
     admin.client.rpc('admin_save_book', { p_book: { ...book, ...changes }, p_is_new: isNew, p_initial_stock: stock })
@@ -356,7 +356,7 @@ test('the figures count collected money on the right day in Vietnam', async () =
   const before = await read()
   const [, late, early, refunded] = await Promise.all(
     ['cod', 'qr', 'qr', 'qr'].map(async (method) => {
-      const placed = await place((await guest()).client, 89_000, { p_payment_method: method })
+      const placed = await place((await signUp()).client, 89_000, { p_payment_method: method })
       return placed.id as string
     }),
   )

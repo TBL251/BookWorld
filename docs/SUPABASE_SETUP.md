@@ -43,7 +43,7 @@ Kiểm tra: **Table Editor** có 23 bảng `books`, `profiles`, `membership_hist
 
 Trong **Authentication → Sign In / Providers**:
 
-- Bật **Allow new users to sign up**, **Confirm email** và **Allow anonymous sign-ins** (để khách đặt hàng không cần tài khoản).
+- Bật **Allow new users to sign up** và **Confirm email**. Tắt **Allow anonymous sign-ins**: từ `018` website không tạo phiên khách nữa.
 - Mục **Email**: độ dài mật khẩu tối thiểu `8`, **Email OTP Length** `6`, **Email OTP Expiration** `600` giây.
 
 ## 3. Gửi mã OTP bằng Gmail
@@ -90,7 +90,7 @@ Trong **Authentication → URL Configuration**:
 
 ## 6. Chống lạm dụng
 
-Kho là chung và khách đặt hàng không cần email, nên một người có thể đặt hết sách. **Authentication → Rate Limits** giới hạn số phiên ẩn danh theo địa chỉ IP; giữ mức thấp.
+Kho là chung. Đặt hàng cần tài khoản có email đã xác nhận, mỗi đơn tối đa 30 cuốn, mỗi tài khoản tối đa 10 đơn chờ xác nhận. **Authentication → Rate Limits** giới hạn số lần đăng ký theo địa chỉ IP; giữ mức thấp.
 
 ## 7. Bật trên website thật
 

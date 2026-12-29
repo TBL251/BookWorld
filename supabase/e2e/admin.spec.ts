@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { sql } from '../tests/helpers.ts'
+import { addToCart } from './addToCart.ts'
 import { signUp } from './signUp.ts'
 
 async function signUpAdmin(page: Page) {
@@ -72,6 +73,7 @@ test('an order goes from the customer to the admin and back with points', async 
 test('an order changed by the customer meanwhile is not overwritten, and an admin can cancel', async ({ page, browser }) => {
   const customer = await (await browser.newContext({ baseURL: 'http://localhost:4173', reducedMotion: 'reduce' })).newPage()
   await signUpAdmin(page)
+  await signUp(customer)
   const [first, second] = [await orderBook(customer, 'chi-pheo'), await orderBook(customer, 'giong-to')]
   await page.goto('/admin?tab=don-hang')
   const order = (id: string) => page.getByRole('article', { name: `Đơn ${id}` })
@@ -93,7 +95,7 @@ test('books and codes are managed without touching the code', async ({ page, bro
   const visitor = await (await browser.newContext({ baseURL: 'http://localhost:4173', reducedMotion: 'reduce' })).newPage()
   const title = `Đảo chìm ${crypto.randomUUID().slice(0, 4)}`
   const slug = title.replace('Đảo chìm', 'dao-chim').replace(' ', '-').toLowerCase()
-  await signUpAdmin(page)
+  await Promise.all([signUpAdmin(page), signUp(visitor)])
   await tab(page, 'Sách và kho')
 
   await page.getByRole('button', { name: 'Thêm sách' }).click()
@@ -148,8 +150,7 @@ test('books and codes are managed without touching the code', async ({ page, bro
   await expect(page.getByRole('listitem').filter({ hasText: code })).toContainText('Đã dùng 0 trên 1 lượt')
 
   const tryCode = async (message: string) => {
-    await visitor.goto(`/store/${slug}`)
-    await visitor.getByRole('button', { name: /Thêm vào giỏ|Xem giỏ hàng/ }).click()
+    await addToCart(visitor, slug)
     await visitor.goto('/checkout')
     await visitor.getByLabel('Mã giảm giá').fill(code)
     await visitor.getByRole('button', { name: 'Áp dụng' }).click()

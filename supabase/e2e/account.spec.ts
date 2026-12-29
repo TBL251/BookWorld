@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newEmail, readCode, sql } from '../tests/helpers.ts'
 import { buyTier } from '../../e2e/buyTier.ts'
-import { password, signUp } from './signUp.ts'
+import { addToCart } from './addToCart.ts'
+import { createAccount, password, signUp } from './signUp.ts'
 
 test.describe.configure({ mode: 'default' })
 const cartButton = (page: Page) => page.getByRole('button', { name: /^Giỏ/ })
@@ -34,15 +35,17 @@ async function signIn(page: Page, email: string, secret = password) {
 }
 
 const add = async (page: Page, slug: string) => {
-  await page.goto(`/store/${slug}`)
-  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
-  await expect(cart(page)).toBeVisible()
+  await addToCart(page, slug)
   await page.keyboard.press('Escape')
 }
 
 test('sign up with a code, then find everything again in another browser', async ({ page, browser }) => {
+  await page.goto('/store/chi-pheo')
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để thêm sách vào giỏ.')).toBeVisible()
+  const email = await createAccount(page)
+  await expect(page).toHaveURL('/store/chi-pheo')
   await add(page, 'chi-pheo')
-  const email = await signUp(page)
   await expect(cartButton(page)).toContainText('1')
 
   await buyTier(page, 'Gold')
@@ -156,9 +159,10 @@ test('wrong password, wrong code, and a forgotten password', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
 })
 
-test('stock is shared: a guest buys the last copy and others see it gone', async ({ page, browser }) => {
+test('stock is shared: one person buys the last copy and others see it gone', async ({ page, browser }) => {
   sql(`update public.books set sold = 0 where id = 'may-tinh-nghi-gi'`)
   const other = await (await browser.newContext({ baseURL: 'http://localhost:4173' })).newPage()
+  await Promise.all([signUp(page), signUp(other)])
   await add(other, 'may-tinh-nghi-gi')
   await add(page, 'may-tinh-nghi-gi')
   for (const tab of [page, other]) {
@@ -211,6 +215,49 @@ test('a book added while the account is still loading is kept', async ({ page })
   await page.reload()
   await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
   await expect(cartButton(page)).toContainText('2')
+})
+
+test('a cart filled before accounts were needed moves into the account', async ({ page }) => {
+  await page.goto('/store')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'bookworld:shop:v2',
+      JSON.stringify({ cart: [{ bookId: 'chi-pheo', quantity: 2 }], orders: [], account: null, accountId: null, sold: {}, parked: {} }),
+    ),
+  )
+  await page.goto('/checkout')
+  await expect(page.getByRole('main')).toContainText('Giỏ cũ trên trình duyệt này còn 2 cuốn')
+  await page.getByRole('main').getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để đặt hàng.')).toBeVisible()
+  const email = await createAccount(page)
+  await expect(page).toHaveURL('/checkout')
+  await expect(page.locator('dd').last()).toHaveText('130.000đ')
+  expect(sql(`select quantity from public.cart_items c join auth.users u on u.id = c.user_id where u.email = '${email}'`)).toBe('2')
+})
+
+test('someone whose session is gone is asked to sign in, not told about the network', async ({ page }) => {
+  await signUp(page)
+  await page.goto('/store/chi-pheo')
+  await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
+  await page.evaluate(() => Object.keys(localStorage).forEach((key) => key.startsWith('sb-') && localStorage.removeItem(key)))
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await expect(page.getByRole('alert')).toHaveText(/^Phiên đăng nhập đã hết/)
+  await cart(page).getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để xem giỏ hàng.')).toBeVisible()
+  await createAccount(page)
+  await expect(page).toHaveURL('/store/chi-pheo')
+})
+
+test('without the server nobody is sent away to sign in', async ({ page }) => {
+  await page.route('**/rest/v1/**', (route) => route.abort())
+  await page.goto('/store/chi-pheo')
+  // The reviews on the page have an alert of their own.
+  const notice = page.getByRole('banner').getByRole('alert')
+  await expect(notice).toContainText('Chưa kết nối được máy chủ', { timeout: 15_000 })
+  await page.getByRole('button', { name: 'Đã hiểu' }).click()
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await expect(notice).toContainText('Chưa kết nối được máy chủ')
+  await expect(page).toHaveURL('/store/chi-pheo')
 })
 
 test('the book finder counts questions on the server', async ({ page }) => {

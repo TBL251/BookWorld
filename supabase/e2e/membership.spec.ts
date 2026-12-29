@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { newEmail, readCode, sql } from '../tests/helpers.ts'
+import { readCode, sql } from '../tests/helpers.ts'
 import { buyTier } from '../../e2e/buyTier.ts'
-import { password, signUp } from './signUp.ts'
+import { addToCart } from './addToCart.ts'
+import { createAccount, signUp } from './signUp.ts'
 
 const pay = (page: Page) => page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' })
 const paidLines = (email: string) =>
@@ -11,14 +12,7 @@ test('a guest who wants a tier signs up and comes back to pay for it', async ({ 
   await page.goto('/membership')
   await page.getByRole('link', { name: 'Mua Gold, 59.000đ' }).click()
   await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để mua gói Gold.')).toBeVisible()
-  const email = newEmail()
-  await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel(/^Mật khẩu/).fill(password)
-  await page.getByLabel('Nhập lại mật khẩu').fill(password)
-  await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
-  await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))
-  await page.getByRole('button', { name: 'Xác nhận' }).click()
+  await createAccount(page)
 
   await expect(page).toHaveURL('/membership/pay?goi=gold')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thanh toán gói Gold')
@@ -84,11 +78,7 @@ test('a slow account is not mistaken for a guest', async ({ page }) => {
 test('checkout tells how much is missing for free delivery with this tier', async ({ page }) => {
   await signUp(page)
   // Not the book of the cart tests: those need every copy the other tests leave.
-  await page.goto('/store/noi-it-hon')
-  // Loading another page at once would stop the cart from being saved.
-  const saved = page.waitForResponse((response) => response.url().includes('cart_items'))
-  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
-  await saved
+  await addToCart(page, 'noi-it-hon')
   const checkout = async () => {
     await page.goto('/checkout')
     await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()

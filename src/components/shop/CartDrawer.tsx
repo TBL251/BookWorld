@@ -10,6 +10,7 @@ import { tierAbove } from '../../services/tiers'
 import { BookCover } from '../book/BookCover'
 import { Dialog } from '../ui/Dialog'
 import { QuantityControl } from './QuantityControl'
+import { SignInForCart } from './SignInForCart'
 
 export function CartDrawer() {
   const { state, isCartOpen, setCartOpen, setQuantity } = useShop()
@@ -33,10 +34,14 @@ export function CartDrawer() {
         </div>
 
         <p aria-live="polite" className="sr-only">
-          {count > 0 ? `Giỏ có ${count} cuốn, tạm tính ${formatPrice(price.total)}` : 'Giỏ hàng trống'}
+          {state.account && (count > 0 ? `Giỏ có ${count} cuốn, tạm tính ${formatPrice(price.total)}` : 'Giỏ hàng trống')}
         </p>
 
-        {count === 0 ? (
+        {!state.account ? (
+          <div className="px-5 py-8">
+            <SignInForCart reason="để xem giỏ hàng" onLeave={close} />
+          </div>
+        ) : count === 0 ? (
           <div className="px-5 py-8">
             <p>Giỏ chưa có cuốn nào.</p>
             <Link to="/store" className="text-link mt-2" onClick={close}>
@@ -84,7 +89,7 @@ export function CartDrawer() {
             <div className="border-t border-ink/15 p-5">
               {price.memberDiscount > 0 && (
                 <p className="flex items-baseline justify-between">
-                  Gói {findTier(state.account!.tier).name} giảm <span>−{formatPrice(price.memberDiscount)}</span>
+                  Gói {findTier(state.account.tier).name} giảm <span>−{formatPrice(price.memberDiscount)}</span>
                 </p>
               )}
               <p className="flex items-baseline justify-between text-lg">

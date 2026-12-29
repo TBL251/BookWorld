@@ -120,7 +120,7 @@ test('an order takes shared stock, moves points, empties the cart, and repeats s
 })
 
 test('the last copy is sold once when many people order together', async () => {
-  const people = await Promise.all(Array.from({ length: 6 }, guest))
+  const people = await Promise.all(Array.from({ length: 6 }, signUp))
   const answers = await Promise.all(
     people.map(({ client }) => order(client, 159_000, { p_items: [{ bookId: 'may-tinh-nghi-gi', quantity: 1 }] })),
   )
@@ -130,7 +130,7 @@ test('the last copy is sold once when many people order together', async () => {
 })
 
 test('orders that touch the same books in opposite order do not block each other', async () => {
-  const people = await Promise.all(Array.from({ length: 6 }, guest))
+  const people = await Promise.all(Array.from({ length: 6 }, signUp))
   const items = [{ bookId: 'so-do', quantity: 1 }, { bookId: 'chi-pheo', quantity: 1 }]
   const answers = await Promise.all(
     people.map(({ client }, i) => order(client, 154_000, { p_items: i % 2 ? items : [...items].reverse() })),
@@ -139,7 +139,7 @@ test('orders that touch the same books in opposite order do not block each other
 })
 
 test('bad requests change nothing', async () => {
-  const { client } = await guest()
+  const { client } = await signUp()
   const bad: Record<string, unknown>[] = [
     { p_items: [] },
     { p_items: 'x' },
@@ -159,11 +159,41 @@ test('bad requests change nothing', async () => {
   expect((await client.rpc('get_my_shop')).data.orders).toEqual([])
 })
 
-test('a guest can order but has no tier, points or membership', async () => {
-  const { client } = await guest()
-  expect((await order(client, 89_000, { p_use_points: true })).data).toMatchObject({ tier: null, pointsEarned: 0 })
+test('a guest cannot fill a cart, try a code, order or buy a tier', async () => {
+  const { client, id } = await guest()
+  const refused = { code: 'BW001', message: 'Đăng nhập để đặt hàng.' }
+  expect((await order(client, 89_000)).error).toMatchObject(refused)
+  for (const p_code of ['BOOK10', 'KHONGCO']) expect((await client.rpc('check_promo', { p_code, p_subtotal: 200_000 })).error).toMatchObject(refused)
+  expect((await client.from('cart_items').insert({ book_id: 'so-do', quantity: 1 })).error?.code).toBe('42501')
+  expect((await client.from('cart_items').upsert({ book_id: 'so-do', quantity: 1 })).error?.code).toBe('42501')
   expect((await buyTier(client, 'gold'))?.code).toBe('BW001')
-  expect((await client.rpc('get_my_shop')).data).toMatchObject({ account: null, orders: [{ total: 89_000 + FEE }] })
+  expect(sold('so-do')).toBe(0)
+  expect(sql(`select (select count(*) from public.orders where user_id = '${id}') + (select count(*) from public.cart_items where user_id = '${id}')`)).toBe('0')
+  expect((await client.rpc('get_my_shop')).data).toMatchObject({ account: null, cart: [], orders: [] })
+})
+
+test('an account changes its own cart', async () => {
+  const { client } = await signUp()
+  const items = client.from('cart_items')
+  const cart = async () => (await client.rpc('get_my_shop')).data.cart
+  expect((await items.upsert({ book_id: 'so-do', quantity: 1 })).error).toBeNull()
+  expect((await items.upsert({ book_id: 'so-do', quantity: 3 })).error).toBeNull()
+  expect(await cart()).toEqual([{ bookId: 'so-do', quantity: 3 }])
+  expect((await items.delete().eq('book_id', 'so-do')).error).toBeNull()
+  expect(await cart()).toEqual([])
+})
+
+test('what a guest ordered before accounts were needed can still be seen, paid and cancelled', async () => {
+  const [member, visitor] = await Promise.all([signUp(), guest()])
+  const { data: placed } = await order(member.client, 89_000, { p_payment_method: 'qr' })
+  sql(`update public.orders set user_id = '${visitor.id}', tier = null where id = '${placed.id}'`)
+  const { client } = visitor
+  expect((await client.rpc('get_my_shop')).data).toMatchObject({ account: null, orders: [{ id: placed.id, total: 89_000 + FEE, tier: null }] })
+  // Sent again by a page that never got the answer.
+  expect((await order(client, 89_000, { p_id: placed.id })).data).toMatchObject({ id: placed.id })
+  expect((await client.rpc('confirm_qr_demo', { p_order_id: placed.id })).data).toMatchObject({ paymentStatus: 'paid' })
+  expect((await client.rpc('cancel_my_order', { p_order_id: placed.id })).data).toMatchObject({ status: 'cancelled', paymentStatus: 'refunded' })
+  expect(sold('so-do')).toBe(0)
 })
 
 test('a paid tier lasts 30 days and ends by itself', async () => {

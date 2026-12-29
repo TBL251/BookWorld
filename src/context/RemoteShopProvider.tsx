@@ -24,7 +24,7 @@ interface MyShop {
   reading: Record<string, Progress>
 }
 
-/** Visitors without an account keep their cart in this browser, in the same place as earlier releases. */
+/** A cart needs an account now. One filled before that waits in this browser until its owner signs in. */
 const readGuest = () => {
   const { state } = loadShop()
   return state.accountId === null ? state : { ...state, ...(state.parked.guest ?? { cart: [], orders: [] }) }
@@ -61,14 +61,6 @@ interface BookRow extends Omit<Book, 'fictional' | 'hidden'> {
   fictional: boolean
   is_active: boolean
   sold: number
-}
-
-/** Guests get a hidden session only when they need one, so that their order has an owner. */
-async function ensureSession() {
-  const { auth } = await getSupabase()
-  const { data } = await auth.getSession()
-  if (data.session) return null
-  return (await auth.signInAnonymously()).error
 }
 
 /** Puts the server's books in place and returns how many copies of each are sold. */
@@ -162,17 +154,11 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       inOrder(async () => {
         try {
           const { data } = await (await getSupabase()).auth.getSession()
-          let before = cartChanges.current
-          let next = await fetchShop(data.session)
-          // Added as a guest while the account was loading: fetch again, which moves it into the account.
-          while (cartChanges.current !== before && latest.current.accountId !== next.accountId) {
-            before = cartChanges.current
-            next = await fetchShop(data.session)
-          }
-          // Changed in the same account: the change is still on its way to the server, so keep it on screen.
-          // A guest's cart is already stored, with books that were unknown until now.
-          if (cartChanges.current !== before) next = { ...next, cart: next.accountId ? latest.current.cart : guestState().cart }
-          show(next)
+          const before = cartChanges.current
+          const next = await fetchShop(data.session)
+          // Changed meanwhile: the change is still on its way to the server, so keep it on screen.
+          const changed = cartChanges.current !== before && latest.current.accountId === next.accountId
+          show(changed ? { ...next, cart: latest.current.cart } : next)
           setEmail(data.session?.user.email ?? null)
           setStatus('ready')
           return true
@@ -192,15 +178,10 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
     return {
       refresh,
       setQuantity: (bookId: string, quantity: number) => {
+        if (!latest.current.accountId) return
         const next = setQuantity(latest.current, bookId, quantity)
         cartChanges.current += 1
         show(next)
-        if (!next.accountId) {
-          if (!saveGuestCart(next.cart)) {
-            setNotice('Trình duyệt không cho lưu dữ liệu. Giỏ hàng sẽ mất khi bạn đóng hoặc tải lại trang.')
-          }
-          return
-        }
         const saved = quantityInCart(next, bookId)
         void inOrder(async () => {
           const table = (await getSupabase()).from('cart_items')
@@ -208,15 +189,13 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
             ? await table.upsert({ book_id: bookId, quantity: saved })
             : await table.delete().eq('book_id', bookId)
           if (error) throw error
-        }).catch(() => {
-          setNotice(OFFLINE)
-          void refresh()
+        }).catch(async () => {
+          await refresh()
+          setNotice(latest.current.accountId ? OFFLINE : 'Phiên đăng nhập đã hết. Đăng nhập lại rồi thử tiếp.')
         })
       },
       submitOrder: async ({ id, recipient, promo, usePoints, expectedTotal, paymentMethod }) => {
         const outcome = await inOrder(async () => {
-          const error = await ensureSession()
-          if (error) return { error }
           return (await getSupabase()).rpc('place_order', {
             p_id: id,
             p_items: latest.current.cart,
@@ -234,7 +213,6 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
           return { ok: false, error: customerMessage(outcome.error) }
         }
         const order = (outcome as { data: Order }).data
-        if (!latest.current.accountId) saveGuestCart([])
         const next = { ...latest.current, cart: [], orders: [order, ...latest.current.orders.filter((item) => item.id !== order.id)] }
         show(next)
         void refresh()
@@ -242,8 +220,6 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       },
       checkPromo: async (code, subtotal) => {
         try {
-          const failed = await ensureSession()
-          if (failed) return { ok: false, error: OFFLINE }
           const { data, error } = await (await getSupabase()).rpc('check_promo', { p_code: code, p_subtotal: subtotal })
           return error ? { ok: false, error: customerMessage(error) } : { ok: true, promo: data as Promo }
         } catch {

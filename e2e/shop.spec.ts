@@ -1,14 +1,18 @@
 import { expect, test, type Page } from '@playwright/test'
+import { chooseAccount } from './chooseAccount'
 
 const cart = (page: Page) => page.getByRole('dialog', { name: 'Giỏ hàng' })
 
+/** Linh is on the free tier without points, so the prices stay as they are. */
 async function addToCart(page: Page, slug: string) {
+  await chooseAccount(page, 'Linh')
   await page.goto(`/store/${slug}`)
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
   await expect(cart(page)).toBeVisible()
 }
 
 test('find a book, use a code, order, and reload the order', async ({ page }) => {
+  await chooseAccount(page, 'Linh')
   await page.goto('/')
   await page.getByRole('link', { name: 'KHÁM PHÁ CỬA HÀNG' }).click()
   // The new page gives the focus to its heading, which must not happen while the text is being typed.
@@ -60,6 +64,7 @@ test('refused codes explain why and keep the total', async ({ page }) => {
 test('invalid recipient details are explained and focused', async ({ page }) => {
   await addToCart(page, 'so-do')
   await page.goto('/checkout')
+  await page.getByLabel('Họ tên').fill('')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page.getByText('Nhập họ tên người nhận.')).toBeVisible()
   await expect(page.getByLabel('Họ tên')).toBeFocused()
@@ -121,6 +126,7 @@ test('resetting demo data restores stock and clears orders', async ({ page }) =>
 })
 
 test('the whole purchase works with the keyboard', async ({ page }) => {
+  await chooseAccount(page, 'Linh')
   await page.goto('/store/so-do')
   const add = page.getByRole('button', { name: 'Thêm vào giỏ' })
   await add.focus()

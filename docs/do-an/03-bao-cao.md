@@ -214,8 +214,7 @@ Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebK
 ### 6.1. Hạn chế
 
 - Website chạy trên máy cá nhân: máy tắt hoặc mất mạng thì website dừng.
-- Khách chưa đăng nhập có thể dùng lại mã đơn đầu tiên bằng một phiên mới.
-- Một người có thể đặt nhiều đơn để giữ hết kho. Quản trị phải hủy tay; đơn QR chưa trả không tự hết hạn.
+- Một người có thể giữ kho bằng tối đa 10 đơn chờ xác nhận, mỗi đơn 30 cuốn; lập thêm tài khoản thì giữ được nhiều hơn. Quản trị phải hủy tay; đơn QR chưa trả không tự hết hạn.
 - Bước nhập OTP sau mật khẩu do trình duyệt thực hiện. Riêng quyền quản trị được máy chủ kiểm tra thêm.
 - Trợ lý chỉ dò từ khóa, không hiểu câu phức tạp.
 - Giọng đọc phụ thuộc trình duyệt; máy không có giọng tiếng Việt thì không nghe được.

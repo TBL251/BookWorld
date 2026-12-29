@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PriceSummary } from '../components/shop/PriceSummary'
 import { RecipientFields } from '../components/shop/RecipientFields'
+import { SignInForCart } from '../components/shop/SignInForCart'
 import { readRecipient } from '../components/shop/readRecipient'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
@@ -26,7 +27,7 @@ const payments = [
 const newOrderId = () => `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 
 export function CheckoutPage() {
-  const { state, status, checkPromo, submitOrder, setCartOpen } = useShop()
+  const { state, checkPromo, submitOrder, setCartOpen } = useShop()
   const navigate = useNavigate()
   const formRef = useRef<HTMLFormElement>(null)
   const [orderId] = useState(newOrderId)
@@ -104,9 +105,10 @@ export function CheckoutPage() {
         Đặt hàng
       </h1>
 
-      {status === 'loading' ? (
-        // The form starts over when the account arrives, which would lose what was typed.
-        <p className="mt-4">Đang tải giỏ hàng…</p>
+      {!account ? (
+        <div className="mt-4">
+          <SignInForCart reason="để đặt hàng" />
+        </div>
       ) : lines.length === 0 ? (
         <>
           <p className="mt-4">{orderError || 'Giỏ hàng đang trống nên chưa có gì để đặt.'}</p>
@@ -127,7 +129,7 @@ export function CheckoutPage() {
             <RecipientFields
               key={state.accountId}
               errors={errors}
-              defaults={account?.profile}
+              defaults={account.profile}
               withNote
               provinceId={provinceId ?? ''}
               onProvince={chooseProvince}
@@ -182,36 +184,26 @@ export function CheckoutPage() {
             <h2 className="text-2xl font-extrabold tracking-tight">Đơn của bạn</h2>
             <PriceSummary lines={lines} price={price} code={promo?.code ?? ''} feeUnknown={isRemote && !zone} />
             {isRemote && !zone && <p className="mt-2 text-sm text-muted">Chọn tỉnh, thành phố để tính phí giao.</p>}
-            {account ? (
-              <div className="mt-6">
-                <p>
-                  Gói {findTier(account.tier).name}: đơn này nhận {formatNumber(price.pointsEarned)} điểm{isRemote && ' khi giao thành công'}.
-                </p>
-                {redeemable.pointsUsed > 0 ? (
-                  <label className="mt-1 flex min-h-11 items-center gap-3 font-medium">
-                    <input
-                      type="checkbox"
-                      className="size-5 shrink-0 accent-ink"
-                      checked={usePoints}
-                      onChange={(event) => setUsePoints(event.target.checked)}
-                    />
-                    Đổi {formatNumber(redeemable.pointsUsed)} điểm để giảm {formatPrice(redeemable.pointsDiscount)}
-                  </label>
-                ) : (
-                  <p className="text-sm text-muted">
-                    Bạn có {formatNumber(account.points)} điểm. Cần từ 100 điểm và đơn từ 5.000đ để đổi.
-                  </p>
-                )}
-              </div>
-            ) : (
-              <p className="mt-6 text-muted">
-                Bạn đang mua với tư cách khách.{' '}
-                <Link to="/account" className="font-bold text-ink underline underline-offset-4">
-                  {isRemote ? 'Đăng nhập' : 'Chọn tài khoản demo'}
-                </Link>{' '}
-                để thử giá thành viên, điểm{isRemote && ' và nhận email báo đơn'}.
+            <div className="mt-6">
+              <p>
+                Gói {findTier(account.tier).name}: đơn này nhận {formatNumber(price.pointsEarned)} điểm{isRemote && ' khi giao thành công'}.
               </p>
-            )}
+              {redeemable.pointsUsed > 0 ? (
+                <label className="mt-1 flex min-h-11 items-center gap-3 font-medium">
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-ink"
+                    checked={usePoints}
+                    onChange={(event) => setUsePoints(event.target.checked)}
+                  />
+                  Đổi {formatNumber(redeemable.pointsUsed)} điểm để giảm {formatPrice(redeemable.pointsDiscount)}
+                </label>
+              ) : (
+                <p className="text-sm text-muted">
+                  Bạn có {formatNumber(account.points)} điểm. Cần từ 100 điểm và đơn từ 5.000đ để đổi.
+                </p>
+              )}
+            </div>
             <form
               className="mt-8"
               onSubmit={(event) => {

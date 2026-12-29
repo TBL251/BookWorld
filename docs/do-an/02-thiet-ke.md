@@ -247,7 +247,7 @@ erDiagram
 | `total` | integer | Có |  | Tổng phải trả, gồm phí giao |
 | `points_earned` | integer | Có |  | Điểm sẽ cộng khi giao xong |
 | `code` | text | Có |  | Mã đã dùng, chuỗi rỗng nếu không có |
-| `tier` | text |  |  | Gói lúc đặt; trống với khách |
+| `tier` | text |  |  | Gói lúc đặt; trống với đơn khách đặt trước khi bắt buộc đăng nhập |
 | `recipient` | jsonb | Có |  | Tên, điện thoại, địa chỉ, ghi chú; thành `{}` khi xóa tài khoản |
 | `status` | text | Có |  | `pending`, `confirmed`, `shipping`, `delivered`, `cancelled` |
 | `payment_method` | text | Có |  | `cod` hoặc `qr` |
@@ -547,7 +547,7 @@ sequenceDiagram
 ## 6. Phân quyền
 
 - **Mọi bảng bật Row Level Security.** Vai trò `anon` chỉ đọc được `books`, `shipping_zones`, `provinces`.
-- Người có phiên đọc được dữ liệu của chính mình, và chỉ ghi thẳng vào `cart_items`, `reading_progress`, `trackers` cùng vài cột liên lạc của `profiles`.
+- Người có phiên đọc được dữ liệu của chính mình, và chỉ ghi thẳng vào `cart_items`, `reading_progress`, `trackers` cùng vài cột liên lạc của `profiles`. Phiên khách ẩn danh còn lại từ bản trước không ghi được vào `cart_items`.
 - Mọi thay đổi về tiền, kho, điểm, gói và trạng thái phải đi qua hàm. Hàm chạy bằng quyền chủ (`security definer`) với `search_path` rỗng, tự kiểm tra người gọi.
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
 - Bảng không có chính sách nào (`admin_users`, `promo_codes`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
@@ -559,8 +559,8 @@ sequenceDiagram
 | Hàm | Ai gọi được | Việc |
 | :--- | :--- | :--- |
 | `get_my_shop` | Có phiên | Trả giỏ, đơn, hồ sơ, tiến độ đọc trong một lần gọi |
-| `place_order` | Có phiên | Đặt đơn: khóa kho, tính lại giá, ghi đơn |
-| `check_promo` | Có phiên | Thử một mã giảm giá |
+| `place_order` | Thành viên | Đặt đơn: khóa kho, tính lại giá, ghi đơn |
+| `check_promo` | Thành viên | Thử một mã giảm giá |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |
 | `confirm_qr_demo` | Có phiên | Giả làm đã chuyển khoản |
 | `buy_tier` | Có phiên | Trả tiền gói (mô phỏng): 30 ngày, hoặc cộng 30 ngày nếu cùng gói |
@@ -614,8 +614,8 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `cancel_order` | Hoàn kho, điểm, lượt mã |
 | `release_orders` | Trigger: hủy đơn dở và ẩn danh khi xóa tài khoản |
 | `require_province` | Trigger: đơn mới phải có tỉnh |
-| `limit_open_orders` | Trigger: tối đa 3 đơn chờ xác nhận cho khách, 10 cho tài khoản |
-| `limit_order_size` | Trigger: tối đa 10 cuốn mỗi đơn cho khách, 30 cho tài khoản |
+| `limit_open_orders` | Trigger: mỗi tài khoản có tối đa 10 đơn chờ xác nhận |
+| `limit_order_size` | Trigger: tối đa 30 cuốn mỗi đơn |
 | `queue_emails` | Trigger: ghi thư chờ khi đơn đổi trạng thái |
 | `new_mailer_token` | Tạo khóa mới cho mailer |
 | `check_mailer` | Kiểm tra khóa của mailer |

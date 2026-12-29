@@ -4,6 +4,7 @@ import { BookCover } from '../components/book/BookCover'
 import { Reviews } from '../components/book/Reviews'
 import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { useShop } from '../context/shop'
+import { useRequireAccount } from '../hooks/useRequireAccount'
 import { isRemote } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
 import { ebooks } from '../data/ebooks'
@@ -15,6 +16,7 @@ import { NotFoundPage } from './NotFoundPage'
 
 export function BookDetailPage() {
   const { state, status, setQuantity, setCartOpen } = useShop()
+  const requireAccount = useRequireAccount()
   const book = findBook(useParams().slug)
   // It may be a new book whose data is still on the way.
   if (!book) return status === 'loading' ? <p className="container-page py-20">Đang tải sách…</p> : <NotFoundPage />
@@ -57,10 +59,12 @@ export function BookDetailPage() {
                 <button
                   type="button"
                   className="button"
-                  onClick={() => {
-                    setQuantity(book.id, inCart + 1)
-                    setCartOpen(true)
-                  }}
+                  onClick={() =>
+                    requireAccount('để thêm sách vào giỏ', (current) => {
+                      setQuantity(book.id, quantityInCart(current, book.id) + 1)
+                      setCartOpen(true)
+                    })
+                  }
                 >
                   <span className="bw-fold">{inCart >= available ? 'Xem giỏ hàng' : 'Thêm vào giỏ'}</span>
                 </button>

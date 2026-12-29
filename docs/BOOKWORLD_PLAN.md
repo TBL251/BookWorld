@@ -289,7 +289,7 @@ Nạp sẵn hai mã, giữ đúng mức hiện tại:
 | Hàm | Ghi chú |
 | :--- | :--- |
 | `place_order(…, p_payment_method default 'cod')` | **Xóa hàm 6 tham số cũ rồi mới tạo hàm mới**, trong cùng migration; cấp lại quyền. Giá trị mặc định giữ cho trang bản cũ vẫn đặt được, cần cho việc tự lùi bản ở D4. Bắt buộc thêm điều kiện **`b.is_active = true`** khi kiểm tra kho và tạo dòng đơn, không để sách đã ẩn bị đặt qua tab cũ hoặc gọi thẳng RPC |
-| `check_promo(p_code, p_subtotal)` | Cho trang đặt hàng xem trước. Chỉ cấp cho `authenticated`, gồm cả phiên khách ẩn danh; không cấp cho `anon`. Giao diện phải tạo phiên khách trước khi gọi, xem Mục 5.2. Không có cách liệt kê mọi mã |
+| `check_promo(p_code, p_subtotal)` | Cho trang đặt hàng xem trước. Từ `018_accounts_only.sql` chỉ tài khoản gọi được, khách bị từ chối. Không có cách liệt kê mọi mã |
 | `confirm_qr_demo(p_order_id)` | Chủ đơn, đơn QR, `pending`, `unpaid`. Gọi lại không đổi gì |
 | `cancel_my_order(p_order_id)` | Chủ đơn, `pending`. Gọi lại trả về đơn đã hủy, không hoàn kho lần hai |
 | `get_my_shop()` | Thêm `isAdmin` |
@@ -350,7 +350,7 @@ Dữ liệu chèn vào gồm: một tài khoản có điểm và hai đơn, mộ
 - Mọi đơn bắt buộc có người nhận, số điện thoại, tỉnh, phường hoặc xã, số nhà và đường. Không có lựa chọn nhận tại cửa hàng.
 - Phí giao, ngày dự kiến và tổng tiền đổi ngay khi chọn tỉnh; còn thiếu bao nhiêu để được miễn phí giao cũng hiện ở đó (Mục 3.6).
 - Hồ sơ trong trang Tài khoản lưu cả tỉnh, để lần sau điền sẵn.
-- Bấm Áp dụng mã thì gọi `check_promo`. **Khách chưa đăng nhập chưa có phiên nào ở bước này** (hiện chỉ tạo khi bấm đặt hàng), nên phải gọi `signInAnonymously()` trước. Tách đoạn tạo phiên trong `submitOrder` thành một hàm dùng chung. `calculatePrice` nhận thông tin mã thay vì viết cứng. Đặt đơn vẫn được cơ sở dữ liệu tính lại và so với tổng đang hiện.
+- Bấm Áp dụng mã thì gọi `check_promo`. Người đặt luôn đã đăng nhập: từ `018_accounts_only.sql` khách không có giỏ hàng. `calculatePrice` nhận thông tin mã thay vì viết cứng. Đặt đơn vẫn được cơ sở dữ liệu tính lại và so với tổng đang hiện.
 - Đổi giỏ sau khi áp mã thì kiểm tra lại ngay trên màn hình (đơn tối thiểu, đơn đầu tiên), với câu báo giống câu của cơ sở dữ liệu.
 - Bỏ dòng gợi ý cứng "Thử BOOK10…", hoặc chỉ giữ ở bản thử.
 
@@ -796,7 +796,7 @@ Riêng lỗi giao diện mức Chặn và Cao thì sửa ngay khi thấy. Mỗi 
 - Với Supabase: khách trả QR mô phỏng, tự hủy, trạng thái tiền là đã hoàn.
 - Với Supabase: admin thêm sách, khách mua; admin ẩn sách, cửa hàng không còn nhưng Sổ đọc còn.
 - Với Supabase: tài khoản thường mở `/admin` bị từ chối.
-- Với Supabase: khách chưa đăng nhập áp mã rồi đặt hàng được.
+- Với Supabase: khách chưa đăng nhập không thêm giỏ, không áp mã và không đặt được đơn; đăng nhập xong thì về đúng trang đang xem.
 - Bản thử: đặt hàng như hiện nay; dữ liệu đơn cũ vẫn mở được.
 - **Kiểm thử trực tiếp trên thiết bị thật (bắt buộc ở cuối mỗi đợt, không chỉ dùng giả lập DevTools). Bạn làm trên điện thoại, tôi làm trên máy Windows:**
   - Mở trực tiếp website (`https://techcommerce.id.vn` hoặc bản preview qua mạng LAN) trên **trình duyệt desktop Windows** (Chrome/Edge) và trên **điện thoại thật** (Android Chrome và/hoặc iPhone Safari).
@@ -861,11 +861,10 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 
 ## 9. Giới hạn đã biết
 
-- Khách không đăng nhập có thể dùng lại mã đơn đầu tiên bằng phiên mới. Chấp nhận cho đồ án; muốn chặn thì bắt đăng nhập khi dùng `NEWMEMBER`.
-- Mỗi đơn tối đa 10 cuốn cho khách chưa đăng nhập, 30 cho tài khoản; tối đa 3 và 10 đơn chờ xác nhận cùng lúc (`015_limits.sql`). Phiên khách mới được tính lại từ đầu, nên cách này chỉ làm chậm người cố tình giữ kho; admin vẫn hủy tay được. Muốn chặn hẳn thì cần CAPTCHA hoặc bắt đăng nhập.
+- Chỉ tài khoản có giỏ hàng và đặt được đơn (`018_accounts_only.sql`). Mỗi đơn tối đa 30 cuốn, mỗi tài khoản tối đa 10 đơn chờ xác nhận. Lập nhiều tài khoản bằng nhiều email thì vẫn giữ được kho; admin hủy tay được.
 - Trong 24 giờ, mỗi admin nhận tối đa 50 thư báo đơn mới, mỗi khách tối đa 20 thư. Quá số đó thì đơn vẫn đặt được, chỉ không có thư.
 - Bước OTP với khách thường vẫn do trình duyệt thực hiện. Quyền admin có kiểm tra thêm `amr` (`otp` hoặc Google) để chặn gọi trực tiếp bằng mật khẩu thuần, nhưng đây chưa phải 2FA đầy đủ phía server.
-- `check_promo` không giới hạn số lần thử, nên vẫn dò mã được bằng phiên khách. Giới hạn số phiên ẩn danh theo IP của Supabase giảm bớt việc này.
+- `check_promo` cần tài khoản nhưng không giới hạn số lần thử, nên người có tài khoản vẫn dò mã được.
 - Ebook trả phí khóa ở máy chủ từ đợt 6, nhưng văn bản vẫn có trong repo công khai và trên Wikisource vì đã hết thời hạn bảo hộ.
 - Phí giao, mã vận đơn và mốc giao hàng là mô phỏng, không nối hãng vận chuyển nào.
 - Thanh toán gói thành viên là mô phỏng: website bắt đi qua trang thanh toán, nhưng ai gọi thẳng hàm `buy_tier` cũng có gói, giống `confirm_qr_demo` của đơn hàng. Với cổng thanh toán thật, chỉ máy chủ của cổng mới được báo đã trả tiền.

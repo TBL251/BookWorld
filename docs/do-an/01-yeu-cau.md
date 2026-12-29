@@ -6,8 +6,8 @@
 
 | Tác nhân | Là ai | Làm được gì |
 | :--- | :--- | :--- |
-| **Khách** | Người chưa đăng nhập, được cấp một phiên ẩn danh | Tìm và xem sách, giỏ hàng, áp mã, đặt đơn, theo dõi và hủy đơn trên trình duyệt đã đặt, đọc thử ebook, đọc câu lạc bộ |
-| **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; thêm giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
+| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, đọc thử ebook, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
+| **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
 | **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
 | **Mailer** | Chương trình gửi thư, có khóa riêng | Lấy thư chờ và báo đã gửi |
 
@@ -38,8 +38,8 @@ flowchart LR
     U15(Kiểm duyệt nội dung)
     U16(Xem tổng quan)
   end
-  K --- U1 & U2 & U3 & U4 & U5
-  T --- U6 & U7 & U8 & U9 & U10 & U11
+  K --- U1 & U5
+  T --- U2 & U3 & U4 & U6 & U7 & U8 & U9 & U10 & U11
   A --- U12 & U13 & U14 & U15 & U16
 ```
 
@@ -51,15 +51,15 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 
 | Mục | Nội dung |
 | :--- | :--- |
-| Tác nhân | Khách, thành viên |
-| Điều kiện trước | Giỏ có từ 1 đến 50 đầu sách còn bán |
-| Kết quả | Có đơn `pending`; kho giữ sách; điểm đã dùng bị trừ; giỏ rỗng; thư chờ gửi được ghi nếu là thành viên |
+| Tác nhân | Thành viên |
+| Điều kiện trước | Đã đăng nhập; giỏ có từ 1 đến 50 đầu sách còn bán, tối đa 30 cuốn |
+| Kết quả | Có đơn `pending`; kho giữ sách; điểm đã dùng bị trừ; giỏ rỗng; thư chờ gửi được ghi nếu người mua nhận thư |
 
 **Luồng chính**
 
 1. Người mua mở trang Đặt hàng, nhập họ tên, số điện thoại, tỉnh, phường xã, địa chỉ.
 2. Website hiện phí giao và ngày dự kiến theo tỉnh.
-3. Người mua áp mã giảm giá, chọn dùng điểm (nếu là thành viên), chọn COD hoặc QR.
+3. Người mua áp mã giảm giá, chọn dùng điểm, chọn COD hoặc QR.
 4. Người mua bấm **Xác nhận đơn minh họa**.
 5. Máy chủ khóa các dòng sách, kiểm tra kho, tự tính lại tổng tiền và so với số tiền website đã hiện.
 6. Máy chủ ghi đơn, dòng hàng, lịch sử; trừ kho và điểm trong cùng một giao dịch.
@@ -69,6 +69,8 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 
 | Khi | Xử lý |
 | :--- | :--- |
+| Chưa đăng nhập | Website mời đăng nhập, xong quay lại trang đang xem. Gọi thẳng máy chủ thì bị từ chối, giỏ và kho không đổi |
+| Giỏ có từ trước khi bắt buộc đăng nhập | Tự chuyển vào tài khoản khi đăng nhập, không mất |
 | Không đủ sách | Từ chối, không ghi gì. Người mua chỉnh giỏ |
 | Tổng tiền lệch | Từ chối và báo giá vừa đổi, để người mua xem lại |
 | Mã sai, hết hạn, hết lượt, chưa đủ mức | Báo đúng lý do, giữ nguyên tổng |
@@ -179,7 +181,7 @@ Số còn bán = `stock - sold`, không bao giờ âm.
 | Gold | 59.000đ | 10% | Từ 120.000đ | Từ 200.000đ | 15 | 25 | 3 cuốn |
 | Platinum | 99.000đ | 15% | Mọi đơn | Mọi đơn | 20 | Không giới hạn | 4 cuốn |
 
-Mức miễn phí giao tính trên tiền sách sau mọi khoản giảm. Khách chưa đăng nhập tính như gói Free.
+Mức miễn phí giao tính trên tiền sách sau mọi khoản giảm.
 
 ### 4.5. Phí giao
 

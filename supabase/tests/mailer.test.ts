@@ -4,7 +4,7 @@ import { createMailer } from '../../mailer/mailer.mjs'
 // @ts-expect-error As above.
 import { compose } from '../../mailer/messages.mjs'
 import { env, newClient, sql } from './helpers'
-import { guest, order, signUp, type Client } from './people'
+import { order, signUp, type Client } from './people'
 
 let admin: Awaited<ReturnType<typeof signUp>>
 let token: string
@@ -70,8 +70,7 @@ test('the lines of an email add up to its total', () => {
   expect(lines.reduce((sum, value) => sum + value)).toBe(order.total)
 })
 
-test('guests, people who said no, and deleted accounts get nothing', async () => {
-  await place((await guest()).client)
+test('people who said no, and deleted accounts get nothing', async () => {
   const { client, email, id } = await signUp()
   expect((await client.from('profiles').update({ order_emails: false }).eq('id', id)).error).toBeNull()
   expect((await client.rpc('get_my_shop')).data.account.orderEmails).toBe(false)
@@ -79,8 +78,8 @@ test('guests, people who said no, and deleted accounts get nothing', async () =>
   const leaving = await signUp()
   await place(leaving.client)
   await leaving.client.rpc('delete_my_account')
-  // Three orders, so three emails, all to the admin.
-  expect(await mailer().runOnce()).toEqual({ sent: 3, failed: 0 })
+  // Two orders, so two emails, both to the admin.
+  expect(await mailer().runOnce()).toEqual({ sent: 2, failed: 0 })
   expect(await inbox(email)).toEqual([])
   expect(await inbox(leaving.email)).toEqual([])
 })

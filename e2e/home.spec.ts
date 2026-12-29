@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
+import { chooseAccount } from './chooseAccount'
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test.describe(`home page, reduced motion: ${reducedMotion}`, () => {
     test.use({ contextOptions: { reducedMotion } })
 
     test('a featured book leads to its page and the cart', async ({ page }) => {
+      await chooseAccount(page, 'Linh')
       await page.goto('/')
       await page.getByRole('link', { name: /Số đỏ.*89\.000đ/ }).click()
       await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()

@@ -1,19 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { sql } from '../tests/helpers.ts'
+import { addToCart } from './addToCart.ts'
 import { signUp } from './signUp.ts'
 
 const total = (page: Page) => page.locator('dd').last()
 const fee = (page: Page) => page.locator('dt', { hasText: 'Giao hàng' }).locator('+ dd')
 const left = (id: string) => Number(sql(`select stock - sold from public.books where id = '${id}'`))
-const add = async (page: Page, slug: string) => {
-  await page.goto(`/store/${slug}`)
-  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
-  await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toBeVisible()
-}
 
-test('a guest uses a code, pays the pretend transfer, and cancels', async ({ page }) => {
+test('a customer uses a code, pays the pretend transfer, and cancels', async ({ page }) => {
+  await signUp(page)
   const before = left('luc-van-tien')
-  await add(page, 'luc-van-tien')
+  await addToCart(page, 'luc-van-tien')
   await expect(page.getByText('Chưa gồm phí giao hàng, tính theo nơi nhận.')).toBeVisible()
   await page.getByRole('link', { name: 'Đặt hàng' }).click()
 
@@ -70,7 +67,7 @@ test('what a customer types at checkout survives a slow account', async ({ page 
     await route.continue()
   })
   // Added before the account is known, so the cart already has a book when checkout opens.
-  await add(page, 'gio-dau-mua')
+  await addToCart(page, 'gio-dau-mua')
   await page.getByRole('link', { name: 'Đặt hàng' }).click()
   await page.getByLabel('Họ tên').fill('Người Gõ Nhanh')
   await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
@@ -80,7 +77,8 @@ test('what a customer types at checkout survives a slow account', async ({ page 
 })
 
 test('the parcel is followed to the door', async ({ page }) => {
-  await add(page, 'ha-noi-bam-sau-pho-phuong')
+  await signUp(page)
+  await addToCart(page, 'ha-noi-bam-sau-pho-phuong')
   await page.route('**/rest/v1/provinces**', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1000))
     await route.continue()
@@ -113,11 +111,12 @@ test('a book added on the server can be found and bought, and hidden again', asy
       'Người Mới', 'Dung nham và những ngôi làng ở lại.', 'khoa-hoc', 'cham-lai', 120000, 3,
       '{"background":"#ff7a59","foreground":"#14162b","layout":"circle"}')`)
   try {
+    await signUp(page)
     await page.goto('/')
     await expect(page.getByText('25 cuốn sách để bạn chọn').filter({ visible: true })).toBeVisible()
     await page.goto('/store?category=khoa-hoc')
     await expect(page.getByRole('article')).toHaveCount(3)
-    await add(page, 'nui-lua')
+    await addToCart(page, 'nui-lua')
     // The browser knows this book only after the catalogue arrives, and must not drop it before that.
     await page.route('**/rest/v1/books**', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1200))
