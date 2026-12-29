@@ -10,28 +10,31 @@ test('a member picks a voucher with one press, and it is used up after the order
   await page.goto('/checkout')
   const total = page.locator('dd').last()
   await expect(total).toHaveText('80.100đ')
-  await page.getByText('Chưa dùng được (4)').click()
-  await expect(page.getByText('Mua thêm 61.000đ để dùng GOLD30.')).toBeVisible()
-  await page.goto('/store/so-do')
-  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await page.getByText('Chưa dùng được (3)').click()
+  await expect(page.getByText('Mua thêm 111.000đ để dùng GOLD40.')).toBeVisible()
+  for (const copies of ['2', '3']) {
+    await page.goto('/store/so-do')
+    await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+    await expect(page.getByRole('button', { name: /^Giỏ hàng/ })).toContainText(copies)
+  }
   await page.goto('/checkout')
 
-  const gold = page.getByRole('button', { name: /^GOLD30/ })
+  const gold = page.getByRole('button', { name: /^GOLD40/ })
   await gold.click()
   await expect(gold).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('Đã áp dụng GOLD30.')).toBeVisible()
-  await expect(total).toHaveText('130.200đ')
+  await expect(page.getByText('Đã áp dụng GOLD40.')).toBeVisible()
+  await expect(total).toHaveText('200.300đ')
   // Another press takes it off again.
   await gold.click()
-  await expect(total).toHaveText('160.200đ')
+  await expect(total).toHaveText('240.300đ')
   await gold.click()
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
-  await expect(page.getByText('Mã GOLD30')).toBeVisible()
+  await expect(page.getByText('Mã GOLD40')).toBeVisible()
 
   await page.goto('/vouchers')
-  await expect(card(page, 'GOLD30')).toContainText('bạn đã dùng hết')
+  await expect(card(page, 'GOLD40')).toContainText('GOLD40 dùng được 1 lần mỗi 30 ngày. Bạn dùng lại được từ')
   await expect(card(page, 'PLATINUM60').getByRole('link', { name: 'Xem gói Platinum' })).toBeVisible()
-  await expect(card(page, 'SILVER15').getByRole('button', { name: 'Chép mã SILVER15' })).toBeVisible()
+  await expect(card(page, 'SILVER25').getByRole('button', { name: 'Chép mã SILVER25' })).toBeVisible()
 })
 
 test('on a phone the vouchers are one press away from the total', async ({ page }) => {
@@ -59,7 +62,7 @@ test('a guest sees every voucher and is asked for an account to use one', async 
 
   await page.goto('/membership')
   const table = page.getByRole('region', { name: 'So sánh từng quyền lợi' })
-  await expect(table.getByRole('row', { name: /^Voucher riêng/ }).getByRole('cell')).toHaveText(['Không', 'SILVER15', 'SILVER15, GOLD30', 'SILVER15, GOLD30, PLATINUM60'])
+  await expect(table.getByRole('row', { name: /^Voucher riêng/ }).getByRole('cell')).toHaveText(['Không', 'SILVER25', 'SILVER25, GOLD40', 'SILVER25, GOLD40, PLATINUM60'])
 })
 
 test('a code is copied, or read out when the browser refuses', async ({ page, context, browserName }) => {

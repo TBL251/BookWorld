@@ -11,13 +11,13 @@ const minh = switchAccount(guest, 'minh', now).state
 const find = (vouchers: Voucher[], code: string) => vouchers.find((voucher) => voucher.code === code)!
 
 test('offers show what the cart really saves, the best one first', () => {
-  const state = setQuantity(minh, 'so-do', 2)
+  const state = setQuantity(minh, 'so-do', 3)
   const offers = offersFor(state, demoVouchers(state))
   expect(offers.filter(({ reason }) => !reason).map(({ voucher, discount }) => [voucher.code, discount])).toEqual([
+    ['GOLD40', 40_000],
     ['NEWMEMBER', 30_000],
-    ['GOLD30', 30_000],
-    ['BOOK10', 16_020],
-    ['SILVER15', 15_000],
+    ['SILVER25', 25_000],
+    ['BOOK10', 10_000],
   ])
   for (const { voucher, discount } of offers) expect(cartPrice(state, { promo: voucher }).codeDiscount).toBe(discount)
   expect(offers.at(-1)).toMatchObject({ voucher: { code: 'PLATINUM60' }, reason: 'PLATINUM60 dành cho gói Platinum.' })
@@ -26,12 +26,12 @@ test('offers show what the cart really saves, the best one first', () => {
 test('a cart that is too small is told how much is missing', () => {
   const state = setQuantity(minh, 'so-do', 1)
   const reasons = Object.fromEntries(offersFor(state, demoVouchers(state)).map(({ voucher, reason }) => [voucher.code, reason]))
-  expect(reasons).toMatchObject({ BOOK10: '', SILVER15: 'Mua thêm 11.000đ để dùng SILVER15.', GOLD30: 'Mua thêm 61.000đ để dùng GOLD30.' })
+  expect(reasons).toMatchObject({ BOOK10: '', SILVER25: '', GOLD40: 'Mua thêm 111.000đ để dùng GOLD40.' })
 })
 
-test('a demo voucher is used once', () => {
-  const state = setQuantity(minh, 'so-do', 2)
-  const promo = find(demoVouchers(state), 'GOLD30')
+test('a demo voucher is used once in thirty days', () => {
+  const state = setQuantity(minh, 'so-do', 3)
+  const promo = find(demoVouchers(state, now), 'GOLD40')
   const result = placeOrder(state, {
     id: 'don-1',
     createdAt: now.toISOString(),
@@ -42,22 +42,26 @@ test('a demo voucher is used once', () => {
     expectedTotal: cartPrice(state, { promo }).total,
   })
   if (!result.ok) throw new Error(result.error)
-  const after = demoVouchers(result.state)
-  expect(find(after, 'GOLD30').refusal).toBe('GOLD30 chỉ dùng được 1 lần cho mỗi người, bạn đã dùng hết.')
+  const after = demoVouchers(result.state, now)
+  expect(find(after, 'GOLD40').refusal).toBe('GOLD40 dùng được 1 lần mỗi 30 ngày. Bạn dùng lại được từ 10:01 ngày 28/1/2027.')
+  const later = (seconds: number) => new Date(now.getTime() + 30 * 86_400_000 + seconds * 1000)
+  expect(find(demoVouchers(result.state, later(-1)), 'GOLD40').refusal).toContain('10:01 ngày 28/1/2027')
+  expect(find(demoVouchers(result.state, later(0)), 'GOLD40').refusal).toBeNull()
   expect(find(after, 'NEWMEMBER').refusal).toBe('NEWMEMBER chỉ dùng cho đơn đầu tiên.')
-  expect(find(after, 'SILVER15').refusal).toBeNull()
+  expect(find(after, 'SILVER25').refusal).toBeNull()
 })
 
 test('a tier opens its own codes and those below, once they have begun and while some are left', () => {
   const all = demoVouchers(guest)
   const codes = (vouchers: Voucher[], index: number) => tierVouchers(vouchers, index, now).map(({ code }) => code)
-  expect([0, 1, 2, 3].map((index) => codes(all, index))).toEqual([[], ['SILVER15'], ['SILVER15', 'GOLD30'], ['SILVER15', 'GOLD30', 'PLATINUM60']])
-  expect(codes([{ ...find(all, 'GOLD30'), left: 0 }, { ...find(all, 'SILVER15'), startsAt: '2027-01-01T00:00:00Z' }], 3)).toEqual([])
+  expect([0, 1, 2, 3].map((index) => codes(all, index))).toEqual([[], ['SILVER25'], ['SILVER25', 'GOLD40'], ['SILVER25', 'GOLD40', 'PLATINUM60']])
+  expect(codes([{ ...find(all, 'GOLD40'), left: 0 }, { ...find(all, 'SILVER25'), startsAt: '2027-01-01T00:00:00Z' }], 3)).toEqual([])
 })
 
 test('the terms say everything that limits a voucher', () => {
-  const voucher = { ...find(demoVouchers(guest), 'GOLD30'), maxDiscount: 20_000, firstOrderOnly: true, startsAt: '2026-12-31T17:00:00Z', expiresAt: '2027-01-31T16:59:59Z' }
+  const voucher = { ...find(demoVouchers(guest), 'GOLD40'), maxDiscount: 20_000, firstOrderOnly: true, startsAt: '2026-12-31T17:00:00Z', expiresAt: '2027-01-31T16:59:59Z' }
+  expect(voucherTerms({ ...voucher, perUserDays: null })).toContain('mỗi người 1 lần')
   expect(voucherTerms(voucher)).toEqual([
-    'tối đa 20.000đ', 'đơn từ 150.000đ', 'gói Gold trở lên', 'chỉ đơn đầu tiên', 'mỗi người 1 lần', 'từ ngày 1 tháng 1, 2027', 'hết hạn 31 tháng 1, 2027',
+    'tối đa 20.000đ', 'đơn từ 200.000đ', 'gói Gold trở lên', 'chỉ đơn đầu tiên', 'mỗi người 1 lần trong 30 ngày', 'từ ngày 1 tháng 1, 2027', 'hết hạn 31 tháng 1, 2027',
   ])
 })

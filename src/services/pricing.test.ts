@@ -7,8 +7,8 @@ const promoFor = (code: string) => promos.find((promo) => promo.code === code)
 test.each([
   [100_000, 0, '', 0, 100_000],
   [160_000, 0, 'NEWMEMBER', 30_000, 130_000],
-  [600_000, 0, 'BOOK10', 50_000, 550_000],
-  [200_000, 10, 'BOOK10', 18_000, 162_000],
+  [600_000, 0, 'BOOK10', 10_000, 590_000],
+  [80_000, 10, 'BOOK10', 7_200, 64_800],
 ])('%i with %i%% off and code "%s"', (subtotal, memberPercent, code, codeDiscount, total) => {
   expect(calculatePrice(subtotal, { memberPercent, promo: promoFor(code) })).toMatchObject({ codeDiscount, total, codeError: undefined })
 })
@@ -20,17 +20,17 @@ test('refused codes leave the total unchanged and say why', () => {
 
 test('a code of a tier is refused below it, in the words of the database', () => {
   const price = (code: string, tier?: 'free' | 'silver' | 'gold' | 'platinum') => calculatePrice(200_000, { promo: promoFor(code), tier })
-  expect(price('GOLD30')).toMatchObject({ codeDiscount: 0, codeError: 'GOLD30 dành cho gói Gold trở lên.' })
-  expect(price('GOLD30', 'silver').codeError).toBe('GOLD30 dành cho gói Gold trở lên.')
-  expect(price('GOLD30', 'gold')).toMatchObject({ codeDiscount: 30_000, codeError: undefined })
-  expect(price('GOLD30', 'platinum').codeDiscount).toBe(30_000)
+  expect(price('GOLD40')).toMatchObject({ codeDiscount: 0, codeError: 'GOLD40 dành cho gói Gold trở lên.' })
+  expect(price('GOLD40', 'silver').codeError).toBe('GOLD40 dành cho gói Gold trở lên.')
+  expect(price('GOLD40', 'gold')).toMatchObject({ codeDiscount: 40_000, codeError: undefined })
+  expect(price('GOLD40', 'platinum').codeDiscount).toBe(40_000)
   expect(price('PLATINUM60', 'gold').codeError).toBe('PLATINUM60 dành cho gói Platinum.')
 })
 
 test.each([
   ['Free', 100_000, 0, 10, '', 100_000, 100],
-  ['Gold', 200_000, 10, 15, 'BOOK10', 162_000, 243],
-  ['Platinum', 1_000_000, 15, 20, 'BOOK10', 800_000, 1_600],
+  ['Gold', 200_000, 10, 15, 'BOOK10', 170_000, 255],
+  ['Platinum', 1_000_000, 15, 20, 'BOOK10', 840_000, 1_680],
   ['guest', 160_000, 0, 0, 'NEWMEMBER', 130_000, 0],
 ])('%s earns points on what is paid', (_, subtotal, memberPercent, pointRate, code, total, pointsEarned) => {
   expect(calculatePrice(subtotal, { memberPercent, pointRate, promo: promoFor(code) })).toMatchObject({ total, pointsEarned })
@@ -68,6 +68,15 @@ test.each([
 test('Platinum never pays for delivery', () => {
   const zone = { id: 'x', name: 'X', fee: 35_000, freeFrom: 500_000, daysMin: 1, daysMax: 2 }
   expect(calculatePrice(1, { zone, freeShipShare: 0 })).toMatchObject({ shippingFee: 0, total: 1 })
+})
+
+test('no code and no points make an order dearer by taking its free delivery', () => {
+  const zone = { id: 'nam', name: 'Miền Nam', fee: 35_000, freeFrom: 500_000, daysMin: 3, daysMax: 5 }
+  // Two books in the south on the gold tier: 207.000đ, just above the 200.000đ of this tier.
+  const options = { zone, tier: 'gold' as const, memberPercent: 10, freeShipShare: 40 }
+  expect(calculatePrice(230_000, options)).toMatchObject({ shippingFee: 0, total: 207_000 })
+  for (const promo of promos) expect(calculatePrice(230_000, { ...options, promo }), promo.code).toMatchObject({ shippingFee: 0 })
+  expect(calculatePrice(230_000, { ...options, promo: promoFor('GOLD40'), points: 5_000 })).toMatchObject({ shippingFee: 0, total: 134_000 })
 })
 
 test('shipping is added last, without discounts or points, and is free from the limit', () => {

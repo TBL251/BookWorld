@@ -84,7 +84,7 @@ test('the server charges exactly what the site shows', async () => {
     { province: 'da-nang', id: 'trung', name: '', fee: 35_000, freeFrom: 500_000, daysMin: 3, daysMax: 5 },
   ]
   const cases = tiers.flatMap((tier) =>
-    ['', 'book10', 'NEWMEMBER', 'GOLD30', 'PLATINUM60'].flatMap((code) => [0, 450, 25_000].map((points) => ({ tier: tier.id as TierId, code, points }))),
+    ['', 'book10', 'NEWMEMBER', 'SILVER25', 'GOLD40', 'PLATINUM60'].flatMap((code) => [0, 450, 25_000].map((points) => ({ tier: tier.id as TierId, code, points }))),
   )
   for (const [index, { tier, code, points }] of cases.entries()) {
     const items = books.filter((book) => book.stock > 1).slice(index % 5, (index % 5) + 1 + (index % 4))
@@ -104,6 +104,17 @@ test('the server charges exactly what the site shows', async () => {
     else expect(data, JSON.stringify({ tier, code, points, chosen })).toMatchObject({ ...price, tier })
   }
 }, 40_000)
+
+test('a voucher never takes the free delivery away, on the server either', async () => {
+  const { client, id } = await signUp()
+  sql(`update public.profiles set tier = 'gold', expires_at = now() + interval '1 day', points = 5000 where id = '${id}'`)
+  // 109.000đ and 119.000đ less 10% are 205.200đ. This tier has free delivery from 200.000đ in the centre and the south.
+  const items = books.filter(({ price }) => price === 109_000 || price === 119_000).slice(0, 2).map(({ id: bookId }) => ({ bookId, quantity: 1 }))
+  const buy = (total: number, options = {}) => order(client, 0, { p_items: items, p_province_id: 'da-nang', p_expected_total: total, ...options })
+  expect((await buy(165_200, { p_code: 'GOLD40' })).data).toMatchObject({ shippingFee: 0, total: 165_200 })
+  expect((await buy(155_200, { p_code: 'NEWMEMBER' })).error?.message).toContain('đơn đầu tiên')
+  expect((await buy(144_200, { p_code: 'SILVER25', p_use_points: true })).data).toMatchObject({ shippingFee: 0, pointsDiscount: 36_000 })
+})
 
 test('an order takes shared stock, moves points, empties the cart, and repeats safely', async () => {
   const { client, id } = await signUp()

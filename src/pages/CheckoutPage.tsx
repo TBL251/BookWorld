@@ -51,7 +51,8 @@ export function CheckoutPage() {
   const zone = shipping?.zones.find(({ id }) => id === shipping.provinces.find((item) => item.id === provinceId)?.zoneId)
   const { codeError = promoError, ...price } = cartPrice(state, { promo, usePoints, zone })
   const redeemable = cartPrice(state, { promo, usePoints: true, zone })
-  const goods = price.total - (price.shippingFee ?? 0)
+  // Free delivery does not look at codes and points.
+  const goods = price.subtotal - price.memberDiscount
   const freeFrom = zone && freeShippingFrom(zone, account ? findTier(account.tier).freeShipShare : 100)
   const lines = state.cart.map(({ bookId, quantity }) => {
     const book = findBook(bookId)!

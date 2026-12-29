@@ -34,7 +34,7 @@ function refusal(promo: Promo, subtotal: number, hasOrders: boolean, tier: TierI
   if (subtotal < promo.minOrder) return `${promo.code} cần tổng tiền hàng từ ${formatPrice(promo.minOrder)}.`
 }
 
-/** What the books must cost, after every discount, for free delivery. */
+/** What the books must cost for free delivery, after the discount of the tier and before codes and points. */
 export const freeShippingFrom = (zone: ShippingZone, share: number) => Math.floor((zone.freeFrom * share) / 100)
 
 /** All amounts are whole đồng, rounded down at each step. Same rules as place_order in the database. */
@@ -59,8 +59,8 @@ export function calculatePrice(
   const blocks = Math.min(Math.floor(points / POINT_BLOCK), Math.floor(afterCode / 5 / POINT_BLOCK_VALUE))
   const pointsDiscount = blocks * POINT_BLOCK_VALUE
   const goods = afterCode - pointsDiscount
-  // No discount applies to shipping, and it earns no points.
-  const shippingFee = zone && (goods >= freeShippingFrom(zone, freeShipShare) ? 0 : zone.fee)
+  // No discount applies to shipping, and it earns no points. A code or points never cost someone the free delivery.
+  const shippingFee = zone && (remaining >= freeShippingFrom(zone, freeShipShare) ? 0 : zone.fee)
 
   return {
     subtotal,

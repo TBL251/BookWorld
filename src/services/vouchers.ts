@@ -1,20 +1,32 @@
 import { findTier, tiers } from '../data/membership'
 import { promos } from '../data/promos'
-import type { Promo, ShopState, Voucher } from '../types'
+import type { Order, Promo, ShopState, Voucher } from '../types'
 import { formatDate } from './accounts'
 import { cartPrice } from './orders'
 import { formatPrice } from './pricing'
 
+const clock = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const day = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: 'numeric', month: 'numeric', year: 'numeric' })
+
+/** Why someone with these orders has no turn left, in the words of the database. */
+function spent({ code, perUserLimit, perUserDays }: Omit<Voucher, 'refusal'>, orders: Order[], now: Date) {
+  if (perUserLimit === null) return null
+  const period = perUserDays === null ? Infinity : perUserDays * 86_400_000
+  const used = orders.filter((order) => order.code === code && Date.parse(order.createdAt) > now.getTime() - period)
+  // Newest first: the one that used the last turn.
+  const last = used.map(({ createdAt }) => Date.parse(createdAt)).sort((a, b) => b - a)[perUserLimit - 1]
+  if (last === undefined) return null
+  if (perUserDays === null) return `${code} chỉ dùng được ${perUserLimit} lần cho mỗi người, bạn đã dùng hết.`
+  // The minute after it, because the seconds are not shown.
+  const again = new Date(last + period + 60_000)
+  return `${code} dùng được ${perUserLimit} lần mỗi ${perUserDays} ngày. Bạn dùng lại được từ ${clock.format(again)} ngày ${day.format(again)}.`
+}
+
 /** The vouchers of the demo, with the rules that the server applies online. */
-export const demoVouchers = (state: ShopState): Voucher[] =>
+export const demoVouchers = (state: ShopState, now = new Date()): Voucher[] =>
   promos.map((promo) => {
-    const used = state.orders.filter((order) => order.code === promo.code).length
     const { codeError } = cartPrice(state, { promo: { ...promo, minOrder: 0 } })
-    const spent = promo.perUserLimit !== null && used >= promo.perUserLimit
-    return {
-      ...promo,
-      refusal: codeError ?? (spent ? `${promo.code} chỉ dùng được ${promo.perUserLimit} lần cho mỗi người, bạn đã dùng hết.` : null),
-    }
+    return { ...promo, refusal: codeError ?? spent(promo, state.orders, now) }
   })
 
 export const voucherAmount = ({ kind, value }: Promo) => (kind === 'percent' ? `${value}%` : formatPrice(value))
@@ -26,7 +38,7 @@ export const voucherTerms = (voucher: Omit<Voucher, 'left' | 'refusal'>) =>
     voucher.minOrder > 0 && `đơn từ ${formatPrice(voucher.minOrder)}`,
     voucher.minTier !== 'free' && `gói ${findTier(voucher.minTier).name}${voucher.minTier === tiers.at(-1)!.id ? '' : ' trở lên'}`,
     voucher.firstOrderOnly && 'chỉ đơn đầu tiên',
-    voucher.perUserLimit !== null && `mỗi người ${voucher.perUserLimit} lần`,
+    voucher.perUserLimit !== null && `mỗi người ${voucher.perUserLimit} lần${voucher.perUserDays === null ? '' : ` trong ${voucher.perUserDays} ngày`}`,
     voucher.startsAt && `từ ngày ${formatDate(voucher.startsAt)}`,
     voucher.expiresAt && `hết hạn ${formatDate(voucher.expiresAt)}`,
   ].filter((term) => typeof term === 'string')

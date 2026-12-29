@@ -53,6 +53,8 @@ export interface Voucher extends Promo {
   startsAt: string | null
   expiresAt: string | null
   perUserLimit: number | null
+  /** Only orders of that many last days count against the limit. Null when they count for ever. */
+  perUserDays: number | null
   /** Null without a limit. */
   left: number | null
   /** Why this person cannot use it. Null also when only the amount is missing: that depends on the cart. */
@@ -63,7 +65,7 @@ export interface ShippingZone {
   id: string
   name: string
   fee: number
-  /** Paid for the books, after every discount. */
+  /** What the books cost after the discount of the tier, before codes and points. */
   freeFrom: number
   daysMin: number
   daysMax: number

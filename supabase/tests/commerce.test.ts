@@ -221,7 +221,7 @@ test('cancelling returns stock, points and the code use exactly once', async () 
   const { client, id } = await signUp()
   sql(`update public.profiles set points = 1000 where id = '${id}'`)
   const before = used('BOOK10')
-  const placed = await place(client, 150_200, { p_items: [{ bookId: 'so-do', quantity: 2 }], p_code: 'book10', p_use_points: true })
+  const placed = await place(client, 158_000, { p_items: [{ bookId: 'so-do', quantity: 2 }], p_code: 'book10', p_use_points: true })
   expect([sold('so-do'), points(id), used('BOOK10')]).toEqual([2, 0, before + 1])
 
   const answers = await Promise.all([1, 2, 3, 4].map(() => client.rpc('cancel_my_order', { p_order_id: placed.id })))

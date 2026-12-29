@@ -44,5 +44,5 @@ export const sold = (id: string) => Number(sql(`select sold from public.books wh
 /** A code as the admin page sends it: 10% off, for everyone, but not shown to them. */
 export const newPromo = {
   kind: 'percent', value: 10, maxDiscount: null, minOrder: 0, firstOrderOnly: false, usageLimit: null, active: true, expiresAt: null,
-  title: '', isPublic: false, startsAt: null, minTier: 'free', perUserLimit: null,
+  title: '', isPublic: false, startsAt: null, minTier: 'free', perUserLimit: null, perUserDays: null,
 }

@@ -115,7 +115,7 @@ function PromoForm({ promo, taken, failed, onCancel, onSave }: PromoFormProps) {
     const code = promo?.code ?? normalizeCode(String(data.get('code')))
     const value = number('value')
     const [maxDiscount, minOrder, usageLimit] = [number('maxDiscount'), number('minOrder') ?? 0, number('usageLimit')]
-    const perUserLimit = number('perUserLimit')
+    const [perUserLimit, perUserDays] = [number('perUserLimit'), number('perUserDays')]
     const [firstDay, day] = [String(data.get('startsAt')), String(data.get('expiresAt'))]
 
     const wrong = !/^[A-Z0-9]{3,20}$/.test(code)
@@ -124,8 +124,10 @@ function PromoForm({ promo, taken, failed, onCancel, onSave }: PromoFormProps) {
         ? `Đã có mã ${code}. Bấm Sửa ở mã đó để thay đổi.`
         : value === null || !Number.isInteger(value) || value < 1 || (kind === 'percent' && value > 100)
           ? kind === 'percent' ? 'Nhập phần trăm giảm từ 1 đến 100.' : 'Nhập số tiền giảm.'
-          : [maxDiscount, usageLimit, perUserLimit].some((item) => item !== null && (!Number.isInteger(item) || item < 1)) || !Number.isInteger(minOrder) || minOrder < 0
+          : [maxDiscount, usageLimit, perUserLimit, perUserDays].some((item) => item !== null && (!Number.isInteger(item) || item < 1)) || !Number.isInteger(minOrder) || minOrder < 0
             ? 'Các ô số phải là số nguyên dương, hoặc để trống.'
+            : perUserDays !== null && perUserLimit === null
+              ? 'Ghi số lượt mỗi người, vì đã ghi số ngày dùng lại.'
             : firstDay && day && firstDay > day
               ? 'Ngày cuối phải từ ngày bắt đầu trở đi.'
               : ''
@@ -144,6 +146,7 @@ function PromoForm({ promo, taken, failed, onCancel, onSave }: PromoFormProps) {
       isPublic: data.has('isPublic'),
       minTier: String(data.get('minTier')) as TierId,
       perUserLimit,
+      perUserDays,
       startsAt: firstDay ? `${firstDay}T00:00:00+07:00` : null,
       // The whole last day counts, in Vietnam.
       expiresAt: day ? `${day}T23:59:59+07:00` : null,
@@ -151,7 +154,7 @@ function PromoForm({ promo, taken, failed, onCancel, onSave }: PromoFormProps) {
     if (saved) form.reset()
   }
 
-  const numeric = (name: 'value' | 'maxDiscount' | 'minOrder' | 'usageLimit' | 'perUserLimit', label: string) => (
+  const numeric = (name: 'value' | 'maxDiscount' | 'minOrder' | 'usageLimit' | 'perUserLimit' | 'perUserDays', label: string) => (
     <label className="mt-4 block font-medium">
       {label}
       <input name={name} type="number" inputMode="numeric" min={0} className="field mt-1" defaultValue={promo?.[name] ?? ''} />
@@ -183,6 +186,7 @@ function PromoForm({ promo, taken, failed, onCancel, onSave }: PromoFormProps) {
       {numeric('minOrder', 'Tiền hàng tối thiểu (đồng)')}
       {numeric('usageLimit', 'Tổng số lượt dùng (để trống nếu không giới hạn)')}
       {numeric('perUserLimit', 'Số lượt mỗi người (để trống nếu không giới hạn)')}
+      {numeric('perUserDays', 'Dùng lại được sau bao nhiêu ngày (để trống nếu không dùng lại)')}
       <label className="mt-4 block font-medium">
         Dành cho
         <select name="minTier" className="field mt-1" defaultValue={promo?.minTier ?? 'free'}>

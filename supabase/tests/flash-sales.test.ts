@@ -132,12 +132,12 @@ test('tier, voucher, points and delivery come after the sale price, as on the si
   expect(await save([item('so-do', 62_300, 5)])).toBeNull()
   const { codeError, ...price } = calculatePrice(2 * 62_300 + 65_000, {
     tier: 'gold', memberPercent: 10, pointRate: 15, points: 450, freeShipShare: 40,
-    promo: promos.find(({ code }) => code === 'GOLD30'),
+    promo: promos.find(({ code }) => code === 'SILVER25'),
     zone: { id: 'ha-noi', name: '', fee: 15_000, freeFrom: 300_000, daysMin: 1, daysMax: 2 },
   })
   expect(codeError).toBeUndefined()
   const items = [{ bookId: 'so-do', quantity: 2 }, { bookId: 'chi-pheo', quantity: 1 }]
-  const { data, error } = await order(client, 0, { p_items: items, p_code: 'GOLD30', p_use_points: true, p_expected_total: price.total })
+  const { data, error } = await order(client, 0, { p_items: items, p_code: 'SILVER25', p_use_points: true, p_expected_total: price.total })
   expect(error ?? data).toMatchObject(price)
 })
 
