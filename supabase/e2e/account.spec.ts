@@ -5,6 +5,15 @@ import { password, signUp } from './signUp.ts'
 test.describe.configure({ mode: 'default' })
 const cartButton = (page: Page) => page.getByRole('button', { name: /^Giỏ/ })
 const cart = (page: Page) => page.getByRole('dialog', { name: 'Giỏ hàng' })
+/** Fills with every quantity the server has stored, because leaving the page earlier would stop the last one. */
+const storedQuantities = (page: Page) => {
+  const all: number[] = []
+  page.on('response', (response) => {
+    const quantity = response.url().includes('cart_items') && /"quantity":(\d+)/.exec(response.request().postData() ?? '')
+    if (quantity) all.push(Number(quantity[1]))
+  })
+  return all
+}
 
 async function submitSignIn(page: Page, email: string, secret = password) {
   await page.goto('/account')
@@ -150,9 +159,10 @@ test('the cart follows the account, quick clicks included', async ({ page }) => 
   await signUp(page)
   await add(page, 'so-do')
   await cartButton(page).click()
+  const stored = storedQuantities(page)
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Thêm một cuốn Số đỏ' }).click()
   await page.getByRole('button', { name: 'Bớt một cuốn Số đỏ' }).click()
-  await page.waitForLoadState('networkidle')
+  await expect.poll(() => stored.slice(-2)).toEqual([4, 3])
   await page.reload()
   await expect(cartButton(page)).toContainText('3')
   await page.goto('/account')
@@ -170,8 +180,9 @@ test('a book added while the account is still loading is kept', async ({ page })
   await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
   await expect(cartButton(page)).toContainText('1')
   await cartButton(page).click()
+  const stored = storedQuantities(page)
   await page.getByRole('button', { name: 'Thêm một cuốn Số đỏ' }).click()
-  await page.waitForLoadState('networkidle')
+  await expect.poll(() => stored.at(-1)).toBe(2)
   await page.reload()
   await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
   await expect(cartButton(page)).toContainText('2')

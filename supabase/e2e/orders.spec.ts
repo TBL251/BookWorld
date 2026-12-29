@@ -74,7 +74,8 @@ test('what a customer types at checkout survives a slow account', async ({ page 
   await page.getByRole('link', { name: 'Đặt hàng' }).click()
   await page.getByLabel('Họ tên').fill('Người Gõ Nhanh')
   await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
-  await page.waitForLoadState('networkidle')
+  // Time for a form that starts over to do so.
+  await page.waitForTimeout(500)
   await expect(page.getByLabel('Họ tên')).toHaveValue('Người Gõ Nhanh')
 })
 

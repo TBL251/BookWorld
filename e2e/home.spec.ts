@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test.describe(`home page, reduced motion: ${reducedMotion}`, () => {
@@ -52,12 +52,19 @@ test('the header follows the section under it', async ({ page }) => {
 test.describe('with motion', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
+  /** The sideways shelf takes its height from the fonts, and follows the keyboard once the animations are set up. */
+  const settled = async (page: Page) => {
+    await expect(page.locator('html')).toHaveClass(/lenis/)
+    await page.evaluate(() => document.fonts.ready)
+  }
+
   test('header, sections and footer share one background and one text colour', async ({ page }) => {
     await page.goto('/')
     const parts = page.locator('header, section[data-tone], footer')
     const themes = () => parts.evaluateAll((all) => [...new Set(all.map((part) => getComputedStyle(part).color))])
     const header = page.locator('header')
     await expect.poll(themes).toEqual(['rgb(20, 22, 43)'])
+    await settled(page)
     await page.getByRole('heading', { name: 'Cả kệ sách, nhìn từ gáy' }).evaluate((h) => window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 200))
     await expect.poll(themes).toEqual(['rgb(243, 244, 248)'])
     await expect(header).toHaveCSS('background-color', 'rgb(38, 43, 99)')
@@ -72,7 +79,7 @@ test.describe('with motion', () => {
 
   test('the keyboard brings every book of the sideways shelf into view', async ({ page }) => {
     await page.goto('/')
-    await page.waitForLoadState('networkidle')
+    await settled(page)
     await page.getByRole('link', { name: 'Xem cả 24 cuốn' }).focus()
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press('Tab')

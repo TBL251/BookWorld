@@ -11,6 +11,8 @@ async function addToCart(page: Page, slug: string) {
 test('find a book, use a code, order, and reload the order', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'KHÁM PHÁ CỬA HÀNG' }).click()
+  // The new page gives the focus to its heading, which must not happen while the text is being typed.
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await page.getByLabel('Tìm theo tên hoặc tác giả').fill('lap trinh')
   await expect(page.getByRole('status').filter({ hasText: 'cuốn' })).toHaveText('1 cuốn')
   await page.getByRole('link', { name: /Lập trình từ con số không/ }).click()
