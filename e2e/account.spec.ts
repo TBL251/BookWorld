@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { buyTier, leaveTier } from './buyTier'
 
 const choose = async (page: Page, name: string) => {
   await page.goto('/account')
@@ -14,10 +15,7 @@ test('changing the tier reprices the cart, and the order lands in the account', 
   await expect(page.getByRole('button', { name: /^Giỏ hàng/ })).toContainText('1')
 
   await page.getByRole('link', { name: 'Xem và đổi gói' }).click()
-  await page.getByRole('button', { name: 'Chọn Gold' }).click()
-  await expect(page.getByRole('dialog')).toContainText('bạn không phải trả tiền')
-  await page.getByRole('button', { name: 'Đổi sang Gold' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Đã đổi sang gói Gold.' })).toBeVisible()
+  await buyTier(page, 'Gold')
 
   await page.getByRole('button', { name: /^Giỏ hàng/ }).click()
   await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toContainText('134.100đ')
@@ -27,12 +25,52 @@ test('changing the tier reprices the cart, and the order lands in the account', 
   await expect(page.getByText('Mua với gói Gold, nhận 201 điểm.')).toBeVisible()
   const id = page.url().split('/').at(-1)!
 
-  await page.goto('/membership')
-  await page.getByRole('button', { name: 'Chọn Free' }).click()
-  await page.getByRole('button', { name: 'Đổi sang Free' }).click()
+  await leaveTier(page)
   await page.goto('/account')
   await page.getByRole('link', { name: id }).click()
   await expect(page.locator('dd').last()).toHaveText('134.100đ')
+})
+
+test('a tier is paid for once, can be renewed, and warns about days that are lost', async ({ page }) => {
+  await choose(page, 'Minh')
+  await page.goto('/membership/pay?goi=platinum')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thanh toán gói Platinum')
+  await expect(page.getByText('Gói Gold còn 20 ngày sẽ kết thúc ngay, không bù trừ.')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Đọc trọn ebook Truyện Kiều' })).toBeVisible()
+  await expect(page.getByText('Mã này không quét được và không có tài khoản nào nhận tiền.')).toBeVisible()
+  const payment = (await page.getByText(/^Nội dung: GT-/).textContent())!.slice('Nội dung: '.length)
+  await page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' }).dblclick()
+  await expect(page.getByRole('status').filter({ hasText: 'Đã thanh toán 99.000đ cho gói Platinum, dùng tới' })).toBeVisible()
+  await expect(page.getByText(payment)).toHaveCount(1)
+  // Neither a reload nor the back button pays again.
+  await page.reload()
+  await expect(page.getByText(/mã giao dịch GT-/)).toHaveCount(1)
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/Platinum/)
+
+  await page.goto('/membership')
+  await page.getByRole('link', { name: 'Gia hạn 30 ngày' }).click()
+  await expect(page.getByText('Cộng thêm 30 ngày, dùng tới')).toBeVisible()
+  await page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' }).click()
+  await expect(page.getByText('Gia hạn gói Platinum')).toBeVisible()
+  await expect(page.getByText(/mã giao dịch GT-/)).toHaveCount(2)
+
+  for (const wrong of ['free', 'kim-cuong', '']) {
+    await page.goto(`/membership/pay?goi=${wrong}`)
+    await expect(page).toHaveURL('/membership')
+  }
+})
+
+test('a guest who wants a tier chooses an account first and comes back', async ({ page }) => {
+  await page.goto('/membership')
+  await page.getByRole('link', { name: 'Mua Silver, 29.000đ' }).click()
+  await expect(page.getByText('Chọn một tài khoản để mua gói Silver.')).toBeVisible()
+  await page.getByRole('button', { name: /^Linh/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thanh toán gói Silver')
+  await expect(page).toHaveURL('/membership/pay?goi=silver')
+  // Only once: the account page is itself again.
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chào Linh')
 })
 
 test('points reduce the total and leave the balance', async ({ page }) => {
@@ -78,9 +116,7 @@ test('a tier changed in another tab reprices the open checkout', async ({ page, 
   await page.goto('/checkout')
   await expect(page.locator('dd').last()).toHaveText('80.100đ')
   const other = await context.newPage()
-  await other.goto('/membership')
-  await other.getByRole('button', { name: 'Chọn Free' }).click()
-  await other.getByRole('button', { name: 'Đổi sang Free' }).click()
+  await leaveTier(other)
   await expect(page.locator('dd').last()).toHaveText('89.000đ')
 })
 

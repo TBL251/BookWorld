@@ -4,7 +4,7 @@ import { ebooks, type Chapter } from '../../src/data/ebooks'
 import { tiers } from '../../src/data/membership'
 import { canRead, sampleOf } from '../../src/services/reading'
 import { newClient, sql } from './helpers'
-import { guest, signUp, type Client } from './people'
+import { buyTier, guest, signUp, type Client } from './people'
 
 const texts = Object.fromEntries(
   ebooks.map(({ id }) => [id, JSON.parse(readFileSync(`src/data/ebooks/${id}.json`, 'utf8')) as Chapter[]]),
@@ -30,7 +30,7 @@ test('each tier gets the ebooks it pays for, and an ended one only what is free'
   const { client, id } = await signUp()
   await expectOnly(client, 'free')
   for (const tier of tiers) {
-    expect((await client.rpc('change_tier', { p_tier: tier.id })).error).toBeNull()
+    if (tier.id !== 'free') expect(await buyTier(client, tier.id)).toBeNull()
     await expectOnly(client, tier.id)
   }
   // Nothing has written the end of the tier down yet.

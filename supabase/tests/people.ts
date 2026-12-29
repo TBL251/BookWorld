@@ -1,5 +1,6 @@
 import { expect } from 'vitest'
 import { newClient, newEmail, readCode, sql } from './helpers'
+import { tiers } from '../../src/data/membership'
 
 export type Client = ReturnType<typeof newClient>
 export const password = 'mat-khau-thu-1'
@@ -35,4 +36,8 @@ export const order = (client: Client, goods: number, options: Record<string, unk
     p_recipient: recipient,
     ...options,
   })
+export const newPaymentId = () => `GT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
+/** Pays for a tier, or answers with what was wrong. */
+export const buyTier = async (client: Client, tier: string, payment = newPaymentId(), price: number = tiers.find(({ id }) => id === tier)?.price ?? 0) =>
+  (await client.rpc('buy_tier', { p_tier: tier, p_payment_id: payment, p_expected_price: price })).error
 export const sold = (id: string) => Number(sql(`select sold from public.books where id = '${id}'`))

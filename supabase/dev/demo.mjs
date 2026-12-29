@@ -33,7 +33,7 @@ const customer = await signUp('Nguyễn Minh An', 'khach@bookworld.test')
 const reader = await signUp('Trần Thu Hà', 'docgia@bookworld.test')
 sql(`insert into public.admin_users (user_id) values ('${admin.id}')`)
 const token = sql('select private.new_mailer_token()')
-check(await customer.client.rpc('change_tier', { p_tier: 'gold' }))
+check(await customer.client.rpc('buy_tier', { p_tier: 'gold', p_payment_id: 'GT-7A31C0DE', p_expected_price: 59_000 }))
 sql(`update public.profiles set points = 1200, phone = '0900 000 001', address = '12 Phố Minh Họa', ward = 'Hoàn Kiếm', province_id = 'ha-noi' where id = '${customer.id}'`)
 
 const prices = Object.fromEntries(sql('select id, price from public.books').split('\n').map((line) => line.trim().split('|')))

@@ -40,6 +40,7 @@ const router = createBrowserRouter([
       { path: '/checkout', lazy: async () => ({ Component: (await import('./pages/CheckoutPage')).CheckoutPage }) },
       { path: '/order/:id', lazy: async () => ({ Component: (await import('./pages/OrderPage')).OrderPage }) },
       { path: '/account', lazy: async () => ({ Component: (await import('./pages/AccountPage')).AccountPage }) },
+      { path: '/membership/pay', lazy: async () => ({ Component: (await import('./pages/TierPaymentPage')).TierPaymentPage }) },
       { path: '/membership', lazy: async () => ({ Component: (await import('./pages/MembershipPage')).MembershipPage }) },
       { path: '/ebook', lazy: async () => ({ Component: (await import('./pages/EbooksPage')).EbooksPage }) },
       { path: '/ebook/:slug', lazy: async () => ({ Component: (await import('./pages/ReaderPage')).ReaderPage }) },

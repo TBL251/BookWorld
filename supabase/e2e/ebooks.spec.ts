@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { ebooks, type Chapter } from '../../src/data/ebooks.ts'
+import { buyTier } from '../../e2e/buyTier.ts'
 import { signUp } from './signUp.ts'
 
 test('the online build holds no ebook text', () => {
@@ -32,10 +33,7 @@ test('the server sends a sample until the tier includes the ebook', async ({ pag
   await expect(page.getByText('Hết phần đọc thử')).toBeVisible()
 
   await signUp(page)
-  await page.goto('/membership')
-  await page.getByRole('button', { name: 'Chọn Platinum' }).click()
-  await page.getByRole('button', { name: 'Đổi sang Platinum' }).click()
-  await expect(page.getByText('Đã đổi sang gói Platinum.')).toBeVisible()
+  await buyTier(page, 'Platinum')
   expect(await sent('truyen-kieu')).toMatchObject({ full: true, chapters: { length: 10 } })
   await expect(page.getByLabel('Chọn phần').locator('option')).toHaveCount(10)
 })

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { AuthForms } from '../components/account/AuthForms'
 import { RecipientFields } from '../components/shop/RecipientFields'
 import { readRecipient } from '../components/shop/readRecipient'
@@ -11,6 +11,7 @@ import { formatDate } from '../services/accounts'
 import type { RecipientErrors } from '../services/orders'
 import { statusNames } from '../services/orderStatus'
 import { formatNumber, formatPrice } from '../services/pricing'
+import { peekPlace, takePlace } from '../services/returnTo'
 import type { Account, Order } from '../types'
 
 export function AccountPage() {
@@ -30,16 +31,30 @@ function PageShell({ title, children }: { title: string; children: ReactNode }) 
   )
 }
 
+/** Leads a visitor who had to sign in first back to where they were. Until then it says what the account is needed for. */
+function useReturn(signedIn: boolean) {
+  const navigate = useNavigate()
+  const [reason] = useState(() => peekPlace()?.reason)
+  useEffect(() => {
+    const place = signedIn && takePlace()
+    if (place) navigate(place.path, { replace: true })
+  }, [signedIn, navigate])
+  return reason
+}
+
 function RealAccountPage() {
   const { state, status, email, accountName, signOut, deleteAccount } = useShop()
   const { account, accountId, orders } = state
   const [recovering, setRecovering] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  // Not while a forgotten password is being replaced: the account is there as soon as the code is right.
+  const reason = useReturn(status === 'ready' && account !== null && !recovering)
 
   if (status === 'loading') return <PageShell title="Tài khoản">Đang tải…</PageShell>
   if (!account || recovering) {
     return (
       <PageShell title="Tài khoản">
+        {reason && <p className="mt-4 text-lg font-medium">Đăng nhập hoặc tạo tài khoản {reason}.</p>}
         <AuthForms onRecovering={setRecovering} />
       </PageShell>
     )
@@ -95,9 +110,11 @@ function RealAccountPage() {
 function DemoAccountPage() {
   const { state, accountName, chooseAccount } = useShop()
   const { account, accountId, orders } = state
+  const reason = useReturn(account !== null)
 
   return (
     <PageShell title={account ? `Chào ${accountName}` : 'Chọn tài khoản demo'}>
+      {!account && reason && <p className="mt-4 text-lg font-medium">Chọn một tài khoản {reason}.</p>}
       {account ? (
         <AccountDetails key={accountId} account={account} orders={orders} />
       ) : (

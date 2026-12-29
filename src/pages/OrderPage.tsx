@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PriceSummary } from '../components/shop/PriceSummary'
 import { OrderProgress } from '../components/order/OrderProgress'
-import { TransferDemo } from '../components/order/TransferDemo'
+import { PretendTransfer } from '../components/order/PretendTransfer'
 import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
 import { findTier } from '../data/membership'
@@ -24,7 +24,7 @@ const headings = {
 
 export function OrderPage() {
   const { id } = useParams()
-  const { state, status, cancelOrder } = useShop()
+  const { state, status, cancelOrder, payDemo } = useShop()
   const [asking, setAsking] = useState(false)
   const order = findOrder(state, id)
   if (!order) return status === 'loading' ? <p className="container-page py-20">Đang tải đơn…</p> : <NotFoundPage />
@@ -43,7 +43,7 @@ export function OrderPage() {
           ? 'Mọi bước dưới đây là mô phỏng: không giao hàng, không thu tiền.'
           : 'Đơn sẽ không được giao và bạn không phải trả tiền.'}
       </p>
-      {isWaitingForTransfer(order) && <TransferDemo order={order} />}
+      {isWaitingForTransfer(order) && <PretendTransfer id={order.id} amount={order.total} onPay={() => payDemo(order.id)} />}
       {order.status && <OrderProgress order={order} status={order.status} />}
       <div className="mt-10">
         <PriceSummary lines={order.lines} price={order} code={order.code} />

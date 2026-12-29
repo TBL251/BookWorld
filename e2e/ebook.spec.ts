@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { buyTier, leaveTier } from './buyTier'
 
 const choose = async (page: Page, name: string) => {
   await page.goto('/account')
@@ -43,9 +44,7 @@ test('the tier decides what opens, and changing it keeps the marks', async ({ pa
   await expect(page.locator('#d20')).toHaveClass(/is-marked/)
 
   for (const tier of ['Free', 'Gold']) {
-    await page.goto('/membership')
-    await page.getByRole('button', { name: `Chọn ${tier}` }).click()
-    await page.getByRole('button', { name: `Đổi sang ${tier}` }).click()
+    await (tier === 'Free' ? leaveTier(page) : buyTier(page, tier))
     await page.goto('/ebook/nam-cao-hai-truyen-ngan')
     await expect(page.getByText('Hết phần đọc thử')).toBeVisible({ visible: tier === 'Free' })
   }

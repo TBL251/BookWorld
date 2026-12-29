@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newEmail, readCode, sql } from '../tests/helpers.ts'
+import { buyTier } from '../../e2e/buyTier.ts'
 import { password, signUp } from './signUp.ts'
 
 test.describe.configure({ mode: 'default' })
@@ -44,10 +45,7 @@ test('sign up with a code, then find everything again in another browser', async
   const email = await signUp(page)
   await expect(cartButton(page)).toContainText('1')
 
-  await page.goto('/membership')
-  await page.getByRole('button', { name: 'Chọn Gold' }).click()
-  await page.getByRole('button', { name: 'Đổi sang Gold' }).click()
-  await expect(page.getByText('Đã đổi sang gói Gold.')).toBeVisible()
+  await buyTier(page, 'Gold')
 
   await page.goto('/account')
   await page.getByLabel('Họ tên').fill('Người Thử')

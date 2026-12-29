@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { findBook, initialPosition, setCatalogue } from '../data/books'
+import { findTier } from '../data/membership'
 import { getSupabase } from '../lib/supabase'
 import { quantityInCart, setQuantity } from '../services/orders'
 import { isProgress, replaceProgress, type Progress } from '../services/reading'
@@ -251,7 +252,11 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       },
       cancelOrder: (id) => change(async () => (await getSupabase()).rpc('cancel_my_order', { p_order_id: id })),
       payDemo: (id) => change(async () => (await getSupabase()).rpc('confirm_qr_demo', { p_order_id: id })),
-      changeTier: (tier) => change(async () => (await getSupabase()).rpc('change_tier', { p_tier: tier })),
+      buyTier: (tier, paymentId) =>
+        change(async () =>
+          (await getSupabase()).rpc('buy_tier', { p_tier: tier, p_payment_id: paymentId, p_expected_price: findTier(tier).price }),
+        ),
+      leaveTier: () => change(async () => (await getSupabase()).rpc('change_tier', { p_tier: 'free' })),
       saveProfile: ({ provinceId = null, ward = '', ...profile }) =>
         change(async () => (await getSupabase()).from('profiles').update({ ...profile, ward, province_id: provinceId || null }).eq('id', latest.current.accountId)),
       setOrderEmails: (wanted) =>

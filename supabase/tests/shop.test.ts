@@ -4,7 +4,7 @@ import { tiers, type TierId } from '../../src/data/membership'
 import { promos } from '../../src/data/promos'
 import { calculatePrice } from '../../src/services/pricing'
 import { newClient, newEmail, readCode, sql } from './helpers'
-import { FEE, guest, newId, order, password, recipient, signUp, sold } from './people'
+import { buyTier, FEE, guest, newId, order, password, recipient, signUp, sold } from './people'
 
 beforeEach(() => void sql('update public.books set sold = 0'))
 
@@ -154,14 +154,13 @@ test('bad requests change nothing', async () => {
 test('a guest can order but has no tier, points or membership', async () => {
   const { client } = await guest()
   expect((await order(client, 89_000, { p_use_points: true })).data).toMatchObject({ tier: null, pointsEarned: 0 })
-  expect((await client.rpc('change_tier', { p_tier: 'gold' })).error?.code).toBe('BW001')
+  expect((await buyTier(client, 'gold'))?.code).toBe('BW001')
   expect((await client.rpc('get_my_shop')).data).toMatchObject({ account: null, orders: [{ total: 89_000 + FEE }] })
 })
 
 test('a paid tier lasts 30 days and ends by itself', async () => {
   const { client, id } = await signUp()
-  expect((await client.rpc('change_tier', { p_tier: 'gold' })).error).toBeNull()
-  expect((await client.rpc('change_tier', { p_tier: 'kim-cuong' })).error?.code).toBe('BW001')
+  expect(await buyTier(client, 'gold')).toBeNull()
   const { account } = (await client.rpc('get_my_shop')).data
   expect(account.tier).toBe('gold')
   expect((Date.parse(account.expiresAt) - Date.parse(account.startedAt)) / 86_400_000).toBeCloseTo(30, 3)
@@ -185,7 +184,7 @@ test('questions are counted on the server, per tier and per day', async () => {
   expect((await client.from('assistant_usage').update({ used: 0 }).eq('user_id', id)).error?.code).toBe('42501')
 
   for (const tier of tiers) {
-    await client.rpc('change_tier', { p_tier: tier.id })
+    if (tier.id !== 'free') await buyTier(client, tier.id)
     expect((await ask(false)).data, tier.id).toEqual({ used: 3, limit: tier.questions })
   }
   sql(`update public.assistant_usage set day = day - 1 where user_id = '${id}'`)

@@ -334,6 +334,7 @@ erDiagram
 | `price` | integer | Có |  | Giá minh họa lúc đổi |
 | `expired` | boolean | Có |  | Tự về Free do hết hạn |
 | `changed_at` | timestamptz | Có |  | Lúc đổi |
+| `payment_id` | text |  | Duy nhất | Mã giao dịch mô phỏng, dạng `GT-` và 8 ký tự; trống khi về Free |
 
 **`admin_users`**: Người quản trị, thêm bằng tay trong SQL Editor.
 
@@ -562,7 +563,8 @@ sequenceDiagram
 | `check_promo` | Có phiên | Thử một mã giảm giá |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |
 | `confirm_qr_demo` | Có phiên | Giả làm đã chuyển khoản |
-| `change_tier` | Có phiên | Đổi gói 30 ngày |
+| `buy_tier` | Có phiên | Trả tiền gói (mô phỏng): 30 ngày, hoặc cộng 30 ngày nếu cùng gói |
+| `change_tier` | Có phiên | Về gói Free |
 | `delete_my_account` | Có phiên | Xóa tài khoản, giữ đơn ẩn danh |
 | `ask_assistant` | Có phiên | Đếm và giới hạn lượt hỏi |
 | `get_ebook` | Mọi người | Trả trọn cuốn hoặc 12 đoạn đọc thử, tùy gói |
@@ -603,6 +605,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `create_profile` | Trigger: tạo hồ sơ khi có tài khoản mới |
 | `current_profile` | Khóa hồ sơ người gọi và hạ gói đã hết hạn |
 | `is_guest` | Phiên này có phải khách ẩn danh |
+| `tier_turn` | Giới hạn 10 lần đổi gói trong 24 giờ |
 | `is_admin` | Có trong `admin_users` và đã đăng nhập bằng OTP hoặc Google |
 | `require_admin` | Dừng lại nếu không phải quản trị |
 | `order_json` | Dạng JSON của một đơn |

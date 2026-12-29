@@ -114,6 +114,8 @@ export interface MembershipChange {
   price: number
   /** The paid period ended by itself. */
   expired?: true
+  /** Of the pretended payment. Missing for the free tier and for older changes. */
+  paymentId?: string | null
 }
 
 export interface Account {

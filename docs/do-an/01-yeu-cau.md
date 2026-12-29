@@ -120,9 +120,18 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | Mục | Nội dung |
 | :--- | :--- |
 | Tác nhân | Thành viên |
-| Kết quả | Gói mới có hiệu lực 30 ngày kể từ lúc đổi; lịch sử gói có thêm một dòng |
+| Kết quả | Gói mới có hiệu lực 30 ngày kể từ lúc thanh toán; lịch sử gói có thêm một dòng kèm mã giao dịch |
 
-**Luồng chính:** mở trang Thành viên, so bốn gói, chọn, xác nhận. Không thu tiền.
+**Luồng chính:** mở trang Thành viên, so bốn gói, bấm mua; trang thanh toán hiện giá, ngày hết hạn, quyền lợi được thêm và mã QR minh họa; bấm xác nhận đã chuyển. Thanh toán là mô phỏng, không thu tiền.
+
+| Tình huống | Xử lý |
+| :--- | :--- |
+| Chưa đăng nhập | Đăng nhập hoặc tạo tài khoản, rồi quay lại đúng trang thanh toán |
+| Đang dùng chính gói đó | Cộng thêm 30 ngày, không quá 365 ngày kể từ hôm nay |
+| Gói khác còn hạn | Báo số ngày sẽ mất; gói mới bắt đầu ngay, không bù trừ |
+| Bấm hai lần, hoặc mất mạng rồi gửi lại | Cùng mã giao dịch chỉ tính một kỳ |
+| Về gói Free | Không thanh toán, chỉ hỏi lại |
+| Quá 10 lần trong 24 giờ | Từ chối |
 
 **Luồng khác:** gói hết hạn tự về Free ở lần thao tác tiếp theo, kể cả khi đang đặt hàng. Đơn cũ giữ quyền lợi của gói lúc đặt.
 

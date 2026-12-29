@@ -55,8 +55,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       chooseAccount,
       signOut: async () => chooseAccount(null),
       deleteAccount: async () => false,
-      changeTier: async (tier) => {
-        save(changeTier(readShop().state, tier, new Date()))
+      buyTier: async (tier, paymentId) => {
+        save(changeTier(readShop().state, tier, new Date(), paymentId))
+        return true
+      },
+      leaveTier: async () => {
+        save(changeTier(readShop().state, 'free', new Date()))
         return true
       },
       saveProfile: async (profile) => {

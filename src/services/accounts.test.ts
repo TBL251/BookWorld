@@ -40,6 +40,14 @@ test('changing to any paid tier starts a new period; free starts at once', () =>
   expect(changeTier(guest, 'gold', now)).toBe(guest)
 })
 
+test('paying for the same tier adds a period, and one payment counts once', () => {
+  const gold = changeTier(use(guest, 'linh'), 'gold', now, 'GT-00000001')
+  const longer = changeTier(gold, 'gold', later(10), 'GT-00000002')
+  expect(longer.account).toMatchObject({ tier: 'gold', startedAt: now.toISOString(), expiresAt: later(60).toISOString() })
+  expect(longer.account!.history[0]).toMatchObject({ tier: 'gold', price: 59_000, paymentId: 'GT-00000002' })
+  expect(changeTier(longer, 'gold', later(10), 'GT-00000002')).toBe(longer)
+})
+
 test('an account that expired while another was active opens as free', () => {
   const back = use(use(use(guest, 'an'), 'linh'), 'an', later(2))
   expect(back.account!.tier).toBe('free')

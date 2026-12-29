@@ -27,8 +27,10 @@ export interface Shop {
   signOut: () => Promise<void>
   /** Real accounts only: removes the account and everything it owns. False when it failed. */
   deleteAccount: () => Promise<boolean>
-  /** False when it failed; `notice` then says why. */
-  changeTier: (tier: TierId) => Promise<boolean>
+  /** Records the pretended payment of a tier. The same payment id counts once. False when it failed; `notice` then says why. */
+  buyTier: (tier: TierId, paymentId: string) => Promise<boolean>
+  /** Goes back to the free tier at once. */
+  leaveTier: () => Promise<boolean>
   saveProfile: (profile: Account['profile']) => Promise<boolean>
   /** Online accounts only. */
   setOrderEmails: (wanted: boolean) => Promise<boolean>

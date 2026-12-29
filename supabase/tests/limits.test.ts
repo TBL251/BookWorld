@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { newClient, sql } from './helpers'
-import { guest, newId, order, recipient, signUp, sold, type Client } from './people'
+import { buyTier, guest, newId, order, recipient, signUp, sold, type Client } from './people'
 
 /** Two books of 1.000đ with far more copies than any limit. */
 const books = ['gioi-han-mot', 'gioi-han-hai']
@@ -117,18 +117,21 @@ test('a reading place needs a real ebook, and is still kept', async () => {
   expect((await save('khong-co')).error?.code).toBe('23503')
 })
 
-test('the tier changes ten times a day at most, and choosing it again is not a change', async () => {
+test('the tier changes ten times a day at most', async () => {
   const { client, id } = await signUp()
-  const change = async (tier: string) => (await client.rpc('change_tier', { p_tier: tier })).error
+  const leave = async () => (await client.rpc('change_tier', { p_tier: 'free' })).error
   const history = () => Number(sql(`select count(*) from public.membership_history where user_id = '${id}'`))
   const start = history()
-  for (let i = 0; i < 10; i++) expect(await change(i % 2 ? 'gold' : 'silver')).toBeNull()
-  const ends = sql(`select expires_at from public.profiles where id = '${id}'`)
-  expect(await change('gold')).toBeNull()
-  expect(sql(`select expires_at from public.profiles where id = '${id}'`)).toBe(ends)
+  // Free already, so this changes nothing.
+  expect(await leave()).toBeNull()
+  expect(history()).toBe(start)
+  for (let i = 0; i < 5; i++) {
+    expect(await buyTier(client, i % 2 ? 'gold' : 'silver')).toBeNull()
+    expect(await leave()).toBeNull()
+  }
   expect(history()).toBe(start + 10)
-  expect(await change('silver')).toMatchObject({ code: 'BW001', message: expect.stringContaining('10 lần') })
-  expect(sql(`select tier from public.profiles where id = '${id}'`)).toBe('gold')
+  expect(await buyTier(client, 'silver')).toMatchObject({ code: 'BW001', message: expect.stringContaining('10 lần') })
+  expect(sql(`select tier from public.profiles where id = '${id}'`)).toBe('free')
   sql(`update public.membership_history set changed_at = changed_at - interval '25 hours' where user_id = '${id}'`)
-  expect(await change('silver')).toBeNull()
+  expect(await buyTier(client, 'silver')).toBeNull()
 })

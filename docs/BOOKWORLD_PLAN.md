@@ -856,6 +856,7 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 | Người thường gọi API quản trị? | `is_admin()` ở đầu mỗi hàm; test từng hàm |
 | Vì sao không dùng Spring Boot? | Phần giải thích trong T3 |
 | Thanh toán có thật không? | Không, và trang ghi rõ. Nêu cách nối cổng thật trong hướng phát triển |
+| Gọi thẳng API để có gói mà không trả tiền? | Được, vì không có tiền thật để kiểm tra. Mã giao dịch chỉ chống tính hai lần. Cổng thật sẽ gọi về máy chủ kèm chữ ký, và chỉ lời gọi đó mới mở gói |
 | Trợ lý có phải AI không? | Không, dò từ khóa trên danh mục |
 
 ## 9. Giới hạn đã biết
@@ -867,7 +868,7 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 - `check_promo` không giới hạn số lần thử, nên vẫn dò mã được bằng phiên khách. Giới hạn số phiên ẩn danh theo IP của Supabase giảm bớt việc này.
 - Ebook trả phí khóa ở máy chủ từ đợt 6, nhưng văn bản vẫn có trong repo công khai và trên Wikisource vì đã hết thời hạn bảo hộ.
 - Phí giao, mã vận đơn và mốc giao hàng là mô phỏng, không nối hãng vận chuyển nào.
-- Lên gói thành viên vẫn miễn phí vì là mô phỏng.
+- Thanh toán gói thành viên là mô phỏng: website bắt đi qua trang thanh toán, nhưng ai gọi thẳng hàm `buy_tier` cũng có gói, giống `confirm_qr_demo` của đơn hàng. Với cổng thanh toán thật, chỉ máy chủ của cổng mới được báo đã trả tiền.
 
 ## 10. Cần bạn chốt
 

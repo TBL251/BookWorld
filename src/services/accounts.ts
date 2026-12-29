@@ -27,18 +27,23 @@ export function expireMembership(state: ShopState, now: Date): ShopState {
   }
 }
 
-/** Starts at once with a full period; nothing is refunded from the old one. */
-export function changeTier(state: ShopState, tier: TierId, now: Date): ShopState {
-  if (!state.account) return state
+/**
+ * Paying for the same tier again adds a period. Another tier starts at once, and nothing is refunded from the old one.
+ * A payment counts once. The database has the same rules.
+ */
+export function changeTier(state: ShopState, tier: TierId, now: Date, paymentId?: string): ShopState {
+  const { account } = state
+  if (!account || (paymentId && account.history.some((change) => change.paymentId === paymentId))) return state
   const at = now.toISOString()
+  const renewed = account.tier === tier && account.expiresAt !== null
   return {
     ...state,
     account: {
-      ...state.account,
+      ...account,
       tier,
-      startedAt: at,
-      expiresAt: periodEnd(tier, now),
-      history: [{ tier, at, price: findTier(tier).price }, ...state.account.history],
+      startedAt: renewed ? account.startedAt : at,
+      expiresAt: periodEnd(tier, renewed ? new Date(account.expiresAt!) : now),
+      history: [{ tier, at, price: findTier(tier).price, ...(paymentId && { paymentId }) }, ...account.history],
     },
   }
 }
