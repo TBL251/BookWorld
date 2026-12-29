@@ -15,12 +15,14 @@ test('a tier is described by what it adds to another', () => {
     'Miễn phí giao: đơn từ 120.000đ ở miền Bắc, từ 200.000đ ở nơi khác',
     'Điểm thưởng ×3, bằng 3% tiền sách',
     'Đọc trọn 3 cuốn ebook',
+    'Vào flash sale sớm 30 phút',
   ])
   expect(words(findTier('platinum'), findTier('gold'))).toEqual([
     'Giảm 15% giá sách, thay vì 10%',
     'Miễn phí giao mọi đơn',
     'Điểm thưởng ×4, bằng 4% tiền sách',
     'Đọc trọn mọi ebook, gồm sách mới',
+    'Vào flash sale sớm 2 giờ',
   ])
   expect(tierGains(findTier('silver'), findTier('platinum'))).toEqual([])
   expect(words(findTier('free'))).toEqual([

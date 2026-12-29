@@ -168,18 +168,27 @@ export interface FlashItem {
   perUserLimit: number
   /** Copies that this person can still get at the sale price. */
   mine: number
+  /** The same two before the sale opens to everyone, when only half of the slots are sold. Null for who has no early time. */
+  earlyLeft: number | null
+  earlyMine: number | null
 }
 
 /** The flash sale that is running, or the next one within a day. */
 export interface Flash {
   id: number
   title: string
+  /** For everyone. */
   startsAt: string
+  /** For this person: a tier can get in earlier. */
+  opensAt: string
   endsAt: string
   items: FlashItem[]
   /** Milliseconds that the clock of the server is ahead of this one. */
   offset: number
+  /** Open to this person. */
   running: boolean
+  /** Open to this person, but not to everyone yet. */
+  early: boolean
 }
 
 /** What belongs to one demo account, or to the guest (without an account). */

@@ -79,7 +79,7 @@ export function CartDrawer() {
                       )}
                       {quantity <= available && slots !== null && (
                         <p className="mt-1 text-sm font-medium text-error">
-                          Giá flash sale chỉ còn {slots} suất cho bạn.{' '}
+                          Giá flash sale chỉ còn {slots} suất cho bạn{state.flash?.early && ' trước giờ mở chung'}.{' '}
                           <button type="button" className="min-h-11 underline" onClick={() => setQuantity(bookId, slots)}>
                             Giảm còn {slots}
                           </button>

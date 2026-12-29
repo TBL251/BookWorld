@@ -1,5 +1,6 @@
 import { useShop } from '../../context/shop'
 import { findBook } from '../../data/books'
+import { dealNow, whenInWords } from '../../services/flashSale'
 import { formatPrice } from '../../services/pricing'
 import type { Flash, FlashItem } from '../../types'
 import { BookCard } from './BookCard'
@@ -15,33 +16,37 @@ export function FlashDeals({ flash, limit, headingLevel }: { flash: Flash; limit
       {deals.map(({ item, book }) => (
         <li key={book.id}>
           <BookCard book={book} headingLevel={headingLevel} />
-          <Slots item={item} running={flash.running} />
+          <Slots item={dealNow(flash, item)} flash={flash} />
         </li>
       ))}
     </ul>
   )
 }
 
-function Slots({ item, running }: { item: FlashItem; running: boolean }) {
+function Slots({ item, flash }: { item: FlashItem; flash: Flash }) {
   const { account } = useShop().state
-  if (!running) {
+  if (!flash.running) {
     return (
       <p className="mt-1 text-sm">
         Giá sale <strong>{formatPrice(item.price)}</strong>, {item.slots} suất
       </p>
     )
   }
+  // A deal with a single slot has none before the sale opens to everyone.
+  const waiting = flash.early && item.left === 0
   return (
     <div className="mt-1 text-sm">
       <div aria-hidden="true" className="h-1.5 border border-current">
-        <div className="h-full bg-current" style={{ width: `${(item.left / item.slots) * 100}%` }} />
+        <div className="h-full bg-current" style={{ width: `${item.slots > 0 ? (item.left / item.slots) * 100 : 0}%` }} />
       </div>
       <p className="mt-1">
-        {item.left === 0
-          ? 'Đã hết suất, còn bán giá thường.'
-          : account && item.mine === 0
-            ? `Bạn đã mua đủ ${item.perUserLimit} cuốn giá sale.`
-            : `Còn ${item.left} trên ${item.slots} suất`}
+        {waiting
+          ? `Hết suất vào sớm, mở tiếp lúc ${whenInWords(flash.startsAt, Date.parse(flash.opensAt))}.`
+          : item.left === 0
+            ? 'Đã hết suất, còn bán giá thường.'
+            : account && item.mine === 0
+              ? `Bạn đã mua đủ ${item.perUserLimit} cuốn giá sale.`
+              : `Còn ${item.left} trên ${item.slots} suất${flash.early ? ' vào sớm' : ''}`}
       </p>
     </div>
   )

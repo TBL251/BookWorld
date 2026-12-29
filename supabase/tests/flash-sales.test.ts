@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { promisify } from 'node:util'
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest'
 import { calculatePrice } from '../../src/services/pricing'
@@ -19,9 +20,11 @@ interface Deal {
   slots: number
   left: number
   mine: number
+  earlyLeft: number | null
+  earlyMine: number | null
 }
 const running = async (client: Client = newClient()) =>
-  (await client.rpc('flash_sale')).data.sale as { id: number; title: string; startsAt: string; endsAt: string; items: Deal[] } | null
+  (await client.rpc('flash_sale')).data.sale as { id: number; title: string; startsAt: string; opensAt: string; endsAt: string; items: Deal[] } | null
 const deal = async (client?: Client, bookId = 'so-do') => (await running(client))?.items.find((one) => one.bookId === bookId)
 const buy = (client: Client, quantity: number, goods: number, options = {}) => order(client, goods, { p_items: [{ bookId: 'so-do', quantity }], ...options })
 const slotsSold = (bookId = 'so-do') => Number(sql(`select coalesce(sum(sold), 0) from public.flash_sale_items where book_id = '${bookId}'`))
@@ -155,7 +158,7 @@ test('what is shown as left never exceeds the stock, and hidden books are not sh
 })
 
 test('an admin plans, changes and stops a sale, and mistakes are explained', async () => {
-  const planned = { startsAt: at(2), endsAt: at(3) }
+  const planned = { startsAt: at(3), endsAt: at(4) }
   expect(await save([item('so-do', 60_000, 5)], planned)).toBeNull()
   const list = async () => (await admin.client.rpc('admin_flash_sales')).data as { id: number; status: string; items: object[] }[]
   const [{ id }] = await list()
@@ -163,9 +166,9 @@ test('an admin plans, changes and stops a sale, and mistakes are explained', asy
   expect(await running()).toMatchObject({ id, items: [{ price: 60_000 }] })
   expect((await buy((await signUp()).client, 1, 89_000)).error).toBeNull()
 
-  expect((await save([item('chi-pheo', 50_000, 1)], { startsAt: at(2.5), endsAt: at(4) }))?.message).toContain('Trùng giờ')
+  expect((await save([item('chi-pheo', 50_000, 1)], { startsAt: at(3.5), endsAt: at(5) }))?.message).toContain('Trùng giờ')
   // One may begin when the other ends.
-  expect(await save([item('chi-pheo', 50_000, 1)], { startsAt: planned.endsAt, endsAt: at(4) })).toBeNull()
+  expect(await save([item('chi-pheo', 50_000, 1)], { startsAt: planned.endsAt, endsAt: at(5) })).toBeNull()
   expect(await save([item('so-do', 55_000, 4, 1), item('giong-to', 70_000, 2)], { ...planned, id, title: 'Đổi tên' })).toBeNull()
   expect((await list()).find((sale) => sale.id === id)).toMatchObject({
     title: 'Đổi tên', status: 'planned', items: [{ bookId: 'giong-to' }, { bookId: 'so-do', price: 55_000, listPrice: 89_000, slots: 4, sold: 0, perUserLimit: 1 }],
@@ -187,6 +190,142 @@ test('an admin plans, changes and stops a sale, and mistakes are explained', asy
   expect((await running())?.id).not.toBe(id)
   expect((await list()).find((sale) => sale.id === id)?.status).toBe('stopped')
   expect((await admin.client.rpc('admin_stop_flash_sale', { p_id: id })).error?.message).toContain('đã dừng')
+})
+
+/** Someone who has bought a tier. */
+const member = async (tier: 'silver' | 'gold' | 'platinum') => {
+  const person = await signUp()
+  expect(await buyTier(person.client, tier)).toBeNull()
+  return person
+}
+/** Platinum pays no delivery. */
+const free = { p_province_id: 'ha-noi' }
+const early = (minutes: number) => ({ startsAt: at(minutes / 60), endsAt: at(minutes / 60 + 1) })
+
+test('each tier gets in from its own minute on, to the microsecond, and the list says the same', async () => {
+  const { id } = await signUp()
+  const first = (tier: string, starts: string, price: number, percent: number, fee: number) =>
+    sql(`begin;
+      update public.profiles set tier = '${tier}', expires_at = ${tier === 'free' ? 'null' : "now() + interval '9 days'"} where id = '${id}';
+      with s as (insert into public.flash_sales (title, starts_at, ends_at) values ('x', ${starts}, ${starts} + interval '1 hour') returning id)
+        insert into public.flash_sale_items (sale_id, book_id, sale_price, slots) select id, 'so-do', 60000, 4 from s;
+      select set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true);
+      select 'open ' || ((s -> 'sale' ->> 'opensAt')::timestamptz <= now()) from public.flash_sale() as s;
+      select 'subtotal ' || (public.place_order('${newId()}', '[{"bookId":"so-do","quantity":1}]', '', false, ${(price * (100 - percent)) / 100 + fee},
+        '{"name":"An","phone":"0900000000","address":"1 Minh Họa","ward":"Hoàn Kiếm"}', 'cod', 'ha-noi') ->> 'subtotal');
+      rollback;`).split('\n').map((line) => line.trim()).filter((line) => /^(open|subtotal) /.test(line))
+  for (const [tier, minutes, percent, fee] of [['free', 0, 0, FEE], ['silver', 0, 5, FEE], ['gold', 30, 10, FEE], ['platinum', 120, 15, 0]] as const) {
+    const edge = `now() + interval '${minutes} minutes'`
+    expect(first(tier, edge, 60_000, percent, fee), tier).toEqual(['open true', 'subtotal 60000'])
+    expect(first(tier, `${edge} + interval '1 microsecond'`, 89_000, percent, fee), tier).toEqual(['open false', 'subtotal 89000'])
+  }
+})
+
+test('before the general time only Gold and Platinum get the sale price, whatever is sent', async () => {
+  const [plain, silver, gold, platinum] = await Promise.all([signUp(), member('silver'), member('gold'), member('platinum')])
+  expect(await save([item('so-do', 60_000, 5)], early(20))).toBeNull()
+  for (const [client, percent] of [[plain.client, 0], [silver.client, 5]] as const) {
+    const sale = (await running(client))!
+    expect(sale.opensAt).toBe(sale.startsAt)
+    expect(sale.items[0]).toMatchObject({ earlyLeft: null, earlyMine: null })
+    expect((await buy(client, 1, 60_000 * (1 - percent / 100))).error?.message).toContain('Giá vừa thay đổi')
+    expect((await buy(client, 1, 89_000 * (1 - percent / 100))).data.lines[0]).toMatchObject({ unitPrice: 89_000, listPrice: null })
+  }
+  expect(slotsSold()).toBe(0)
+  expect(await running()).toMatchObject({ items: [{ earlyLeft: null }] })
+  expect((await buy(gold.client, 1, 54_000)).data.lines[0]).toMatchObject({ unitPrice: 60_000, listPrice: 89_000 })
+  expect(await deal(platinum.client)).toMatchObject({ slots: 5, left: 4, earlyLeft: 1, earlyMine: 1 })
+  // A tier that has run out gets nobody in.
+  sql(`update public.profiles set expires_at = now() where id = '${platinum.id}'`)
+  expect((await running(platinum.client))!.items[0].earlyLeft).toBeNull()
+})
+
+test('many who get in early take half of the slots together, and the rest waits for everyone', async () => {
+  const people = await Promise.all(Array.from({ length: 8 }, () => member('platinum')))
+  expect(await save([item('so-do', 60_000, 5, 1), item('chi-pheo', 50_000, 1, 1)], early(60))).toBeNull()
+  const answers = await Promise.all(people.map(({ client }) => buy(client, 1, 51_000, free)))
+  expect(answers.filter(({ error }) => !error)).toHaveLength(2)
+  for (const { error } of answers) if (error) expect(error.message).toContain('Giá vừa thay đổi')
+  expect([slotsSold(), sold('so-do')]).toEqual([2, 2])
+  const late = people[answers.findIndex(({ error }) => error)].client
+  expect(await deal(late)).toMatchObject({ left: 3, mine: 1, earlyLeft: 0, earlyMine: 0 })
+  // Half of a single slot is none.
+  expect(await deal(late, 'chi-pheo')).toMatchObject({ left: 1, earlyLeft: 0 })
+  expect((await order(late, 55_250, { ...free, p_items: [{ bookId: 'chi-pheo', quantity: 1 }] })).data.lines[0]).toMatchObject({ unitPrice: 65_000 })
+
+  sql('update public.flash_sales set starts_at = now()')
+  const { client } = await signUp()
+  expect((await buy(late, 1, 51_000, free)).error).toBeNull()
+  expect((await buy(client, 1, 60_000)).error).toBeNull()
+  // The limit counts what was bought early.
+  const first = people[answers.findIndex(({ error }) => !error)].client
+  expect((await buy(first, 1, 51_000, free)).error?.message).toContain('Giá vừa thay đổi')
+  expect(slotsSold()).toBe(4)
+}, 60_000)
+
+test('asking for more than the early slots says when the others come', async () => {
+  const { client } = await member('platinum')
+  expect(await save([item('so-do', 60_000, 6, 4), item('chi-pheo', 50_000, 8, 2)], early(60))).toBeNull()
+  const starts = new Date((await running(client))!.startsAt)
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hourCycle: 'h23', ...options }).format(starts)
+  expect((await buy(client, 4, 204_000, free)).error).toMatchObject({
+    code: 'BW001',
+    message: `Số đỏ chỉ còn 3 suất vào sớm. Giảm số lượng, hoặc chờ mở bán chung lúc ${part({ hour: '2-digit', minute: '2-digit' })} ngày ${part({ day: 'numeric', month: 'numeric' })}.`,
+  })
+  // Waiting does not help against the limit for each person.
+  expect((await order(client, 127_500, { ...free, p_items: [{ bookId: 'chi-pheo', quantity: 3 }] })).error?.message).toBe('Chí Phèo chỉ còn 2 suất giá flash sale cho bạn. Giảm số lượng rồi đặt tiếp.')
+  expect((await buy(client, 3, 153_000, free)).error).toBeNull()
+  expect((await buy(client, 1, 75_650, free)).data.lines[0]).toMatchObject({ unitPrice: 89_000 })
+})
+
+test('while a sale runs, nobody is in the next one', async () => {
+  const { client } = await member('platinum')
+  expect(await save([item('chi-pheo', 50_000, 4)], { endsAt: at(0.5) })).toBeNull()
+  expect(await save([item('so-do', 60_000, 4)], { ...early(45), title: 'Đợt sau' })).toBeNull()
+  expect(await running(client)).toMatchObject({ title: 'Giờ vàng', items: [{ bookId: 'chi-pheo' }] })
+  expect((await buy(client, 1, 51_000, free)).error?.message).toContain('Giá vừa thay đổi')
+  expect((await buy(client, 1, 75_650, free)).error).toBeNull()
+  sql("update public.flash_sales set starts_at = now() - interval '1 hour', ends_at = now() where title = 'Giờ vàng'")
+  const next = (await running(client))!
+  expect(next.title).toBe('Đợt sau')
+  expect(Date.parse(next.opensAt)).toBeLessThan(Date.now())
+  expect((await buy(client, 1, 51_000, free)).error).toBeNull()
+})
+
+test('from two hours before the start a sale can only be stopped', async () => {
+  const { client } = await member('platinum')
+  expect(await save([item('so-do', 60_000, 4)], early(121))).toBeNull()
+  const [{ id }] = (await admin.client.rpc('admin_flash_sales')).data
+  const status = async () => (await admin.client.rpc('admin_flash_sales')).data.find((sale: { id: number }) => sale.id === id).status
+  expect(await status()).toBe('planned')
+  expect(await save([item('so-do', 60_000, 6)], { ...early(121), id })).toBeNull()
+  sql(`update public.flash_sales set starts_at = now() + interval '2 hours' where id = ${id}`)
+  expect(await status()).toBe('early')
+  expect((await buy(client, 1, 51_000, free)).error).toBeNull()
+  const refused = async () => expect((await save([item('so-do', 60_000, 6)], { ...early(200), id }))?.message).toContain('mở sớm cho Platinum nên không sửa được nữa')
+  await refused()
+  // Also when another one comes first: the slot that is sold must stay counted.
+  expect(await save([item('chi-pheo', 50_000, 4)], { endsAt: at(0.5) })).toBeNull()
+  await refused()
+  expect(slotsSold()).toBe(1)
+  expect((await admin.client.rpc('admin_stop_flash_sale', { p_id: id })).error).toBeNull()
+  expect(await status()).toBe('stopped')
+})
+
+test('taking the release back opens a sale to everyone at the same time again', async () => {
+  const { id } = await member('platinum')
+  expect(await save([item('so-do', 60_000, 4)], early(60))).toBeNull()
+  const back = readFileSync('supabase/rollback/024_early_sale.sql', 'utf8').replace(/^begin;$/m, '').replace(/^commit;$/m, '')
+  // Before and after in one session, whose plans must not go on with the function that was replaced.
+  const buyFor = (total: number) => `select 'subtotal ' || (public.place_order('${newId()}', '[{"bookId":"so-do","quantity":1}]', '', false, ${total},
+    '{"name":"An","phone":"0900000000","address":"1 Minh Họa","ward":"Hoàn Kiếm"}', 'cod', 'ha-noi') ->> 'subtotal');`
+  const answers = sql(`begin; select set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true);
+    ${buyFor(51_000)} ${back}; ${buyFor(75_650)}
+    select concat_ws('|', 'back', to_regprocedure('private.open_sale(integer,timestamptz)'), (public.flash_sale() -> 'sale') ? 'opensAt',
+      has_function_privilege('authenticated', 'public.ask_assistant(boolean)', 'execute'), has_function_privilege('anon', 'public.ask_assistant(boolean)', 'execute'),
+      has_function_privilege('authenticated', 'private.tier_info(text)', 'execute'));
+    rollback`).split('\n').map((line) => line.trim())
+  expect(answers.filter((line) => /^(subtotal|back)/.test(line))).toEqual(['subtotal 60000', 'subtotal 89000', 'back|f|t|f|f'])
 })
 
 test('saving a sale at the moment it begins never locks an order out', async () => {

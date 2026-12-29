@@ -68,12 +68,13 @@ Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, ch
 | Hai người mua cuốn cuối cùng lúc thì sao? | Hàm đặt đơn khóa dòng sách trước khi kiểm tra. Người thứ hai phải chờ, rồi thấy hết hàng. Có test sáu người cùng đặt |
 | Hủy hai lần, kho có cộng hai lần không? | Không. Đơn đã `cancelled` thì hàm trả về ngay, không hoàn thêm |
 | Nhiều người tranh suất flash sale cuối cùng? | Suất cũng được khóa dòng như kho. Có test tám người mua ba suất: đúng ba người được giá sale, người khác vẫn mua được giá thường |
+| Hội viên vào sớm có mua hết phần người khác không? | Không. Giờ mở sớm chỉ bán nửa số suất của mỗi cuốn. Máy chủ xét gói và giờ, nên gọi thẳng API cũng vậy |
 | Đổi giờ trên máy để mua giá sale? | Không được. Máy chủ dùng giờ của nó khi tính giá; đồng hồ trên trang chỉ để xem |
 | Một người dùng voucher nhiều lần? | Máy chủ đếm lượt của từng tài khoản khi đang khóa dòng mã, nên gửi hai đơn cùng lúc cũng không vượt. Lập thêm tài khoản thì được thêm, đây là hạn chế đã ghi trong báo cáo |
 | Sửa giá bằng DevTools được không? | Chỉ đổi được chữ trên màn hình. Máy chủ tự tính, lệch thì từ chối |
 | Người thường gọi API quản trị? | Mỗi hàm kiểm tra quyền ở dòng đầu. Có test từng hàm |
 | Vì sao không dùng Spring Boot? | Xem Mục 3.2 của báo cáo: chống bán quá kho vẫn phải khóa trong cơ sở dữ liệu |
-| Logic nằm trong cơ sở dữ liệu có khó bảo trì? | Khó gỡ lỗi hơn Java. Bù lại có 89 test chạy qua API thật |
+| Logic nằm trong cơ sở dữ liệu có khó bảo trì? | Khó gỡ lỗi hơn Java. Bù lại có 95 test chạy qua API thật |
 | Gói thành viên có lợi thật không? | Có phần tính ngay trên trang, theo số cuốn, số đơn và nơi nhận, đã trừ tiền gói. Mua 1 cuốn mỗi tháng thì Silver, 2–3 cuốn một đơn thì Gold, từ 4 cuốn chia 2 đơn thì Platinum |
 | Thanh toán có thật không? | Không, cả đơn hàng lẫn gói thành viên. Khi nối cổng thật, thông báo có chữ ký từ ngân hàng thay cho nút mô phỏng |
 | Trợ lý có phải AI không? | Không, chỉ dò từ khóa. Trang ghi rõ |

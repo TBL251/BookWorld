@@ -84,7 +84,7 @@ Tài liệu ý tưởng ban đầu đề xuất Spring Boot và SQL Server. Đ�
 
 ### 3.3. Cơ sở dữ liệu
 
-25 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 41 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
+25 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 40 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
 
 Vài quyết định đáng chú ý:
 
@@ -126,7 +126,7 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 
 | Nhóm | Tính năng |
 | :--- | :--- |
-| Mua hàng | Tìm kiếm không dấu, lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng; mã giảm giá và voucher (công khai, hoặc riêng theo gói và dùng lại được sau 30 ngày); flash sale có giờ, số suất và giới hạn mỗi người; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
+| Mua hàng | Tìm kiếm không dấu, lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng; mã giảm giá và voucher (công khai, hoặc riêng theo gói và dùng lại được sau 30 ngày); flash sale có giờ, số suất và giới hạn mỗi người, Gold và Platinum vào sớm; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
 | Sau mua | Trang đơn, mã vận đơn, các mốc giao hàng, hủy đơn, email khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy, đánh giá sách đã nhận |
 | Thành viên | Đăng ký OTP, Google, quên mật khẩu, bốn gói, phần tính gói nào lợi nhất theo cách mua, thanh toán gói mô phỏng, gia hạn, lên gói chỉ trả phần chênh, lịch sử gói, xóa tài khoản |
 | Đọc sách | Bốn ebook, dấu trang, ghi chú, cỡ chữ, giãn dòng, nền tối, nghe bằng giọng của trình duyệt, sổ đọc, trợ lý tìm sách theo từ khóa |
@@ -152,7 +152,7 @@ Hàm `place_order` làm mọi việc trong một giao dịch:
 1. Khóa hồ sơ người mua; gói đã hết hạn thì hạ về Free trước khi tính giá.
 2. Nếu mã đơn đã có và là của người này, trả lại đơn đó. Chưa đăng nhập bằng tài khoản thì từ chối.
 3. Khóa các dòng sách **theo thứ tự mã** rồi mới kiểm tra kho.
-4. Khóa rồi trừ suất flash sale: còn suất nhưng ít hơn số muốn mua thì từ chối, hết suất thì tính giá thường. Khóa mã giảm giá và tăng lượt dùng.
+4. Khóa rồi trừ suất flash sale: còn suất nhưng ít hơn số muốn mua thì từ chối, hết suất thì tính giá thường. Trong giờ mở sớm chỉ Gold và Platinum được giá sale, với nửa số suất. Khóa mã giảm giá và tăng lượt dùng.
 5. Tính lại toàn bộ giá. Tổng khác số người mua đã thấy thì từ chối.
 6. Tăng `sold`, ghi đơn, trừ điểm, xóa giỏ.
 
@@ -182,11 +182,11 @@ Chạy ngày 30/12/2026 trên bản cuối cùng:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 167 | 167 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
-| Cơ sở dữ liệu, qua API thật | 89 | 89 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
+| Unit test | 168 | 168 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Cơ sở dữ liệu, qua API thật | 95 | 95 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
 | Trình duyệt, bản lưu tại máy | 76 | 76 | Giao diện, bàn phím, chuyển động, tràn ngang |
-| Trình duyệt, nối cơ sở dữ liệu | 45 | 45 | Trọn quy trình khách và quản trị |
-| **Tổng** | **377** | **377** | |
+| Trình duyệt, nối cơ sở dữ liệu | 47 | 47 | Trọn quy trình khách và quản trị |
+| **Tổng** | **386** | **386** | |
 
 Hai bộ test trình duyệt (121 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **121/121 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
 
@@ -200,6 +200,9 @@ Hai bộ test trình duyệt (121 ca) còn được chạy lại trên nhân Web
 | Đổi tổng tiền gửi lên máy chủ | Bị từ chối |
 | Giá máy chủ so với giá trên màn hình, 72 tổ hợp gói, mã, điểm | Khớp cả 72: cùng giá, hoặc cùng lý do không dùng được mã |
 | Tám người cùng mua ba suất flash sale | Đúng ba người được giá sale; người còn lại được báo giá đã đổi và vẫn mua được giá thường |
+| Tám người gói Platinum tranh năm suất trong giờ mở sớm | Đúng hai người được giá sale; ba suất còn lại chờ giờ mở chung |
+| Free và Silver gọi thẳng API trong giờ mở sớm | Chỉ được giá thường |
+| Vào sớm đúng 30 phút và đúng 2 giờ | Đúng giờ thì được; sớm hơn một phần triệu giây thì chưa |
 | Mua nhiều đơn để vượt giới hạn mỗi người của flash sale | Không vượt được; hủy một đơn ba lần cùng lúc chỉ trả suất một lần |
 | Quản trị lưu đợt sale đúng lúc khách đặt đơn | Cả hai xong, không khóa vòng tròn |
 | Gửi hai đơn cùng lúc khi voucher chỉ còn một lượt cho người đó | Một đơn dùng được, đơn kia bị từ chối kèm lý do |

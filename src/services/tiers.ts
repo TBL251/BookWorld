@@ -29,8 +29,10 @@ export const ebooksInWords = (tier: Tier) =>
 /** "×2, bằng 2% tiền sách": a hundred points are worth 1.000đ. */
 export const pointsInWords = ({ pointRate }: Tier) => `×${pointRate / tiers[0].pointRate}, bằng ${pointRate / 10}% tiền sách`
 
+export const earlyInWords = ({ earlyMinutes }: Tier) => (earlyMinutes % 60 === 0 ? `${earlyMinutes / 60} giờ` : `${earlyMinutes} phút`)
+
 export interface Gain {
-  id: 'percent' | 'delivery' | 'points' | 'ebooks' | 'questions'
+  id: 'percent' | 'delivery' | 'points' | 'ebooks' | 'early' | 'questions'
   text: string
 }
 
@@ -51,6 +53,7 @@ export function tierGains(tier: Tier, below?: Tier): Gain[] {
       id: 'ebooks',
       text: tier.id === tiers.at(-1)!.id ? 'Đọc trọn mọi ebook, gồm sách mới' : `Đọc trọn ${ebooksInWords(tier)} ebook`,
     },
+    tier.earlyMinutes > (below?.earlyMinutes ?? 0) && { id: 'early', text: `Vào flash sale sớm ${earlyInWords(tier)}` },
     !below && { id: 'questions', text: 'Hỏi trợ lý tìm sách không giới hạn' },
   ]
   return gains.filter((gain) => gain !== false)

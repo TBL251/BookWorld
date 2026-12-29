@@ -180,7 +180,7 @@ Số còn bán = `stock - sold`, không bao giờ âm.
 | `GOLD40` | 40.000đ | 200.000đ | Gold trở lên |
 | `PLATINUM60` | 60.000đ | 200.000đ | Platinum |
 
-**Flash sale** là đợt giảm giá vài cuốn trong một khoảng giờ, mỗi cuốn có số suất và giới hạn mỗi người (mặc định 2). Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày, chạy theo giờ máy chủ.
+**Flash sale** là đợt giảm giá vài cuốn trong một khoảng giờ, mỗi cuốn có số suất và giới hạn mỗi người (mặc định 2). Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày, chạy theo giờ máy chủ. Gói Gold vào sớm 30 phút, Platinum vào sớm 2 giờ; trong giờ sớm chỉ bán tối đa một nửa số suất của mỗi cuốn, làm tròn xuống.
 
 | Khi | Xử lý |
 | :--- | :--- |
@@ -189,7 +189,11 @@ Số còn bán = `stock - sold`, không bao giờ âm.
 | Hết suất, hoặc người đó đã mua đủ | Bán tiếp giá thường |
 | Đợt kết thúc hoặc bị dừng lúc khách đang đặt | Từ chối vì tổng tiền lệch, trang tự cập nhật giá, khách xác nhận lại |
 | Quản trị mở đợt có số suất quá kho, giá không thấp hơn giá thường, hoặc trùng giờ đợt khác | Từ chối, nói rõ cuốn nào hoặc lý do |
-| Đợt đã bắt đầu | Chỉ dừng được, không sửa giá hay số suất |
+| Free, Silver hoặc khách đặt trong giờ mở sớm | Tính giá thường |
+| Hội viên muốn nhiều hơn số suất vào sớm còn lại | Từ chối, báo số suất và giờ mở chung |
+| Hết suất vào sớm | Bán giá thường tới giờ mở chung, rồi bán tiếp các suất còn lại |
+| Đợt trước chưa kết thúc | Chưa ai vào được đợt sau |
+| Từ 2 giờ trước giờ mở | Chỉ dừng được, không sửa giá hay số suất |
 
 ### 4.3. Tính tiền, theo đúng thứ tự
 

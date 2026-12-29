@@ -246,7 +246,7 @@ erDiagram
 | :--- | :--- | :-: | :--- | :--- |
 | `id` | bigint | Có | PK | Số thứ tự |
 | `title` | text | Có |  | Tên đợt |
-| `starts_at` | timestamptz | Có |  | Bắt đầu |
+| `starts_at` | timestamptz | Có |  | Bắt đầu với mọi người; Gold vào trước 30 phút, Platinum trước 2 giờ |
 | `ends_at` | timestamptz | Có |  | Kết thúc, dài tối đa 7 ngày |
 | `active` | boolean | Có |  | Tắt khi quản trị dừng đợt |
 
@@ -592,7 +592,7 @@ sequenceDiagram
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
 - Bảng không có chính sách nào (`admin_users`, `promo_codes`, `flash_sales`, `flash_sale_items`, `order_items`, `order_events`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
 
-### 6.1. 41 hàm API
+### 6.1. 40 hàm API
 
 "Có phiên" gồm cả phiên khách ẩn danh có từ trước, nay website không tạo mới; "Thành viên" nghĩa là hàm tự từ chối phiên khách.
 
@@ -601,14 +601,13 @@ sequenceDiagram
 | `get_my_shop` | Có phiên | Trả giỏ, sách yêu thích, đơn, hồ sơ, tiến độ đọc trong một lần gọi |
 | `place_order` | Thành viên | Đặt đơn: khóa kho, tính lại giá, ghi đơn |
 | `check_promo` | Thành viên | Thử một mã giảm giá |
-| `flash_sale` | Mọi người | Đợt đang chạy hoặc sắp mở trong 24 giờ, giờ máy chủ, và số suất người gọi còn mua được |
+| `flash_sale` | Mọi người | Đợt đang chạy hoặc sắp mở trong 24 giờ, giờ máy chủ, giờ mở với người gọi và số suất người đó còn mua được |
 | `my_vouchers` | Mọi người | Voucher công khai và lý do người gọi chưa dùng được |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |
 | `confirm_qr_demo` | Có phiên | Giả làm đã chuyển khoản |
 | `buy_tier` | Thành viên | Trả tiền gói (mô phỏng): 30 ngày, cộng 30 ngày nếu cùng gói, trừ phần chưa dùng nếu lên gói |
 | `change_tier` | Thành viên | Về gói Free |
 | `delete_my_account` | Có phiên | Xóa tài khoản, giữ đơn ẩn danh |
-| `ask_assistant` | Thành viên | Trả lời "không giới hạn" cho trang mở từ bản cũ; website không còn gọi |
 | `get_ebook` | Mọi người | Trả trọn cuốn hoặc 12 đoạn đọc thử, tùy gói |
 | `book_reviews` | Mọi người | Đánh giá của một cuốn, không lộ người viết |
 | `save_review` | Thành viên | Viết hoặc sửa đánh giá, chỉ người đã nhận sách |
@@ -630,7 +629,7 @@ sequenceDiagram
 | `admin_promos` | Quản trị | Danh sách mã giảm giá |
 | `admin_save_promo` | Quản trị | Thêm hoặc sửa mã |
 | `admin_flash_sales` | Quản trị | Danh sách đợt flash sale |
-| `admin_save_flash_sale` | Quản trị | Mở đợt mới, hoặc sửa đợt chưa bắt đầu |
+| `admin_save_flash_sale` | Quản trị | Mở đợt mới, hoặc sửa đợt còn hơn 2 giờ mới mở |
 | `admin_stop_flash_sale` | Quản trị | Dừng đợt, giá về ngay |
 | `admin_reviews` | Quản trị | Danh sách đánh giá |
 | `admin_hide_review` | Quản trị | Ẩn hoặc hiện đánh giá |
@@ -640,7 +639,7 @@ sequenceDiagram
 | `claim_emails` | Mailer | Mailer lấy thư chờ; cần khóa của mailer |
 | `finish_email` | Mailer | Mailer báo kết quả; cần khóa của mailer |
 
-### 6.2. 26 hàm nội bộ
+### 6.2. 27 hàm nội bộ
 
 Nằm trong schema `private`, không ai gọi được qua API.
 
@@ -656,6 +655,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `require_admin` | Dừng lại nếu không phải quản trị |
 | `order_json` | Dạng JSON của một đơn |
 | `find_promo` | Tìm mã, báo lý do nếu không dùng được; chỉ khóa mã khi đặt đơn |
+| `open_sale` | Đợt đang mở với người được vào sớm từng ấy phút; đợt trước chưa hết thì chưa có đợt sau |
 | `flash_bought` | Số cuốn một người đã mua trong đợt, không tính đơn đã hủy |
 | `promo_refusal` | Lý do một người chưa dùng được mã; danh sách voucher và lúc đặt hàng cùng hỏi hàm này |
 | `my_order` | Khóa một đơn của người gọi |

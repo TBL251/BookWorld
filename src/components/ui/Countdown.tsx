@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { countdown, untilChange, whenInWords } from '../../services/flashSale'
+import { countdown, nextChange, untilChange, whenInWords } from '../../services/flashSale'
 import type { Flash } from '../../types'
 
-/** When the sale begins or ends, and how long that is from now. Screen readers get only the moment, not every second. */
+/** When the sale opens or ends, and how long that is from now. Screen readers get only the moment, not every second. */
 export function Countdown({ flash, className = '' }: { flash: Flash; className?: string }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -10,11 +10,20 @@ export function Countdown({ flash, className = '' }: { flash: Flash; className?:
     return () => clearInterval(tick)
   }, [])
 
+  const next = nextChange(flash)
+  const what =
+    next === flash.endsAt
+      ? 'Kết thúc'
+      : flash.early
+        ? 'Đang mở sớm cho gói của bạn. Mở chung'
+        : next === flash.startsAt
+          ? 'Mở bán'
+          : 'Gói của bạn vào sớm'
   return (
     <p className={className}>
-      {flash.running ? 'Kết thúc' : 'Mở bán'} lúc {whenInWords(flash.running ? flash.endsAt : flash.startsAt, now + flash.offset)}{' '}
+      {what} lúc {whenInWords(next, now + flash.offset)}{' '}
       <span aria-hidden="true" className="font-extrabold whitespace-nowrap tabular-nums">
-        ({flash.running ? 'còn' : 'sau'} {countdown(untilChange(flash, now))})
+        ({next === flash.endsAt ? 'còn' : 'sau'} {countdown(untilChange(flash, now))})
       </span>
     </p>
   )

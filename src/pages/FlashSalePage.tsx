@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { FlashDeals } from '../components/book/FlashDeals'
 import { Countdown } from '../components/ui/Countdown'
 import { useShop } from '../context/shop'
+import { tiers } from '../data/membership'
+import { earlyInWords } from '../services/tiers'
 
 export function FlashSalePage() {
   const { state, status } = useShop()
@@ -17,6 +19,18 @@ export function FlashSalePage() {
       {flash ? (
         <>
           <Countdown flash={flash} className="mt-4 text-xl" />
+          {!flash.running && flash.opensAt === flash.startsAt && (
+            <p className="mt-1">
+              {tiers
+                .filter(({ earlyMinutes }) => earlyMinutes > 0)
+                .map((tier) => `${tier.name} vào sớm ${earlyInWords(tier)}`)
+                .join(', ')}
+              .{' '}
+              <Link to="/membership" className="font-bold underline underline-offset-4">
+                Xem các gói
+              </Link>
+            </p>
+          )}
           <p className="mt-2 mb-10 max-w-[40.6em]">
             Giảm theo gói, voucher và điểm vẫn áp dụng trên giá sale. Hết suất thì sách bán tiếp giá thường.
           </p>

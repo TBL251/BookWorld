@@ -30,7 +30,8 @@ export interface AdminFlashSale {
   title: string
   startsAt: string
   endsAt: string
-  status: 'planned' | 'running' | 'ended' | 'stopped'
+  /** Early: open to Platinum already, so it cannot be changed any more. */
+  status: 'planned' | 'early' | 'running' | 'ended' | 'stopped'
   items: { bookId: string; title: string; price: number; listPrice: number; slots: number; sold: number; perUserLimit: number }[]
 }
 

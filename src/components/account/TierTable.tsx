@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { tiers, type TierId } from '../../data/membership'
 import { useVouchers } from '../../hooks/useVouchers'
 import { formatPrice } from '../../services/pricing'
-import { ebooksInWords, freeDelivery, pointsInWords, type Tier } from '../../services/tiers'
+import { earlyInWords, ebooksInWords, freeDelivery, pointsInWords, type Tier } from '../../services/tiers'
 import { tierVouchers, voucherInWords } from '../../services/vouchers'
 
 const PRICE = 'Giá cho 30 ngày'
@@ -25,6 +25,7 @@ export function TierTable({ current }: { current?: TierId }) {
     { name: 'Miễn phí giao, Hà Nội và miền Bắc', value: (tier) => [freeDelivery(tier).near] },
     { name: 'Miễn phí giao, miền Trung và miền Nam', value: (tier) => [freeDelivery(tier).far] },
     { name: 'Điểm thưởng', value: (tier) => [pointsInWords(tier)] },
+    { name: 'Vào flash sale sớm', value: (tier) => (tier.earlyMinutes > 0 ? [earlyInWords(tier)] : []) },
     { name: 'Ebook đọc trọn', value: (tier) => [ebooksInWords(tier)] },
     { name: 'Trợ lý tìm sách', value: () => ['Không giới hạn'] },
   ]

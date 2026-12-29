@@ -110,11 +110,11 @@ test('the codes of this release, and those they replace', async () => {
   expect(['BOOK10', 'SILVER25', 'GOLD40', 'PLATINUM60'].map(rules)).toEqual([
     '10|10000|0|free|1|30|t|t', '25000|50000|silver|1|30|t|t', '40000|200000|gold|1|30|t|t', '60000|200000|platinum|1|30|t|t',
   ])
-  // A page opened before the release still has these.
+  // Pages from before the release are gone.
   await buyTier(client, 'gold')
   for (const name of ['SILVER15', 'GOLD30']) {
     expect(await listed(client, name)).toBeUndefined()
-    expect((await client.rpc('check_promo', { p_code: name, p_subtotal: 200_000 })).error, name).toBeNull()
+    expect((await client.rpc('check_promo', { p_code: name, p_subtotal: 200_000 })).error?.message, name).toContain('Không có mã này')
   }
 })
 

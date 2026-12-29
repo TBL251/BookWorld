@@ -3,16 +3,16 @@ import { findBook } from '../data/books'
 import type { Flash, FlashItem, ShopState } from '../types'
 import { fromVietnamField, toVietnamField } from './admin'
 import { searchBooks } from './books'
-import { afterChange, bookPrice, countdown, percentOff, readFlash, slotsExceeded, untilChange, whenInWords } from './flashSale'
+import { afterChange, bookPrice, countdown, dealFor, dealNow, nextChange, percentOff, readFlash, slotsExceeded, untilChange, whenInWords } from './flashSale'
 import { cartExceedsSlots, cartPrice, setQuantity } from './orders'
 
 const HOUR = 3_600_000
 const start = Date.parse('2026-12-31T13:00:00Z')
-const deal: FlashItem = { bookId: 'so-do', price: 62_300, slots: 20, left: 13, perUserLimit: 2, mine: 2 }
-const sale = { id: 1, title: 'Giờ vàng', startsAt: new Date(start).toISOString(), endsAt: new Date(start + 2 * HOUR).toISOString(), items: [deal] }
+const deal: FlashItem = { bookId: 'so-do', price: 62_300, slots: 20, left: 13, perUserLimit: 2, mine: 2, earlyLeft: null, earlyMine: null }
+const sale = { id: 1, title: 'Giờ vàng', startsAt: new Date(start).toISOString(), opensAt: new Date(start).toISOString(), endsAt: new Date(start + 2 * HOUR).toISOString(), items: [deal] }
 const soDo = findBook('so-do')!
 const shop = (flash: Flash | null | undefined): ShopState => ({ cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {}, flash })
-const during = (item: Partial<FlashItem> = {}) => shop({ ...sale, items: [{ ...deal, ...item }], offset: 0, running: true })
+const during = (item: Partial<FlashItem> = {}) => shop({ ...sale, items: [{ ...deal, ...item }], offset: 0, running: true, early: false })
 
 test.each([0, 2 * HOUR, -2 * HOUR])('the clock of the server decides, with this one %i ms wrong', (wrong) => {
   const read = (server: number) => readFlash({ now: new Date(server).toISOString(), sale }, server + wrong)!
@@ -25,6 +25,30 @@ test.each([0, 2 * HOUR, -2 * HOUR])('the clock of the server decides, with this 
   expect(read(start).running).toBe(true)
   expect(afterChange(begun)).toBeNull()
   expect(bookPrice(shop(afterChange(begun)), soDo)).toBe(89_000)
+})
+
+test('a tier that gets in early buys from half of the slots until the sale opens to everyone', () => {
+  const opens = start - HOUR / 2
+  const item = { ...deal, slots: 5, left: 5, mine: 2, earlyLeft: 2, earlyMine: 1 }
+  const read = (server: number, items = [item]) => readFlash({ now: new Date(server).toISOString(), sale: { ...sale, opensAt: new Date(opens).toISOString(), items } }, server)!
+  const before = read(opens - 1)
+  expect([before.running, before.early, untilChange(before, opens - 1), bookPrice(shop(before), soDo)]).toEqual([false, false, 1, 89_000])
+  const early = afterChange(before)!
+  expect(early).toEqual({ ...read(opens), offset: 0 })
+  expect([early.early, nextChange(early), untilChange(early, opens)]).toEqual([true, sale.startsAt, HOUR / 2])
+  expect(dealFor(shop(early), soDo)).toMatchObject({ slots: 2, left: 2, mine: 1 })
+  const two = setQuantity(shop(early), 'so-do', 2)
+  expect(slotsExceeded(two, soDo, two.cart[0])).toBe(1)
+  // By itself at the general time, with all slots.
+  const open = afterChange(early)!
+  expect(open).toEqual({ ...read(start), offset: 0 })
+  expect([open.early, untilChange(open, start)]).toEqual([false, 2 * HOUR])
+  expect(dealFor(shop(open), soDo)).toMatchObject({ slots: 5, left: 5, mine: 2 })
+  expect(afterChange(open)).toBeNull()
+  // A single slot waits for everyone.
+  const single = read(opens, [{ ...item, slots: 1, left: 1, mine: 1, earlyLeft: 0, earlyMine: 0 }])
+  expect(dealNow(single, single.items[0])).toMatchObject({ slots: 0, left: 0 })
+  expect(bookPrice(shop(single), soDo)).toBe(89_000)
 })
 
 test('the sale price is only for who can still get it', () => {

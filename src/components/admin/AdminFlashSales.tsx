@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { useShop } from '../../context/shop'
+import { findTier } from '../../data/membership'
 import { useAdminData } from '../../hooks/useAdminData'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { callAdmin, fromVietnamField, toVietnamField, type AdminFlashSale } from '../../services/admin'
 import { availableCopies } from '../../services/orders'
 import { formatPrice } from '../../services/pricing'
+import { earlyInWords } from '../../services/tiers'
 import { Dialog } from '../ui/Dialog'
 import { LoadState } from './LoadState'
 
-const statuses = { planned: 'Sắp mở', running: 'Đang chạy', ended: 'Đã kết thúc', stopped: 'Đã dừng' }
+const statuses = { planned: 'Sắp mở', early: 'Trong giờ mở sớm', running: 'Đang chạy', ended: 'Đã kết thúc', stopped: 'Đã dừng' }
 const moment = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })
 const period = ({ startsAt, endsAt }: AdminFlashSale) => `${moment.format(new Date(startsAt))} tới ${moment.format(new Date(endsAt))}`
 
@@ -66,7 +68,7 @@ export function AdminFlashSales() {
             <li key={sale.id} className="border-b border-ink/15 py-4">
               <article aria-label={sale.title}>
                 <h3 className="text-xl font-extrabold">
-                  <span className={sale.status === 'running' ? 'highlight-mark px-1' : ''}>{sale.title}</span>
+                  <span className={sale.status === 'running' || sale.status === 'early' ? 'highlight-mark px-1' : ''}>{sale.title}</span>
                 </h3>
                 <p>
                   <strong>{statuses[sale.status]}</strong>, {period(sale)}
@@ -84,7 +86,7 @@ export function AdminFlashSales() {
                       Sửa
                     </button>
                   )}
-                  {(sale.status === 'planned' || sale.status === 'running') && (
+                  {sale.status !== 'ended' && sale.status !== 'stopped' && (
                     <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Dừng đợt ${sale.title}`} onClick={() => setStopping(sale)}>
                       Dừng
                     </button>
@@ -142,6 +144,8 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
   )
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  /** Whether Platinum gets in as soon as this is saved. */
+  const [soon, setSoon] = useState(false)
   const change = (key: number, changes: Partial<Row>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...changes } : row)))
 
   const submit = async (event: React.FormEvent) => {
@@ -177,7 +181,10 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
   return (
     <form noValidate onSubmit={(event) => void submit(event)}>
       <h2 className="text-2xl font-extrabold tracking-tight">{sale ? `Sửa đợt ${sale.title}` : 'Mở đợt flash sale'}</h2>
-      <p className="mt-2 text-muted">Giờ Việt Nam. Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày. Đợt đã bắt đầu thì chỉ dừng được.</p>
+      <p className="mt-2 text-muted">
+        Giờ Việt Nam. Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày. Platinum vào sớm {earlyInWords(findTier('platinum'))}, Gold {earlyInWords(findTier('gold'))}, mua tối đa nửa số
+        suất. Từ {earlyInWords(findTier('platinum'))} trước giờ mở, đợt chỉ dừng được.
+      </p>
       <label className="mt-4 block font-medium">
         Tên đợt
         <input className="field mt-1" maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} />
@@ -185,13 +192,25 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="font-medium">
           Bắt đầu (để trống nếu mở ngay)
-          <input type="datetime-local" className="field mt-1" value={starts} onChange={(event) => setStarts(event.target.value)} />
+          <input
+            type="datetime-local"
+            className="field mt-1"
+            value={starts}
+            onChange={(event) => {
+              setStarts(event.target.value)
+              const wait = Date.parse(fromVietnamField(event.target.value) ?? '') - Date.now()
+              setSoon(wait > 0 && wait <= findTier('platinum').earlyMinutes * 60_000)
+            }}
+          />
         </label>
         <label className="flex flex-col justify-end font-medium">
           Kết thúc
           <input type="datetime-local" className="field mt-1" value={ends} onChange={(event) => setEnds(event.target.value)} />
         </label>
       </div>
+      <p role="status" className="mt-3 font-medium empty:hidden">
+        {soon && 'Lưu xong là Platinum mua được ngay và không sửa được nữa.'}
+      </p>
       {rows.map((row, index) => {
         const book = books.find(({ id }) => id === row.bookId)
         const number = (name: 'price' | 'slots' | 'perUserLimit', label: string) => (

@@ -2,25 +2,37 @@ import type { Book, CartItem, Flash, FlashItem, ShopState } from '../types'
 
 export interface FlashAnswer {
   now: string
-  sale: Omit<Flash, 'offset' | 'running'> | null
+  sale: Omit<Flash, 'offset' | 'running' | 'early'> | null
 }
 
 /** Goes by the clock of the server, because the one of this device may be hours off. `received` is the time here. */
 export function readFlash({ now, sale }: FlashAnswer, received: number): Flash | null {
   if (!sale) return null
-  return { ...sale, offset: Date.parse(now) - received, running: Date.parse(sale.startsAt) <= Date.parse(now) }
+  const at = Date.parse(now)
+  const running = Date.parse(sale.opensAt) <= at
+  return { ...sale, offset: at - received, running, early: running && at < Date.parse(sale.startsAt) }
 }
 
-/** Milliseconds until the sale begins or, once it runs, ends. */
-export const untilChange = (flash: Flash, now: number) => Date.parse(flash.running ? flash.endsAt : flash.startsAt) - (now + flash.offset)
+/** When something changes next for this person: the sale opens to them, then to everyone, then ends. */
+export const nextChange = ({ running, early, opensAt, startsAt, endsAt }: Flash) => (!running ? opensAt : early ? startsAt : endsAt)
+
+export const untilChange = (flash: Flash, now: number) => Date.parse(nextChange(flash)) - (now + flash.offset)
 
 /** The sale right after that moment, before the server has been asked again. */
-export const afterChange = (flash: Flash): Flash | null => (flash.running ? null : { ...flash, running: true })
+export function afterChange(flash: Flash): Flash | null {
+  if (!flash.running) return { ...flash, running: true, early: Date.parse(flash.opensAt) < Date.parse(flash.startsAt) }
+  return flash.early ? { ...flash, early: false } : null
+}
+
+/** A deal as it counts now: before the sale opens to everyone only half of the slots are sold. */
+export const dealNow = (flash: Flash, item: FlashItem): FlashItem =>
+  flash.early ? { ...item, slots: Math.floor(item.slots / 2), left: item.earlyLeft ?? 0, mine: item.earlyMine ?? 0 } : item
 
 /** The deal for a book, while this person can get it. Same rule as place_order in the database. */
 export function dealFor(state: ShopState, book: Book): FlashItem | undefined {
   if (!state.flash?.running) return undefined
-  const item = state.flash.items.find(({ bookId }) => bookId === book.id)
+  const found = state.flash.items.find(({ bookId }) => bookId === book.id)
+  const item = found && dealNow(state.flash, found)
   return item && item.mine > 0 && item.left > 0 && item.price < book.price ? item : undefined
 }
 

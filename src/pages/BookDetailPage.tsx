@@ -93,7 +93,7 @@ export function BookDetailPage() {
                   <Link to="/flash-sale" className="underline underline-offset-4">
                     Flash sale
                   </Link>
-                  : còn {deal.left} trên {deal.slots} suất, mỗi người {deal.perUserLimit} cuốn
+                  : còn {deal.left} trên {deal.slots} suất{state.flash!.early && ' vào sớm'}, mỗi người {deal.perUserLimit} cuốn
                 </p>
                 <Countdown flash={state.flash!} />
               </div>

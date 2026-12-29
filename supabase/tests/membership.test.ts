@@ -103,7 +103,7 @@ test('each tier is the best one for those it says it is for, wherever they live'
 test('taking the release back leaves the tiers and brings the daily questions back', async () => {
   const { client, id } = await signUp()
   await buy(client, 'gold')
-  const back = readFileSync('supabase/rollback/023_tier_value.sql', 'utf8').replace(/^begin;$/m, '').replace(/^commit;$/m, '')
+  const back = ['024_early_sale', '023_tier_value'].map((file) => readFileSync(`supabase/rollback/${file}.sql`, 'utf8').replace(/^begin;$/m, '').replace(/^commit;$/m, '')).join(';')
   const answers = sql(`begin; ${back};
     select concat_ws('|', 'now', (select tier from public.profiles where id = '${id}'), (select price from private.tier_info('gold')), to_regproc('private.tier_quote'),
       (select relrowsecurity from pg_class where oid = 'public.assistant_usage'::regclass), has_table_privilege('authenticated', 'public.assistant_usage', 'select'));

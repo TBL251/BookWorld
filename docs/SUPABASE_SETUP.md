@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Cả hai mươi ba file đã chạy trên project này. Hai mã cũ `SILVER15` và `GOLD30` đã tắt sau khi website cập nhật. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi ba file, mỗi file một lần:
+Hai mươi ba file đầu đã chạy trên project này; `024` chạy khi phát hành phần vào flash sale sớm, trước khi cập nhật website. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi bốn file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`
@@ -41,7 +41,8 @@ Cả hai mươi ba file đã chạy trên project này. Hai mã cũ `SILVER15` v
 20. `supabase/migrations/020_vouchers.sql`
 21. `supabase/migrations/021_flash_sales.sql`
 22. `supabase/migrations/022_vouchers_again.sql`
-23. `supabase/migrations/023_tier_value.sql`; từ `015` trở đi, lùi lại bằng file cùng tên trong `supabase/rollback/`, file sau lùi trước
+23. `supabase/migrations/023_tier_value.sql`
+24. `supabase/migrations/024_early_sale.sql`; từ `015` trở đi, lùi lại bằng file cùng tên trong `supabase/rollback/`, file sau lùi trước
 
 Kiểm tra: **Table Editor** có 25 bảng `books`, `profiles`, `membership_history`, `cart_items`, `favorites`, `orders`, `order_items`, `order_events`, `promo_codes`, `flash_sales`, `flash_sale_items`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `club_posts`, `club_comments`, `club_attendees`, `club_reports`, `club_usage`, `club_bans`, `ebook_texts`, đều bật RLS; `books` có 24 dòng, `ebook_texts` có 4 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 

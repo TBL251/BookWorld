@@ -4,7 +4,7 @@
 
 ## 1. Đặt hàng: khóa trước, kiểm tra sau
 
-File `supabase/migrations/021_flash_sales.sql`, hàm `place_order`. Hàm này có từ `002`; mỗi lần đổi luật thì một migration sau viết lại cả hàm (`007`, `017`, `018`, `021`). Bản đang chạy là bản ở file cuối cùng.
+File `supabase/migrations/024_early_sale.sql`, hàm `place_order`. Hàm này có từ `002`; mỗi lần đổi luật thì một migration sau viết lại cả hàm (`007`, `017`, `018`, `021`, `022`, `024`). Bản đang chạy là bản ở file cuối cùng.
 
 ```sql
 perform 1 from public.books b join pg_temp.wanted w on w.book_id = b.id
