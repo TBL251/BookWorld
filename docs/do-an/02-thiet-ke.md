@@ -551,7 +551,7 @@ sequenceDiagram
     F->>F: Kiểm tra kho
     F->>D: Khóa suất flash sale của các sách đó, rồi mã giảm giá
     F->>F: Tính lại giá, mã, điểm, phí giao
-    alt Phiên khách, sách ẩn hoặc thiếu, quá số suất, mã không dùng được, tổng lệch, quá 30 cuốn hoặc 10 đơn chờ
+    alt Có điều kiện không đạt
       F-->>W: Lỗi BW001, không ghi gì
     else Hợp lệ
       F->>D: Tăng sold của sách, suất đã bán và lượt dùng mã
@@ -563,6 +563,8 @@ sequenceDiagram
   end
   W-->>K: Trang đơn hoặc lý do bị từ chối
 ```
+
+Các điều kiện: người gọi có tài khoản, sách còn bán và đủ kho, không quá số suất flash sale còn lại, mã dùng được, tổng tiền khớp, đơn không quá 30 cuốn, và người mua có dưới 10 đơn chờ xác nhận.
 
 ### 5.2. Hủy đơn
 
