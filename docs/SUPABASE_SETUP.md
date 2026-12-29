@@ -4,11 +4,11 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 **Không đưa vào chat, mã nguồn hay GitHub:** mật khẩu ứng dụng Gmail, Client Secret của Google, khóa `service_role`, mật khẩu cơ sở dữ liệu.
 
-## Hiện trạng ngày 29/12/2026
+## Hiện trạng ngày 30/12/2026
 
 | Mục | Trạng thái |
 | :--- | :--- |
-| 26 bảng, các hàm, 24 sách, 4 ebook (bước 1) | Xong, đã chạy tới `021` |
+| 25 bảng, các hàm, 24 sách, 4 ebook (bước 1) | Xong, đã chạy tới `023` |
 | Đăng nhập ẩn danh (bước 2) | Đã tắt ngày 29/12/2026; từ `018` đặt hàng cần tài khoản |
 | Gmail và mẫu thư (bước 3) | Đăng ký và đăng nhập đã nhận được mã; quên mật khẩu chưa thử |
 | Google (bước 4) | Xong, đã đăng nhập thử trên website |
@@ -17,7 +17,7 @@ Project: `bpqwumkyfvpaiflkypro`. Các bước dưới đây cần tài khoản c
 
 ## 1. Tạo bảng
 
-Hai mươi mốt file đầu đã chạy trên project này; `022` và `023` chạy lúc phát hành. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi ba file, mỗi file một lần:
+Cả hai mươi ba file đã chạy trên project này. Hai mã cũ `SILVER15` và `GOLD30` đã tắt sau khi website cập nhật. Với project mới: trong **SQL Editor**, chạy lần lượt nội dung hai mươi ba file, mỗi file một lần:
 
 1. `supabase/migrations/001_schema.sql`
 2. `supabase/migrations/002_functions.sql`

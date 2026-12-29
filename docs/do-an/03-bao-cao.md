@@ -178,17 +178,17 @@ Mỗi lần đưa code lên nhánh `main`, GitHub Actions chạy toàn bộ test
 
 ### 5.1. Kết quả
 
-Chạy ngày 29/12/2026 trên bản cuối cùng:
+Chạy ngày 30/12/2026 trên bản cuối cùng:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 151 | 151 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
-| Cơ sở dữ liệu, qua API thật | 83 | 83 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
-| Trình duyệt, bản lưu tại máy | 74 | 74 | Giao diện, bàn phím, chuyển động, tràn ngang |
-| Trình duyệt, nối cơ sở dữ liệu | 44 | 44 | Trọn quy trình khách và quản trị |
-| **Tổng** | **352** | **352** | |
+| Unit test | 167 | 167 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Cơ sở dữ liệu, qua API thật | 89 | 89 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
+| Trình duyệt, bản lưu tại máy | 76 | 76 | Giao diện, bàn phím, chuyển động, tràn ngang |
+| Trình duyệt, nối cơ sở dữ liệu | 45 | 45 | Trọn quy trình khách và quản trị |
+| **Tổng** | **377** | **377** | |
 
-Hai bộ test trình duyệt (118 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **118/118 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+Hai bộ test trình duyệt (121 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **121/121 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
 
 ### 5.2. Những ca quan trọng
 
@@ -247,7 +247,7 @@ Hai bộ test trình duyệt (118 ca) còn được chạy lại trên nhân Web
 
 ## 7. Công cụ hỗ trợ
 
-Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm ba đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
+Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm bốn đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale; giá mới và cách tính lợi ích của gói), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
 
 Nguồn dùng trong đồ án: văn bản ebook từ Wikisource tiếng Việt, các tác giả mất trên 50 năm; phông chữ Google Fonts; thư viện mã nguồn mở ghi trong `package.json`.
 
