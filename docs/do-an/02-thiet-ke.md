@@ -76,6 +76,8 @@ erDiagram
   profiles |o--o{ orders : "đặt"
   profiles ||--o{ cart_items : "có giỏ"
   books ||--o{ cart_items : "nằm trong"
+  profiles ||--o{ favorites : "yêu thích"
+  books ||--o{ favorites : "được lưu"
   orders ||--|{ order_items : "gồm"
   books ||--o{ order_items : "được mua"
   orders ||--|{ order_events : "lịch sử"
@@ -172,7 +174,7 @@ erDiagram
 
 ## 3. Từ điển dữ liệu
 
-23 bảng, 156 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
+24 bảng, 159 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
 
 ### 3.1. Danh mục và giao hàng
 
@@ -290,6 +292,14 @@ erDiagram
 | `book_id` | text | Có | PK, FK `books` | Sách |
 | `quantity` | integer | Có |  | 1 đến 99 |
 | `added_at` | timestamptz | Có |  | Lúc thêm |
+
+**`favorites`**: Sách yêu thích.
+
+| Cột | Kiểu | Bắt buộc | Khóa | Ý nghĩa |
+| :--- | :--- | :-: | :--- | :--- |
+| `user_id` | uuid | Có | PK, FK `profiles` | Chủ danh sách |
+| `book_id` | text | Có | PK, FK `books` | Sách |
+| `created_at` | timestamptz | Có |  | Lúc thêm; mới nhất hiện trước |
 
 **`email_outbox`**: Thư chờ gửi.
 
@@ -547,7 +557,7 @@ sequenceDiagram
 ## 6. Phân quyền
 
 - **Mọi bảng bật Row Level Security.** Vai trò `anon` chỉ đọc được `books`, `shipping_zones`, `provinces`.
-- Người có phiên đọc được dữ liệu của chính mình, và chỉ ghi thẳng vào `cart_items`, `reading_progress`, `trackers` cùng vài cột liên lạc của `profiles`. Phiên khách ẩn danh còn lại từ bản trước không ghi được vào `cart_items`.
+- Người có phiên đọc được dữ liệu của chính mình, và chỉ ghi thẳng vào `cart_items`, `favorites`, `reading_progress`, `trackers` cùng vài cột liên lạc của `profiles`. Phiên khách ẩn danh còn lại từ bản trước không ghi được vào `cart_items` và `favorites`.
 - Mọi thay đổi về tiền, kho, điểm, gói và trạng thái phải đi qua hàm. Hàm chạy bằng quyền chủ (`security definer`) với `search_path` rỗng, tự kiểm tra người gọi.
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
 - Bảng không có chính sách nào (`admin_users`, `promo_codes`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
@@ -558,7 +568,7 @@ sequenceDiagram
 
 | Hàm | Ai gọi được | Việc |
 | :--- | :--- | :--- |
-| `get_my_shop` | Có phiên | Trả giỏ, đơn, hồ sơ, tiến độ đọc trong một lần gọi |
+| `get_my_shop` | Có phiên | Trả giỏ, sách yêu thích, đơn, hồ sơ, tiến độ đọc trong một lần gọi |
 | `place_order` | Thành viên | Đặt đơn: khóa kho, tính lại giá, ghi đơn |
 | `check_promo` | Thành viên | Thử một mã giảm giá |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |

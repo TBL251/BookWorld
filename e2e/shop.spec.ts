@@ -167,11 +167,13 @@ test('a tab from an older release reloads once, then shows an error', async ({ p
   expect(loads).toBe(1)
 })
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 390, 768, 1024, 1280, 1440]) {
   test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await addToCart(page, 'so-do')
-    for (const path of ['/', '/store', '/store/ha-noi-bam-sau-pho-phuong', '/checkout', '/account', '/membership', '/tracker', '/assistant', '/ebook', '/ebook/truyen-kieu', '/ebook/thach-lam-ba-truyen-ngan', '/khong-co']) {
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Thêm Số đỏ vào yêu thích' }).click()
+    for (const path of ['/', '/store', '/favorites', '/store/ha-noi-bam-sau-pho-phuong', '/checkout', '/account', '/membership', '/tracker', '/assistant', '/ebook', '/ebook/truyen-kieu', '/ebook/thach-lam-ba-truyen-ngan', '/khong-co']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)
@@ -216,10 +218,10 @@ test('a cover travels from the store to its book and back to the same place', as
   })
   const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen.splice(0).join(' '))
   await page.goto('/store')
-  await page.getByRole('button', { name: 'Kinh tế' }).click()
+  await page.getByRole('button', { name: 'Kinh tế', exact: true }).click()
   await expect(page.getByRole('article')).toHaveCount(3)
   await expect.poll(seen).toContain('cover-kinh-te-hoc-o-cho')
-  await page.getByRole('button', { name: 'Kinh tế' }).click()
+  await page.getByRole('button', { name: 'Kinh tế', exact: true }).click()
   await expect(page.getByRole('article')).toHaveCount(24)
   const book = page.getByRole('link', { name: /Nói ít hơn/ })
   await book.scrollIntoViewIfNeeded()

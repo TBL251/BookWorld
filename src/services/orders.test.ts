@@ -3,7 +3,7 @@ import type { ShopState } from '../types'
 import { promos } from '../data/promos'
 import { availableCopies, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
 
-const empty: ShopState = { cart: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
+const empty: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const request = {
   id: 'don-1',
   createdAt: '2026-12-28T00:00:00.000Z',

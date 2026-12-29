@@ -51,6 +51,12 @@ export function changeTier(state: ShopState, tier: TierId, now: Date, paymentId?
 export const saveProfile = (state: ShopState, profile: Account['profile']): ShopState =>
   state.account ? { ...state, account: { ...state.account, profile } } : state
 
+/** The newest comes first, as on the server. */
+export const setFavorite = (state: ShopState, bookId: string, on: boolean): ShopState =>
+  state.favorites.includes(bookId) === on
+    ? state
+    : { ...state, favorites: on ? [bookId, ...state.favorites] : state.favorites.filter((id) => id !== bookId) }
+
 /**
  * Makes another account active, or the guest when `id` is null.
  * A guest cart moves into the account; `reduced` tells that stock did not allow all of it.
@@ -59,13 +65,13 @@ export function switchAccount(state: ShopState, id: string | null, now: Date): {
   const demo = findDemoAccount(id)
   if (id === state.accountId || (id !== null && !demo)) return { state, reduced: false }
 
-  const { cart, orders, account, accountId, sold } = state
+  const { cart, favorites, orders, account, accountId, sold } = state
   const fromGuest = accountId === null
   const parked: Record<string, Owned> = {
     ...state.parked,
-    [accountId ?? GUEST]: { cart: fromGuest ? [] : cart, orders, account },
+    [accountId ?? GUEST]: { cart: fromGuest ? [] : cart, favorites, orders, account },
   }
-  const next = parked[id ?? GUEST] ?? { cart: [], orders: [], account: demo?.create(now) ?? null }
+  const next = parked[id ?? GUEST] ?? { cart: [], favorites: [], orders: [], account: demo?.create(now) ?? null }
   delete parked[id ?? GUEST]
 
   let result = expireMembership({ ...next, sold, parked, accountId: id }, now)

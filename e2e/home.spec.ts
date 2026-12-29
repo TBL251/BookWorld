@@ -83,16 +83,17 @@ test.describe('with motion', () => {
     await page.goto('/')
     await settled(page)
     await page.getByRole('link', { name: 'Xem cả 24 cuốn' }).focus()
-    for (let i = 0; i < 8; i++) {
+    // Every book is a link and a heart.
+    for (let i = 0; i < 16; i++) {
       await page.keyboard.press('Tab')
       const focused = () =>
         page.evaluate(() => {
           const { left, right, top, bottom } = document.activeElement!.getBoundingClientRect()
           return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight
         })
-      await expect.poll(focused, { message: `book ${i + 1}` }).toBe(true)
+      await expect.poll(focused, { message: `stop ${i + 1}` }).toBe(true)
     }
-    await expect(page.locator(':focus')).toContainText('Tiền đi đâu hết')
+    await expect(page.locator(':focus')).toHaveAccessibleName('Thêm Tiền đi đâu hết vào yêu thích')
   })
 
   test('the light follows the pointer, and the store link works while a page turns', async ({ page }) => {

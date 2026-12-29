@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { BookCover } from '../components/book/BookCover'
+import { FavoriteButton } from '../components/book/FavoriteButton'
 import { Reviews } from '../components/book/Reviews'
 import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { useShop } from '../context/shop'
@@ -73,6 +74,7 @@ export function BookDetailPage() {
                   <span className="bw-fold">{book.hidden ? 'Không còn bán' : 'Hết hàng'}</span>
                 </button>
               )}
+              <FavoriteButton book={book} />
             </div>
             {available > 0 ? (
               <p className="mt-2">

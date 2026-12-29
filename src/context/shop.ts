@@ -8,6 +8,7 @@ export type PromoResult = { ok: true; promo: Promo } | { ok: false; error: strin
 export interface Shop {
   state: ShopState
   setQuantity: (bookId: string, quantity: number) => void
+  setFavorite: (bookId: string, on: boolean) => void
   submitOrder: (request: OrderRequest) => Promise<OrderResult>
   /** Looks a code up. Whether it fits the cart is part of the price. */
   checkPromo: (code: string, subtotal: number) => Promise<PromoResult>

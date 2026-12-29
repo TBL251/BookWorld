@@ -23,6 +23,9 @@ export function Footer() {
           <Link to="/store" className="text-link">
             Cửa hàng
           </Link>
+          <Link to="/favorites" className="text-link">
+            Yêu thích
+          </Link>
           <Link to="/assistant" className="text-link">
             Trợ lý tìm sách
           </Link>
@@ -59,8 +62,8 @@ export function Footer() {
         <p className="mt-8 max-w-[40.6em] text-sm text-(--secondary)">
           Website minh họa. Không bán hàng thật, không giao hàng, không thu tiền. {' '}
           {isRemote
-            ? 'Tài khoản, giỏ hàng và đơn được lưu trên Supabase; bạn xóa được trong trang Tài khoản.'
-            : 'Giỏ hàng và đơn chỉ lưu trên trình duyệt của bạn.'}
+            ? 'Tài khoản, giỏ hàng, sách yêu thích và đơn được lưu trên Supabase; bạn xóa được trong trang Tài khoản.'
+            : 'Giỏ hàng, sách yêu thích và đơn chỉ lưu trên trình duyệt của bạn.'}
         </p>
       </div>
 
@@ -69,7 +72,7 @@ export function Footer() {
           <h2 id="reset-title" className="text-2xl font-extrabold tracking-tight">
             Đặt lại dữ liệu demo?
           </h2>
-          <p className="mt-3">Giỏ hàng, mọi đơn, điểm và gói của các tài khoản demo trên trình duyệt này sẽ mất. Tồn kho trở về ban đầu.</p>
+          <p className="mt-3">Giỏ hàng, sách yêu thích, mọi đơn, điểm và gói của các tài khoản demo trên trình duyệt này sẽ mất. Tồn kho trở về ban đầu.</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <button
               type="button"

@@ -26,7 +26,7 @@ beforeEach(() => {
   resetShop()
 })
 
-const empty: ShopState = { cart: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
+const empty: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const state: ShopState = { ...empty, cart: [{ bookId: 'so-do', quantity: 2 }], sold: { 'chi-pheo': 1 } }
 
 test('saves and loads', () => {
@@ -40,6 +40,7 @@ test.each([
   '{"cart":{}}',
   JSON.stringify({ ...state, cart: [{ bookId: 'so-do', quantity: -1 }] }),
   JSON.stringify({ ...state, accountId: 'minh' }),
+  JSON.stringify({ ...state, favorites: [1] }),
   JSON.stringify({ ...state, parked: { minh: { cart: [], orders: [], account: { points: 'nhiều' } } } }),
 ])(
   'recovers from damaged data: %s',
@@ -50,8 +51,15 @@ test.each([
 )
 
 test('drops books that are no longer in the catalogue', () => {
-  saveShop({ ...state, cart: [...state.cart, { bookId: 'da-xoa', quantity: 1 }] })
-  expect(loadShop().state.cart).toEqual(state.cart)
+  saveShop({ ...state, cart: [...state.cart, { bookId: 'da-xoa', quantity: 1 }], favorites: ['da-xoa', 'so-do'] })
+  expect(loadShop().state).toMatchObject({ cart: state.cart, favorites: ['so-do'] })
+})
+
+test('opens what was saved before there were favorites', () => {
+  const saved = { ...state, parked: { guest: { cart: [], favorites: [], orders: [], account: null } } }
+  localStorage.setItem(SHOP_KEY, JSON.stringify(saved, (key, value) => (key === 'favorites' ? undefined : value)))
+  expect(localStorage.getItem(SHOP_KEY)).not.toContain('favorites')
+  expect(loadShop()).toEqual({ state: saved, recovered: false })
 })
 
 test('keeps working in memory when the browser refuses to store', () => {

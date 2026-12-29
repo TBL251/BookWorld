@@ -84,7 +84,7 @@ function RealAccountPage() {
             Xóa tài khoản này?
           </h2>
           <p className="mt-3">
-            Email, thông tin nhận hàng, đơn, điểm, gói, giỏ hàng, dấu trang và ghi chú của bạn sẽ bị xóa khỏi máy chủ. Không
+            Email, thông tin nhận hàng, đơn, điểm, gói, giỏ hàng, sách yêu thích, dấu trang và ghi chú của bạn sẽ bị xóa khỏi máy chủ. Không
             khôi phục được.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -157,7 +157,7 @@ function DemoAccountPage() {
 }
 
 function AccountDetails({ account, orders }: { account: Account; orders: Order[] }) {
-  const { saveProfile, setOrderEmails } = useShop()
+  const { state, saveProfile, setOrderEmails } = useShop()
   const [errors, setErrors] = useState<RecipientErrors>({})
   const [saved, setSaved] = useState(false)
   /** What was just chosen, until the server has answered. */
@@ -187,8 +187,11 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
           </dd>
         </div>
       </dl>
+      <Link to="/favorites" className="text-link mt-4">
+        Sách yêu thích ({state.favorites.length})
+      </Link>
 
-      <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+      <div className="mt-8 grid gap-x-16 gap-y-12 lg:grid-cols-2">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight">Đơn minh họa</h2>
           {orders.length === 0 ? (

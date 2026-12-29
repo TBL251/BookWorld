@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { findDemoAccount } from '../data/membership'
 import { promos } from '../data/promos'
-import { changeTier, expireMembership, saveProfile, switchAccount } from '../services/accounts'
+import { changeTier, expireMembership, saveProfile, setFavorite, switchAccount } from '../services/accounts'
 import { placeOrder, setQuantity } from '../services/orders'
 import { normalizeCode } from '../services/pricing'
 import { loadShop, onShopChangedElsewhere, resetShop, saveShop } from '../services/storage'
@@ -38,6 +38,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     // Every change starts from the stored state, which another tab may have updated.
     return {
       setQuantity: (bookId, quantity) => save(setQuantity(readShop().state, bookId, quantity)),
+      setFavorite: (bookId, on) => save(setFavorite(readShop().state, bookId, on)),
       submitOrder: async (request) => {
         const result = placeOrder(readShop().state, request)
         if (result.ok) save(result.state)

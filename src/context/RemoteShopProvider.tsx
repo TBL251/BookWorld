@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { findBook, initialPosition, setCatalogue } from '../data/books'
 import { findTier } from '../data/membership'
 import { getSupabase } from '../lib/supabase'
+import { setFavorite } from '../services/accounts'
 import { quantityInCart, setQuantity } from '../services/orders'
 import { isProgress, replaceProgress, type Progress } from '../services/reading'
 import { loadShop, saveShop } from '../services/storage'
@@ -13,11 +14,15 @@ import type { Account, Book, CartItem, Order, Promo, ShopState } from '../types'
 import { ShopContext, type Shop } from './shop'
 
 const OFFLINE = 'Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'
+const SIGNED_OUT = 'Phiên đăng nhập đã hết. Đăng nhập lại rồi thử tiếp.'
 /** SQLSTATE of errors whose message is written for customers, see supabase/migrations/002_functions.sql. */
 const CUSTOMER_ERROR = 'BW001'
+/** What the database answers to someone without a session. */
+const NOT_ALLOWED = '42501'
 
 interface MyShop {
   cart: CartItem[]
+  favorites: string[]
   orders: Order[]
   account: Account | null
   isAdmin: boolean
@@ -27,7 +32,7 @@ interface MyShop {
 /** A cart needs an account now. One filled before that waits in this browser until its owner signs in. */
 const readGuest = () => {
   const { state } = loadShop()
-  return state.accountId === null ? state : { ...state, ...(state.parked.guest ?? { cart: [], orders: [] }) }
+  return state.accountId === null ? state : { ...state, ...(state.parked.guest ?? { cart: [], favorites: [], orders: [] }) }
 }
 const isKnown = (item: CartItem) => findBook(item.bookId) !== undefined
 /** Books not known yet stay in the browser, because the catalogue may still be on its way. */
@@ -41,7 +46,7 @@ const saveGuestCart = (cart: CartItem[]) => {
 const guestState = (): ShopState => {
   const { cart, orders } = readGuest()
   // Orders placed before accounts moved to the server stay reachable by their link.
-  return { cart: cart.filter(isKnown), orders: [], account: null, accountId: null, sold: {}, parked: { guest: { cart: [], orders, account: null } } }
+  return { cart: cart.filter(isKnown), favorites: [], orders: [], account: null, accountId: null, sold: {}, parked: { guest: { cart: [], favorites: [], orders, account: null } } }
 }
 
 const customerMessage = (error: { code?: string; message: string }) =>
@@ -95,8 +100,10 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
   const [isCartOpen, setCartOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const latest = useRef(state)
-  /** Counts cart changes, to notice one made while the server was answering. */
-  const cartChanges = useRef(0)
+  /** Counts changes of the cart and favorites, to notice one made while the server was answering. */
+  const changes = useRef(0)
+  /** The favorites as the server has them, to go back to when saving fails. */
+  const savedFavorites = useRef<string[]>([])
 
   const actions = useMemo(() => {
     const show = (next: ShopState) => {
@@ -125,7 +132,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         if (failed) throw failed
         saveTracker(id, toTracker(row?.data))
       }
-      let next: ShopState = { ...guest, sold, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, isAdmin: shop.isAdmin }
+      let next: ShopState = { ...guest, sold, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, favorites: shop.favorites, isAdmin: shop.isAdmin }
 
       // The cart filled before signing in moves into the account.
       if (guest.cart.length > 0) {
@@ -154,11 +161,12 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       inOrder(async () => {
         try {
           const { data } = await (await getSupabase()).auth.getSession()
-          const before = cartChanges.current
+          const before = changes.current
           const next = await fetchShop(data.session)
           // Changed meanwhile: the change is still on its way to the server, so keep it on screen.
-          const changed = cartChanges.current !== before && latest.current.accountId === next.accountId
-          show(changed ? { ...next, cart: latest.current.cart } : next)
+          const changed = changes.current !== before && latest.current.accountId === next.accountId
+          savedFavorites.current = next.favorites
+          show(changed ? { ...next, cart: latest.current.cart, favorites: latest.current.favorites } : next)
           setEmail(data.session?.user.email ?? null)
           setStatus('ready')
           return true
@@ -168,6 +176,12 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
           return false
         }
       })
+
+    /** A change was not saved. Says so before loading again, which takes a while without a connection. */
+    const explain = (error: { code?: string }) => {
+      setNotice(error.code === NOT_ALLOWED ? SIGNED_OUT : OFFLINE)
+      void refresh()
+    }
 
     const change = async (work: () => PromiseLike<{ error: { code?: string; message: string } | null }>) => {
       const error = await inOrder(async () => (await work()).error).catch(() => ({ message: '' }))
@@ -180,7 +194,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       setQuantity: (bookId: string, quantity: number) => {
         if (!latest.current.accountId) return
         const next = setQuantity(latest.current, bookId, quantity)
-        cartChanges.current += 1
+        changes.current += 1
         show(next)
         const saved = quantityInCart(next, bookId)
         void inOrder(async () => {
@@ -189,9 +203,22 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
             ? await table.upsert({ book_id: bookId, quantity: saved })
             : await table.delete().eq('book_id', bookId)
           if (error) throw error
-        }).catch(async () => {
-          await refresh()
-          setNotice(latest.current.accountId ? OFFLINE : 'Phiên đăng nhập đã hết. Đăng nhập lại rồi thử tiếp.')
+        }).catch(explain)
+      },
+      setFavorite: (bookId: string, on: boolean) => {
+        if (!latest.current.accountId) return
+        changes.current += 1
+        show(setFavorite(latest.current, bookId, on))
+        void inOrder(async () => {
+          const table = (await getSupabase()).from('favorites')
+          const { error } = on
+            ? await table.upsert({ book_id: bookId }, { ignoreDuplicates: true })
+            : await table.delete().eq('book_id', bookId)
+          if (error) throw error
+          savedFavorites.current = setFavorite({ ...latest.current, favorites: savedFavorites.current }, bookId, on).favorites
+        }).catch((error: { code?: string }) => {
+          show({ ...latest.current, favorites: savedFavorites.current })
+          explain(error)
         })
       },
       submitOrder: async ({ id, recipient, promo, usePoints, expectedTotal, paymentMethod }) => {

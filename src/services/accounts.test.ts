@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
-import { changeTier, expireMembership, saveProfile, switchAccount } from './accounts'
+import { changeTier, expireMembership, saveProfile, setFavorite, switchAccount } from './accounts'
 import { cartPrice, findOrder, placeOrder, setQuantity } from './orders'
 
 const now = new Date('2026-12-28T03:00:00.000Z')
 const later = (days: number) => new Date(now.getTime() + days * 86_400_000)
-const guest: ShopState = { cart: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
+const guest: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const use = (state: ShopState, id: string | null, at = now) => switchAccount(state, id, at).state
 
 const buy = (state: ShopState, id: string, usePoints = false) => {
@@ -81,6 +81,16 @@ test('the guest cart moves into the account, limited by stock', () => {
     { bookId: 'so-do', quantity: 2 },
   ])
   expect(use(merged.state, null).cart).toEqual([])
+})
+
+test('favorites stay with their account, newest first', () => {
+  const linh = setFavorite(setFavorite(use(guest, 'linh'), 'so-do', true), 'chi-pheo', true)
+  expect(linh.favorites).toEqual(['chi-pheo', 'so-do'])
+  expect(setFavorite(linh, 'so-do', true)).toBe(linh)
+  expect(use(linh, 'minh').favorites).toEqual([])
+  expect(use(linh, null).favorites).toEqual([])
+  expect(use(use(linh, null), 'linh').favorites).toEqual(['chi-pheo', 'so-do'])
+  expect(setFavorite(linh, 'chi-pheo', false).favorites).toEqual(['so-do'])
 })
 
 test('accounts keep separate carts, orders and points; stock is shared', () => {

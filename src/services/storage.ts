@@ -8,7 +8,7 @@ export const SHOP_KEY = `${PREFIX}shop:v2`
 /** Release 1, without accounts. Kept after conversion so an older release can still read it. */
 export const OLD_SHOP_KEY = `${PREFIX}shop:v1`
 
-const emptyState = (): ShopState => ({ cart: [], orders: [], account: null, accountId: null, sold: {}, parked: {} })
+const emptyState = (): ShopState => ({ cart: [], favorites: [], orders: [], account: null, accountId: null, sold: {}, parked: {} })
 
 /** Holds the state when the browser refuses to store it. */
 let unsaved: ShopState | null = null
@@ -32,8 +32,10 @@ const isAccount = (account: unknown) =>
   (account.expiresAt === null || typeof account.expiresAt === 'string') &&
   Array.isArray(account.history) &&
   isRecord(account.profile)
+/** `favorites` is missing in what earlier releases saved, and added below. */
 const isOwned = (owned: unknown): owned is Owned =>
   isRecord(owned) &&
+  (owned.favorites === undefined || (Array.isArray(owned.favorites) && owned.favorites.every((id) => typeof id === 'string'))) &&
   Array.isArray(owned.cart) &&
   owned.cart.every(isCartItem) &&
   Array.isArray(owned.orders) &&
@@ -67,16 +69,17 @@ function parse(raw: string, old: boolean): ShopState | null {
       return null
     }
     const state = data as unknown as ShopState
-    // The server's catalogue is not here yet, so nothing can be called unknown.
-    if (isRemote) return state
-    // A book can leave the catalogue between two releases.
-    const inCatalogue = <T extends Owned>(owned: T): T => ({
+    // With a server, its catalogue is not here yet, so nothing can be called unknown. Otherwise a book can leave the
+    // catalogue between two releases.
+    const isKnown = (bookId: string) => isRemote || findBook(bookId) !== undefined
+    const clean = <T extends Owned>(owned: T): T => ({
       ...owned,
-      cart: owned.cart.filter((item) => findBook(item.bookId)),
+      cart: owned.cart.filter((item) => isKnown(item.bookId)),
+      favorites: (owned.favorites ?? []).filter(isKnown),
     })
     return {
-      ...inCatalogue(state),
-      parked: Object.fromEntries(Object.entries(state.parked).map(([id, owned]) => [id, inCatalogue(owned)])),
+      ...clean(state),
+      parked: Object.fromEntries(Object.entries(state.parked).map(([id, owned]) => [id, clean(owned)])),
     }
   } catch {
     return null

@@ -49,7 +49,7 @@ Người đọc thường không biết tên cuốn mình cần, chỉ biết m�
 
 ## 2. Phân tích
 
-Có bốn tác nhân: khách, thành viên, quản trị và chương trình gửi thư. Mười sáu use case, trong đó năm use case được đặc tả đầy đủ: đặt hàng, hủy đơn, duyệt và giao đơn, quản lý sách và kho, đổi gói thành viên. Chi tiết và quy tắc nghiệp vụ ở tài liệu **T1. Yêu cầu** (`01-yeu-cau.md`).
+Có bốn tác nhân: khách, thành viên, quản trị và chương trình gửi thư. Mười bảy use case, trong đó năm use case được đặc tả đầy đủ: đặt hàng, hủy đơn, duyệt và giao đơn, quản lý sách và kho, đổi gói thành viên. Chi tiết và quy tắc nghiệp vụ ở tài liệu **T1. Yêu cầu** (`01-yeu-cau.md`).
 
 Ba yêu cầu định hình toàn bộ thiết kế:
 
@@ -84,7 +84,7 @@ Tài liệu ý tưởng ban đầu đề xuất Spring Boot và SQL Server. Đ�
 
 ### 3.3. Cơ sở dữ liệu
 
-23 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 35 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
+24 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 35 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
 
 Vài quyết định đáng chú ý:
 

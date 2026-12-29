@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react'
+import { Heart, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useShop } from '../../context/shop'
@@ -9,6 +9,7 @@ export function Navbar() {
   const { state, accountName, setCartOpen } = useShop()
   const [isMenuOpen, setMenuOpen] = useState(false)
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
+  const favorites = state.favorites.length
   const links = [
     { to: '/store', label: 'Cửa hàng' },
     { to: '/ebook', label: 'Ebook' },
@@ -36,6 +37,17 @@ export function Navbar() {
               {label}
             </NavLink>
           ))}
+          {/* On narrower screens it is in the menu, on the account page and in the footer. */}
+          <NavLink to="/favorites" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 underline-offset-[0.4em] aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-xl:hidden">
+            <Heart size={22} fill={favorites > 0 ? 'currentColor' : 'none'} aria-hidden="true" />
+            <span className="sr-only">Yêu thích</span>
+            {favorites > 0 && (
+              <span className="text-sm font-bold tabular-nums">
+                {favorites}
+                <span className="sr-only"> cuốn</span>
+              </span>
+            )}
+          </NavLink>
           <button type="button" className="flex min-h-11 shrink-0 items-center gap-2" onClick={() => setCartOpen(true)}>
             <span>
               Giỏ<span className="max-[439px]:sr-only"> hàng</span>
@@ -67,7 +79,7 @@ export function Navbar() {
             </button>
           </div>
           <ul className="mt-4 border-t-2 border-ink">
-            {links.map(({ to, label }) => (
+            {[links[0], { to: '/favorites', label: 'Yêu thích' }, ...links.slice(1)].map(({ to, label }) => (
               <li key={to} className="border-b-2 border-ink">
                 <NavLink
                   to={to}

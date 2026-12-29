@@ -133,6 +133,8 @@ export interface Account {
 /** What belongs to one demo account, or to the guest (without an account). */
 export interface Owned {
   cart: CartItem[]
+  /** Book ids, newest first. Always empty for the guest. */
+  favorites: string[]
   orders: Order[]
   account: Account | null
 }

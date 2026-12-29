@@ -7,7 +7,7 @@
 | Tác nhân | Là ai | Làm được gì |
 | :--- | :--- | :--- |
 | **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, đọc thử ebook, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
-| **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
+| **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng, sách yêu thích, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
 | **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
 | **Mailer** | Chương trình gửi thư, có khóa riêng | Lấy thư chờ và báo đã gửi |
 
@@ -37,9 +37,10 @@ flowchart LR
     U14(Quản lý mã giảm giá)
     U15(Kiểm duyệt nội dung)
     U16(Xem tổng quan)
+    U17(Lưu sách yêu thích)
   end
   K --- U1 & U5
-  T --- U2 & U3 & U4 & U6 & U7 & U8 & U9 & U10 & U11
+  T --- U2 & U3 & U4 & U6 & U7 & U8 & U9 & U10 & U11 & U17
   A --- U12 & U13 & U14 & U15 & U16
 ```
 
