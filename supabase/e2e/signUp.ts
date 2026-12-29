@@ -9,6 +9,7 @@ export async function signUp(page: Page) {
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
   await page.getByLabel('Email').fill(email)
   await page.getByLabel(/^Mật khẩu/).fill(password)
+  await page.getByLabel('Nhập lại mật khẩu').fill(password)
   await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
   await expect(page.getByRole('heading', { name: 'Nhập mã OTP trong email' })).toBeFocused()
   await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))

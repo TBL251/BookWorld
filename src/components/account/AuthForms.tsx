@@ -38,6 +38,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
   const [busy, setBusy] = useState(false)
   const [wait, setWait] = useState(0)
   const [google, setGoogle] = useState(false)
+  const [mismatch, setMismatch] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -58,6 +59,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     setStep(next)
     setError('')
     setInfo('')
+    setMismatch(false)
   }
 
   const shownStep = useRef(step)
@@ -86,6 +88,11 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const read = (name: string) => String(data.get(name) ?? '')
+    if (data.has('confirm') && read('confirm') !== read('password')) {
+      setMismatch(true)
+      event.currentTarget.querySelector<HTMLInputElement>('[name=confirm]')!.focus()
+      return
+    }
     const address = step === 'code' || step === 'password' ? email : read('email').trim()
     setEmail(address)
 
@@ -193,6 +200,30 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
               className="field mt-1"
             />
           </label>
+        )}
+        {(step === 'signup' || step === 'password') && (
+          <div className="mt-5">
+            <label htmlFor="confirm" className="font-medium">
+              Nhập lại mật khẩu
+            </label>
+            <input
+              id="confirm"
+              name="confirm"
+              type="password"
+              required
+              maxLength={72}
+              autoComplete="new-password"
+              aria-invalid={mismatch || undefined}
+              aria-describedby={mismatch ? 'confirm-error' : undefined}
+              className="field mt-1"
+              onChange={() => setMismatch(false)}
+            />
+            {mismatch && (
+              <p id="confirm-error" className="mt-1 text-sm font-medium text-error">
+                Hai mật khẩu chưa giống nhau.
+              </p>
+            )}
+          </div>
         )}
         {step === 'signup' && (
           <p className="mt-4 text-sm text-muted">

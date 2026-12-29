@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { readCode, sql } from '../tests/helpers.ts'
+import { newEmail, readCode, sql } from '../tests/helpers.ts'
 import { password, signUp } from './signUp.ts'
 
 test.describe.configure({ mode: 'default' })
@@ -104,6 +104,28 @@ test('the reading notebook follows the account and leaves with it', async ({ pag
   await expect.poll(() => page.evaluate(() => localStorage.getItem('bookworld:tracker:v1'))).toBe('{}')
 })
 
+test('a new account needs the same password twice', async ({ page }) => {
+  const sent: string[] = []
+  page.on('request', (request) => request.url().includes('/auth/v1/signup') && sent.push(request.url()))
+  await page.goto('/account')
+  await expect(page.getByLabel('Nhập lại mật khẩu')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+  await page.getByLabel('Email').fill(newEmail())
+  await page.getByLabel(/^Mật khẩu/).fill(password)
+  const again = page.getByLabel('Nhập lại mật khẩu')
+  await again.fill(`${password}x`)
+  await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
+  await expect(again).toBeFocused()
+  await expect(again).toHaveAccessibleDescription('Hai mật khẩu chưa giống nhau.')
+  expect(sent).toEqual([])
+
+  await again.fill(password)
+  await expect(page.getByText('Hai mật khẩu chưa giống nhau.')).toBeHidden()
+  await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
+  await expect(page.getByRole('heading', { name: 'Nhập mã OTP trong email' })).toBeFocused()
+  expect(sent).toHaveLength(1)
+})
+
 test('wrong password, wrong code, and a forgotten password', async ({ page }) => {
   const email = await signUp(page)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
@@ -123,6 +145,11 @@ test('wrong password, wrong code, and a forgotten password', async ({ page }) =>
   await page.getByRole('button', { name: 'Xác nhận' }).click()
   await expect(page.getByRole('heading', { name: 'Đặt mật khẩu mới' })).toBeVisible()
   await page.getByLabel(/^Mật khẩu/).fill('mat-khau-moi-2')
+  await page.getByLabel('Nhập lại mật khẩu').fill('mat-khau-moi-3')
+  await page.getByRole('button', { name: 'Lưu mật khẩu' }).click()
+  await expect(page.getByText('Hai mật khẩu chưa giống nhau.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Đặt mật khẩu mới' })).toBeVisible()
+  await page.getByLabel('Nhập lại mật khẩu').fill('mat-khau-moi-2')
   await page.getByRole('button', { name: 'Lưu mật khẩu' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
 
