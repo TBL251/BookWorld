@@ -63,7 +63,7 @@ test('sign up with a code, then find everything again in another browser', async
   await expect(page.getByLabel('Họ tên')).toHaveValue('Người Thử')
   await expect(page.locator('dd').last()).toHaveText('73.500đ')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
-  await expect(page.getByText('Mua với gói Gold, nhận 87 điểm khi đơn giao thành công.')).toBeVisible()
+  await expect(page.getByText('Mua với gói Gold, nhận 175 điểm khi đơn giao thành công.')).toBeVisible()
   const orderId = page.url().split('/').at(-1)!
 
   await page.goto('/ebook/nam-cao-hai-truyen-ngan')

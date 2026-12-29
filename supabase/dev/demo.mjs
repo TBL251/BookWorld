@@ -33,7 +33,8 @@ const customer = await signUp('Nguyễn Minh An', 'khach@bookworld.test')
 const reader = await signUp('Trần Thu Hà', 'docgia@bookworld.test')
 sql(`insert into public.admin_users (user_id) values ('${admin.id}')`)
 const token = sql('select private.new_mailer_token()')
-check(await customer.client.rpc('buy_tier', { p_tier: 'gold', p_payment_id: 'GT-7A31C0DE', p_expected_price: 59_000 }))
+const { quotes } = check(await customer.client.rpc('get_my_shop')).account
+check(await customer.client.rpc('buy_tier', { p_tier: 'gold', p_payment_id: 'GT-7A31C0DE', p_expected_price: quotes.gold.price }))
 sql(`update public.profiles set points = 1200, phone = '0900 000 001', address = '12 Phố Minh Họa', ward = 'Hoàn Kiếm', province_id = 'ha-noi' where id = '${customer.id}'`)
 
 const prices = Object.fromEntries(sql('select id, price from public.books').split('\n').map((line) => line.trim().split('|')))
@@ -174,6 +175,6 @@ Mã OTP và email:   http://localhost:14324
 Khách, gói Gold:   khach@bookworld.test
 Quản trị:          admin@bookworld.test
 Mật khẩu lần này:  ${password}
-Đang có:           flash sale "Giờ vàng" tới giờ này ngày mai; voucher GOLD30 của gói Gold
+Đang có:           flash sale "Giờ vàng" tới giờ này ngày mai; voucher GOLD40 của gói Gold
 Dừng: Ctrl+C. Xóa dữ liệu: docker compose -f supabase/dev/docker-compose.yml down -v
 `)
