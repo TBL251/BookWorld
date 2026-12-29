@@ -7,7 +7,7 @@ import { findTier, tiers, type TierId } from '../data/membership'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import { formatPrice } from '../services/pricing'
-import { breakEven, canPay, tierGains } from '../services/tiers'
+import { breakEven, quote, tierGains } from '../services/tiers'
 import './MembershipPage.css'
 
 export function MembershipPage() {
@@ -20,7 +20,10 @@ export function MembershipPage() {
   const paid = (useLocation().state as { paid?: TierId } | null)?.paid
   const status = left
     ? 'Đã về gói Free.'
-    : paid && account?.tier === paid && `Đã thanh toán ${formatPrice(findTier(paid).price)} cho gói ${findTier(paid).name}, dùng tới ${formatDate(account.expiresAt!)}.`
+    : paid &&
+      account?.tier === paid &&
+      // The price in the history, because the way up costs only the difference.
+      `${account.history[0].price > 0 ? `Đã thanh toán ${formatPrice(account.history[0].price)} cho gói ${findTier(paid).name}` : `Đã nâng lên gói ${findTier(paid).name} bằng phần chưa dùng của gói cũ`}, dùng tới ${formatDate(account.expiresAt!)}.`
 
   return (
     <section className="pt-8 pb-24">
@@ -54,6 +57,7 @@ export function MembershipPage() {
         {tiers.map((tier, index) => {
           const isCurrent = account?.tier === tier.id
           const below = index > 0 ? tiers[index - 1] : undefined
+          const offer = quote(account, tier, now)
           return (
             <li key={tier.id} data-theme={tier.id === 'platinum' ? 'dark' : 'light'} className={`tier tier-${tier.id}`}>
               <h2 className="text-4xl font-extrabold tracking-tight">{tier.name}</h2>
@@ -81,12 +85,20 @@ export function MembershipPage() {
               <div className="mt-auto">
                 {isCurrent && <p className="mb-3 text-lg font-bold">Gói hiện tại</p>}
                 {tier.price > 0 ? (
-                  isCurrent && !canPay(account, tier, now) ? (
-                    <p className="flex min-h-14 items-center">Đã gia hạn tối đa</p>
-                  ) : (
+                  offer ? (
                     <Link to={`/membership/pay?goi=${tier.id}`} className="button w-full">
-                      <span className="bw-fold">{isCurrent ? 'Gia hạn 30 ngày' : `Mua ${tier.name}, ${formatPrice(tier.price)}`}</span>
+                      <span className="bw-fold">
+                        {isCurrent
+                          ? 'Gia hạn 30 ngày'
+                          : account && account.tier !== 'free'
+                            ? `Lên ${tier.name}, ${offer.price > 0 ? `trả ${formatPrice(offer.price)}` : 'không trả thêm'}`
+                            : `Mua ${tier.name}, ${formatPrice(offer.price)}`}
+                      </span>
                     </Link>
+                  ) : (
+                    <p className="flex min-h-14 items-center">
+                      {isCurrent ? 'Đã gia hạn tối đa' : `Mua được khi gói ${findTier(account!.tier).name} hết hạn, ${formatDate(account!.expiresAt!)}.`}
+                    </p>
                   )
                 ) : (
                   account &&

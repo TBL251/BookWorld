@@ -58,8 +58,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       signOut: async () => chooseAccount(null),
       deleteAccount: async () => false,
       buyTier: async (tier, paymentId) => {
-        save(changeTier(readShop().state, tier, new Date(), paymentId))
-        return true
+        const next = changeTier(readShop().state, tier, new Date(), paymentId)
+        save(next)
+        if (next.account?.history.some((change) => change.paymentId === paymentId)) return true
+        setNotice('Gói của bạn đã đổi ở tab khác nên chưa mua được gói này. Xem lại giá rồi xác nhận.')
+        return false
       },
       leaveTier: async () => {
         save(changeTier(readShop().state, 'free', new Date()))

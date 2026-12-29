@@ -18,25 +18,20 @@ test('a question is understood, explained and answered', async ({ page }) => {
   await page.getByRole('button', { name: 'Tìm sách' }).click()
   await expect(page.getByRole('heading', { name: '3 cuốn hợp với bạn' })).toBeFocused()
   await expect(page.getByText('thể loại Kinh tế, giá tối đa 150.000đ')).toBeVisible()
-  await expect(page.getByText('Còn 24 trên 25 lượt hôm nay.')).toBeVisible()
   await page.getByRole('link', { name: /Quán nhỏ có lãi/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quán nhỏ có lãi')
 })
 
-test('questions run out, and an empty one is free', async ({ page }) => {
+test('the free tier asks as often as it likes, and an empty question is explained', async ({ page }) => {
   await choose(page, 'Linh')
   await page.goto('/assistant')
   await ask(page, '   ')
-  await expect(page.getByRole('alert')).toContainText('Câu trống không bị tính lượt')
-  await expect(page.getByText('Còn 3 trên 3 lượt hôm nay.')).toBeVisible()
-  for (const question of ['truyện buồn', 'tàu vũ trụ sao hỏa', 'sách kỹ năng']) {
+  await expect(page.getByRole('alert')).toHaveText('Viết vài chữ về cuốn bạn muốn tìm.')
+  for (const question of ['truyện buồn', 'tàu vũ trụ sao hỏa', 'sách kỹ năng', 'sách công nghệ', 'chậm lại']) {
     await ask(page, question)
     await expect(page.getByText(`Bạn hỏi: “${question}”`)).toBeVisible()
   }
-  await ask(page, 'sách công nghệ')
-  await expect(page.getByRole('alert')).toContainText('hết lượt hỏi hôm nay')
-  await page.reload()
-  await expect(page.getByText('Còn 0 trên 3 lượt hôm nay.')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveText('')
 })
 
 test('a guest is sent to sign in or to the store', async ({ page }) => {

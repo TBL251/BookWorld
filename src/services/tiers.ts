@@ -1,6 +1,6 @@
 import { ebooks } from '../data/ebooks'
 import { tiers, type TierId } from '../data/membership'
-import type { Account } from '../types'
+import type { Account, Quote } from '../types'
 import { formatPrice } from './pricing'
 import { canRead } from './reading'
 
@@ -42,10 +42,7 @@ export function tierGains(tier: Tier, below?: Tier): Gain[] {
     },
     tier.pointRate > (below?.pointRate ?? 0) && { id: 'points', text: `${tier.pointRate} điểm cho mỗi 10.000đ` },
     opened.length > 0 && { id: 'ebooks', text: `Đọc trọn ebook ${opened.map(({ title }) => title).join(', ')}` },
-    (tier.questions ?? Infinity) > (below ? (below.questions ?? Infinity) : 0) && {
-      id: 'questions',
-      text: tier.questions === null ? 'Hỏi trợ lý không giới hạn' : `${tier.questions} lượt hỏi trợ lý mỗi ngày`,
-    },
+    !below && { id: 'questions', text: 'Hỏi trợ lý tìm sách không giới hạn' },
   ]
   return gains.filter((gain) => gain !== false)
 }
@@ -57,11 +54,22 @@ export const tierAbove = (id: TierId | undefined): Tier | undefined => tiers[tie
 export const daysLeft = (account: Account, now: Date) =>
   account.expiresAt ? Math.max(0, Math.ceil((Date.parse(account.expiresAt) - now.getTime()) / DAY)) : 0
 
-/** The end of the period that a payment made now would buy. The same tier goes on from where it ends. */
-export function paidUntil(account: Account | null, tier: Tier, now: Date): Date {
-  const from = account?.tier === tier.id && account.expiresAt ? Date.parse(account.expiresAt) : now.getTime()
-  return new Date(from + 30 * DAY)
+/**
+ * What a paid tier costs this person now, or null when it cannot be bought: a lower one while a dearer one runs, or the
+ * same one for more than a year ahead. The server has the same rules in `tier_quote`, and its answer counts.
+ */
+export function quote(account: Account | null, tier: Tier, now: Date): Quote | null {
+  if (account?.quotes) return account.quotes[tier.id] ?? null
+  const current = tiers.find(({ id }) => id === account?.tier) ?? tiers[0]
+  const until = (from: number, days: number) => new Date(from + days * DAY).toISOString()
+  if (account?.expiresAt && current.id === tier.id) {
+    const end = Date.parse(account.expiresAt)
+    return end + 30 * DAY > now.getTime() + FURTHEST ? null : { price: tier.price, credit: 0, endsAt: until(end, 30) }
+  }
+  if (tier.price < current.price) return null
+  // A day that has begun counts, and less than 1.000đ does not.
+  const credit = account ? Math.floor((current.price * daysLeft(account, now)) / 30_000) * 1000 : 0
+  // Someone who paid months ahead gets more days for what is over.
+  const more = Math.floor((Math.max(0, credit - tier.price) * 30) / tier.price)
+  return { price: Math.max(0, tier.price - credit), credit, endsAt: until(now.getTime(), 30 + more) }
 }
-
-export const canPay = (account: Account | null, tier: Tier, now: Date) =>
-  paidUntil(account, tier, now).getTime() <= now.getTime() + FURTHEST

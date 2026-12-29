@@ -10,14 +10,14 @@ const paidLines = (email: string) =>
 
 test('a guest who wants a tier signs up and comes back to pay for it', async ({ page }) => {
   await page.goto('/membership')
-  await page.getByRole('link', { name: 'Mua Gold, 59.000đ' }).click()
+  await page.getByRole('link', { name: 'Mua Gold, 39.000đ' }).click()
   await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để mua gói Gold.')).toBeVisible()
   await createAccount(page)
 
   await expect(page).toHaveURL('/membership/pay?goi=gold')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thanh toán gói Gold')
   await pay(page).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Đã thanh toán 59.000đ cho gói Gold' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Đã thanh toán 39.000đ cho gói Gold' })).toBeVisible()
   await expect(page.getByText(/mã giao dịch GT-/)).toBeVisible()
 })
 

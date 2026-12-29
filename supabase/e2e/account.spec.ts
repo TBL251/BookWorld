@@ -260,16 +260,14 @@ test('without the server nobody is sent away to sign in', async ({ page }) => {
   await expect(page).toHaveURL('/store/chi-pheo')
 })
 
-test('the book finder counts questions on the server', async ({ page }) => {
+test('the book finder answers without asking the server', async ({ page }) => {
   await signUp(page)
   await page.goto('/assistant')
-  await expect(page.getByText('Còn 3 trên 3 lượt hôm nay.')).toBeVisible()
+  await expect(page.getByLabel('Câu hỏi của bạn')).toBeVisible()
+  await page.route('**/rest/v1/**', (route) => route.abort())
   await page.getByLabel('Câu hỏi của bạn').fill('truyện buồn của Nam Cao')
   await page.getByRole('button', { name: 'Tìm sách' }).click()
   await expect(page.getByRole('link', { name: /Chí Phèo/ })).toBeVisible()
-  await page.evaluate(() => localStorage.removeItem('bookworld:assistant:v1'))
-  await page.reload()
-  await expect(page.getByText('Còn 2 trên 3 lượt hôm nay.')).toBeVisible()
 })
 
 test('an account can be deleted', async ({ page }) => {

@@ -16,11 +16,11 @@ test('changing the tier reprices the cart, and the order lands in the account', 
 
   await page.getByRole('button', { name: /^Giỏ hàng/ }).click()
   await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toContainText('134.100đ')
-  await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toContainText('Gói Platinum, 99.000đ cho 30 ngày, giảm thêm 7.450đ cho giỏ này.')
+  await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toContainText('Gói Platinum, 89.000đ cho 30 ngày, giảm thêm 7.450đ cho giỏ này.')
   await page.getByRole('dialog', { name: 'Giỏ hàng' }).getByRole('link', { name: 'Đặt hàng' }).click()
   await expect(page.getByLabel('Họ tên')).toHaveValue('Linh (mẫu)')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
-  await expect(page.getByText('Mua với gói Gold, nhận 201 điểm.')).toBeVisible()
+  await expect(page.getByText('Mua với gói Gold, nhận 402 điểm.')).toBeVisible()
   const id = page.url().split('/').at(-1)!
 
   await leaveTier(page)
@@ -29,16 +29,17 @@ test('changing the tier reprices the cart, and the order lands in the account', 
   await expect(page.locator('dd').last()).toHaveText('134.100đ')
 })
 
-test('a tier is paid for once, can be renewed, and warns about days that are lost', async ({ page }) => {
+test('the way up costs the difference, is paid for once and can be renewed, and there is no way down meanwhile', async ({ page }) => {
   await chooseAccount(page, 'Minh')
   await page.goto('/membership/pay?goi=platinum')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thanh toán gói Platinum')
-  await expect(page.getByText('Gói Gold còn 20 ngày sẽ kết thúc ngay, không bù trừ.')).toBeVisible()
+  await expect(page.getByText('Gói Platinum 89.000đ, trừ 26.000đ chưa dùng của gói Gold, còn 63.000đ.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Chuyển khoản 63.000đ' })).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'Đọc trọn ebook Truyện Kiều' })).toBeVisible()
   await expect(page.getByText('Mã này không quét được và không có tài khoản nào nhận tiền.')).toBeVisible()
   const payment = (await page.getByText(/^Nội dung: GT-/).textContent())!.slice('Nội dung: '.length)
   await page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' }).dblclick()
-  await expect(page.getByRole('status').filter({ hasText: 'Đã thanh toán 99.000đ cho gói Platinum, dùng tới' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Đã thanh toán 63.000đ cho gói Platinum, dùng tới' })).toBeVisible()
   await expect(page.getByText(payment)).toHaveCount(1)
   // Neither a reload nor the back button pays again.
   await page.reload()
@@ -53,10 +54,30 @@ test('a tier is paid for once, can be renewed, and warns about days that are los
   await expect(page.getByText('Gia hạn gói Platinum')).toBeVisible()
   await expect(page.getByText(/mã giao dịch GT-/)).toHaveCount(2)
 
+  await page.goto('/membership/pay?goi=gold')
+  await expect(page.getByText(/^Gói Platinum của bạn có nhiều quyền lợi hơn và còn tới .+ Gói Gold mua được sau ngày đó\.$/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Xác nhận/ })).toHaveCount(0)
+
   for (const wrong of ['free', 'kim-cuong', '']) {
     await page.goto(`/membership/pay?goi=${wrong}`)
     await expect(page).toHaveURL('/membership')
   }
+})
+
+test('months paid ahead cover a higher tier, which then costs nothing', async ({ page }) => {
+  await chooseAccount(page, 'An')
+  await page.goto('/membership')
+  for (let paid = 1; paid <= 3; paid++) {
+    await page.getByRole('link', { name: 'Gia hạn 30 ngày' }).click()
+    await page.getByRole('button', { name: 'Xác nhận đã chuyển (mô phỏng)' }).click()
+    await expect(page.getByText(/mã giao dịch GT-/)).toHaveCount(paid)
+  }
+  // Ninety-one days of 15.000đ are worth 45.000đ: a month of gold and four days more.
+  await page.getByRole('link', { name: 'Lên Gold, không trả thêm' }).click()
+  await expect(page.getByText('Gói Silver còn 45.000đ chưa dùng, đủ cho gói Gold 39.000đ. Phần dư đã đổi thành thêm ngày.')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Mã QR minh họa, không quét được' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Xác nhận đổi gói' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Đã nâng lên gói Gold bằng phần chưa dùng của gói cũ, dùng tới' })).toBeVisible()
 })
 
 test('the tiers are compared side by side, with the current one marked', async ({ page }) => {
@@ -78,7 +99,7 @@ test('the tiers are compared side by side, with the current one marked', async (
 
 test('a guest who wants a tier chooses an account first and comes back', async ({ page }) => {
   await page.goto('/membership')
-  await page.getByRole('link', { name: 'Mua Silver, 29.000đ' }).click()
+  await page.getByRole('link', { name: 'Mua Silver, 15.000đ' }).click()
   await expect(page.getByText('Chọn một tài khoản để mua gói Silver.')).toBeVisible()
   await page.getByRole('button', { name: /^Linh/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thanh toán gói Silver')
@@ -134,7 +155,7 @@ test('points reduce the total and leave the balance', async ({ page }) => {
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page).toHaveURL(/\/order\//)
   await page.goto('/account')
-  await expect(page.getByText('896', { exact: true })).toBeVisible()
+  await expect(page.getByText('992', { exact: true })).toBeVisible()
 })
 
 test('accounts do not see each other, and signing out returns to the guest', async ({ page }) => {

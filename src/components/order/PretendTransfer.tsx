@@ -32,17 +32,19 @@ interface PretendTransferProps {
   onPay: () => Promise<unknown>
 }
 
-/** The pretend bank transfer of an order or a membership. */
+/** The pretend bank transfer of an order or a membership. Without an amount only the button is left. */
 export function PretendTransfer({ id, amount, onPay }: PretendTransferProps) {
   const [sending, setSending] = useState(false)
 
   return (
     <section aria-label="Chuyển khoản mô phỏng" className="mt-8 flex flex-wrap items-center gap-6 bg-indigo p-6 text-paper" data-theme="dark">
-      <PretendQr seed={id} />
+      {amount > 0 && <PretendQr seed={id} />}
       <div className="min-w-60 flex-1">
-        <h2 className="text-2xl font-extrabold tracking-tight">Chuyển khoản {formatPrice(amount)}</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight">{amount > 0 ? `Chuyển khoản ${formatPrice(amount)}` : 'Không phải trả thêm'}</h2>
         <p className="mt-1">Nội dung: {id}</p>
-        <p className="mt-2 text-sm text-soft">Mã này không quét được và không có tài khoản nào nhận tiền. Bấm nút dưới để giả làm đã chuyển.</p>
+        {amount > 0 && (
+          <p className="mt-2 text-sm text-soft">Mã này không quét được và không có tài khoản nào nhận tiền. Bấm nút dưới để giả làm đã chuyển.</p>
+        )}
         <button
           type="button"
           className="button mt-4 max-sm:w-full [&>span]:px-4 [&>span]:py-3"
@@ -53,7 +55,7 @@ export function PretendTransfer({ id, amount, onPay }: PretendTransferProps) {
             setSending(false)
           }}
         >
-          <span className="bw-fold">{sending ? 'Đang ghi nhận…' : 'Xác nhận đã chuyển (mô phỏng)'}</span>
+          <span className="bw-fold">{sending ? 'Đang ghi nhận…' : amount > 0 ? 'Xác nhận đã chuyển (mô phỏng)' : 'Xác nhận đổi gói'}</span>
         </button>
       </div>
     </section>

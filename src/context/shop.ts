@@ -28,7 +28,7 @@ export interface Shop {
   signOut: () => Promise<void>
   /** Real accounts only: removes the account and everything it owns. False when it failed. */
   deleteAccount: () => Promise<boolean>
-  /** Records the pretended payment of a tier. The same payment id counts once. False when it failed; `notice` then says why. */
+  /** Records the pretended payment of a tier, at the price of its quote. The same payment id counts once. False when it failed; `notice` then says why. */
   buyTier: (tier: TierId, paymentId: string) => Promise<boolean>
   /** Goes back to the free tier at once. */
   leaveTier: () => Promise<boolean>

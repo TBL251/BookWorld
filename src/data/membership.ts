@@ -1,14 +1,14 @@
 import type { Account } from '../types'
 
 /**
- * `percent` is the discount on books; `pointRate` is points per 10.000đ paid; `questions` per day, null for no limit.
+ * `percent` is the discount on books; `pointRate` is points per 10.000đ paid.
  * Delivery is free from `freeShipShare` percent of what the zone asks for.
  */
 export const tiers = [
-  { id: 'free', name: 'Free', price: 0, percent: 0, pointRate: 10, questions: 3, freeShipShare: 100 },
-  { id: 'silver', name: 'Silver', price: 29_000, percent: 5, pointRate: 12, questions: 10, freeShipShare: 70 },
-  { id: 'gold', name: 'Gold', price: 59_000, percent: 10, pointRate: 15, questions: 25, freeShipShare: 40 },
-  { id: 'platinum', name: 'Platinum', price: 99_000, percent: 15, pointRate: 20, questions: null, freeShipShare: 0 },
+  { id: 'free', name: 'Free', price: 0, percent: 0, pointRate: 10, freeShipShare: 100 },
+  { id: 'silver', name: 'Silver', price: 15_000, percent: 5, pointRate: 20, freeShipShare: 70 },
+  { id: 'gold', name: 'Gold', price: 39_000, percent: 10, pointRate: 30, freeShipShare: 40 },
+  { id: 'platinum', name: 'Platinum', price: 89_000, percent: 15, pointRate: 40, freeShipShare: 0 },
 ] as const
 
 export type TierId = (typeof tiers)[number]['id']

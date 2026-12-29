@@ -1,15 +1,12 @@
 import { findDemoAccount, findTier, type TierId } from '../data/membership'
 import type { Account, Owned, ShopState } from '../types'
 import { quantityInCart, setQuantity } from './orders'
+import { quote } from './tiers'
 
-const PERIOD = 30 * 86_400_000
 const GUEST = 'guest'
 
 const dateFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'long', timeZone: 'Asia/Ho_Chi_Minh' })
 export const formatDate = (iso: string) => dateFormatter.format(new Date(iso))
-
-export const periodEnd = (tier: TierId, now: Date) =>
-  tier === 'free' ? null : new Date(now.getTime() + PERIOD).toISOString()
 
 /** Returns the same state when nothing has expired. */
 export function expireMembership(state: ShopState, now: Date): ShopState {
@@ -28,22 +25,23 @@ export function expireMembership(state: ShopState, now: Date): ShopState {
 }
 
 /**
- * Paying for the same tier again adds a period. Another tier starts at once, and nothing is refunded from the old one.
- * A payment counts once. The database has the same rules.
+ * Paying for the same tier again adds a period. A higher one starts at once, less what is left of the old one.
+ * Nothing changes for a tier that cannot be bought, and a payment counts once. The database has the same rules.
  */
 export function changeTier(state: ShopState, tier: TierId, now: Date, paymentId?: string): ShopState {
   const { account } = state
   if (!account || (paymentId && account.history.some((change) => change.paymentId === paymentId))) return state
   const at = now.toISOString()
-  const renewed = account.tier === tier && account.expiresAt !== null
+  const next = tier === 'free' ? { price: 0, endsAt: null } : quote(account, findTier(tier), now)
+  if (!next) return state
   return {
     ...state,
     account: {
       ...account,
       tier,
-      startedAt: renewed ? account.startedAt : at,
-      expiresAt: periodEnd(tier, renewed ? new Date(account.expiresAt!) : now),
-      history: [{ tier, at, price: findTier(tier).price, ...(paymentId && { paymentId }) }, ...account.history],
+      startedAt: account.tier === tier && account.expiresAt !== null ? account.startedAt : at,
+      expiresAt: next.endsAt,
+      history: [{ tier, at, price: next.price, ...(paymentId && { paymentId }) }, ...account.history],
     },
   }
 }

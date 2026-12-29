@@ -4,8 +4,10 @@ import { PretendTransfer } from '../components/order/PretendTransfer'
 import { useShop } from '../context/shop'
 import { findTier, tiers } from '../data/membership'
 import { useRequireAccount } from '../hooks/useRequireAccount'
+import { useVouchers } from '../hooks/useVouchers'
 import { formatDate } from '../services/accounts'
-import { canPay, daysLeft, newPaymentId, paidUntil, tierGains, type Tier } from '../services/tiers'
+import { formatPrice } from '../services/pricing'
+import { daysLeft, newPaymentId, quote, tierGains, type Tier } from '../services/tiers'
 
 export function TierPaymentPage() {
   const [params] = useSearchParams()
@@ -20,6 +22,7 @@ function Payment({ tier }: { tier: Tier }) {
   // One id for the whole visit, so that sending the payment again never pays twice.
   const [paymentId] = useState(newPaymentId)
   const [now] = useState(() => new Date())
+  const { vouchers } = useVouchers()
 
   useEffect(() => {
     requireAccount(`để mua gói ${tier.name}`, () => {}, { replace: true })
@@ -28,8 +31,11 @@ function Payment({ tier }: { tier: Tier }) {
   const { account } = state
   const current = account && findTier(account.tier)
   const renewing = current?.id === tier.id
-  const lost = account && !renewing ? daysLeft(account, now) : 0
+  const offer = quote(account, tier, now)
   const gains = current && !renewing ? tierGains(tier, current) : []
+  const rank = (id: string) => tiers.findIndex((item) => item.id === id)
+  // Paying does not bring these back sooner, so it is said before.
+  const waiting = (vouchers ?? []).filter(({ minTier, refusal }) => refusal && minTier !== 'free' && current && rank(minTier) <= rank(current.id))
 
   return (
     <section className="container-page pt-10 pb-24">
@@ -39,14 +45,31 @@ function Payment({ tier }: { tier: Tier }) {
       </h1>
       {!account ? (
         <p className="mt-4">{status === 'error' ? 'Chưa tải được tài khoản của bạn. Kiểm tra mạng rồi tải lại trang.' : 'Đang tải tài khoản…'}</p>
-      ) : !canPay(account, tier, now) ? (
-        <p className="mt-4 text-lg">Gói đã được gia hạn tối đa, dùng tới {formatDate(account.expiresAt!)}.</p>
+      ) : !offer ? (
+        <p className="mt-4 text-lg">
+          {renewing
+            ? `Gói đã được gia hạn tối đa, dùng tới ${formatDate(account.expiresAt!)}.`
+            : `Gói ${current!.name} của bạn có nhiều quyền lợi hơn và còn tới ${formatDate(account.expiresAt!)}. Gói ${tier.name} mua được sau ngày đó.`}
+        </p>
       ) : (
         <div className="max-w-3xl">
           <p className="mt-4 text-lg">
-            {renewing ? 'Cộng thêm 30 ngày, dùng tới' : 'Dùng 30 ngày kể từ lúc thanh toán, tới'}{' '}
-            <strong>{formatDate(paidUntil(account, tier, now).toISOString())}</strong>.
+            {renewing ? 'Cộng thêm 30 ngày, dùng tới' : 'Bắt đầu ngay, dùng tới'} <strong>{formatDate(offer.endsAt)}</strong>.
           </p>
+          {offer.credit > 0 ? (
+            <p className="mt-6 border-l-8 border-highlight bg-white p-4 font-medium">
+              {offer.price > 0
+                ? `Gói ${tier.name} ${formatPrice(tier.price)}, trừ ${formatPrice(offer.credit)} chưa dùng của gói ${current!.name}, còn ${formatPrice(offer.price)}.`
+                : `Gói ${current!.name} còn ${formatPrice(offer.credit)} chưa dùng, đủ cho gói ${tier.name} ${formatPrice(tier.price)}. Phần dư đã đổi thành thêm ngày.`}
+            </p>
+          ) : (
+            !renewing &&
+            daysLeft(account, now) > 0 && (
+              <p className="mt-6 border-l-8 border-highlight bg-white p-4 font-medium">
+                Gói {current!.name} còn {daysLeft(account, now)} ngày sẽ kết thúc ngay.
+              </p>
+            )
+          )}
           {gains.length > 0 && (
             <>
               <h2 className="mt-8 text-2xl font-extrabold tracking-tight">So với gói {current!.name}, bạn có thêm</h2>
@@ -57,15 +80,17 @@ function Payment({ tier }: { tier: Tier }) {
               </ul>
             </>
           )}
-          {lost > 0 && (
-            <p className="mt-6 border-l-8 border-highlight bg-white p-4 font-medium">
-              Gói {current!.name} còn {lost} ngày sẽ kết thúc ngay, không bù trừ.
-              {current!.price > tier.price && ` Gói ${tier.name} có ít quyền lợi hơn.`}
-            </p>
+          <p className="mt-6">Mỗi mã voucher của gói dùng lại được sau 30 ngày kể từ lần dùng trước.</p>
+          {waiting.length > 0 && (
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {waiting.map(({ code, refusal }) => (
+                <li key={code}>{refusal}</li>
+              ))}
+            </ul>
           )}
           <PretendTransfer
             id={paymentId}
-            amount={tier.price}
+            amount={offer.price}
             onPay={async () => {
               // The page of this payment is replaced, so going back does not offer to pay it again.
               if (await buyTier(tier.id, paymentId)) navigate('/membership', { replace: true, state: { paid: tier.id } })

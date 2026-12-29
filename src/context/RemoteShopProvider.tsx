@@ -9,6 +9,7 @@ import { quantityInCart, setQuantity } from '../services/orders'
 import { isProgress, replaceProgress, type Progress } from '../services/reading'
 import { loadShop, saveShop } from '../services/storage'
 import { flushAll, isProgressPending, isTrackerPending } from '../services/sync'
+import { quote } from '../services/tiers'
 import { saveNotes } from '../services/club'
 import { saveTracker, toTracker } from '../services/tracker'
 import type { Account, Book, CartItem, Order, Promo, ShopState } from '../types'
@@ -283,7 +284,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       payDemo: (id) => change(async () => (await getSupabase()).rpc('confirm_qr_demo', { p_order_id: id })),
       buyTier: (tier, paymentId) =>
         change(async () =>
-          (await getSupabase()).rpc('buy_tier', { p_tier: tier, p_payment_id: paymentId, p_expected_price: findTier(tier).price }),
+          (await getSupabase()).rpc('buy_tier', { p_tier: tier, p_payment_id: paymentId, p_expected_price: quote(latest.current.account, findTier(tier), new Date())?.price }),
         ),
       leaveTier: () => change(async () => (await getSupabase()).rpc('change_tier', { p_tier: 'free' })),
       saveProfile: ({ provinceId = null, ward = '', ...profile }) =>

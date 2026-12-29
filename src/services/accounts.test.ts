@@ -33,9 +33,11 @@ test('a paid tier lasts 30 days, then becomes free once', () => {
   expect(expireMembership(expired, later(60))).toBe(expired)
 })
 
-test('changing to any paid tier starts a new period; free starts at once', () => {
+test('a higher tier starts a new period and costs the difference, a lower one is refused; free starts at once', () => {
   const minh = use(guest, 'minh')
-  expect(changeTier(minh, 'silver', later(5)).account!.expiresAt).toBe(later(35).toISOString())
+  // Twenty days of 39.000đ are left on the first day.
+  expect(changeTier(minh, 'platinum', now).account).toMatchObject({ tier: 'platinum', startedAt: now.toISOString(), expiresAt: later(30).toISOString(), history: [{ price: 63_000 }, {}] })
+  expect(changeTier(minh, 'silver', later(5))).toBe(minh)
   expect(changeTier(minh, 'free', now).account).toMatchObject({ tier: 'free', expiresAt: null })
   expect(changeTier(guest, 'gold', now)).toBe(guest)
 })
@@ -44,7 +46,7 @@ test('paying for the same tier adds a period, and one payment counts once', () =
   const gold = changeTier(use(guest, 'linh'), 'gold', now, 'GT-00000001')
   const longer = changeTier(gold, 'gold', later(10), 'GT-00000002')
   expect(longer.account).toMatchObject({ tier: 'gold', startedAt: now.toISOString(), expiresAt: later(60).toISOString() })
-  expect(longer.account!.history[0]).toMatchObject({ tier: 'gold', price: 59_000, paymentId: 'GT-00000002' })
+  expect(longer.account!.history[0]).toMatchObject({ tier: 'gold', price: 39_000, paymentId: 'GT-00000002' })
   expect(changeTier(longer, 'gold', later(10), 'GT-00000002')).toBe(longer)
 })
 
@@ -63,8 +65,8 @@ test('an order moves points and keeps its own tier after a change', () => {
   const minh = setQuantity(use(guest, 'minh'), 'so-do', 1)
   // 89.000đ less 10% is 80.100đ; 20% of that allows 16 blocks of points.
   const { order, state } = buy(minh, 'a', true)
-  expect(order).toMatchObject({ tier: 'gold', pointsUsed: 1_600, total: 64_100, pointsEarned: 96 })
-  expect(state.account!.points).toBe(2_400 - 1_600 + 96)
+  expect(order).toMatchObject({ tier: 'gold', pointsUsed: 1_600, total: 64_100, pointsEarned: 192 })
+  expect(state.account!.points).toBe(2_400 - 1_600 + 192)
   expect(changeTier(state, 'free', now).orders[0]).toEqual(order)
 })
 

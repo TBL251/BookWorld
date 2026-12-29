@@ -136,6 +136,14 @@ export interface MembershipChange {
   paymentId?: string | null
 }
 
+/** What a paid tier costs one person now. */
+export interface Quote {
+  price: number
+  /** What is left of the tier that would end. Already taken off the price. */
+  credit: number
+  endsAt: string
+}
+
 export interface Account {
   points: number
   tier: TierId
@@ -143,6 +151,8 @@ export interface Account {
   /** Null on the free tier. */
   expiresAt: string | null
   history: MembershipChange[]
+  /** Online accounts only: what each tier costs now, by the clock of the server. Those that cannot be bought are missing. */
+  quotes?: Partial<Record<TierId, Quote>>
   /** Online accounts only: whether they want emails about their orders. */
   orderEmails?: boolean
   profile: Pick<Recipient, 'name' | 'phone' | 'address' | 'ward' | 'provinceId'>

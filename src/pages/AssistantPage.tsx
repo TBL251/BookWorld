@@ -3,11 +3,9 @@ import { Link } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { useShop } from '../context/shop'
 import { useCatalogue } from '../hooks/useCatalogue'
-import type { TierId } from '../data/membership'
 import { books } from '../data/books'
 import { isRemote } from '../lib/supabase'
 import { describe, examples, recommend, understand } from '../services/assistant'
-import { askQuota, type Quota } from '../services/assistantQuota'
 import { bookPrice } from '../services/flashSale'
 import { availableCopies } from '../services/orders'
 import type { Book } from '../types'
@@ -34,7 +32,7 @@ export function AssistantPage() {
         {status === 'loading' ? (
           <p className="mt-6">Đang tải…</p>
         ) : accountId && account ? (
-          <Assistant key={`${accountId}-${account.tier}`} accountId={accountId} tier={account.tier} onAnswer={setAnswer} />
+          <Assistant key={accountId} accountId={accountId} onAnswer={setAnswer} />
         ) : (
           <>
             <Link to="/account" className="button mt-6">
@@ -66,44 +64,23 @@ interface Answer {
 
 interface AssistantProps {
   accountId: string
-  tier: TierId
   onAnswer: (answer: Answer) => void
 }
 
-function Assistant({ accountId, tier, onAnswer }: AssistantProps) {
+function Assistant({ accountId, onAnswer }: AssistantProps) {
   const { state } = useShop()
-  const [quota, setQuota] = useState<Quota | null>(null)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    let current = true
-    void askQuota(accountId, tier, false).then((result) => {
-      if (current && result.ok) setQuota(result.quota)
-    })
-    return () => {
-      current = false
-    }
-  }, [accountId, tier])
-
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
     const question = inputRef.current!.value.trim()
     if (!question) {
-      setError('Viết vài chữ về cuốn bạn muốn tìm. Câu trống không bị tính lượt.')
+      setError('Viết vài chữ về cuốn bạn muốn tìm.')
       inputRef.current!.focus()
       return
     }
-    setBusy(true)
     setError('')
-    const result = await askQuota(accountId, tier, true)
-    setBusy(false)
-    if (!result.ok) {
-      setError(result.error)
-      return
-    }
-    setQuota(result.quota)
     const request = understand(question)
     onAnswer({
       question,
@@ -116,7 +93,7 @@ function Assistant({ accountId, tier, onAnswer }: AssistantProps) {
 
   return (
     <>
-      <form className="mt-8 w-full max-w-4xl" onSubmit={(event) => void submit(event)}>
+      <form className="mt-8 w-full max-w-4xl" onSubmit={submit}>
         <label htmlFor="question" className="block font-medium">
           Câu hỏi của bạn
         </label>
@@ -131,26 +108,14 @@ function Assistant({ accountId, tier, onAnswer }: AssistantProps) {
             aria-invalid={error ? true : undefined}
             aria-describedby="question-note"
           />
-          <button type="submit" className="button shrink-0" disabled={busy}>
-            <span className="bw-fold">{busy ? 'Đang tìm…' : 'Tìm sách'}</span>
+          <button type="submit" className="button shrink-0">
+            <span className="bw-fold">Tìm sách</span>
           </button>
         </div>
         <div id="question-note" className="mt-2 min-h-6">
           <p role="alert" className="font-medium text-error empty:hidden">
             {error}
           </p>
-          {quota && (
-            <p>
-              {quota.limit === null
-                ? 'Gói của bạn hỏi không giới hạn.'
-                : `Còn ${Math.max(0, quota.limit - quota.used)} trên ${quota.limit} lượt hôm nay.`}{' '}
-              {quota.limit !== null && quota.used >= quota.limit && (
-                <Link to="/membership" className="font-bold text-ink underline underline-offset-4">
-                  Xem các gói
-                </Link>
-              )}
-            </p>
-          )}
         </div>
       </form>
 

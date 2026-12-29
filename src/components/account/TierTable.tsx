@@ -14,7 +14,7 @@ const rows: { name: string; value: (tier: Tier) => string }[] = [
   { name: 'Miễn phí giao, Hà Nội và miền Bắc', value: (tier) => freeDelivery(tier).near },
   { name: 'Miễn phí giao, miền Trung và miền Nam', value: (tier) => freeDelivery(tier).far },
   { name: 'Điểm cho mỗi 10.000đ', value: ({ pointRate }) => String(pointRate) },
-  { name: 'Lượt hỏi trợ lý mỗi ngày', value: ({ questions }) => (questions === null ? 'Không giới hạn' : String(questions)) },
+  { name: 'Trợ lý tìm sách', value: () => 'Không giới hạn' },
   ...ebooks.map((ebook) => ({
     name: `Ebook ${ebook.title}, ${ebook.author}`,
     value: ({ id }: Tier) => (canRead(id, ebook) ? 'Trọn cuốn' : 'Đọc thử'),

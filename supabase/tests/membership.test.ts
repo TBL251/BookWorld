@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { sql } from './helpers'
 import { findTier, tiers } from '../../src/data/membership'
 import { calculatePrice } from '../../src/services/pricing'
-import { freeDelivery } from '../../src/services/tiers'
+import { freeDelivery, quote } from '../../src/services/tiers'
+import type { Account } from '../../src/types'
 import { buyTier as buy, guest, newPaymentId, order, signUp, type Client } from './people'
 
 const profile = (id: string) => {
@@ -17,7 +19,7 @@ test('a paid tier lasts thirty days, and its payment is in the history', async (
   expect(await buy(client, 'gold', payment)).toBeNull()
   expect(profile(id)).toEqual({ tier: 'gold', days: 30 })
   expect((await history(client)).map(({ tier, price, paymentId }) => ({ tier, price, paymentId }))).toEqual([
-    { tier: 'gold', price: 59_000, paymentId: payment },
+    { tier: 'gold', price: 39_000, paymentId: payment },
     { tier: 'free', price: 0, paymentId: null },
   ])
 })
@@ -30,7 +32,7 @@ test('one payment counts once, however often it is sent', async () => {
   expect(profile(id).days).toBe(30)
   expect(await history(client)).toHaveLength(2)
   // Not even when no more changes are allowed today.
-  sql(`insert into public.membership_history (user_id, tier, price) select '${id}', 'gold', 59000 from generate_series(1, 9)`)
+  sql(`insert into public.membership_history (user_id, tier, price) select '${id}', 'gold', 39000 from generate_series(1, 9)`)
   expect((await buy(client, 'gold'))?.message).toContain('10 lần')
   expect(await buy(client, 'gold', payment)).toBeNull()
 })
@@ -45,9 +47,53 @@ test('paying for the same tier adds thirty days, for a year at most', async () =
   expect(await buy(client, 'silver')).toBeNull()
   expect(await buy(client, 'silver')).toMatchObject({ code: 'BW001', message: 'Gói đã được gia hạn tối đa.' })
   expect(profile(id).days).toBe(364)
-  // Another tier starts at once, without what was left.
-  expect(await buy(client, 'gold')).toBeNull()
+})
+
+test('the way up costs the difference, on the server as on the site, and there is no way down while a tier runs', async () => {
+  const { client, id } = await signUp()
+  const account = async () => (await client.rpc('get_my_shop')).data.account as Account
+  const run = (tier: string, days: number) =>
+    sql(`update public.profiles set tier = '${tier}', expires_at = ${tier === 'free' ? 'null' : `now() + interval '${days} days' - interval '1 hour'`} where id = '${id}'`)
+  for (const from of tiers) {
+    for (const days of from.id === 'free' ? [0] : [1, 2, 15, 30, 45, 90, 335, 365]) {
+      run(from.id, days)
+      const { quotes, ...rest } = await account()
+      for (const to of tiers.slice(1)) {
+        const what = `${from.id} with ${days} days to ${to.id}`
+        const [server, site] = [quotes![to.id], quote(rest, to, new Date())]
+        expect(server && { price: server.price, credit: server.credit }, what).toEqual(site ? { price: site.price, credit: site.credit } : undefined)
+        if (site) expect(Math.abs(Date.parse(server!.endsAt) - Date.parse(site.endsAt)), what).toBeLessThan(10_000)
+      }
+    }
+  }
+
+  run('silver', 15)
+  expect(await buy(client, 'gold', newPaymentId(), 39_000)).toMatchObject({ code: 'BW001', message: expect.stringContaining('Giá gói vừa thay đổi') })
+  expect(await buy(client, 'gold', newPaymentId(), 32_000)).toBeNull()
   expect(profile(id)).toEqual({ tier: 'gold', days: 30 })
+  expect((await history(client))[0]).toMatchObject({ tier: 'gold', price: 32_000 })
+
+  const before = sql(`select row(tier, expires_at, started_at) from public.profiles where id = '${id}'`)
+  expect(await buy(client, 'silver')).toMatchObject({ code: 'BW001', message: expect.stringMatching(/^Gói Gold của bạn còn tới ngày \d+\/\d+\/\d{4}\. Gói thấp hơn mua được sau ngày đó\.$/) })
+  expect(sql(`select row(tier, expires_at, started_at) from public.profiles where id = '${id}'`)).toBe(before)
+
+  // Months paid ahead cover the higher tier, and one payment of nothing counts once too.
+  run('silver', 90)
+  const payment = newPaymentId()
+  expect(await Promise.all([1, 2, 3].map(() => buy(client, 'gold', payment, 0)))).toEqual([null, null, null])
+  expect(profile(id)).toEqual({ tier: 'gold', days: 34 })
+  expect((await history(client)).filter(({ paymentId }) => paymentId === payment)).toMatchObject([{ price: 0 }])
+})
+
+test('taking the release back leaves the tiers and brings the daily questions back', async () => {
+  const { client, id } = await signUp()
+  await buy(client, 'gold')
+  const back = readFileSync('supabase/rollback/023_tier_value.sql', 'utf8').replace(/^begin;$/m, '').replace(/^commit;$/m, '')
+  const answers = sql(`begin; ${back};
+    select concat_ws('|', 'now', (select tier from public.profiles where id = '${id}'), (select price from private.tier_info('gold')), to_regproc('private.tier_quote'),
+      (select relrowsecurity from pg_class where oid = 'public.assistant_usage'::regclass), has_table_privilege('authenticated', 'public.assistant_usage', 'select'));
+    rollback`)
+  expect(answers.split('\n').map((line) => line.trim())).toContain('now|gold|59000|t|f')
 })
 
 test('a tier that has run out starts again from today', async () => {
@@ -63,8 +109,8 @@ test('nothing else gives a paid tier', async () => {
   const used = newPaymentId()
   await buy(other.client, 'silver', used)
   const refused: [string, PromiseLike<{ code?: string } | null>][] = [
-    ['a price that changed', buy(client, 'gold', newPaymentId(), 58_000)],
-    ['no price', buy(client, 'gold', newPaymentId(), null as never)],
+    ['a price that changed', buy(client, 'gold', newPaymentId(), 59_000)],
+    ['no price', buy(client, 'gold', newPaymentId(), null)],
     ['the free tier', buy(client, 'free')],
     ['an unknown tier', buy(client, 'kim-cuong')],
     ['a wrong payment id', buy(client, 'gold', 'GT-123')],
