@@ -611,6 +611,8 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `cancel_order` | Hoàn kho, điểm, lượt mã |
 | `release_orders` | Trigger: hủy đơn dở và ẩn danh khi xóa tài khoản |
 | `require_province` | Trigger: đơn mới phải có tỉnh |
+| `limit_open_orders` | Trigger: tối đa 3 đơn chờ xác nhận cho khách, 10 cho tài khoản |
+| `limit_order_size` | Trigger: tối đa 10 cuốn mỗi đơn cho khách, 30 cho tài khoản |
 | `queue_emails` | Trigger: ghi thư chờ khi đơn đổi trạng thái |
 | `new_mailer_token` | Tạo khóa mới cho mailer |
 | `check_mailer` | Kiểm tra khóa của mailer |
@@ -628,6 +630,8 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `bookworld_release_orders` | `profiles` | Hủy đơn dở, ẩn danh đơn cũ trước khi xóa hồ sơ |
 | `bookworld_queue_emails` | `order_events` | Ghi thư chờ gửi |
 | `orders_require_province` | `orders` | Từ chối đơn mới không có tỉnh |
+| `orders_limit_open` | `orders` | Giới hạn số đơn chờ xác nhận của một người |
+| `order_items_limit_size` | `order_items` | Giới hạn số cuốn của một đơn |
 
 ## 7. Tranh chấp và thứ tự khóa
 

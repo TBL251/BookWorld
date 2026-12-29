@@ -113,6 +113,9 @@ test('three reports hide a post until an admin decides, and a ban stops the writ
   expect((await admin.client.rpc('admin_ban_club_writer', { p_kind: 'post', p_id: id, p_banned: true })).error).toBeNull()
   expect((await post(writer.client)).error?.message).toContain('bị khóa')
   expect((await writer.client.rpc('edit_club_post', { p_id: id, p_title: 'x', p_body: 'x' })).error?.message).toContain('bị khóa')
+  // Three reports hide a post, so someone banned has no say there either.
+  const { data: other } = await post(readers[0].client)
+  expect((await report(writer.client, other)).error?.message).toContain('bị khóa')
   expect((await feed(writer.client)).banned).toBe(true)
   await admin.client.rpc('admin_ban_club_writer', { p_kind: 'post', p_id: id, p_banned: false })
   expect((await post(writer.client)).error).toBeNull()

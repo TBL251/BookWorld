@@ -861,7 +861,8 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 ## 9. Giới hạn đã biết
 
 - Khách không đăng nhập có thể dùng lại mã đơn đầu tiên bằng phiên mới. Chấp nhận cho đồ án; muốn chặn thì bắt đăng nhập khi dùng `NEWMEMBER`.
-- Một người có thể đặt nhiều đơn để giữ hết kho; admin hủy tay.
+- Mỗi đơn tối đa 10 cuốn cho khách chưa đăng nhập, 30 cho tài khoản; tối đa 3 và 10 đơn chờ xác nhận cùng lúc (`015_limits.sql`). Phiên khách mới được tính lại từ đầu, nên cách này chỉ làm chậm người cố tình giữ kho; admin vẫn hủy tay được. Muốn chặn hẳn thì cần CAPTCHA hoặc bắt đăng nhập.
+- Trong 24 giờ, mỗi admin nhận tối đa 50 thư báo đơn mới, mỗi khách tối đa 20 thư. Quá số đó thì đơn vẫn đặt được, chỉ không có thư.
 - Bước OTP với khách thường vẫn do trình duyệt thực hiện. Quyền admin có kiểm tra thêm `amr` (`otp` hoặc Google) để chặn gọi trực tiếp bằng mật khẩu thuần, nhưng đây chưa phải 2FA đầy đủ phía server.
 - `check_promo` không giới hạn số lần thử, nên vẫn dò mã được bằng phiên khách. Giới hạn số phiên ẩn danh theo IP của Supabase giảm bớt việc này.
 - Ebook trả phí khóa ở máy chủ từ đợt 6, nhưng văn bản vẫn có trong repo công khai và trên Wikisource vì đã hết thời hạn bảo hộ.
