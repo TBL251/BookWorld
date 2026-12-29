@@ -297,7 +297,7 @@ test('Google is offered only when the project has it', async ({ page }) => {
 })
 
 test('the shop stays readable when the server is down', async ({ page }) => {
-  await page.route('http://localhost:54321/**', (route) => route.abort())
+  await page.route('http://localhost:14321/**', (route) => route.abort())
   await page.goto('/store')
   await expect(page.getByRole('article')).toHaveCount(24)
   await expect(page.getByRole('alert')).toContainText('Chưa kết nối được máy chủ', { timeout: 15_000 })

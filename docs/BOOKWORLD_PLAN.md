@@ -820,7 +820,7 @@ Bản thử lưu trong trình duyệt **không** dùng để dự phòng, vì kh
 **Lớp 2:** lệnh `npm run demo:local`, gồm bật Supabase thu nhỏ, nạp dữ liệu trình diễn, build và mở website. Lưu ý:
 
 - `npm run supabase:dev` **xóa dữ liệu mỗi lần chạy,** nên dữ liệu trình diễn phải nạp bằng script.
-- Mã OTP xem ở `http://localhost:54324`. Đăng nhập Google không dùng được ở lớp này.
+- Mã OTP xem ở `http://localhost:14324`. Đăng nhập Google không dùng được ở lớp này.
 - Tải sẵn mọi image Docker và font. **Tập ít nhất một lần khi đã ngắt mạng.**
 
 ### 8.2. Dữ liệu trình diễn

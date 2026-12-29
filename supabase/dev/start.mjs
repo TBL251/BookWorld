@@ -14,7 +14,7 @@ const compose = (args, options = {}) =>
 compose(['down', '--volumes'])
 compose(['up', '-d'])
 
-const url = 'http://localhost:54321'
+const url = 'http://localhost:14321'
 for (let tries = 0; ; tries++) {
   const ready = await fetch(`${url}/auth/v1/health`).then((response) => response.ok, () => false)
   if (ready) break
@@ -41,4 +41,4 @@ const body = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ role: 'anon', iss: 
 const signature = createHmac('sha256', 'super-secret-jwt-token-with-at-least-32-characters-long').update(body).digest('base64url')
 // `vite build --mode supabase` and the tests read this file. It is ignored by git.
 writeFileSync(new URL('.env.supabase', root), `VITE_SUPABASE_URL=${url}\nVITE_SUPABASE_PUBLISHABLE_KEY=${body}.${signature}\n`)
-console.log(`Ready: ${url}, inbox http://localhost:54324`)
+console.log(`Ready: ${url}, inbox http://localhost:14324`)

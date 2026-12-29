@@ -32,7 +32,7 @@ Cấu hình project thật: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). Th
 
 | Lệnh | Việc |
 | :--- | :--- |
-| `npm run supabase:dev` | Tạo mới một Supabase thu nhỏ; xem email và mã OTP tại `http://localhost:54324` |
+| `npm run supabase:dev` | Tạo mới một Supabase thu nhỏ; xem email và mã OTP tại `http://localhost:14324` |
 | `npm run test:db` | Test phân quyền, giá, tồn kho qua API |
 | `npm run test:e2e:supabase` | Test trình duyệt; tắt `npm run preview` trước khi chạy |
 | `npm run demo:local` | Mở cả cửa hàng trên máy với dữ liệu trình diễn, không cần mạng; xem [04-trinh-dien.md](docs/do-an/04-trinh-dien.md) |
@@ -45,16 +45,16 @@ docker build -t bookworld:local .
 ```
 
 ```powershell
-docker run --rm -p 127.0.0.1:18090:80 bookworld:local
+docker run --rm -p 127.0.0.1:18095:80 bookworld:local
 ```
 
-Mở `http://127.0.0.1:18090`.
+Mở `http://127.0.0.1:18095`. (Cổng 18090 là của website đang chạy trên máy này.)
 
 ## Phát hành trên máy Windows này
 
 Trạng thái: **đang chạy** tại https://techcommerce.id.vn từ ngày 28/12/2026. Các bước chuẩn bị bên dưới đã làm xong trên máy này.
 
-Mỗi lần push vào `main`, GitHub build image rồi đẩy lên GHCR. `deploy.ps1` trên máy này tự kéo image về, nên không cần mở cổng hay cho GitHub truy cập máy.
+Mỗi lần push code vào `main`, GitHub chạy test, đạt thì build image rồi đẩy lên GHCR. Push chỉ sửa tài liệu (`docs/` hoặc file `.md`) thì không tạo bản mới. `deploy.ps1` trên máy này tự kéo image về, nên không cần mở cổng hay cho GitHub truy cập máy.
 
 ### Chuẩn bị một lần
 

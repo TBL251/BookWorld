@@ -18,10 +18,11 @@ npm run demo:local
 
 Lệnh này xóa dữ liệu thử cũ, tạo lại từ đầu trong khoảng một phút, rồi in ra địa chỉ, tài khoản và **mật khẩu của lần chạy đó**. Giữ cửa sổ mở trong lúc trình diễn.
 
-- Có sẵn: khách gói Gold, quản trị, một độc giả khác; đơn ở mọi trạng thái; biểu đồ bảy ngày; một cuốn còn 2 bản; mã `BAOVE` còn đúng một lượt.
-- Mã OTP và email xem ở `http://localhost:54324`.
+- Có sẵn: khách gói Gold, quản trị, một độc giả khác; đơn ở mọi trạng thái; biểu đồ bảy ngày; một cuốn còn 2 bản; voucher `GOLD30` của gói Gold chưa dùng; đợt flash sale "Giờ vàng" ba cuốn, giảm 30%.
+- Đợt "Giờ vàng" mở **24 giờ** kể từ lúc chạy lệnh, nên chạy lại trong ngày trình diễn.
+- Mã OTP và email xem ở `http://localhost:14324`.
 - Đăng nhập Google không dùng được ở lớp này.
-- **Chạy ít nhất một lần khi có mạng** để máy có sẵn image Docker và phông chữ.
+- **Chạy ít nhất một lần khi có mạng** để máy có sẵn image Docker và phông chữ. Sau mỗi lần thêm migration cũng nên chạy thử lại.
 - Đừng chạy khi đang test: hai việc dùng chung cơ sở dữ liệu thử.
 
 Quay lại video, dùng mật khẩu vừa in ra:
@@ -30,7 +31,7 @@ Quay lại video, dùng mật khẩu vừa in ra:
 npm run demo:video -- MAT_KHAU_VUA_IN
 ```
 
-Script tự bấm trọn năm bước, chặn mọi kết nối ra ngoài và báo lỗi nếu bước nào sai, nên cũng là một lần tập không mạng cho website. Mỗi lần quay cần chạy lại `demo:local` trước, vì mã `BAOVE` chỉ còn một lượt.
+Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, chặn mọi kết nối ra ngoài và báo lỗi nếu bước nào sai, nên cũng là một lần tập không mạng cho website. Mỗi lần quay cần chạy lại `demo:local` trước, vì mỗi người chỉ dùng `GOLD30` được một lần.
 
 ## 2. Kịch bản 5 phút
 
@@ -38,16 +39,17 @@ Script tự bấm trọn năm bước, chặn mọi kết nối ra ngoài và b�
 
 | Phút | Làm | Nói |
 | :-: | :--- | :--- |
-| 0:00 | Trang chủ, cuộn nhẹ | "BookWorld bán sách online, giao tận nơi. Tiền và giao hàng là mô phỏng, còn đơn, kho và quyền là thật." |
-| 0:30 | Khách tìm "kinh te", mở sách, thêm giỏ | "Tìm không dấu vẫn ra. Cũng có thể tìm theo tâm trạng." |
-| 1:15 | Đặt hàng, áp `BAOVE`, chọn QR | "Giá này máy chủ tính lại. Sửa bằng DevTools thì đơn bị từ chối." |
-| 2:00 | Quản trị duyệt, giao, giao xong | "Đơn QR chưa trả thì không duyệt được. Mã vận đơn là mô phỏng." |
-| 2:45 | Khách mở đơn, rồi trang Tài khoản | "Điểm chỉ cộng khi giao xong, nên hủy đơn không để lại điểm thừa." |
-| 3:15 | Khách đặt cuốn khác rồi hủy | "Kho giảm một rồi trở lại đúng số cũ. Hủy lần hai không cộng thêm." |
-| 4:00 | Quản trị xem tổng quan, thêm một sách | "Khách thấy sách mới ngay, không cần sửa code." |
+| 0:00 | Trang chủ, cuộn tới flash sale | "BookWorld bán sách online, giao tận nơi. Tiền và giao hàng là mô phỏng, còn đơn, kho và quyền là thật." |
+| 0:30 | Khách tìm "tien di dau", mở sách, thêm hai cuốn | "Tìm không dấu vẫn ra. Giá, số suất và giờ của flash sale do máy chủ giữ, mỗi người tối đa hai cuốn." |
+| 1:10 | Đặt hàng, bấm voucher `GOLD30`, chọn QR | "Voucher này chỉ gói Gold trở lên dùng được. Giá máy chủ tính lại. Sửa bằng DevTools thì đơn bị từ chối." |
+| 1:50 | Quản trị duyệt, giao, giao xong | "Đơn QR chưa trả thì không duyệt được. Mã vận đơn là mô phỏng." |
+| 2:30 | Khách mở đơn, rồi trang Tài khoản | "Điểm chỉ cộng khi giao xong, nên hủy đơn không để lại điểm thừa." |
+| 2:50 | Khách bấm "Xem và đổi gói", gia hạn Gold, trả tiền mô phỏng | "Gói cao hơn thì giảm nhiều hơn và miễn phí giao sớm hơn. Gia hạn cộng thêm 30 ngày." |
+| 3:25 | Khách đặt cuốn khác rồi hủy | "Kho giảm một rồi trở lại đúng số cũ. Hủy lần hai không cộng thêm." |
+| 4:00 | Quản trị xem tổng quan, tab Flash sale, thêm một sách | "Đã bán 2 trên 8 suất. Khách thấy sách mới ngay, không cần sửa code." |
 | 4:40 | Khách tìm sách vừa thêm | "Em xin hết phần trình diễn." |
 
-Trên website thật, thay `BAOVE` bằng `BOOK10`. Đơn đặt ở đó gửi email thật cho quản trị.
+**Trên website thật** cần chuẩn bị trước: mở một đợt flash sale trong `/admin`, dùng tài khoản gói Gold chưa dùng `GOLD30`. Không có thì dùng `BOOK10`. Đơn đặt ở đó gửi email thật cho quản trị.
 
 ## 3. Trước ngày bảo vệ
 
@@ -56,7 +58,7 @@ Trên website thật, thay `BAOVE` bằng `BOOK10`. Đơn đặt ở đó gửi 
 | 3 ngày trước | Khởi động lại máy; xem Docker Desktop, tunnel và tác vụ `BookWorld deploy` có tự chạy lại không. Ngừng thêm tính năng |
 | 2 ngày trước | Ngắt mạng thật rồi chạy `demo:local` và tập trọn kịch bản |
 | 1 ngày trước | Mở website thật, vì Supabase miễn phí có thể tự dừng khi khoảng một tuần không dùng. Tạo file `deploy\PAUSE`. Quay lại video |
-| 1 giờ trước | Đăng nhập sẵn hai trình duyệt, vì mã OTP có thể tới chậm. Tắt chế độ ngủ của máy |
+| 1 giờ trước | Chạy lại `demo:local` để flash sale mẫu còn giờ; nếu dùng website thật thì mở đợt sale trong `/admin`. Đăng nhập sẵn hai trình duyệt, vì mã OTP có thể tới chậm. Tắt chế độ ngủ của máy |
 | Sau khi xong | Xóa `deploy\PAUSE` |
 
 ## 4. Câu hay bị hỏi
@@ -65,11 +67,14 @@ Trên website thật, thay `BAOVE` bằng `BOOK10`. Đơn đặt ở đó gửi 
 | :--- | :--- |
 | Hai người mua cuốn cuối cùng lúc thì sao? | Hàm đặt đơn khóa dòng sách trước khi kiểm tra. Người thứ hai phải chờ, rồi thấy hết hàng. Có test sáu người cùng đặt |
 | Hủy hai lần, kho có cộng hai lần không? | Không. Đơn đã `cancelled` thì hàm trả về ngay, không hoàn thêm |
+| Nhiều người tranh suất flash sale cuối cùng? | Suất cũng được khóa dòng như kho. Có test tám người mua ba suất: đúng ba người được giá sale, người khác vẫn mua được giá thường |
+| Đổi giờ trên máy để mua giá sale? | Không được. Máy chủ dùng giờ của nó khi tính giá; đồng hồ trên trang chỉ để xem |
+| Một người dùng voucher nhiều lần? | Máy chủ đếm lượt của từng tài khoản khi đang khóa dòng mã, nên gửi hai đơn cùng lúc cũng không vượt. Lập thêm tài khoản thì được thêm, đây là hạn chế đã ghi trong báo cáo |
 | Sửa giá bằng DevTools được không? | Chỉ đổi được chữ trên màn hình. Máy chủ tự tính, lệch thì từ chối |
 | Người thường gọi API quản trị? | Mỗi hàm kiểm tra quyền ở dòng đầu. Có test từng hàm |
 | Vì sao không dùng Spring Boot? | Xem Mục 3.2 của báo cáo: chống bán quá kho vẫn phải khóa trong cơ sở dữ liệu |
-| Logic nằm trong cơ sở dữ liệu có khó bảo trì? | Khó gỡ lỗi hơn Java. Bù lại có 50 test chạy qua API thật |
-| Thanh toán có thật không? | Không. Khi nối cổng thật, thông báo có chữ ký từ ngân hàng thay cho nút mô phỏng |
+| Logic nằm trong cơ sở dữ liệu có khó bảo trì? | Khó gỡ lỗi hơn Java. Bù lại có 83 test chạy qua API thật |
+| Thanh toán có thật không? | Không, cả đơn hàng lẫn gói thành viên. Khi nối cổng thật, thông báo có chữ ký từ ngân hàng thay cho nút mô phỏng |
 | Trợ lý có phải AI không? | Không, chỉ dò từ khóa. Trang ghi rõ |
 | Ebook khóa thế nào? | Máy chủ xét gói rồi mới gửi nội dung. Website không chứa văn bản sách |
 | Dữ liệu cá nhân khi xóa tài khoản? | Hồ sơ bị xóa; đơn giữ lại nhưng không còn tên, số điện thoại, địa chỉ |

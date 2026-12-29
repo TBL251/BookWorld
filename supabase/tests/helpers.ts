@@ -26,10 +26,10 @@ export const newEmail = () => `test-${crypto.randomUUID()}@example.com`
 /** Reads the six-digit code from the newest message in the fake inbox. */
 export async function readCode(email: string): Promise<string> {
   for (let tries = 0; tries < 40; tries++) {
-    const search = await fetch(`http://localhost:54324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)
+    const search = await fetch(`http://localhost:14324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)
     const { messages } = (await search.json()) as { messages: { ID: string }[] }
     if (messages.length > 0) {
-      const message = await fetch(`http://localhost:54324/api/v1/message/${messages[0].ID}`)
+      const message = await fetch(`http://localhost:14324/api/v1/message/${messages[0].ID}`)
       const code = ((await message.json()) as { HTML: string }).HTML.match(/>(\d{6})</)?.[1]
       if (code) return code
     }

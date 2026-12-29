@@ -37,18 +37,19 @@ check(await customer.client.rpc('buy_tier', { p_tier: 'gold', p_payment_id: 'GT-
 sql(`update public.profiles set points = 1200, phone = '0900 000 001', address = '12 Phố Minh Họa', ward = 'Hoàn Kiếm', province_id = 'ha-noi' where id = '${customer.id}'`)
 
 const prices = Object.fromEntries(sql('select id, price from public.books').split('\n').map((line) => line.trim().split('|')))
-const discount = { [customer.id]: 10, [reader.id]: 0 }
-/** Orders from Hà Nội: 15.000đ for delivery below 300.000đ. */
+/** Orders from Hà Nội. What the tier gives is read from the database, which would refuse a total worked out otherwise. */
 async function order(person, name, items, payment = 'cod') {
   const subtotal = items.reduce((sum, [id, quantity]) => sum + prices[id] * quantity, 0)
-  const goods = subtotal - Math.floor((subtotal * discount[person.id]) / 100)
+  const [percent, freeFrom, fee] = sql(`select concat_ws(' ', t.percent, z.free_from * t.free_ship_share / 100, z.fee)
+    from public.profiles p, private.tier_info(p.tier) t, public.shipping_zones z where p.id = '${person.id}' and z.id = 'ha-noi'`).split(' ').map(Number)
+  const goods = subtotal - Math.floor((subtotal * percent) / 100)
   const { id } = check(
     await person.client.rpc('place_order', {
       p_id: `BW-${randomBytes(4).toString('hex').toUpperCase()}`,
       p_items: items.map(([bookId, quantity]) => ({ bookId, quantity })),
       p_code: '',
       p_use_points: false,
-      p_expected_total: goods + (goods < 300_000 ? 15_000 : 0),
+      p_expected_total: goods + (goods < freeFrom ? fee : 0),
       p_recipient: { name, phone: '0900 000 001', address: '12 Phố Minh Họa', ward: 'Hoàn Kiếm', note: '' },
       p_payment_method: payment,
       p_province_id: 'ha-noi',
@@ -93,10 +94,21 @@ check(await customer.client.rpc('save_review', { p_book_id: 'so-do', p_name: 'An
 check(await reader.client.rpc('save_review', { p_book_id: 'chi-pheo', p_name: 'Hà', p_rating: 4, p_body: 'Ngắn, nhưng nhớ rất lâu.' }))
 check(await reader.client.rpc('save_club_post', { p_club: 'van-hoc-viet', p_name: 'Hà', p_title: 'Đoạn mở đầu Lão Hạc', p_body: 'Mồi rơm, đóm, ấm chè. Chưa có chuyện gì mà đã thấy thương ông lão.' }))
 
-// One book almost gone and one code with a single use left.
+// One book almost gone, and a sale that lasts until tomorrow. The vouchers come with the migrations.
 sql(`update public.books set stock = sold + 2 where id = 'luc-van-tien';
-  insert into public.promo_codes (code, kind, value, min_order, usage_limit, used_count) values ('BAOVE', 'fixed', 20000, 100000, 20, 19);
   update public.email_outbox set sent_at = now() where sent_at is null`)
+const deal = (bookId, slots) => ({ bookId, price: Math.round((prices[bookId] * 0.7) / 100) * 100, slots, perUserLimit: 2 })
+check(
+  await admin.client.rpc('admin_save_flash_sale', {
+    p_sale: {
+      id: null,
+      title: 'Giờ vàng',
+      startsAt: null,
+      endsAt: new Date(Date.now() + 24 * 3_600_000).toISOString(),
+      items: [deal('tien-di-dau-het', 8), deal('noi-it-hon', 6), deal('quan-nho-co-lai', 4)],
+    },
+  }),
+)
 console.log('Demo data ready.')
 
 const run = (...args) => execFileSync(process.execPath, args, { stdio: ['ignore', 'ignore', 'inherit'] })
@@ -144,7 +156,7 @@ const mailer = spawn(process.execPath, ['mailer/index.mjs'], {
     MAILER_TOKEN: token,
     SITE_URL: site,
     SMTP_HOST: 'localhost',
-    SMTP_PORT: '54325',
+    SMTP_PORT: '14325',
     MAIL_FROM: 'BookWorld <shop@example.com>',
   },
 })
@@ -158,10 +170,10 @@ process.on('SIGINT', stop)
 process.on('SIGTERM', stop)
 console.log(`
 Website:           ${site}
-Mã OTP và email:   http://localhost:54324
+Mã OTP và email:   http://localhost:14324
 Khách, gói Gold:   khach@bookworld.test
 Quản trị:          admin@bookworld.test
 Mật khẩu lần này:  ${password}
-Mã sắp hết lượt:   BAOVE
+Đang có:           flash sale "Giờ vàng" tới giờ này ngày mai; voucher GOLD30 của gói Gold
 Dừng: Ctrl+C. Xóa dữ liệu: docker compose -f supabase/dev/docker-compose.yml down -v
 `)

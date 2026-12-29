@@ -15,16 +15,16 @@ const mailer = (changes = {}) =>
     MAILER_TOKEN: token,
     SITE_URL: 'https://example.test',
     SMTP_HOST: 'localhost',
-    SMTP_PORT: '54325',
+    SMTP_PORT: '14325',
     MAIL_FROM: 'BookWorld <shop@example.com>',
     ...changes,
   })
 const inbox = async (email: string) => {
-  const answer = await fetch(`http://localhost:54324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)
+  const answer = await fetch(`http://localhost:14324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)
   const { messages } = (await answer.json()) as { messages: { ID: string; Subject: string }[] }
   return messages.filter(({ Subject }) => Subject.includes('BW-')).reverse()
 }
-const read = async (id: string) => (await (await fetch(`http://localhost:54324/api/v1/message/${id}`)).json()) as { Text: string; HTML: string }
+const read = async (id: string) => (await (await fetch(`http://localhost:14324/api/v1/message/${id}`)).json()) as { Text: string; HTML: string }
 const move = (id: string, from: string, to: string, note = '') =>
   admin.client.rpc('admin_set_order_status', { p_order_id: id, p_from: from, p_to: to, p_note: note })
 const place = async (client: Client, options = {}) => (await order(client, 89_000, options)).data as { id: string }

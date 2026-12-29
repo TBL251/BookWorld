@@ -15,7 +15,7 @@ services:
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
-      API_EXTERNAL_URL: http://localhost:54321/auth/v1
+      API_EXTERNAL_URL: http://localhost:14321/auth/v1
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:postgres@db:5432/postgres
       # A hosted project allows this header at its gateway.
@@ -54,11 +54,12 @@ services:
       PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
   mail:
     image: axllent/mailpit:v1.35
-    ports: ["127.0.0.1:54324:8025", "127.0.0.1:54325:1025"]
+    # Below 49152: Windows hands out the ports above it itself, and now and then keeps some of them.
+    ports: ["127.0.0.1:14324:8025", "127.0.0.1:14325:1025"]
   gateway:
     image: nginx:stable-alpine
     volumes: ["./gateway.conf:/etc/nginx/conf.d/default.conf:ro", "../templates:/srv/templates:ro"]
     # nginx stops at once when a name it forwards to does not exist yet.
     depends_on: { auth: { condition: service_started }, rest: { condition: service_started } }
     restart: on-failure
-    ports: ["127.0.0.1:54321:80"]
+    ports: ["127.0.0.1:14321:80"]
