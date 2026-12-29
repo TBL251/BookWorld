@@ -173,7 +173,7 @@ for (const width of [320, 390, 768, 1024, 1280, 1440]) {
     await addToCart(page, 'so-do')
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Thêm Số đỏ vào yêu thích' }).click()
-    for (const path of ['/', '/store', '/favorites', '/store/ha-noi-bam-sau-pho-phuong', '/checkout', '/account', '/membership', '/tracker', '/assistant', '/ebook', '/ebook/truyen-kieu', '/ebook/thach-lam-ba-truyen-ngan', '/khong-co']) {
+    for (const path of ['/', '/store', '/favorites', '/vouchers', '/store/ha-noi-bam-sau-pho-phuong', '/checkout', '/account', '/membership', '/tracker', '/assistant', '/ebook', '/ebook/truyen-kieu', '/ebook/thach-lam-ba-truyen-ngan', '/khong-co']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)

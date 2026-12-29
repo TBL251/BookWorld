@@ -187,9 +187,14 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
           </dd>
         </div>
       </dl>
-      <Link to="/favorites" className="text-link mt-4">
-        Sách yêu thích ({state.favorites.length})
-      </Link>
+      <p className="mt-4 flex flex-wrap gap-x-8">
+        <Link to="/favorites" className="text-link">
+          Sách yêu thích ({state.favorites.length})
+        </Link>
+        <Link to="/vouchers" className="text-link">
+          Voucher
+        </Link>
+      </p>
 
       <div className="mt-8 grid gap-x-16 gap-y-12 lg:grid-cols-2">
         <div>

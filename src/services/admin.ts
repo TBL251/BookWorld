@@ -1,5 +1,5 @@
 import { getSupabase } from '../lib/supabase'
-import type { Promo } from '../types'
+import type { Voucher } from '../types'
 import { normalizeText } from './books'
 
 export type AdminResult<T> = { data: T; error: null } | { data: null; error: string }
@@ -17,11 +17,12 @@ export async function callAdmin<T = null>(name: `admin_${string}`, args: Record<
   }
 }
 
-export interface AdminPromo extends Promo {
+export interface AdminPromo extends Omit<Voucher, 'left' | 'refusal'> {
   usageLimit: number | null
   usedCount: number
   active: boolean
-  expiresAt: string | null
+  /** Shown on the voucher page. Otherwise only someone who was told the code can use it. */
+  isPublic: boolean
 }
 
 export interface Dashboard {

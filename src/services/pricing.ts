@@ -1,8 +1,11 @@
+import { findTier, tiers, type TierId } from '../data/membership'
 import type { Price, Promo, ShippingZone } from '../types'
 
 interface PriceOptions {
   promo?: Promo | null
   hasOrders?: boolean
+  /** Decides which codes may be used. */
+  tier?: TierId
   memberPercent?: number
   /** Balance to redeem from; zero when the customer does not want to use points. */
   points?: number
@@ -24,7 +27,9 @@ export const formatNumber = (value: number) => formatter.format(value)
 export const formatPrice = (amount: number) => `${formatNumber(amount)}đ`
 
 /** Why the code does not fit this cart. The database gives the same reasons in the same words. */
-function refusal(promo: Promo, subtotal: number, hasOrders: boolean) {
+function refusal(promo: Promo, subtotal: number, hasOrders: boolean, tier: TierId) {
+  const lowest = findTier(promo.minTier)
+  if (findTier(tier).price < lowest.price) return `${promo.code} dành cho gói ${lowest.name}${lowest === tiers.at(-1) ? '' : ' trở lên'}.`
   if (promo.firstOrderOnly && hasOrders) return `${promo.code} chỉ dùng cho đơn đầu tiên.`
   if (subtotal < promo.minOrder) return `${promo.code} cần tổng tiền hàng từ ${formatPrice(promo.minOrder)}.`
 }
@@ -35,12 +40,12 @@ export const freeShippingFrom = (zone: ShippingZone, share: number) => Math.floo
 /** All amounts are whole đồng, rounded down at each step. Same rules as place_order in the database. */
 export function calculatePrice(
   subtotal: number,
-  { promo, hasOrders = false, memberPercent = 0, points = 0, pointRate = 0, zone, freeShipShare = 100 }: PriceOptions = {},
+  { promo, hasOrders = false, tier = 'free', memberPercent = 0, points = 0, pointRate = 0, zone, freeShipShare = 100 }: PriceOptions = {},
 ): Price & { codeError?: string } {
   const memberDiscount = Math.floor((subtotal * memberPercent) / 100)
   const remaining = subtotal - memberDiscount
 
-  const codeError = promo ? refusal(promo, subtotal, hasOrders) : undefined
+  const codeError = promo ? refusal(promo, subtotal, hasOrders, tier) : undefined
   let codeDiscount = 0
   if (promo && !codeError) {
     codeDiscount =

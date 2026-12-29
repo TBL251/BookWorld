@@ -43,6 +43,20 @@ export interface Promo {
   maxDiscount: number | null
   minOrder: number
   firstOrderOnly: boolean
+  /** The lowest tier that may use it. */
+  minTier: TierId
+}
+
+/** A code that customers can see, with what the server says about it for the person who asks. */
+export interface Voucher extends Promo {
+  title: string
+  startsAt: string | null
+  expiresAt: string | null
+  perUserLimit: number | null
+  /** Null without a limit. */
+  left: number | null
+  /** Why this person cannot use it. Null also when only the amount is missing: that depends on the cart. */
+  refusal: string | null
 }
 
 export interface ShippingZone {

@@ -174,7 +174,7 @@ erDiagram
 
 ## 3. Từ điển dữ liệu
 
-24 bảng, 159 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
+24 bảng, 164 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
 
 ### 3.1. Danh mục và giao hàng
 
@@ -230,6 +230,11 @@ erDiagram
 | `used_count` | integer | Có |  | Số lượt đã dùng |
 | `active` | boolean | Có |  | Đang bật |
 | `expires_at` | timestamptz |  |  | Hết hạn lúc |
+| `title` | text | Có |  | Tên khách thấy, tối đa 80 ký tự |
+| `is_public` | boolean | Có |  | Hiện ở trang Voucher; tắt thì chỉ người biết mã dùng được |
+| `starts_at` | timestamptz |  |  | Dùng được từ lúc |
+| `min_tier` | text | Có |  | Gói thấp nhất được dùng |
+| `per_user_limit` | integer |  |  | Số đơn không hủy mà mỗi người được dùng; trống là không giới hạn |
 
 ### 3.2. Đơn hàng
 
@@ -562,7 +567,7 @@ sequenceDiagram
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
 - Bảng không có chính sách nào (`admin_users`, `promo_codes`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
 
-### 6.1. 35 hàm API
+### 6.1. 37 hàm API
 
 "Có phiên" gồm cả khách ẩn danh; hàm tự từ chối khách ở những việc cần tài khoản.
 
@@ -571,6 +576,7 @@ sequenceDiagram
 | `get_my_shop` | Có phiên | Trả giỏ, sách yêu thích, đơn, hồ sơ, tiến độ đọc trong một lần gọi |
 | `place_order` | Thành viên | Đặt đơn: khóa kho, tính lại giá, ghi đơn |
 | `check_promo` | Thành viên | Thử một mã giảm giá |
+| `my_vouchers` | Mọi người | Voucher công khai và lý do người gọi chưa dùng được |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |
 | `confirm_qr_demo` | Có phiên | Giả làm đã chuyển khoản |
 | `buy_tier` | Có phiên | Trả tiền gói (mô phỏng): 30 ngày, hoặc cộng 30 ngày nếu cùng gói |
@@ -605,7 +611,7 @@ sequenceDiagram
 | `claim_emails` | Mailer | Mailer lấy thư chờ; cần khóa của mailer |
 | `finish_email` | Mailer | Mailer báo kết quả; cần khóa của mailer |
 
-### 6.2. 20 hàm nội bộ
+### 6.2. 24 hàm nội bộ
 
 Nằm trong schema `private`, không ai gọi được qua API.
 
@@ -619,7 +625,8 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `is_admin` | Có trong `admin_users` và đã đăng nhập bằng OTP hoặc Google |
 | `require_admin` | Dừng lại nếu không phải quản trị |
 | `order_json` | Dạng JSON của một đơn |
-| `find_promo` | Kiểm tra điều kiện của mã |
+| `find_promo` | Tìm và khóa mã, báo lý do nếu không dùng được |
+| `promo_refusal` | Lý do một người chưa dùng được mã; danh sách voucher và lúc đặt hàng cùng hỏi hàm này |
 | `my_order` | Khóa một đơn của người gọi |
 | `cancel_order` | Hoàn kho, điểm, lượt mã |
 | `release_orders` | Trigger: hủy đơn dở và ẩn danh khi xóa tài khoản |

@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { ebooks } from '../../data/ebooks'
 import { tiers, type TierId } from '../../data/membership'
 import { formatPrice } from '../../services/pricing'
 import { canRead } from '../../services/reading'
+import { useVouchers } from '../../hooks/useVouchers'
+import { tierVouchers } from '../../services/vouchers'
 import { freeDelivery, type Tier } from '../../services/tiers'
 
 const PRICE = 'Giá cho 30 ngày'
@@ -20,6 +23,12 @@ const rows: { name: string; value: (tier: Tier) => string }[] = [
 
 /** Every benefit side by side. On a narrow screen it moves inside its own frame. */
 export function TierTable({ current }: { current?: TierId }) {
+  const { vouchers } = useVouchers()
+  const [now] = useState(() => new Date())
+  // As they are now: an admin can add codes for a tier and switch them off.
+  const codes = (tier: Tier) => tierVouchers(vouchers ?? [], tiers.findIndex(({ id }) => id === tier.id), now).map(({ code }) => code).join(', ')
+  const shown = codes(tiers.at(-1)!) ? [...rows, { name: 'Voucher riêng', value: (tier: Tier) => codes(tier) || 'Không' }] : rows
+
   return (
     <div role="region" aria-labelledby="compare" tabIndex={0} className="tier-table">
       <table>
@@ -37,7 +46,7 @@ export function TierTable({ current }: { current?: TierId }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ name, value }) => (
+          {shown.map(({ name, value }) => (
             <tr key={name}>
               <th scope="row">{name}</th>
               {tiers.map((tier, index) => {

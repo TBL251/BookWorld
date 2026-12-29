@@ -6,7 +6,7 @@
 
 | Tác nhân | Là ai | Làm được gì |
 | :--- | :--- | :--- |
-| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, đọc thử ebook, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
+| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, xem voucher, đọc thử ebook, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
 | **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng, sách yêu thích, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
 | **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
 | **Mailer** | Chương trình gửi thư, có khóa riêng | Lấy thư chờ và báo đã gửi |
@@ -38,9 +38,10 @@ flowchart LR
     U15(Kiểm duyệt nội dung)
     U16(Xem tổng quan)
     U17(Lưu sách yêu thích)
+    U18(Xem và dùng voucher)
   end
   K --- U1 & U5
-  T --- U2 & U3 & U4 & U6 & U7 & U8 & U9 & U10 & U11 & U17
+  T --- U2 & U3 & U4 & U6 & U7 & U8 & U9 & U10 & U11 & U17 & U18
   A --- U12 & U13 & U14 & U15 & U16
 ```
 
@@ -60,7 +61,7 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 
 1. Người mua mở trang Đặt hàng, nhập họ tên, số điện thoại, tỉnh, phường xã, địa chỉ.
 2. Website hiện phí giao và ngày dự kiến theo tỉnh.
-3. Người mua áp mã giảm giá, chọn dùng điểm, chọn COD hoặc QR.
+3. Người mua chọn một voucher trong danh sách, hoặc gõ mã; chọn dùng điểm, chọn COD hoặc QR.
 4. Người mua bấm **Xác nhận đơn minh họa**.
 5. Máy chủ khóa các dòng sách, kiểm tra kho, tự tính lại tổng tiền và so với số tiền website đã hiện.
 6. Máy chủ ghi đơn, dòng hàng, lịch sử; trừ kho và điểm trong cùng một giao dịch.
@@ -74,7 +75,7 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | Giỏ có từ trước khi bắt buộc đăng nhập | Tự chuyển vào tài khoản khi đăng nhập, không mất |
 | Không đủ sách | Từ chối, không ghi gì. Người mua chỉnh giỏ |
 | Tổng tiền lệch | Từ chối và báo giá vừa đổi, để người mua xem lại |
-| Mã sai, hết hạn, hết lượt, chưa đủ mức | Báo đúng lý do, giữ nguyên tổng |
+| Mã sai, chưa tới ngày, hết hạn, hết lượt, chưa đủ gói, chưa đủ mức | Báo đúng lý do, giữ nguyên tổng |
 | Chưa chọn tỉnh | Từ chối, để không ai được miễn phí giao do bỏ trống |
 | Bấm hai lần hoặc mất mạng rồi gửi lại | Cùng mã đơn nên trả lại đơn đã có, không tạo đơn thứ hai |
 
@@ -164,6 +165,8 @@ Trạng thái tiền tách riêng: `unpaid`, `paid`, `refunded`.
 | Lượt dùng mã | Tăng | Giảm lại | Giữ |
 
 Số còn bán = `stock - sold`, không bao giờ âm.
+
+**Voucher** là mã giảm giá có thể kèm điều kiện: từ gói nào, từ ngày nào tới ngày nào, tổng số lượt, số lượt mỗi người, đơn tối thiểu, chỉ đơn đầu tiên. Mã công khai hiện ở trang Voucher cho mọi người, kể cả khách chưa đăng nhập; mã không công khai thì chỉ người biết mới dùng được. Danh sách và lúc đặt hàng dùng chung một bộ quy tắc, nên không nói khác nhau. Hủy đơn thì người mua được dùng lại lượt đó.
 
 ### 4.3. Tính tiền, theo đúng thứ tự
 

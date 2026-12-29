@@ -84,7 +84,7 @@ test('the server charges exactly what the site shows', async () => {
     { province: 'da-nang', id: 'trung', name: '', fee: 35_000, freeFrom: 500_000, daysMin: 3, daysMax: 5 },
   ]
   const cases = tiers.flatMap((tier) =>
-    ['', 'book10', 'NEWMEMBER'].flatMap((code) => [0, 450, 25_000].map((points) => ({ tier: tier.id as TierId, code, points }))),
+    ['', 'book10', 'NEWMEMBER', 'GOLD30', 'PLATINUM60'].flatMap((code) => [0, 450, 25_000].map((points) => ({ tier: tier.id as TierId, code, points }))),
   )
   for (const [index, { tier, code, points }] of cases.entries()) {
     const items = books.filter((book) => book.stock > 1).slice(index % 5, (index % 5) + 1 + (index % 4))
@@ -96,7 +96,7 @@ test('the server charges exactly what the site shows', async () => {
     const info = tiers.find((item) => item.id === tier)!
     const { province, ...zone } = zones[index % 2]
     const { codeError, ...price } = calculatePrice(subtotal, {
-      ...{ zone, points, memberPercent: info.percent, pointRate: info.pointRate, freeShipShare: info.freeShipShare },
+      ...{ zone, points, tier, memberPercent: info.percent, pointRate: info.pointRate, freeShipShare: info.freeShipShare },
       promo: promos.find((promo) => promo.code === code.toUpperCase()),
     })
     const { data, error } = await order(client, 0, { p_items: chosen, p_code: code, p_use_points: true, p_province_id: province, p_expected_total: price.total })

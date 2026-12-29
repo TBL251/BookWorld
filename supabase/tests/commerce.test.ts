@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { newClient, readCode, sql } from './helpers'
-import { FEE, guest, order, password, recipient, signUp, sold, type Client } from './people'
+import { FEE, guest, newPromo, order, password, recipient, signUp, sold, type Client } from './people'
 
 const set = (client: Client, id: string, from: string, to: string, note = '') =>
   client.rpc('admin_set_order_status', { p_order_id: id, p_from: from, p_to: to, p_note: note })
@@ -59,12 +59,12 @@ test('an order needs a province, and there is one place_order', async () => {
   expect(sql("select count(*) from pg_proc where proname = 'place_order'")).toBe('1')
 })
 
-test('visitors without a session can only read reviews and clubs', () => {
+test('visitors without a session can only read reviews, clubs and vouchers', () => {
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', ' order by p.proname), '') from pg_proc p
       where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace) and has_function_privilege('anon', p.oid, 'execute')`),
-    // Reviews, clubs and ebook samples are public, and the other two ask for the mailer's token.
-  ).toBe('book_reviews(text), claim_emails(text), club_feed(text,date,text[]), finish_email(text,bigint,text), get_ebook(text)')
+    // Reviews, clubs, vouchers and ebook samples are public, and the other two ask for the mailer's token.
+  ).toBe('book_reviews(text), claim_emails(text), club_feed(text,date,text[]), finish_email(text,bigint,text), get_ebook(text), my_vouchers()')
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', '), '') from pg_proc p
       where p.pronamespace = 'private'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute')`),
@@ -259,7 +259,7 @@ test('a pretend transfer is paid once, waits for an admin, and is refunded when 
 
 test('a code follows its own rules, and its last use is given once', async () => {
   const code = `T${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-  const promo = { code, kind: 'percent', value: 20, maxDiscount: 10_000, minOrder: 80_000, firstOrderOnly: true, usageLimit: 1, active: true, expiresAt: null }
+  const promo = { ...newPromo, code, value: 20, maxDiscount: 10_000, minOrder: 80_000, firstOrderOnly: true, usageLimit: 1 }
   const save = (changes = {}) => admin.client.rpc('admin_save_promo', { p_promo: { ...promo, ...changes } })
   expect((await save()).error).toBeNull()
 
@@ -276,7 +276,7 @@ test('a code follows its own rules, and its last use is given once', async () =>
   expect((await check(winner)).error?.message).toContain('đơn đầu tiên')
   const [mine] = (await winner.rpc('get_my_shop')).data.orders
   await winner.rpc('cancel_my_order', { p_order_id: mine.id })
-  expect((await check(winner)).data).toEqual({ code, kind: 'percent', value: 20, maxDiscount: 10_000, minOrder: 80_000, firstOrderOnly: true })
+  expect((await check(winner)).data).toEqual({ code, kind: 'percent', value: 20, maxDiscount: 10_000, minOrder: 80_000, firstOrderOnly: true, minTier: 'free' })
   expect((await check(winner, 79_999)).error?.message).toBe(`${code} cần tổng tiền hàng từ 80.000đ.`)
   await save({ expiresAt: '2020-01-01T00:00:00Z' })
   expect((await check(winner)).error?.message).toContain('hết hạn')

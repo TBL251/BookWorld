@@ -18,6 +18,15 @@ test('refused codes leave the total unchanged and say why', () => {
   expect(calculatePrice(160_000, { promo: promos[1], hasOrders: true })).toMatchObject({ total: 160_000, codeError: expect.any(String) })
 })
 
+test('a code of a tier is refused below it, in the words of the database', () => {
+  const price = (code: string, tier?: 'free' | 'silver' | 'gold' | 'platinum') => calculatePrice(200_000, { promo: promoFor(code), tier })
+  expect(price('GOLD30')).toMatchObject({ codeDiscount: 0, codeError: 'GOLD30 dành cho gói Gold trở lên.' })
+  expect(price('GOLD30', 'silver').codeError).toBe('GOLD30 dành cho gói Gold trở lên.')
+  expect(price('GOLD30', 'gold')).toMatchObject({ codeDiscount: 30_000, codeError: undefined })
+  expect(price('GOLD30', 'platinum').codeDiscount).toBe(30_000)
+  expect(price('PLATINUM60', 'gold').codeError).toBe('PLATINUM60 dành cho gói Platinum.')
+})
+
 test.each([
   ['Free', 100_000, 0, 10, '', 100_000, 100],
   ['Gold', 200_000, 10, 15, 'BOOK10', 162_000, 243],

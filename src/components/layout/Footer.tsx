@@ -26,6 +26,9 @@ export function Footer() {
           <Link to="/favorites" className="text-link">
             Yêu thích
           </Link>
+          <Link to="/vouchers" className="text-link">
+            Voucher
+          </Link>
           <Link to="/assistant" className="text-link">
             Trợ lý tìm sách
           </Link>

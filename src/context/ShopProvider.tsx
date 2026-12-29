@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { findDemoAccount } from '../data/membership'
-import { promos } from '../data/promos'
 import { changeTier, expireMembership, saveProfile, setFavorite, switchAccount } from '../services/accounts'
 import { placeOrder, setQuantity } from '../services/orders'
 import { normalizeCode } from '../services/pricing'
+import { demoVouchers } from '../services/vouchers'
 import { loadShop, onShopChangedElsewhere, resetShop, saveShop } from '../services/storage'
 import type { ShopState } from '../types'
 import { ShopContext, type Shop } from './shop'
@@ -46,8 +46,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         return result
       },
       checkPromo: async (code) => {
-        const promo = promos.find((item) => item.code === normalizeCode(code))
-        return promo ? { ok: true, promo } : { ok: false, error: 'Không có mã này. Kiểm tra lại chính tả.' }
+        const promo = demoVouchers(readShop().state).find((item) => item.code === normalizeCode(code))
+        if (!promo) return { ok: false, error: 'Không có mã này. Kiểm tra lại chính tả.' }
+        return promo.refusal ? { ok: false, error: promo.refusal } : { ok: true, promo }
       },
       cancelOrder: async () => false,
       payDemo: async () => false,

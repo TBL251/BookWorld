@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { PriceSummary } from '../components/shop/PriceSummary'
 import { RecipientFields } from '../components/shop/RecipientFields'
 import { SignInForCart } from '../components/shop/SignInForCart'
+import { VoucherPicker } from '../components/shop/VoucherPicker'
 import { readRecipient } from '../components/shop/readRecipient'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
@@ -174,7 +175,12 @@ export function CheckoutPage() {
               )}
             </div>
             {/* On narrow screens the summary comes after this button. */}
-            <p className="mt-8 text-xl font-extrabold lg:hidden">Tổng cộng {formatPrice(price.total)}</p>
+            <p className="mt-8 flex flex-wrap items-center gap-x-6 text-xl font-extrabold lg:hidden">
+              Tổng cộng {formatPrice(price.total)}
+              <a href="#voucher" className="text-link text-base">
+                Chọn voucher
+              </a>
+            </p>
             <button type="submit" className="button mt-3 lg:mt-8" disabled={sending}>
               <span className="bw-fold">{sending ? 'Đang gửi…' : 'Xác nhận đơn minh họa'}</span>
             </button>
@@ -204,8 +210,19 @@ export function CheckoutPage() {
                 </p>
               )}
             </div>
+            {/* Clear of the header that stays on top. */}
+            <div id="voucher" className="scroll-mt-20" />
+            <VoucherPicker
+              chosen={promo?.code}
+              onChoose={(voucher) => {
+                setPromo(voucher)
+                setCodeInput('')
+                setPromoError('')
+                setOrderError('')
+              }}
+            />
             <form
-              className="mt-8"
+              className="mt-6"
               onSubmit={(event) => {
                 event.preventDefault()
                 void applyCode()
@@ -231,11 +248,6 @@ export function CheckoutPage() {
               <p id="code-status" role="status" className={`mt-1 min-h-6 text-sm font-medium ${codeError ? 'text-error' : ''}`}>
                 {checking ? 'Đang kiểm tra mã…' : codeError || (price.codeDiscount > 0 && `Đã áp dụng ${promo!.code}.`)}
               </p>
-              {!isRemote && (
-                <p className="text-sm text-muted">
-                  Thử BOOK10 (giảm 10%, tối đa 50.000đ) hoặc NEWMEMBER (giảm 30.000đ cho đơn đầu tiên từ 150.000đ).
-                </p>
-              )}
             </form>
           </div>
         </div>

@@ -41,3 +41,8 @@ export const newPaymentId = () => `GT-${crypto.randomUUID().slice(0, 8).toUpperC
 export const buyTier = async (client: Client, tier: string, payment = newPaymentId(), price: number = tiers.find(({ id }) => id === tier)?.price ?? 0) =>
   (await client.rpc('buy_tier', { p_tier: tier, p_payment_id: payment, p_expected_price: price })).error
 export const sold = (id: string) => Number(sql(`select sold from public.books where id = '${id}'`))
+/** A code as the admin page sends it: 10% off, for everyone, but not shown to them. */
+export const newPromo = {
+  kind: 'percent', value: 10, maxDiscount: null, minOrder: 0, firstOrderOnly: false, usageLimit: null, active: true, expiresAt: null,
+  title: '', isPublic: false, startsAt: null, minTier: 'free', perUserLimit: null,
+}

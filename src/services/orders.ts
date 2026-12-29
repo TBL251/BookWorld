@@ -40,6 +40,7 @@ export function cartPrice(
     promo,
     zone,
     hasOrders: state.orders.some((order) => order.status !== 'cancelled'),
+    tier: tier?.id,
     memberPercent: tier?.percent,
     pointRate: tier?.pointRate,
     freeShipShare: tier?.freeShipShare,

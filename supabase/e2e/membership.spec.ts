@@ -89,7 +89,7 @@ test('checkout tells how much is missing for free delivery with this tier', asyn
   await expect(await checkout()).toContainText('Mua thêm 21.900đ để được miễn phí giao.')
   await buyTier(page, 'Platinum')
   await expect(await checkout()).toContainText('Giao tới Hà Nội: miễn phí')
-  await expect(page.getByText('Mua thêm')).toHaveCount(0)
+  await expect(page.getByText('Mua thêm').filter({ visible: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page.getByText('Dự kiến nhận từ')).toBeVisible()
   await expect(page.locator('dt', { hasText: 'Giao hàng' }).locator('+ dd')).toHaveText('Miễn phí')

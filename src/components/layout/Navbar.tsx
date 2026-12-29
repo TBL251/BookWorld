@@ -79,7 +79,7 @@ export function Navbar() {
             </button>
           </div>
           <ul className="mt-4 border-t-2 border-ink">
-            {[links[0], { to: '/favorites', label: 'Yêu thích' }, ...links.slice(1)].map(({ to, label }) => (
+            {[links[0], { to: '/favorites', label: 'Yêu thích' }, { to: '/vouchers', label: 'Voucher' }, ...links.slice(1)].map(({ to, label }) => (
               <li key={to} className="border-b-2 border-ink">
                 <NavLink
                   to={to}

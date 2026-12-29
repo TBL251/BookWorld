@@ -289,7 +289,7 @@ Nạp sẵn hai mã, giữ đúng mức hiện tại:
 | Hàm | Ghi chú |
 | :--- | :--- |
 | `place_order(…, p_payment_method default 'cod')` | **Xóa hàm 6 tham số cũ rồi mới tạo hàm mới**, trong cùng migration; cấp lại quyền. Giá trị mặc định giữ cho trang bản cũ vẫn đặt được, cần cho việc tự lùi bản ở D4. Bắt buộc thêm điều kiện **`b.is_active = true`** khi kiểm tra kho và tạo dòng đơn, không để sách đã ẩn bị đặt qua tab cũ hoặc gọi thẳng RPC |
-| `check_promo(p_code, p_subtotal)` | Cho trang đặt hàng xem trước. Từ `018_accounts_only.sql` chỉ tài khoản gọi được, khách bị từ chối. Không có cách liệt kê mọi mã |
+| `check_promo(p_code, p_subtotal)` | Cho trang đặt hàng xem trước. Từ `018_accounts_only.sql` chỉ tài khoản gọi được, khách bị từ chối. Mã công khai xem được qua `my_vouchers()`; không có cách liệt kê mã không công khai |
 | `confirm_qr_demo(p_order_id)` | Chủ đơn, đơn QR, `pending`, `unpaid`. Gọi lại không đổi gì |
 | `cancel_my_order(p_order_id)` | Chủ đơn, `pending`. Gọi lại trả về đơn đã hủy, không hoàn kho lần hai |
 | `get_my_shop()` | Thêm `isAdmin` |
