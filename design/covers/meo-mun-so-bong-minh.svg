@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#f7c6d9"/>
+<!-- torch light on the wall -->
+<path d="M70 716L250 300H600V740Z" fill="#e3ff3b" filter="url(#rough)"/>
+<g filter="url(#rough)">
+  <!-- the thing on the wall -->
+  <path d="M346 716C330 640 316 600 330 520L318 356L392 420C424 408 468 408 500 420L572 350L564 520C580 600 570 640 566 716Z" fill="#262b63"/>
+  <path d="M562 716C600 690 606 620 584 570" fill="none" stroke="#262b63" stroke-width="26" stroke-linecap="round"/>
+  <path d="M376 482L426 504L380 520ZM518 482L468 504L514 520Z" fill="#f3f4f8"/>
+  <path d="M384 556L402 576L420 556L438 576L456 556L474 576L492 556L510 576" fill="none" stroke="#f3f4f8" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 712H600V782H0Z" fill="#ff7a59"/>
+  <!-- torch -->
+  <path d="M30 684L84 696L80 738L26 726Z" fill="#c7cbff" stroke="#14162b" stroke-width="7" stroke-linejoin="round"/><path d="M84 686L108 680L100 758L78 746Z" fill="#f3f4f8" stroke="#14162b" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Mun -->
+  <path d="M278 738C312 730 316 676 296 640L288 600" fill="none" stroke="#14162b" stroke-width="20" stroke-linecap="round"/>
+  <path d="M296 640L318 626M300 662L324 658M292 616L310 598M302 690L322 696" stroke="#14162b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M160 750C152 690 166 660 200 650H246C280 664 290 700 286 750Z" fill="#14162b"/>
+  <path d="M146 604L144 526L184 562C200 556 226 556 242 562L284 528L280 604C280 646 252 664 213 664C174 664 146 646 146 604Z" fill="#14162b"/>
+  <path d="M156 550L158 580L174 566ZM272 552L268 580L254 566Z" fill="#f7c6d9"/>
+  <circle cx="190" cy="606" r="19" fill="#f3f4f8"/><circle cx="238" cy="606" r="19" fill="#f3f4f8"/><circle cx="197" cy="606" r="7" fill="#14162b"/><circle cx="245" cy="606" r="7" fill="#14162b"/>
+  <path d="M207 630H221L214 638Z" fill="#ff7a59"/><path d="M200 650C206 642 210 652 214 646C218 640 222 652 228 646" fill="none" stroke="#f3f4f8" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#14162b" stroke-width="6" stroke-linecap="round"><path d="M146 530L128 506M180 524L176 496M286 516L300 494"/></g>
+  <path d="M190 748V712M240 748V712" stroke="#565a70" stroke-width="5" stroke-linecap="round"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

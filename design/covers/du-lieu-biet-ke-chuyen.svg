@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#f3f4f8"/>
+<g filter="url(#rough)">
+  <!-- bars that listen, one that tells -->
+  <g stroke="#14162b" stroke-width="8">
+    <path d="M54 640H154V756H54Z" fill="#c7cbff"/><path d="M178 588H278V756H178Z" fill="#f7c6d9"/><path d="M302 660H402V756H302Z" fill="#0f5c55"/><path d="M426 470H538V756H426Z" fill="#ff7a59"/>
+  </g>
+  <path d="M504 474H534V752H470C510 690 516 570 504 474Z" fill="url(#dots)" opacity=".5"/>
+  <path d="M250 592H274V752H230C254 700 258 640 250 592Z" fill="url(#dots)" opacity=".35"/>
+  <!-- faces -->
+  <g fill="#14162b"><circle cx="98" cy="672" r="7"/><circle cx="130" cy="668" r="7"/><circle cx="222" cy="622" r="7"/><circle cx="254" cy="618" r="7"/><circle cx="456" cy="520" r="8"/><circle cx="496" cy="520" r="8"/></g>
+  <g fill="#f3f4f8"><circle cx="346" cy="692" r="7"/><circle cx="378" cy="688" r="7"/></g>
+  <g fill="none" stroke="#14162b" stroke-width="6" stroke-linecap="round"><path d="M104 694C112 700 122 698 128 692"/><path d="M356 712C364 718 372 716 378 710" stroke="#f3f4f8"/></g>
+  <ellipse cx="240" cy="646" rx="9" ry="12" fill="#14162b"/>
+  <path d="M446 546H506C506 594 446 594 446 546Z" fill="#14162b"/><path d="M460 574C470 566 484 566 492 574C482 586 468 586 460 574Z" fill="#f7c6d9"/>
+  <!-- arms -->
+  <g fill="none" stroke="#14162b" stroke-width="10" stroke-linecap="round"><path d="M426 600C400 596 394 572 384 554"/><path d="M538 600C566 592 572 566 574 546"/></g>
+  <!-- the story -->
+  <path d="M62 330H396C414 330 420 340 420 354V464C420 480 410 488 396 488H374L408 522L322 488H62C46 488 38 480 38 464V354C38 340 46 330 62 330Z" fill="#e3ff3b" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M76 446L144 404L204 432L276 370L360 386" fill="none" stroke="#262b63" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#ff7a59" stroke="#14162b" stroke-width="5"><circle cx="76" cy="446" r="12"/><circle cx="144" cy="404" r="12"/><circle cx="204" cy="432" r="12"/><circle cx="276" cy="370" r="12"/><circle cx="360" cy="386" r="12"/></g>
+  <path d="M20 752H580V772H20Z" fill="#14162b"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

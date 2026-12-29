@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#14162b"/>
+<!-- moon over the old brick kiln -->
+<circle cx="404" cy="472" r="158" fill="#ff7a59" filter="url(#rough)"/>
+<g filter="url(#rough)">
+  <path d="M0 776V596L40 560H176L214 596V776Z" fill="#262b63"/>
+  <path d="M62 776V680a44 44 0 0 1 88 0v96z" fill="#14162b"/>
+  <path d="M10 616H204M10 650H56M158 650H204M10 684H52M160 684H204M10 718H52M160 718H204M70 562V612M130 562V612M32 616V650M182 650V684M28 684V718" stroke="#c7cbff" stroke-width="4" opacity=".6"/>
+  <path d="M0 760H600V782H0Z" fill="#c7cbff"/>
+</g>
+<!-- the bowl of onion porridge -->
+<g filter="url(#rough)">
+  <g fill="none" stroke="#f3f4f8" stroke-width="13" stroke-linecap="round"><path d="M296 540C268 504 322 480 294 436"/><path d="M372 530C344 490 402 462 372 408"/><path d="M448 540C420 504 474 480 446 436"/></g>
+  <path d="M212 600H536C536 696 470 748 374 748C278 748 212 696 212 600Z" fill="#f3f4f8" stroke="#14162b" stroke-width="8"/>
+  <path d="M536 604C534 696 470 746 374 746C452 716 488 670 492 604Z" fill="url(#dots)" opacity=".55"/>
+  <path d="M232 660C300 700 448 700 516 660" fill="none" stroke="#262b63" stroke-width="9"/>
+  <ellipse cx="374" cy="600" rx="162" ry="34" fill="#c7cbff" stroke="#14162b" stroke-width="8"/>
+  <g stroke="#e3ff3b" stroke-width="13" stroke-linecap="round"><path d="M288 594L322 606M352 584L376 596M404 610L440 600M446 584L470 594M340 616L366 620"/></g>
+  <path d="M320 748H428L418 772H330Z" fill="#f3f4f8" stroke="#14162b" stroke-width="7"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#c7cbff"/>
+<g filter="url(#rough)">
+  <ellipse cx="300" cy="748" rx="270" ry="26" fill="#262b63"/>
+  <!-- armchair -->
+  <path d="M130 734V764M470 734V764" stroke="#14162b" stroke-width="20" stroke-linecap="round"/>
+  <path d="M136 640V440C136 370 190 346 300 346C410 346 464 370 464 440V640Z" fill="#ff7a59" stroke="#14162b" stroke-width="8"/>
+  <path d="M400 360C440 372 462 396 462 440V640H410C430 540 428 440 400 360Z" fill="url(#dots)" opacity=".5"/>
+  <path d="M130 640H470V734H130Z" fill="#ff7a59" stroke="#14162b" stroke-width="8"/>
+  <!-- the cloud that came to sit -->
+  <path d="M190 644C142 640 144 572 192 570C188 512 262 484 294 524C326 484 406 504 402 566C454 566 456 640 408 644Z" fill="#f3f4f8" stroke="#14162b" stroke-width="8"/>
+  <path d="M402 568C452 568 454 638 408 642H330C390 630 410 600 402 568Z" fill="url(#dots)" opacity=".5"/>
+  <g fill="none" stroke="#14162b" stroke-width="8" stroke-linecap="round"><path d="M240 580C248 590 262 590 270 580M326 580C334 590 348 590 356 580"/><path d="M282 620C290 610 306 610 314 620"/></g>
+  <path d="M352 598C362 612 362 624 352 626C342 624 342 612 352 598Z" fill="#262b63"/>
+  <!-- rain on the seat -->
+  <g stroke="#262b63" stroke-width="9" stroke-linecap="round"><path d="M206 664V684M246 672V700M288 664V684M330 672V700M372 664V684M400 678V698"/></g>
+  <path d="M92 740V610C92 574 156 574 156 610V740ZM444 740V610C444 574 508 574 508 610V740Z" fill="#ff7a59" stroke="#14162b" stroke-width="8"/>
+  <path d="M484 590C498 592 506 600 506 612V738H474C490 690 492 640 484 590Z" fill="url(#dots)" opacity=".5"/>
+  <!-- a cup of something warm, left beside -->
+  <path d="M524 690H574C574 724 566 736 549 736C532 736 524 724 524 690Z" fill="#e3ff3b" stroke="#14162b" stroke-width="6"/><path d="M548 672C536 656 560 646 548 628" stroke="#f3f4f8" stroke-width="8" fill="none" stroke-linecap="round"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

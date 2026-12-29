@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#0f5c55"/>
+<g filter="url(#rough)">
+  <!-- peach branch -->
+  <path d="M612 330C520 350 470 400 380 392C330 388 300 420 262 414M470 384C450 420 420 440 392 470M548 350C540 400 520 430 512 470" fill="none" stroke="#14162b" stroke-width="12" stroke-linecap="round"/>
+  <g fill="#f7c6d9" stroke="#14162b" stroke-width="4">
+    <path id="f" d="M264 414C246 394 270 376 284 392C296 372 320 386 308 406C330 412 320 438 300 432C296 454 270 450 272 430C250 434 244 412 264 414Z"/>
+    <use href="#f" x="108" y="-26"/><use href="#f" x="102" y="66"/><use href="#f" x="226" y="68"/><use href="#f" x="252" y="-52"/>
+  </g>
+  <g fill="#ff7a59"><circle cx="286" cy="412" r="9"/><circle cx="394" cy="386" r="9"/><circle cx="388" cy="478" r="9"/><circle cx="512" cy="480" r="9"/><circle cx="538" cy="360" r="9"/></g>
+  <!-- incense -->
+  <g stroke="#ff7a59" stroke-width="7" stroke-linecap="round"><path d="M112 620L92 470M126 620V452M140 620L160 470"/></g>
+  <g fill="#e3ff3b"><circle cx="92" cy="466" r="7"/><circle cx="126" cy="448" r="7"/><circle cx="160" cy="466" r="7"/></g>
+  <path d="M126 430C98 404 152 384 124 344" fill="none" stroke="#c7cbff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M64 612H188C190 660 172 688 126 688C80 688 62 660 64 612Z" fill="#c7cbff" stroke="#14162b" stroke-width="8"/>
+  <path d="M184 616C186 660 168 686 126 686C150 670 158 646 156 616Z" fill="url(#dots)" opacity=".6"/>
+  <!-- square rice cakes -->
+  <path d="M224 560L402 528L444 552V676L262 704L224 676Z" fill="#7ea82f" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M224 560L402 528L444 552L262 586Z" fill="#e3ff3b" stroke="#14162b" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M262 586L444 552V676L262 704Z" fill="url(#dots)" opacity=".3"/>
+  <g stroke="#f3f4f8" stroke-width="8"><path d="M322 575V694M384 564V685M262 626L444 594M262 666L444 636M322 575L282 550M384 564L344 539M243 573L424 541"/></g>
+  <!-- tangerines -->
+  <g fill="#ff7a59" stroke="#14162b" stroke-width="7"><circle cx="488" cy="658" r="34"/></g>
+  <path d="M488 624C494 604 516 604 522 612C514 626 500 630 488 624Z" fill="#e3ff3b" stroke="#14162b" stroke-width="5"/>
+  <!-- lacquer tray -->
+  <path d="M30 684H570L540 724H60Z" fill="#ff7a59" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M120 724H480L500 766H100Z" fill="#14162b"/><path d="M150 744H450" stroke="#ff7a59" stroke-width="7" stroke-dasharray="26 16"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

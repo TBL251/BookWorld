@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#e3ff3b"/>
+<g filter="url(#rough)">
+  <!-- bubbles -->
+  <g fill="#f3f4f8" stroke="#14162b" stroke-width="6"><circle cx="318" cy="356" r="16"/><circle cx="280" cy="330" r="10"/><circle cx="352" cy="318" r="8"/></g>
+  <!-- flask -->
+  <path d="M258 392H342V486L436 624C448 646 436 662 414 662H186C164 662 152 646 164 624L258 486Z" fill="#f3f4f8" stroke="#14162b" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M212 562C250 548 280 578 318 562S372 556 390 564L430 626C440 646 430 656 414 656H186C170 656 160 646 170 626Z" fill="#c7cbff"/>
+  <path d="M390 564L430 626C440 646 430 656 414 656H340C396 640 404 600 390 564Z" fill="url(#dots)" opacity=".5"/>
+  <path d="M246 380H354V404H246Z" fill="#14162b"/>
+  <!-- an egg looking out -->
+  <path d="M244 610C244 560 272 526 300 526C328 526 356 560 356 610C356 640 332 652 300 652C268 652 244 640 244 610Z" fill="#f7c6d9" stroke="#14162b" stroke-width="7"/>
+  <circle cx="282" cy="592" r="7" fill="#14162b"/><circle cx="320" cy="592" r="7" fill="#14162b"/><ellipse cx="301" cy="616" rx="9" ry="11" fill="#14162b"/>
+  <!-- potato and thermometer -->
+  <path d="M454 640C446 600 486 570 526 582C570 594 574 650 536 664C500 676 460 672 454 640Z" fill="#ff7a59" stroke="#14162b" stroke-width="7"/><g fill="#14162b"><circle cx="490" cy="612" r="5"/><circle cx="530" cy="606" r="5"/><circle cx="516" cy="640" r="5"/></g>
+  <path d="M100 440V610" stroke="#14162b" stroke-width="34" stroke-linecap="round"/><path d="M100 440V610" stroke="#f3f4f8" stroke-width="20" stroke-linecap="round"/><path d="M100 520V620" stroke="#ff7a59" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="632" r="26" fill="#ff7a59" stroke="#14162b" stroke-width="7"/>
+  <g stroke="#14162b" stroke-width="5"><path d="M122 460H138M122 490H138M122 520H138M122 550H138"/></g>
+  <!-- flame -->
+  <path d="M220 716C208 696 224 688 230 674C246 688 250 700 244 716ZM266 716C254 696 270 688 276 674C292 688 296 700 290 716ZM312 716C300 696 316 688 322 674C338 688 342 700 336 716ZM358 716C346 696 362 688 368 674C384 688 388 700 382 716Z" fill="#262b63"/>
+  <!-- hob -->
+  <path d="M40 662H190M410 662H560" stroke="#14162b" stroke-width="12"/>
+  <path d="M40 712H560V776H40Z" fill="#0f5c55" stroke="#14162b" stroke-width="8"/>
+  <g fill="#f3f4f8" stroke="#14162b" stroke-width="6"><circle cx="110" cy="744" r="18"/><circle cx="300" cy="744" r="18"/><circle cx="490" cy="744" r="18"/></g><path d="M110 744V728M300 744L312 733M490 744V728" stroke="#14162b" stroke-width="6"/>
+  <path d="M56 662V712M544 662V712M176 662V712M424 662V712" stroke="#14162b" stroke-width="9"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

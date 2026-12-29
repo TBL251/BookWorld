@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#f3f4f8"/>
+<!-- the old fisherman's sampan, southern river -->
+<circle cx="210" cy="466" r="132" fill="#ff7a59" filter="url(#rough)"/>
+<path d="M210 334A132 132 0 0 1 210 598C290 560 300 400 210 334Z" fill="url(#dots)" opacity=".3"/>
+<g filter="url(#rough)">
+  <!-- nipa palms -->
+  <g fill="none" stroke="#0f5c55" stroke-width="13" stroke-linecap="round"><path d="M560 690C556 560 520 440 452 376"/><path d="M574 690C584 560 570 440 536 350"/><path d="M548 690C530 600 480 530 408 500"/><path d="M584 690C600 600 600 520 606 440"/></g>
+  <g stroke="#0f5c55" stroke-width="8" stroke-linecap="round"><path d="M476 402L440 418M498 432L458 454M516 468L478 494M530 506L494 536M486 408L496 372M508 442L522 406M526 480L544 444M544 370L516 384M556 410L528 428M566 456L540 474M550 380L574 384M562 420L590 428M572 470L600 480M432 510L414 534M462 530L444 558M492 560L474 590M516 596L500 624M444 510L462 494M476 534L496 518"/></g>
+  <path d="M0 672C60 656 110 688 170 672S290 656 340 672S460 688 510 672S580 660 600 666V776H0Z" fill="#0f5c55"/>
+  <g fill="none" stroke="#c7cbff" stroke-width="6" stroke-linecap="round"><path d="M30 744C60 732 86 754 120 744M250 754C280 742 310 764 350 754M470 738C500 726 530 748 566 738"/></g>
+  <!-- boat -->
+  <path d="M70 640C130 674 350 674 452 628C440 690 390 718 300 718H190C120 718 84 690 70 640Z" fill="#e3ff3b" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M452 630C440 690 390 716 300 716H270C350 706 390 680 408 646Z" fill="url(#dots)" opacity=".5"/>
+  <path d="M136 656C136 560 266 560 270 662C224 668 176 666 136 656Z" fill="#f7c6d9" stroke="#14162b" stroke-width="8"/>
+  <path d="M168 590L176 664M204 584V666M240 594L236 666" stroke="#14162b" stroke-width="4"/>
+  <!-- fisherman and oar -->
+  <path d="M388 520L470 736" stroke="#14162b" stroke-width="11" stroke-linecap="round"/><path d="M456 700L488 694L502 752L476 764Z" fill="#14162b"/>
+  <path d="M316 566C330 552 356 552 370 566L380 656H306Z" fill="#262b63" stroke="#14162b" stroke-width="6"/>
+  <path d="M358 580C384 588 398 576 406 566" fill="none" stroke="#262b63" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="343" cy="524" r="26" fill="#f7c6d9"/><path d="M330 540C332 566 352 568 358 540Z" fill="#f3f4f8" stroke="#14162b" stroke-width="4"/>
+  <path d="M276 522L343 460L410 522C370 536 316 536 276 522Z" fill="#e3ff3b" stroke="#14162b" stroke-width="7" stroke-linejoin="round"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

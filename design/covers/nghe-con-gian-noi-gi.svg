@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#ff7a59"/>
+<g filter="url(#rough)">
+  <!-- what the steam says -->
+  <path d="M438 500C470 470 440 446 470 424" fill="none" stroke="#f3f4f8" stroke-width="15" stroke-linecap="round"/>
+  <path d="M392 312H536C554 312 562 322 562 338V402C562 418 552 428 536 428H500L474 462L468 428H392C376 428 368 418 368 402V338C368 322 376 312 392 312Z" fill="#f3f4f8" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M465 412C424 386 422 348 446 344C458 342 464 352 465 358C466 352 472 342 484 344C508 348 506 386 465 412Z" fill="#ff7a59"/>
+  <g stroke="#14162b" stroke-width="10" stroke-linecap="round"><path d="M82 448L48 424M108 402L88 364M160 380L156 340"/></g>
+  <!-- kettle -->
+  <path d="M134 520C110 390 366 390 344 520" fill="none" stroke="#14162b" stroke-width="24"/><path d="M190 432C220 420 262 420 290 432" fill="none" stroke="#e3ff3b" stroke-width="13" stroke-linecap="round"/>
+  <path d="M356 640C410 630 400 540 424 512L462 530C446 580 446 680 360 694Z" fill="#262b63" stroke="#14162b" stroke-width="7"/>
+  <path d="M92 676C80 566 148 508 240 508C332 508 400 566 388 676C384 720 360 736 330 736H150C120 736 96 720 92 676Z" fill="#262b63" stroke="#14162b" stroke-width="7"/>
+  <path d="M320 528C372 552 396 604 388 676C384 720 360 734 330 734H270C350 700 366 600 320 528Z" fill="url(#dots)" opacity=".7"/>
+  <path d="M176 516C186 484 294 484 304 516Z" fill="#e3ff3b" stroke="#14162b" stroke-width="7" transform="rotate(-7 240 510)"/><circle cx="234" cy="478" r="14" fill="#14162b"/>
+  <!-- cross face -->
+  <g stroke="#f3f4f8" stroke-width="13" stroke-linecap="round" fill="none"><path d="M158 586L212 610M322 586L268 610"/><path d="M196 690C216 664 264 664 284 690"/></g>
+  <circle cx="190" cy="628" r="13" fill="#f3f4f8"/><circle cx="290" cy="628" r="13" fill="#f3f4f8"/>
+  <g fill="#ff7a59"><ellipse cx="146" cy="658" rx="22" ry="13"/><ellipse cx="334" cy="658" rx="22" ry="13"/></g>
+  <!-- flames -->
+  <path d="M110 776C96 752 118 744 124 730C140 744 146 758 140 776ZM176 776C162 752 184 744 190 730C206 744 212 758 206 776ZM242 776C228 752 250 744 256 730C272 744 278 758 272 776ZM308 776C294 752 316 744 322 730C338 744 344 758 338 776Z" fill="#e3ff3b" stroke="#14162b" stroke-width="5"/>
+  <path d="M40 768H560V788H40Z" fill="#14162b"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

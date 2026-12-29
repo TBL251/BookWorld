@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#262b63"/>
+<!-- smoke of a lamp just put out -->
+<path d="M352 420C304 388 398 362 354 326C330 306 372 296 384 306" fill="none" stroke="#c7cbff" stroke-width="13" stroke-linecap="round" filter="url(#rough)"/>
+<g filter="url(#rough)">
+  <path d="M0 738H600V782H0Z" fill="#14162b"/>
+  <!-- glass chimney -->
+  <path d="M316 434H386L390 488C432 516 430 574 392 604H310C272 574 270 516 312 488Z" fill="#c7cbff" stroke="#14162b" stroke-width="8"/>
+  <path d="M386 438L390 488C432 516 430 574 392 604H362C396 566 390 520 362 492V438Z" fill="url(#dots)" opacity=".55"/>
+  <path d="M300 520C292 540 296 560 306 574" fill="none" stroke="#f3f4f8" stroke-width="9" stroke-linecap="round"/>
+  <path d="M351 604V562" stroke="#14162b" stroke-width="12"/><circle cx="351" cy="556" r="8" fill="#ff7a59"/>
+  <!-- burner and tank -->
+  <path d="M304 602H398L408 632H294Z" fill="#e3ff3b" stroke="#14162b" stroke-width="7"/>
+  <path d="M408 618H440" stroke="#14162b" stroke-width="9"/><circle cx="446" cy="618" r="12" fill="#e3ff3b" stroke="#14162b" stroke-width="6"/>
+  <path d="M286 632H416C466 652 462 706 410 716H292C240 706 236 652 286 632Z" fill="#ff7a59" stroke="#14162b" stroke-width="8"/>
+  <path d="M416 634C464 652 460 706 410 714H360C410 696 420 660 390 634Z" fill="url(#dots)" opacity=".5"/>
+  <path d="M296 716H406L426 748H276Z" fill="#e3ff3b" stroke="#14162b" stroke-width="7"/>
+</g>
+<!-- the dog that had to be sold -->
+<g filter="url(#rough)">
+  <path d="M92 748C70 742 58 716 74 700" fill="none" stroke="#f7c6d9" stroke-width="16" stroke-linecap="round"/>
+  <path d="M96 750C88 690 108 650 140 640L186 646C200 680 198 720 200 750Z" fill="#f7c6d9"/>
+  <path d="M116 594C120 566 176 560 194 584L226 604C228 624 212 630 192 628C182 654 134 654 122 630Z" fill="#f7c6d9"/>
+  <path d="M120 584C100 592 96 624 106 642C126 636 134 610 134 588Z" fill="#14162b"/>
+  <circle cx="222" cy="604" r="8" fill="#14162b"/><path d="M168 598C172 604 180 604 184 599" fill="none" stroke="#14162b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M128 646C146 658 168 658 186 648" stroke="#ff7a59" stroke-width="12" fill="none"/>
+  <path d="M168 690V748" stroke="#14162b" stroke-width="5"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

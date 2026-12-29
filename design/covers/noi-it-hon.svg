@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#0f5c55"/>
+<g filter="url(#rough)">
+  <!-- all that chatter -->
+  <path d="M52 330H318C336 330 344 340 344 356V452C344 470 334 478 318 478H214L172 528L166 478H52C36 478 28 468 28 452V356C28 340 36 330 52 330Z" fill="#f3f4f8" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M60 372C80 350 92 396 112 372S146 396 164 372S198 396 216 372S250 396 268 372S298 390 312 372M60 410C80 388 92 434 112 410S146 434 164 410S198 434 216 410S250 434 268 410S298 428 312 410M60 446C80 424 92 470 112 446S146 470 164 446S198 466 216 446" fill="none" stroke="#262b63" stroke-width="8" stroke-linecap="round"/>
+  <path d="M430 440H520C536 440 542 448 542 462V498C542 512 534 520 520 520H470L446 552L442 520H430C416 520 408 512 408 498V462C408 448 416 440 430 440Z" fill="#e3ff3b" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="475" cy="480" r="11" fill="#14162b"/>
+  <!-- the wire -->
+  <path d="M-10 730C160 752 440 752 610 726" fill="none" stroke="#14162b" stroke-width="10"/>
+  <!-- the talker -->
+  <path d="M92 662L24 704L40 660Z" fill="#c4442a"/>
+  <path d="M70 660C70 590 116 556 166 556C222 556 250 600 244 652C238 706 200 734 154 734C104 734 70 704 70 660Z" fill="#ff7a59" stroke="#14162b" stroke-width="7"/>
+  <path d="M236 588L292 566L250 612L296 634L240 636Z" fill="#e3ff3b" stroke="#14162b" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M96 650C120 624 164 636 170 672C146 702 104 692 96 650Z" fill="url(#dots)" opacity=".7"/>
+  <circle cx="196" cy="600" r="16" fill="#f3f4f8"/><circle cx="200" cy="600" r="8" fill="#14162b"/>
+  <!-- the listener -->
+  <path d="M526 662L588 712L560 654Z" fill="#8f94d6"/>
+  <path d="M546 658C546 598 506 566 460 566C410 566 382 606 388 654C394 704 426 732 468 732C514 732 546 700 546 658Z" fill="#c7cbff" stroke="#14162b" stroke-width="7"/>
+  <path d="M392 612L352 626L390 640Z" fill="#e3ff3b" stroke="#14162b" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M522 652C498 628 456 640 450 674C474 704 514 694 522 652Z" fill="url(#dots)" opacity=".7"/>
+  <path d="M414 608C420 618 434 618 440 608" fill="none" stroke="#14162b" stroke-width="7" stroke-linecap="round"/>
+  <g stroke="#14162b" stroke-width="8" stroke-linecap="round"><path d="M140 734V756M172 734V756M454 732V754M486 732V752"/></g>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

@@ -480,6 +480,8 @@ Thêm bốn thể loại, mỗi thể loại hai cuốn:
 
 > **29/12/2026: ba bìa mẫu đã vẽ và được duyệt; vẽ thêm sáu bìa, đủ chín, phủ hết kệ trang chủ (tổng 371 KB, mỗi ảnh 21–69 KB).** `gio-dau-mua` (69 KB), `kinh-te-hoc-o-cho` (33 KB), `may-tinh-nghi-gi` (22 KB). Tranh tự vẽ bằng SVG trong `design/covers/`, không dùng ảnh của bên khác; xuất ảnh bằng `node scripts/render-covers.mjs`. Danh sách bìa nằm ở `src/data/coverPictures.ts` thay cho cột `cover_image`: ảnh chỉ đi cùng bản phát hành, nên không cần migration.
 
+> **29/12/2026: vẽ nốt 15 bìa, đủ cả 24 cuốn; chưa phát hành, chờ duyệt.** Tổng khoảng 950 KB, mỗi ảnh 13–72 KB, chỉ tải khi cuộn tới. LCP trang cửa hàng trên điện thoại giả lập không đổi (khoảng 2,1 giây trước và sau, cùng một cách đo). Bìa CSS/SVG vẫn dùng cho sách admin mới thêm và khi ảnh lỗi.
+
 **Vì sao cần:** Bìa vẽ hình khối CSS/SVG hiện tại quá đơn giản, chưa tạo cảm giác như hiệu sách thật khi trình bày đồ án. Tuy nhiên vẫn không được tải ảnh bìa xuất bản có bản quyền.
 
 **Quy trình thiết kế và nghiệm thu:**

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<rect width="600" height="900" fill="#f7c6d9"/>
+<g filter="url(#rough)">
+  <!-- stall -->
+  <path d="M84 440H104V760H84ZM496 440H516V760H496Z" fill="#14162b"/>
+  <path d="M104 460H496V620H104Z" fill="#262b63"/>
+  <path d="M60 612H540V652H60Z" fill="#f3f4f8" stroke="#14162b" stroke-width="8"/>
+  <path d="M84 652H516V760H84Z" fill="#ff7a59" stroke="#14162b" stroke-width="8"/>
+  <path d="M380 656H512V756H340C376 730 390 700 380 656Z" fill="url(#dots)" opacity=".45"/>
+  <!-- awning -->
+  <path d="M90 330H510L560 440H40Z" fill="#f3f4f8"/>
+  <path d="M90 330H150L127 440H40ZM210 330H270L257 440H170ZM330 330H390L430 440H343ZM450 330H510L560 440H473Z" fill="#0f5c55"/>
+  <path d="M40 440a43.5 34 0 0 0 87 0zM170 440a43.5 34 0 0 0 87 0zM343 440a43.5 34 0 0 0 87 0zM473 440a43.5 34 0 0 0 87 0z" fill="#0f5c55"/>
+  <path d="M127 440a21.5 34 0 0 0 43 0zM257 440a43 34 0 0 0 86 0zM430 440a21.5 34 0 0 0 43 0z" fill="#f3f4f8"/>
+  <path d="M90 330H510L560 440H40Z" fill="none" stroke="#14162b" stroke-width="8" stroke-linejoin="round"/>
+  <!-- the glass whose price is worked out -->
+  <path d="M322 450L300 530" stroke="#ff7a59" stroke-width="12" stroke-linecap="round"/>
+  <path d="M238 502H350L334 614H254Z" fill="#c7cbff" stroke="#14162b" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M243 538H345L335 610H255Z" fill="#e3ff3b"/>
+  <g fill="#f3f4f8" stroke="#14162b" stroke-width="4"><rect x="258" y="528" width="28" height="28" rx="4" transform="rotate(-12 272 542)"/><rect x="298" y="532" width="28" height="28" rx="4" transform="rotate(14 312 546)"/></g>
+  <!-- coins growing -->
+  <g fill="#e3ff3b" stroke="#14162b" stroke-width="6"><ellipse cx="150" cy="602" rx="30" ry="11"/><ellipse cx="410" cy="602" rx="30" ry="11"/><ellipse cx="410" cy="588" rx="30" ry="11"/><ellipse cx="410" cy="574" rx="30" ry="11"/><ellipse cx="410" cy="560" rx="30" ry="11"/><ellipse cx="410" cy="546" rx="30" ry="11"/></g>
+  <!-- arrow up on the counter -->
+  <path d="M190 730L254 692L300 716L388 676M352 674L390 674L386 710" fill="none" stroke="#f3f4f8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 752H580V776H20Z" fill="#14162b"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>

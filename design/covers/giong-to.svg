@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<!--shared-->
+<defs><linearGradient id="beam"><stop stop-color="#e3ff3b" stop-opacity=".75"/><stop offset="1" stop-color="#e3ff3b" stop-opacity="0"/></linearGradient></defs>
+<rect width="600" height="900" fill="#14162b"/>
+<!-- storm over the country road -->
+<g filter="url(#rough)">
+  <path d="M-20 430C-10 380 60 360 104 388C124 330 226 316 262 370C300 330 390 330 410 382C460 344 560 356 566 412C600 408 630 430 620 470C610 500 570 500 540 492H40C0 500 -24 470 -20 430Z" fill="#c7cbff"/>
+  <path d="M410 382C460 344 560 356 566 412C600 408 630 430 620 470C610 500 570 500 540 492H330C420 480 450 440 410 382Z" fill="url(#dots)" opacity=".6"/>
+  <path transform="translate(92 176) scale(.62)" d="M420 460L330 594H392L352 706L486 556H418L470 460Z" fill="#e3ff3b" stroke="#14162b" stroke-width="7" stroke-linejoin="round"/>
+</g>
+<g stroke="#c7cbff" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M60 520L36 570M130 516L100 580M210 520L180 584M290 516L268 562M540 520L512 580M590 540L570 584M250 610L238 636M560 620L540 662"/></g>
+<!-- bent palm -->
+<g filter="url(#rough)">
+  <path d="M556 760C560 690 540 640 498 606" fill="none" stroke="#ff7a59" stroke-width="18" stroke-linecap="round"/>
+  <g fill="none" stroke="#ff7a59" stroke-width="15" stroke-linecap="round"><path d="M500 606C470 580 430 590 404 616"/><path d="M500 606C466 600 436 624 424 654"/><path d="M500 606C486 572 450 556 420 562"/><path d="M500 606C484 622 470 650 472 680"/></g>
+</g>
+<!-- the rich man's car -->
+<g filter="url(#rough)">
+  <path d="M0 748H600V782H0Z" fill="#262b63"/>
+  <path d="M292 668L540 628V748H292Z" fill="url(#beam)"/>
+  <path d="M34 726V664C34 650 46 644 58 644H74L92 588H200L222 646H276C292 646 298 658 298 672V726Z" fill="#f3f4f8" stroke="#14162b" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M104 604H142V644H92ZM156 604H190L206 644H156Z" fill="#14162b"/>
+  <path d="M34 690H298V726H34Z" fill="url(#dots)" opacity=".5"/>
+  <circle cx="292" cy="678" r="16" fill="#e3ff3b" stroke="#14162b" stroke-width="7"/>
+  <g fill="#14162b" stroke="#c7cbff" stroke-width="7"><circle cx="92" cy="730" r="32"/><circle cx="240" cy="730" r="32"/></g>
+  <circle cx="92" cy="730" r="9" fill="#c7cbff"/><circle cx="240" cy="730" r="9" fill="#c7cbff"/>
+</g>
+<rect width="600" height="900" filter="url(#grain)" opacity=".22"/>
+</svg>
