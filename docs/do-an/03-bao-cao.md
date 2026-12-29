@@ -217,7 +217,7 @@ Hai bộ test trình duyệt (118 ca) còn được chạy lại trên nhân Web
 | Vùng chạm | Mọi nút đo được từ 44×44 px |
 | Lighthouse Accessibility | 100 ở cả 18 trang đã đo, gồm trang yêu thích, voucher, flash sale và thanh toán gói |
 | LCP trang chủ, giả lập điện thoại với mạng và máy chậm | Khoảng 2,2 giây khi đang có flash sale |
-| CLS | Cao nhất 0,094 ở trang sách đang có flash sale; các trang khác từ 0,053 trở xuống. Mức tốt là dưới 0,1 |
+| CLS | Cao nhất 0,094 ở trang sách đang có flash sale; các trang khác từ 0,061 trở xuống. Mức tốt là dưới 0,1 |
 
 **Chưa kiểm thử:** điện thoại thật, và ứng dụng Safari trên máy Apple (mới thử nhân WebKit của nó). Các số trong bảng trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
 
