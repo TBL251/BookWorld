@@ -83,7 +83,8 @@ test('a slow account is not mistaken for a guest', async ({ page }) => {
 
 test('checkout tells how much is missing for free delivery with this tier', async ({ page }) => {
   await signUp(page)
-  await page.goto('/store/so-do')
+  // Not the book of the cart tests: those need every copy the other tests leave.
+  await page.goto('/store/noi-it-hon')
   // Loading another page at once would stop the cart from being saved.
   const saved = page.waitForResponse((response) => response.url().includes('cart_items'))
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
@@ -93,9 +94,9 @@ test('checkout tells how much is missing for free delivery with this tier', asyn
     await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
     return page.getByRole('status').filter({ hasText: 'Giao tới Hà Nội' })
   }
-  await expect(await checkout()).toContainText('Mua thêm 211.000đ để được miễn phí giao.')
+  await expect(await checkout()).toContainText('Mua thêm 191.000đ để được miễn phí giao.')
   await buyTier(page, 'Gold')
-  await expect(await checkout()).toContainText('Mua thêm 39.900đ để được miễn phí giao.')
+  await expect(await checkout()).toContainText('Mua thêm 21.900đ để được miễn phí giao.')
   await buyTier(page, 'Platinum')
   await expect(await checkout()).toContainText('Giao tới Hà Nội: miễn phí')
   await expect(page.getByText('Mua thêm')).toHaveCount(0)
