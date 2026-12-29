@@ -44,7 +44,8 @@ export function StorePage() {
     const next = new URLSearchParams(window.location.search)
     if (value) next.set(name, value)
     else next.delete(name)
-    setParams(next, { replace: true, preventScrollReset: true, viewTransition })
+    // flushSync, because otherwise the router puts a choice in a queue that the end of the previous transition empties.
+    setParams(next, { replace: true, preventScrollReset: true, viewTransition, flushSync: viewTransition })
   }
 
   // The field is uncontrolled so Vietnamese input methods are never interrupted by a URL update.
