@@ -116,6 +116,9 @@ erDiagram
     integer points
     timestamptz expires_at
   }
+  flash_sales ||--|{ flash_sale_items : "gồm"
+  books ||--o{ flash_sale_items : "giảm giá"
+  flash_sales |o--o{ order_items : "giá sale"
   promo_codes {
     text code PK
     text kind
@@ -174,7 +177,7 @@ erDiagram
 
 ## 3. Từ điển dữ liệu
 
-24 bảng, 164 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
+26 bảng, 177 cột trong schema `public`. PK là khóa chính, FK là khóa ngoại.
 
 ### 3.1. Danh mục và giao hàng
 
@@ -236,6 +239,27 @@ erDiagram
 | `min_tier` | text | Có |  | Gói thấp nhất được dùng |
 | `per_user_limit` | integer |  |  | Số đơn không hủy mà mỗi người được dùng; trống là không giới hạn |
 
+**`flash_sales`**: Đợt flash sale.
+
+| Cột | Kiểu | Bắt buộc | Khóa | Ý nghĩa |
+| :--- | :--- | :-: | :--- | :--- |
+| `id` | bigint | Có | PK | Số thứ tự |
+| `title` | text | Có |  | Tên đợt |
+| `starts_at` | timestamptz | Có |  | Bắt đầu |
+| `ends_at` | timestamptz | Có |  | Kết thúc, dài tối đa 7 ngày |
+| `active` | boolean | Có |  | Tắt khi quản trị dừng đợt |
+
+**`flash_sale_items`**: Sách trong đợt.
+
+| Cột | Kiểu | Bắt buộc | Khóa | Ý nghĩa |
+| :--- | :--- | :-: | :--- | :--- |
+| `sale_id` | bigint | Có | PK, FK `flash_sales` | Đợt |
+| `book_id` | text | Có | PK, FK `books` | Sách |
+| `sale_price` | integer | Có |  | Giá sale |
+| `slots` | integer | Có |  | Số suất; không giữ sẵn sách trong kho |
+| `sold` | integer | Có |  | Suất đã bán, không vượt `slots` |
+| `per_user_limit` | integer | Có |  | Số cuốn mỗi người được mua giá sale |
+
 ### 3.2. Đơn hàng
 
 
@@ -275,6 +299,8 @@ erDiagram
 | `title` | text | Có |  | Tên sách lúc mua |
 | `unit_price` | integer | Có |  | Giá lúc mua |
 | `quantity` | integer | Có |  | Số cuốn |
+| `flash_sale_id` | bigint |  | FK `flash_sales` | Đợt đã bán giá này; trống nếu mua giá thường |
+| `list_price` | integer |  |  | Giá thường lúc đó, để hiện giá gạch; trống nếu mua giá thường |
 
 **`order_events`**: Lịch sử đơn, chỉ thêm không sửa.
 
@@ -567,7 +593,7 @@ sequenceDiagram
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
 - Bảng không có chính sách nào (`admin_users`, `promo_codes`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
 
-### 6.1. 37 hàm API
+### 6.1. 41 hàm API
 
 "Có phiên" gồm cả khách ẩn danh; hàm tự từ chối khách ở những việc cần tài khoản.
 
@@ -576,6 +602,7 @@ sequenceDiagram
 | `get_my_shop` | Có phiên | Trả giỏ, sách yêu thích, đơn, hồ sơ, tiến độ đọc trong một lần gọi |
 | `place_order` | Thành viên | Đặt đơn: khóa kho, tính lại giá, ghi đơn |
 | `check_promo` | Thành viên | Thử một mã giảm giá |
+| `flash_sale` | Mọi người | Đợt đang chạy hoặc sắp mở trong 24 giờ, giờ máy chủ, và số suất người gọi còn mua được |
 | `my_vouchers` | Mọi người | Voucher công khai và lý do người gọi chưa dùng được |
 | `cancel_my_order` | Có phiên | Tự hủy đơn đang `pending` |
 | `confirm_qr_demo` | Có phiên | Giả làm đã chuyển khoản |
@@ -603,6 +630,9 @@ sequenceDiagram
 | `admin_add_stock` | Quản trị | Nhập hoặc giảm kho |
 | `admin_promos` | Quản trị | Danh sách mã giảm giá |
 | `admin_save_promo` | Quản trị | Thêm hoặc sửa mã |
+| `admin_flash_sales` | Quản trị | Danh sách đợt flash sale |
+| `admin_save_flash_sale` | Quản trị | Mở đợt mới, hoặc sửa đợt chưa bắt đầu |
+| `admin_stop_flash_sale` | Quản trị | Dừng đợt, giá về ngay |
 | `admin_reviews` | Quản trị | Danh sách đánh giá |
 | `admin_hide_review` | Quản trị | Ẩn hoặc hiện đánh giá |
 | `admin_club_items` | Quản trị | Bài và bình luận, thứ bị báo cáo lên đầu |
@@ -611,7 +641,7 @@ sequenceDiagram
 | `claim_emails` | Mailer | Mailer lấy thư chờ; cần khóa của mailer |
 | `finish_email` | Mailer | Mailer báo kết quả; cần khóa của mailer |
 
-### 6.2. 24 hàm nội bộ
+### 6.2. 25 hàm nội bộ
 
 Nằm trong schema `private`, không ai gọi được qua API.
 
@@ -626,9 +656,10 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `require_admin` | Dừng lại nếu không phải quản trị |
 | `order_json` | Dạng JSON của một đơn |
 | `find_promo` | Tìm và khóa mã, báo lý do nếu không dùng được |
+| `flash_bought` | Số cuốn một người đã mua trong đợt, không tính đơn đã hủy |
 | `promo_refusal` | Lý do một người chưa dùng được mã; danh sách voucher và lúc đặt hàng cùng hỏi hàm này |
 | `my_order` | Khóa một đơn của người gọi |
-| `cancel_order` | Hoàn kho, điểm, lượt mã |
+| `cancel_order` | Hoàn kho, suất flash sale, điểm, lượt mã |
 | `release_orders` | Trigger: hủy đơn dở và ẩn danh khi xóa tài khoản |
 | `require_province` | Trigger: đơn mới phải có tỉnh |
 | `limit_open_orders` | Trigger: mỗi tài khoản có tối đa 10 đơn chờ xác nhận |
@@ -656,5 +687,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 ## 7. Tranh chấp và thứ tự khóa
 
 - Đặt đơn khóa các dòng sách theo thứ tự mã. Hai người mua cùng những cuốn đó theo thứ tự khác nhau không chờ nhau vòng tròn.
+- Thứ tự khóa chung cho đặt và hủy: đơn, hồ sơ, sách, suất flash sale, mã giảm giá. Lưu đợt flash sale cũng khóa sách trước, đợt sau; khóa ngược lại thì người đặt đơn đúng lúc đợt mở có thể bị lỗi khóa chéo.
+- Suất flash sale có ràng buộc `sold` từ 0 tới `slots`, và hai đợt đang bật không được trùng giờ (ràng buộc loại trừ trên khoảng thời gian).
 - Hủy và duyệt đều khóa đơn trước. Ai tới trước thắng; người sau nhận thông báo đơn vừa đổi.
 - Kho có ràng buộc `sold <= stock` ở bảng, là lớp chặn cuối nếu hàm có lỗi.

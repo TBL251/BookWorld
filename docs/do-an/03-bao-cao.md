@@ -49,7 +49,7 @@ Người đọc thường không biết tên cuốn mình cần, chỉ biết m�
 
 ## 2. Phân tích
 
-Có bốn tác nhân: khách, thành viên, quản trị và chương trình gửi thư. Mười tám use case, trong đó năm use case được đặc tả đầy đủ: đặt hàng, hủy đơn, duyệt và giao đơn, quản lý sách và kho, đổi gói thành viên. Chi tiết và quy tắc nghiệp vụ ở tài liệu **T1. Yêu cầu** (`01-yeu-cau.md`).
+Có bốn tác nhân: khách, thành viên, quản trị và chương trình gửi thư. Hai mươi use case, trong đó năm use case được đặc tả đầy đủ: đặt hàng, hủy đơn, duyệt và giao đơn, quản lý sách và kho, đổi gói thành viên. Chi tiết và quy tắc nghiệp vụ ở tài liệu **T1. Yêu cầu** (`01-yeu-cau.md`).
 
 Ba yêu cầu định hình toàn bộ thiết kế:
 
@@ -84,7 +84,7 @@ Tài liệu ý tưởng ban đầu đề xuất Spring Boot và SQL Server. Đ�
 
 ### 3.3. Cơ sở dữ liệu
 
-24 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 37 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
+26 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 41 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
 
 Vài quyết định đáng chú ý:
 
@@ -214,6 +214,7 @@ Hai bộ test trình duyệt (83 ca) còn được chạy lại trên nhân WebK
 ### 6.1. Hạn chế
 
 - Website chạy trên máy cá nhân: máy tắt hoặc mất mạng thì website dừng.
+- Đơn chưa trả tiền vẫn giữ suất flash sale cho tới khi khách hoặc quản trị hủy; mỗi tài khoản giữ nhiều nhất bằng giới hạn mỗi người của đợt.
 - Một người có thể giữ kho bằng tối đa 10 đơn chờ xác nhận, mỗi đơn 30 cuốn; lập thêm tài khoản thì giữ được nhiều hơn. Quản trị phải hủy tay; đơn QR chưa trả không tự hết hạn.
 - Bước nhập OTP sau mật khẩu do trình duyệt thực hiện. Riêng quyền quản trị được máy chủ kiểm tra thêm.
 - Trợ lý chỉ dò từ khóa, không hiểu câu phức tạp.

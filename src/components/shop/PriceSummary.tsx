@@ -17,8 +17,17 @@ export function PriceSummary({ lines, price, code, feeUnknown }: PriceSummaryPro
           <li key={line.bookId} className="flex justify-between gap-6 py-3">
             <span>
               {line.title} <span className="text-muted">× {line.quantity}</span>
+              {line.listPrice && <span className="block text-sm font-medium">Flash sale</span>}
             </span>
-            <span className="font-medium tabular-nums">{formatPrice(line.unitPrice * line.quantity)}</span>
+            <span className="text-right font-medium tabular-nums">
+              {line.listPrice && (
+                <span className="mr-2 text-sm font-normal text-muted">
+                  <span className="sr-only">Giá gốc </span>
+                  <s>{formatPrice(line.listPrice * line.quantity)}</s>
+                </span>
+              )}
+              {formatPrice(line.unitPrice * line.quantity)}
+            </span>
           </li>
         ))}
       </ul>

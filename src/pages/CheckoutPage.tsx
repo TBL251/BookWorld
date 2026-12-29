@@ -10,7 +10,8 @@ import { findBook } from '../data/books'
 import { findTier } from '../data/membership'
 import { useShipping } from '../hooks/useShipping'
 import { isRemote } from '../lib/supabase'
-import { cartHasShortage, cartPrice, type RecipientErrors } from '../services/orders'
+import { bookPrice } from '../services/flashSale'
+import { cartExceedsSlots, cartHasShortage, cartPrice, type RecipientErrors } from '../services/orders'
 import { formatNumber, formatPrice, freeShippingFrom } from '../services/pricing'
 import type { PaymentMethod, Promo } from '../types'
 
@@ -54,7 +55,8 @@ export function CheckoutPage() {
   const freeFrom = zone && freeShippingFrom(zone, account ? findTier(account.tier).freeShipShare : 100)
   const lines = state.cart.map(({ bookId, quantity }) => {
     const book = findBook(bookId)!
-    return { bookId, quantity, title: book.title, unitPrice: book.price }
+    const unitPrice = bookPrice(state, book)
+    return { bookId, quantity, title: book.title, unitPrice, listPrice: unitPrice < book.price ? book.price : null }
   })
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -165,9 +167,9 @@ export function CheckoutPage() {
               </>
             )}
             <div role="alert">
-              {(orderError || cartHasShortage(state)) && (
+              {(orderError || cartHasShortage(state) || cartExceedsSlots(state)) && (
                 <p className="mt-6 font-medium text-error">
-                  {orderError || 'Một số sách không còn bán hoặc không đủ số lượng.'}{' '}
+                  {orderError || (cartHasShortage(state) ? 'Một số sách không còn bán hoặc không đủ số lượng.' : 'Một số sách vượt số suất giá flash sale.')}{' '}
                   <button type="button" className="min-h-11 underline" onClick={() => setCartOpen(true)}>
                     Mở giỏ hàng
                   </button>

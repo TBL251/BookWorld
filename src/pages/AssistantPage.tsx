@@ -8,6 +8,7 @@ import { books } from '../data/books'
 import { isRemote } from '../lib/supabase'
 import { describe, examples, recommend, understand } from '../services/assistant'
 import { askQuota, type Quota } from '../services/assistantQuota'
+import { bookPrice } from '../services/flashSale'
 import { availableCopies } from '../services/orders'
 import type { Book } from '../types'
 import './AssistantPage.css'
@@ -109,7 +110,7 @@ function Assistant({ accountId, tier, onAnswer }: AssistantProps) {
       accountId,
       at: Date.now(),
       understood: describe(request),
-      books: recommend(request, (book) => availableCopies(state, book.id)),
+      books: recommend(request, (book) => availableCopies(state, book.id), (book) => bookPrice(state, book)),
     })
   }
 

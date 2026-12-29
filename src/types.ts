@@ -73,6 +73,8 @@ export interface OrderLine {
   bookId: string
   title: string
   unitPrice: number
+  /** The normal price of a book bought in a flash sale. */
+  listPrice?: number | null
   quantity: number
 }
 
@@ -144,6 +146,30 @@ export interface Account {
   profile: Pick<Recipient, 'name' | 'phone' | 'address' | 'ward' | 'provinceId'>
 }
 
+export interface FlashItem {
+  bookId: string
+  /** Lower than the normal price. */
+  price: number
+  slots: number
+  /** Slots still free, and never more than the copies in stock. */
+  left: number
+  perUserLimit: number
+  /** Copies that this person can still get at the sale price. */
+  mine: number
+}
+
+/** The flash sale that is running, or the next one within a day. */
+export interface Flash {
+  id: number
+  title: string
+  startsAt: string
+  endsAt: string
+  items: FlashItem[]
+  /** Milliseconds that the clock of the server is ahead of this one. */
+  offset: number
+  running: boolean
+}
+
 /** What belongs to one demo account, or to the guest (without an account). */
 export interface Owned {
   cart: CartItem[]
@@ -163,4 +189,6 @@ export interface ShopState extends Owned {
   parked: Record<string, Owned>
   /** Copies sold by demo orders, by book id. */
   sold: Record<string, number>
+  /** Online only. */
+  flash?: Flash | null
 }

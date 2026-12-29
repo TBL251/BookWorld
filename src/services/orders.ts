@@ -1,6 +1,7 @@
 import { findBook } from '../data/books'
 import { findTier } from '../data/membership'
 import type { Order, PaymentMethod, Price, Promo, Recipient, ShippingZone, ShopState } from '../types'
+import { bookPrice, slotsExceeded } from './flashSale'
 import { calculatePrice } from './pricing'
 
 export function availableCopies(state: ShopState, bookId: string) {
@@ -25,10 +26,20 @@ export const quantityInCart = (state: ShopState, bookId: string) =>
   state.cart.find((item) => item.bookId === bookId)?.quantity ?? 0
 
 export const cartSubtotal = (state: ShopState) =>
-  state.cart.reduce((sum, item) => sum + (findBook(item.bookId)?.price ?? 0) * item.quantity, 0)
+  state.cart.reduce((sum, item) => {
+    const book = findBook(item.bookId)
+    return sum + (book ? bookPrice(state, book) : 0) * item.quantity
+  }, 0)
 
 export const cartHasShortage = (state: ShopState) =>
   state.cart.some((item) => item.quantity > availableCopies(state, item.bookId))
+
+/** Whether a line asks for more copies than its sale price is good for. The database refuses such an order. */
+export const cartExceedsSlots = (state: ShopState) =>
+  state.cart.some((item) => {
+    const book = findBook(item.bookId)
+    return book !== undefined && slotsExceeded(state, book, item) !== null
+  })
 
 /** Price of the active cart, with the member price and points of the active account. */
 export function cartPrice(
@@ -106,7 +117,7 @@ export function placeOrder(state: ShopState, request: OrderRequest): OrderResult
     tier: state.account?.tier ?? null,
     lines: state.cart.map(({ bookId, quantity }) => {
       const book = findBook(bookId)!
-      return { bookId, quantity, title: book.title, unitPrice: book.price }
+      return { bookId, quantity, title: book.title, unitPrice: bookPrice(state, book) }
     }),
   }
   const sold = { ...state.sold }

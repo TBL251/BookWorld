@@ -4,10 +4,12 @@ import { useShop } from '../../context/shop'
 import { findBook } from '../../data/books'
 import { findTier } from '../../data/membership'
 import { isRemote } from '../../lib/supabase'
-import { availableCopies, cartHasShortage, cartPrice } from '../../services/orders'
+import { bookPrice, slotsExceeded } from '../../services/flashSale'
+import { availableCopies, cartExceedsSlots, cartHasShortage, cartPrice } from '../../services/orders'
 import { calculatePrice, formatPrice } from '../../services/pricing'
 import { tierAbove } from '../../services/tiers'
 import { BookCover } from '../book/BookCover'
+import { OldPrice } from '../book/BookPrice'
 import { Dialog } from '../ui/Dialog'
 import { QuantityControl } from './QuantityControl'
 import { SignInForCart } from './SignInForCart'
@@ -17,7 +19,7 @@ export function CartDrawer() {
   const close = () => setCartOpen(false)
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
   const price = cartPrice(state)
-  const shortage = cartHasShortage(state)
+  const shortage = cartHasShortage(state) || cartExceedsSlots(state)
   const above = tierAbove(state.account?.tier)
   const saving = above ? calculatePrice(price.subtotal, { memberPercent: above.percent }).memberDiscount - price.memberDiscount : 0
 
@@ -54,6 +56,8 @@ export function CartDrawer() {
               {state.cart.map(({ bookId, quantity }) => {
                 const book = findBook(bookId)!
                 const available = availableCopies(state, bookId)
+                const unitPrice = bookPrice(state, book)
+                const slots = slotsExceeded(state, book, { bookId, quantity })
                 return (
                   <li key={bookId} className="grid grid-cols-[4.5rem_1fr] gap-4 py-5">
                     <div className="cover-frame">
@@ -61,12 +65,23 @@ export function CartDrawer() {
                     </div>
                     <div>
                       <p className="leading-snug font-bold">{book.title}</p>
-                      <p className="text-sm text-muted">{formatPrice(book.price)}</p>
+                      <p className="text-sm text-muted">
+                        {formatPrice(unitPrice)}{' '}
+                        {unitPrice < book.price && <OldPrice price={unitPrice} normal={book.price} />}
+                      </p>
                       {quantity > available && (
                         <p className="mt-1 text-sm font-medium text-error">
                           {book.hidden ? 'Cuốn này không còn bán.' : available === 0 ? 'Cuốn này vừa hết hàng.' : `Chỉ còn ${available} cuốn.`}{' '}
                           <button type="button" className="min-h-11 underline" onClick={() => setQuantity(bookId, available)}>
                             {available === 0 ? 'Bỏ khỏi giỏ' : `Giảm còn ${available}`}
+                          </button>
+                        </p>
+                      )}
+                      {quantity <= available && slots !== null && (
+                        <p className="mt-1 text-sm font-medium text-error">
+                          Giá flash sale chỉ còn {slots} suất cho bạn.{' '}
+                          <button type="button" className="min-h-11 underline" onClick={() => setQuantity(bookId, slots)}>
+                            Giảm còn {slots}
                           </button>
                         </p>
                       )}

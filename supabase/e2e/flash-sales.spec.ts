@@ -1,0 +1,164 @@
+import { expect, test, type Page } from '@playwright/test'
+import { sql } from '../tests/helpers.ts'
+import { addToCart } from './addToCart.ts'
+import { signUp } from './signUp.ts'
+
+// One after another: there is one sale at a time.
+test.describe.configure({ mode: 'default' })
+
+const total = (page: Page) => page.locator('dd').last()
+const card = (page: Page, title: string) => page.getByRole('main').getByRole('article').filter({ hasText: title })
+const strip = (page: Page) => page.locator('section[data-tone]').filter({ has: page.getByRole('heading', { name: /^Flash sale/ }) })
+/** Two books on sale, from and until so many seconds from now. */
+const open = (from: number, until: number, slots = 5, limit = 2) =>
+  sql(`with s as (insert into public.flash_sales (title, starts_at, ends_at)
+      values ('Giờ vàng', now() + interval '${from} seconds', now() + interval '${until} seconds') returning id)
+    insert into public.flash_sale_items (sale_id, book_id, sale_price, slots, per_user_limit)
+      select s.id, b.id, b.price, ${slots}, ${limit} from s, (values ('tien-di-dau-het', 90300), ('noi-it-hon', 98100)) as b (id, price)`)
+const stop = () => sql('update public.flash_sales set active = false')
+/** What the site does when someone comes back to the tab. */
+const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+
+test.beforeEach(() => void stop())
+test.afterAll(() => void stop())
+
+test('an admin opens a sale, every page shows the same price, and stopping it ends that', async ({ page, browser }) => {
+  const email = await signUp(page)
+  sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)
+  await page.goto('/admin?tab=flash-sale')
+  await page.getByRole('button', { name: 'Lưu đợt sale' }).click()
+  await expect(page.getByRole('main').getByRole('alert').filter({ hasText: 'Nhập tên đợt.' })).toBeVisible()
+  await page.getByLabel('Tên đợt').fill('Đêm sách')
+  const later = new Date(Date.now() + 26 * 3_600_000).toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).slice(0, 16).replace(' ', 'T')
+  await page.getByLabel('Kết thúc').fill(later)
+  await page.getByRole('combobox', { name: /^Sách/ }).selectOption('Tiền đi đâu hết')
+  await page.getByLabel('Giá sale (đồng)').fill('200000')
+  await page.getByLabel('Số suất').fill('4')
+  await page.getByRole('button', { name: 'Lưu đợt sale' }).click()
+  await expect(page.getByText('Giá sale của Tiền đi đâu hết phải thấp hơn giá đang bán.')).toBeVisible()
+  await page.getByLabel('Giá sale (đồng)').fill('90300')
+  await page.getByRole('button', { name: 'Lưu đợt sale' }).click()
+  await expect(page.getByText('Đã lưu đợt Đêm sách.')).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Đêm sách' })).toContainText('Đang chạy')
+
+  const buyer = await (await browser.newContext({ baseURL: 'http://localhost:4173', reducedMotion: 'reduce' })).newPage()
+  await signUp(buyer)
+  await buyer.goto('/')
+  await expect(strip(buyer)).toContainText('90.300đ')
+  await strip(buyer).getByRole('link', { name: 'Xem cả 1 cuốn' }).click()
+  await expect(buyer.getByRole('heading', { level: 1 })).toHaveText('Flash sale Đêm sách')
+  await expect(buyer.getByText('Còn 4 trên 4 suất')).toBeVisible()
+  // Cheaper than before, so another filter finds it and it comes earlier.
+  await buyer.goto('/store?price=duoi-100')
+  await expect(card(buyer, 'Tiền đi đâu hết')).toContainText('90.300đ')
+  await expect(card(buyer, 'Tiền đi đâu hết')).toContainText('−30%')
+  await addToCart(buyer, 'tien-di-dau-het')
+  await expect(buyer.getByRole('dialog', { name: 'Giỏ hàng' })).toContainText('90.300đ')
+  await buyer.goto('/checkout')
+  await expect(total(buyer)).toHaveText('90.300đ')
+  await buyer.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await buyer.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(buyer.getByText('Dự kiến nhận từ')).toBeVisible()
+  await expect(buyer.getByRole('listitem').filter({ hasText: 'Tiền đi đâu hết' })).toContainText('Giá gốc 129.000đ')
+
+  await page.reload()
+  await expect(page.getByRole('article', { name: 'Đêm sách' })).toContainText('đã bán 1 trên 4 suất')
+  await page.getByRole('button', { name: 'Dừng đợt Đêm sách' }).click()
+  await page.getByRole('button', { name: 'Dừng đợt này' }).click()
+  await expect(page.getByText('Đã dừng đợt Đêm sách.')).toBeVisible()
+  await buyer.goto('/store/tien-di-dau-het')
+  await expect(buyer.getByRole('main')).toContainText('129.000đ')
+  await expect(buyer.getByText('90.300đ')).toHaveCount(0)
+  await buyer.goto('/flash-sale')
+  await expect(buyer.getByText('Hiện chưa có đợt flash sale nào.')).toBeVisible()
+})
+
+test('prices change by themselves when a sale begins and ends', async ({ page }) => {
+  open(6, 12)
+  await page.goto('/flash-sale')
+  await expect(page.getByText(/^Mở bán lúc/)).toBeVisible()
+  await expect(card(page, 'Tiền đi đâu hết')).toContainText('129.000đ')
+  await expect(page.getByText('Giá sale 90.300đ, 5 suất')).toBeVisible()
+  await expect(page.getByText(/^Kết thúc lúc/)).toBeVisible({ timeout: 10_000 })
+  await expect(card(page, 'Tiền đi đâu hết')).toContainText('90.300đ')
+  await expect(page.getByText('Hiện chưa có đợt flash sale nào.')).toBeVisible({ timeout: 10_000 })
+})
+
+test('a sale that ends at checkout is explained, and the next press orders at the normal price', async ({ page }) => {
+  await signUp(page)
+  open(0, 3600)
+  await addToCart(page, 'tien-di-dau-het')
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await expect(total(page)).toHaveText('105.300đ')
+  stop()
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Giá vừa thay đổi')
+  await expect(total(page)).toHaveText('144.000đ')
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByText('Dự kiến nhận từ')).toBeVisible()
+})
+
+test('a cart with more copies than slots says so before the order', async ({ page }) => {
+  await signUp(page)
+  open(0, 3600, 5, 1)
+  await addToCart(page, 'noi-it-hon')
+  const cart = page.getByRole('dialog', { name: 'Giỏ hàng' })
+  await cart.getByRole('button', { name: 'Thêm một cuốn Nói ít hơn' }).click()
+  await expect(cart).toContainText('Giá flash sale chỉ còn 1 suất cho bạn.')
+  await expect(cart.getByRole('link', { name: 'Đặt hàng' })).toHaveCount(0)
+  await cart.getByRole('button', { name: 'Giảm còn 1' }).click()
+  await expect(cart.getByRole('link', { name: 'Đặt hàng' })).toBeVisible()
+  await expect(cart).toContainText('98.100đ')
+})
+
+test('the narrowest cards have room for both prices and the heart', async ({ page }) => {
+  open(0, 3600)
+  await page.setViewportSize({ width: 320, height: 700 })
+  for (const path of ['/flash-sale', '/', '/store', '/store/tien-di-dau-het']) {
+    await page.goto(path)
+    await expect(page.getByText('90.300đ').first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)
+  }
+  await page.goto('/flash-sale')
+  await expect(card(page, 'Tiền đi đâu hết')).toBeVisible()
+  const overlaps = await card(page, 'Tiền đi đâu hết').evaluate((article) => {
+    const heart = article.querySelector('button')!.getBoundingClientRect()
+    return [...article.querySelectorAll('a p')].some((line) => {
+      const range = document.createRange()
+      range.selectNodeContents(line)
+      return [...range.getClientRects()].some((text) => text.width > 1 && text.right > heart.left + 1 && text.bottom > heart.top + 1 && text.top < heart.bottom - 1)
+    })
+  })
+  expect(overlaps).toBe(false)
+})
+
+test.describe('with motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  test('the strip on the home page comes and goes without moving the shelf under it', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveClass(/lenis/)
+    await page.evaluate(() => document.fonts.ready)
+    /** Where the first book stands at the moment the shelf reaches the top of the window. */
+    const shelf = async () => {
+      await page.evaluate(() => {
+        const section = document.querySelector('.featured')!
+        window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - document.querySelector('header')!.offsetHeight + 4)
+      })
+      await page.waitForTimeout(700)
+      return page.locator('.featured-list > li').first().evaluate((book) => Math.round(book.getBoundingClientRect().left))
+    }
+    const before = await shelf()
+    open(0, 3600)
+    await comeBack(page)
+    await expect(strip(page)).toContainText('90.300đ')
+    expect(Math.abs((await shelf()) - before)).toBeLessThan(15)
+    await strip(page).evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 100))
+    await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(38, 43, 99)')
+    stop()
+    await comeBack(page)
+    await expect(strip(page)).toHaveCount(0)
+    expect(Math.abs((await shelf()) - before)).toBeLessThan(15)
+  })
+})

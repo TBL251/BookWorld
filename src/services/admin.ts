@@ -25,6 +25,20 @@ export interface AdminPromo extends Omit<Voucher, 'left' | 'refusal'> {
   isPublic: boolean
 }
 
+export interface AdminFlashSale {
+  id: number
+  title: string
+  startsAt: string
+  endsAt: string
+  status: 'planned' | 'running' | 'ended' | 'stopped'
+  items: { bookId: string; title: string; price: number; listPrice: number; slots: number; sold: number; perUserLimit: number }[]
+}
+
+const vietnamTime = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })
+/** For a field of the kind `datetime-local`, which has no time zone. It always means Vietnam here, wherever the admin is. */
+export const toVietnamField = (iso: string) => vietnamTime.format(new Date(iso)).replace(' ', 'T')
+export const fromVietnamField = (value: string) => (value ? `${value}:00+07:00` : null)
+
 export interface Dashboard {
   collected: number
   shipping: number

@@ -4,6 +4,7 @@ import { findBook, initialPosition, setCatalogue } from '../data/books'
 import { findTier } from '../data/membership'
 import { getSupabase } from '../lib/supabase'
 import { setFavorite } from '../services/accounts'
+import { afterChange, readFlash, untilChange, type FlashAnswer } from '../services/flashSale'
 import { quantityInCart, setQuantity } from '../services/orders'
 import { isProgress, replaceProgress, type Progress } from '../services/reading'
 import { loadShop, saveShop } from '../services/storage'
@@ -87,6 +88,12 @@ async function fetchCatalogue() {
   return Object.fromEntries(data.map((row) => [row.id, row.sold]))
 }
 
+async function fetchFlash() {
+  const { data, error } = await (await getSupabase()).rpc('flash_sale')
+  if (error) throw error
+  return readFlash(data as FlashAnswer, Date.now())
+}
+
 /** Removes what the server also holds. Club notes exist only here, so just deleting the account removes them. */
 const forget = (accountId: string) => {
   replaceProgress(accountId, {})
@@ -114,15 +121,16 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
     const inOrder = createQueue()
 
     const fetchShop = async (session: Session | null): Promise<ShopState> => {
-      const sold = await fetchCatalogue()
-      const guest = guestState()
-      if (!session) return { ...guest, sold }
+      // Together, so that a price does not change right after it has been shown.
+      const [sold, flash] = await Promise.all([fetchCatalogue(), fetchFlash()])
+      const guest = { ...guestState(), sold, flash }
+      if (!session) return guest
 
       const supabase = await getSupabase()
       const { data, error } = await supabase.rpc('get_my_shop')
       if (error) throw error
       const shop = data as MyShop
-      if (!shop.account) return { ...guest, sold, orders: shop.orders }
+      if (!shop.account) return { ...guest, orders: shop.orders }
 
       const { id } = session.user
       const reading = Object.entries(shop.reading).filter(([ebookId, value]) => isProgress(value) && !isProgressPending(ebookId))
@@ -132,7 +140,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         if (failed) throw failed
         saveTracker(id, toTracker(row?.data))
       }
-      let next: ShopState = { ...guest, sold, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, favorites: shop.favorites, isAdmin: shop.isAdmin }
+      let next: ShopState = { ...guest, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, favorites: shop.favorites, isAdmin: shop.isAdmin }
 
       // The cart filled before signing in moves into the account.
       if (guest.cart.length > 0) {
@@ -177,6 +185,17 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         }
       })
 
+    /** Slots go and an admin may stop the sale, while the rest of the shop stays as it is. */
+    const refreshFlash = () =>
+      inOrder(async () => {
+        try {
+          const flash = await fetchFlash()
+          show({ ...latest.current, flash })
+        } catch {
+          // Asked again in a minute, and an order at a price that no longer counts is refused.
+        }
+      })
+
     /** A change was not saved. Says so before loading again, which takes a while without a connection. */
     const explain = (error: { code?: string }) => {
       setNotice(error.code === NOT_ALLOWED ? SIGNED_OUT : OFFLINE)
@@ -191,6 +210,13 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
 
     return {
       refresh,
+      refreshFlash,
+      /** The sale has just begun or ended: the prices change at once, and then the server says what comes next. */
+      turnFlash: () => {
+        const { flash } = latest.current
+        if (flash) show({ ...latest.current, flash: afterChange(flash) })
+        void refreshFlash()
+      },
       setQuantity: (bookId: string, quantity: number) => {
         if (!latest.current.accountId) return
         const next = setQuantity(latest.current, bookId, quantity)
@@ -290,7 +316,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       // Only used with demo accounts in the browser.
       chooseAccount: () => undefined,
       reset: () => undefined,
-    } satisfies Partial<Shop>
+    } satisfies Partial<Shop> & Record<'refreshFlash' | 'turnFlash', () => unknown>
   }, [])
 
   useEffect(() => {
@@ -323,6 +349,23 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [actions])
+
+  const { flash } = state
+  useEffect(() => {
+    if (!flash) return
+    // Not at once again when the server is a moment behind this clock.
+    const turn = window.setTimeout(actions.turnFlash, Math.max(250, untilChange(flash, Date.now())))
+    return () => clearTimeout(turn)
+  }, [flash, actions])
+
+  const hasFlash = Boolean(flash)
+  useEffect(() => {
+    if (!hasFlash) return
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void actions.refreshFlash()
+    }, 60_000)
+    return () => clearInterval(poll)
+  }, [hasFlash, actions])
 
   const shop = useMemo<Shop>(
     () => ({

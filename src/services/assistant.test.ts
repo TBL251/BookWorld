@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { describe as explain, examples, recommend, understand } from './assistant'
 
-const ask = (text: string) => recommend(understand(text), (book) => book.stock).map((book) => book.id)
+const ask = (text: string) => recommend(understand(text), (book) => book.stock, (book) => book.price).map((book) => book.id)
 
 test.each([
   ['dưới 200k', undefined, 200_000],

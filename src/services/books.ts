@@ -20,7 +20,7 @@ export interface BookFilters {
 export const normalizeText = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd').trim().replace(/\s+/g, ' ')
 
-export function searchBooks(filters: BookFilters, available: (book: Book) => number): Book[] {
+export function searchBooks(filters: BookFilters, available: (book: Book) => number, priceOf: (book: Book) => number): Book[] {
   const query = normalizeText(filters.query ?? '')
   const range = priceRanges.find((item) => item.id === filters.price)
 
@@ -29,7 +29,7 @@ export function searchBooks(filters: BookFilters, available: (book: Book) => num
       normalizeText(`${book.title} ${book.author}`).includes(query) &&
       (!filters.category || book.category === filters.category) &&
       (!filters.mood || book.mood === filters.mood) &&
-      (!range || (book.price >= range.min && book.price <= range.max)) &&
+      (!range || (priceOf(book) >= range.min && priceOf(book) <= range.max)) &&
       (!filters.onlyAvailable || available(book) > 0),
   )
 
@@ -37,9 +37,9 @@ export function searchBooks(filters: BookFilters, available: (book: Book) => num
     case 'ten':
       return result.sort((a, b) => a.title.localeCompare(b.title, 'vi'))
     case 'gia-tang':
-      return result.sort((a, b) => a.price - b.price)
+      return result.sort((a, b) => priceOf(a) - priceOf(b))
     case 'gia-giam':
-      return result.sort((a, b) => b.price - a.price)
+      return result.sort((a, b) => priceOf(b) - priceOf(a))
     default:
       return result
   }

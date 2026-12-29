@@ -6,9 +6,9 @@
 
 | Tác nhân | Là ai | Làm được gì |
 | :--- | :--- | :--- |
-| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, xem voucher, đọc thử ebook, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
+| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, xem voucher và flash sale, đọc thử ebook, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
 | **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng, sách yêu thích, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
-| **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
+| **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, flash sale, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
 | **Mailer** | Chương trình gửi thư, có khóa riêng | Lấy thư chờ và báo đã gửi |
 
 Chỉ có hai vai trò người dùng là khách/thành viên và quản trị. Không có vai trò nhân viên.
@@ -39,10 +39,12 @@ flowchart LR
     U16(Xem tổng quan)
     U17(Lưu sách yêu thích)
     U18(Xem và dùng voucher)
+    U19(Xem flash sale)
+    U20(Quản lý flash sale)
   end
-  K --- U1 & U5
+  K --- U1 & U5 & U19
   T --- U2 & U3 & U4 & U6 & U7 & U8 & U9 & U10 & U11 & U17 & U18
-  A --- U12 & U13 & U14 & U15 & U16
+  A --- U12 & U13 & U14 & U15 & U16 & U20
 ```
 
 Thành viên làm được mọi việc của khách; quản trị làm được mọi việc của thành viên.
@@ -163,14 +165,26 @@ Trạng thái tiền tách riêng: `unpaid`, `paid`, `refunded`.
 | Điểm đã dùng | Trừ | Trả lại | Giữ |
 | Điểm được nhận | Chưa cộng | Không cộng | Cộng một lần |
 | Lượt dùng mã | Tăng | Giảm lại | Giữ |
+| Suất flash sale | Tăng | Giảm lại | Giữ |
 
 Số còn bán = `stock - sold`, không bao giờ âm.
 
 **Voucher** là mã giảm giá có thể kèm điều kiện: từ gói nào, từ ngày nào tới ngày nào, tổng số lượt, số lượt mỗi người, đơn tối thiểu, chỉ đơn đầu tiên. Mã công khai hiện ở trang Voucher cho mọi người, kể cả khách chưa đăng nhập; mã không công khai thì chỉ người biết mới dùng được. Danh sách và lúc đặt hàng dùng chung một bộ quy tắc, nên không nói khác nhau. Hủy đơn thì người mua được dùng lại lượt đó.
 
+**Flash sale** là đợt giảm giá vài cuốn trong một khoảng giờ, mỗi cuốn có số suất và giới hạn mỗi người (mặc định 2). Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày, chạy theo giờ máy chủ.
+
+| Khi | Xử lý |
+| :--- | :--- |
+| Còn suất cho người mua | Tính giá sale cho mọi cuốn cùng đầu sách, trừ suất; đơn giữ cả giá thường để hiện giá gạch |
+| Người mua muốn nhiều hơn số suất còn được | Từ chối, báo còn mua được mấy cuốn |
+| Hết suất, hoặc người đó đã mua đủ | Bán tiếp giá thường |
+| Đợt kết thúc hoặc bị dừng lúc khách đang đặt | Từ chối vì tổng tiền lệch, trang tự cập nhật giá, khách xác nhận lại |
+| Quản trị mở đợt có số suất quá kho, giá không thấp hơn giá thường, hoặc trùng giờ đợt khác | Từ chối, nói rõ cuốn nào hoặc lý do |
+| Đợt đã bắt đầu | Chỉ dừng được, không sửa giá hay số suất |
+
 ### 4.3. Tính tiền, theo đúng thứ tự
 
-1. Tiền sách.
+1. Tiền sách, theo giá flash sale nếu có.
 2. Trừ phần trăm theo gói.
 3. Trừ mã giảm giá, mỗi đơn một mã.
 4. Trừ điểm: 100 điểm đổi 1.000đ, tối đa 20% số tiền còn lại.

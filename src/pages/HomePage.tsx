@@ -1,24 +1,35 @@
 import { useRef } from 'react'
 import { FeaturedBooks } from '../components/home/FeaturedBooks'
+import { FlashSaleStrip } from '../components/home/FlashSaleStrip'
 import { GenreShelf } from '../components/home/GenreShelf'
 import { Hero } from '../components/home/Hero'
 import { MarkedQuote } from '../components/home/MarkedQuote'
 import { MemberPrices } from '../components/home/MemberPrices'
 import { MoodPicker } from '../components/home/MoodPicker'
 import { ReadOrListen } from '../components/home/ReadOrListen'
+import { useShop } from '../context/shop'
 import { useCanvas } from '../hooks/useCanvas'
 import { useCatalogue } from '../hooks/useCatalogue'
+import { useMotion } from '../hooks/useMotion'
 
 export function HomePage() {
   const { length } = useCatalogue()
   const pageRef = useRef<HTMLDivElement>(null)
-  useCanvas(pageRef)
+  const { flash } = useShop().state
+  const hasSale = Boolean(flash?.items.length)
+  // The strip comes and goes while the page is open. Everything below it moves, so its place is measured again.
+  useCanvas(pageRef, hasSale)
+  useMotion(({ ScrollTrigger }) => {
+    ScrollTrigger.refresh()
+    return undefined
+  }, [hasSale])
 
   return (
     <div ref={pageRef}>
       <title>BookWorld: tìm sách theo tâm trạng</title>
       <meta name="description" content={`${length} cuốn sách để bạn chọn theo tâm trạng. Website minh họa, không bán hàng thật.`} />
       <Hero />
+      {flash && hasSale && <FlashSaleStrip flash={flash} />}
       <FeaturedBooks />
       <MoodPicker />
       <MarkedQuote />

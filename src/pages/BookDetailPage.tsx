@@ -1,15 +1,18 @@
 import { Link, useParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { BookCover } from '../components/book/BookCover'
+import { OldPrice } from '../components/book/BookPrice'
 import { FavoriteButton } from '../components/book/FavoriteButton'
 import { Reviews } from '../components/book/Reviews'
 import { ShelfSelect } from '../components/tracker/ShelfSelect'
+import { Countdown } from '../components/ui/Countdown'
 import { useShop } from '../context/shop'
 import { useRequireAccount } from '../hooks/useRequireAccount'
 import { isRemote } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
 import { ebooks } from '../data/ebooks'
 import { coverColors, coverTransition, luminance } from '../services/covers'
+import { bookPrice, dealFor } from '../services/flashSale'
 import { availableCopies, quantityInCart } from '../services/orders'
 import { formatPrice } from '../services/pricing'
 import './BookDetailPage.css'
@@ -24,6 +27,7 @@ export function BookDetailPage() {
 
   const available = availableCopies(state, book.id)
   const inCart = quantityInCart(state, book.id)
+  const deal = dealFor(state, book)
   const mood = findMood(book.mood)
   const category = findCategory(book.category)
   const ebook = ebooks.find((item) => item.bookId === book.id)
@@ -55,7 +59,14 @@ export function BookDetailPage() {
             <p className="mt-5 max-w-[40.6em] md:text-lg">{book.description}</p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
-              <p className="text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">{formatPrice(book.price)}</p>
+              <p className="text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">
+                {formatPrice(bookPrice(state, book))}
+                {deal && (
+                  <span className="mt-1 block text-lg font-medium tracking-normal">
+                    <OldPrice price={deal.price} normal={book.price} />
+                  </span>
+                )}
+              </p>
               {available > 0 ? (
                 <button
                   type="button"
@@ -76,6 +87,17 @@ export function BookDetailPage() {
               )}
               <FavoriteButton book={book} />
             </div>
+            {deal && (
+              <div className="mt-3 border-l-8 border-current pl-4">
+                <p className="font-bold">
+                  <Link to="/flash-sale" className="underline underline-offset-4">
+                    Flash sale
+                  </Link>
+                  : còn {deal.left} trên {deal.slots} suất, mỗi người {deal.perUserLimit} cuốn
+                </p>
+                <Countdown flash={state.flash!} />
+              </div>
+            )}
             {available > 0 ? (
               <p className="mt-2">
                 Còn {available} cuốn{inCart > 0 && `, ${inCart} cuốn đang trong giỏ của bạn`}

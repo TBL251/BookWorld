@@ -1,0 +1,35 @@
+import { Link } from 'react-router-dom'
+import { FlashDeals } from '../components/book/FlashDeals'
+import { Countdown } from '../components/ui/Countdown'
+import { useShop } from '../context/shop'
+
+export function FlashSalePage() {
+  const { state, status } = useShop()
+  const flash = state.flash?.items.length ? state.flash : null
+
+  return (
+    <section className="container-page pt-10 pb-24">
+      <title>Flash sale | BookWorld</title>
+      <meta name="description" content="Sách giảm giá trong vài giờ, mỗi cuốn có số suất giới hạn." />
+      <h1 tabIndex={-1} className="text-section font-extrabold tracking-[-0.03em]">
+        Flash sale {flash && <em className="serif">{flash.title}</em>}
+      </h1>
+      {flash ? (
+        <>
+          <Countdown flash={flash} className="mt-4 text-xl" />
+          <p className="mt-2 mb-10 max-w-[40.6em]">
+            Giảm theo gói, voucher và điểm vẫn áp dụng trên giá sale. Hết suất thì sách bán tiếp giá thường.
+          </p>
+          <FlashDeals flash={flash} />
+        </>
+      ) : (
+        <>
+          <p className="mt-4 text-lg">{status === 'loading' ? 'Đang tải đợt sale…' : 'Hiện chưa có đợt flash sale nào.'}</p>
+          <Link to="/store" className="text-link mt-2">
+            Chọn sách ở cửa hàng
+          </Link>
+        </>
+      )}
+    </section>
+  )
+}

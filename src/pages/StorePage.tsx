@@ -4,6 +4,7 @@ import { BookCard } from '../components/book/BookCard'
 import { useShop } from '../context/shop'
 import { books, categories, moods } from '../data/books'
 import { priceRanges, searchBooks } from '../services/books'
+import { bookPrice } from '../services/flashSale'
 import { availableCopies } from '../services/orders'
 import './StorePage.css'
 
@@ -31,6 +32,7 @@ export function StorePage() {
       onlyAvailable: params.has('con-hang'),
     },
     (book) => availableCopies(state, book.id),
+    (book) => bookPrice(state, book),
   )
 
   // Nothing fits: other books of the chosen mood or category, or else the first on the shelf.

@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { AdminBooks } from '../components/admin/AdminBooks'
 import { AdminClubs } from '../components/admin/AdminClubs'
+import { AdminFlashSales } from '../components/admin/AdminFlashSales'
 import { AdminOrders } from '../components/admin/AdminOrders'
 import { AdminOverview } from '../components/admin/AdminOverview'
 import { AdminPromos } from '../components/admin/AdminPromos'
@@ -13,6 +14,7 @@ const tabs = [
   { id: 'don-hang', name: 'Đơn hàng', Panel: AdminOrders },
   { id: 'sach', name: 'Sách và kho', Panel: AdminBooks },
   { id: 'ma', name: 'Mã giảm giá', Panel: AdminPromos },
+  { id: 'flash-sale', name: 'Flash sale', Panel: AdminFlashSales },
   { id: 'danh-gia', name: 'Đánh giá', Panel: AdminReviews },
   { id: 'cau-lac-bo', name: 'Câu lạc bộ', Panel: AdminClubs },
 ]

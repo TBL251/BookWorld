@@ -134,7 +134,7 @@ const score = (book: Book, words: string[]) => {
   return words.reduce((sum, word) => sum + (name.includes(` ${word} `) ? 3 : description.includes(` ${word} `) ? 1 : 0), 0)
 }
 
-export function recommend(question: Question, available: (book: Book) => number): Book[] {
+export function recommend(question: Question, available: (book: Book) => number, priceOf: (book: Book) => number): Book[] {
   const { category, mood, minPrice = 0, maxPrice = Infinity, onlyAvailable, cheapest, words } = question
   const understood = Boolean(category || mood || question.minPrice || question.maxPrice || onlyAvailable || cheapest)
   if (!understood && words.length === 0) return []
@@ -143,8 +143,8 @@ export function recommend(question: Question, available: (book: Book) => number)
     (book) =>
       (!category || book.category === category) &&
       (!mood || book.mood === mood) &&
-      book.price >= minPrice &&
-      book.price <= maxPrice &&
+      priceOf(book) >= minPrice &&
+      priceOf(book) <= maxPrice &&
       (!onlyAvailable || available(book) > 0),
   )
   if (words.length > 0) {
@@ -157,7 +157,7 @@ export function recommend(question: Question, available: (book: Book) => number)
       found = found.filter((book) => score(book, words) >= best / 2).sort((a, b) => score(b, words) - score(a, words))
     }
   }
-  if (cheapest) found.sort((a, b) => a.price - b.price)
+  if (cheapest) found.sort((a, b) => priceOf(a) - priceOf(b))
   // Books that can be bought come first; the sort keeps the order otherwise.
   return found.sort((a, b) => Number(available(b) > 0) - Number(available(a) > 0))
 }

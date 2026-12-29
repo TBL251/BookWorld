@@ -59,12 +59,12 @@ test('an order needs a province, and there is one place_order', async () => {
   expect(sql("select count(*) from pg_proc where proname = 'place_order'")).toBe('1')
 })
 
-test('visitors without a session can only read reviews, clubs and vouchers', () => {
+test('visitors without a session can only read reviews, clubs, vouchers and the flash sale', () => {
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', ' order by p.proname), '') from pg_proc p
       where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace) and has_function_privilege('anon', p.oid, 'execute')`),
-    // Reviews, clubs, vouchers and ebook samples are public, and the other two ask for the mailer's token.
-  ).toBe('book_reviews(text), claim_emails(text), club_feed(text,date,text[]), finish_email(text,bigint,text), get_ebook(text), my_vouchers()')
+    // Reviews, clubs, vouchers, the sale and ebook samples are public, and the other two ask for the mailer's token.
+  ).toBe('book_reviews(text), claim_emails(text), club_feed(text,date,text[]), finish_email(text,bigint,text), flash_sale(), get_ebook(text), my_vouchers()')
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', '), '') from pg_proc p
       where p.pronamespace = 'private'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute')`),
@@ -86,13 +86,16 @@ test('only an admin reaches the admin functions and tables', async () => {
     ['admin_save_promo', { p_promo: { code: 'HACK' } }],
     ['admin_club_items', {}],
     ['admin_hide_club_item', { p_kind: 'post', p_id: crypto.randomUUID(), p_hidden: true }],
+    ['admin_flash_sales', {}],
+    ['admin_save_flash_sale', { p_sale: { title: 'x', items: [] } }],
+    ['admin_stop_flash_sale', { p_id: 1 }],
     ['admin_ban_club_writer', { p_kind: 'post', p_id: crypto.randomUUID(), p_banned: true }],
   ]
   const known = sql("select string_agg(proname, ',' order by proname) from pg_proc where proname like 'admin\\_%'").split(',')
   expect(calls.map(([name]) => name).sort()).toEqual(known)
   for (const client of people) {
     for (const [name, args] of calls) expect((await client.rpc(name, args)).error, name).toMatchObject({ code: 'BW001' })
-    for (const table of ['admin_users', 'promo_codes', 'order_items', 'order_events']) {
+    for (const table of ['admin_users', 'promo_codes', 'order_items', 'order_events', 'flash_sales', 'flash_sale_items']) {
       expect((await client.from(table).select()).error?.code, table).toBe('42501')
     }
     expect((await client.from('admin_users').insert({ user_id: admin.id })).error?.code).toBe('42501')

@@ -3,7 +3,7 @@ import { books, categories } from '../data/books'
 import type { BookFilters } from './books'
 import { searchBooks } from './books'
 
-const ids = (filters: BookFilters) => searchBooks(filters, (book) => book.stock).map((book) => book.id)
+const ids = (filters: BookFilters) => searchBooks(filters, (book) => book.stock, (book) => book.price).map((book) => book.id)
 
 test('the catalogue has 24 distinct books with full descriptions', () => {
   expect(new Set(books.map((book) => book.id)).size).toBe(24)
