@@ -113,7 +113,8 @@ test('a book added on the server can be found and bought, and hidden again', asy
   try {
     await signUp(page)
     await page.goto('/')
-    await expect(page.getByText('25 cuốn sách để bạn chọn').filter({ visible: true })).toBeVisible()
+    // More than the 24 of the seed. Not exactly 25: the test of the admin pages adds a book of its own meanwhile.
+    await expect(page.getByText(/^2[5-9] cuốn sách để bạn chọn/).filter({ visible: true })).toBeVisible()
     await page.goto('/store?category=khoa-hoc')
     await expect(page.getByRole('article')).toHaveCount(3)
     await addToCart(page, 'nui-lua')
@@ -135,7 +136,8 @@ test('a book added on the server can be found and bought, and hidden again', asy
     await page.getByRole('button', { name: 'Bỏ khỏi giỏ' }).click()
     await expect(page.getByRole('link', { name: 'Đặt hàng' })).toBeVisible()
     await page.goto('/store')
-    await expect(page.getByRole('article')).toHaveCount(24)
+    await expect(page.getByRole('article').filter({ hasText: 'Số đỏ' })).toBeVisible()
+    await expect(page.getByRole('article').filter({ hasText: 'Núi lửa dưới chân' })).toHaveCount(0)
   } finally {
     sql("delete from public.books where id = 'nui-lua'")
   }
