@@ -46,6 +46,42 @@ const pinned = (page: Page) =>
     if (getComputedStyle(document.querySelector('.hero-book')!).position === 'sticky') return 'page'
     return getComputedStyle(document.querySelector('.hero')!).position === 'sticky' ? 'book' : 'none'
   })
+/** Every page prints its passage twice: to be read, and unseen under the light with the pen strokes. Both must break into the same lines. */
+const strokesMatch = async (page: Page, sizes: [width: number, height: number][]) => {
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    const astray = () =>
+      page.locator('.hero-face:not(.hero-face-back), .hero-page-right').evaluateAll((pages) => {
+        // The end of a line of verse is a box without a width.
+        const lines = (words: Element) =>
+          [...words.getClientRects()].filter((line) => line.width > 1).map(({ left, right, top }) => [left, right, top].map(Math.round).join()).join(' ')
+        return pages.filter((face) => lines(face.querySelector('.hero-lit .hero-marked')!) !== lines(face.querySelector(':scope > .hero-print .hero-marked')!)).length
+      })
+    await expect.poll(astray, { message: `${width}×${height}` }).toBe(0)
+  }
+}
+/** The home page whose scenes cannot be downloaded, some time after it last reloaded itself for such a reason. */
+const openWithoutScenes = async (page: Page, sinceReload: number) => {
+  await page.addInitScript((ago) => sessionStorage.setItem('bookworld:reloaded-at', String(Date.now() - ago)), sinceReload)
+  await page.route('**/motion-*.js', (route) => route.abort())
+  await page.goto('/', { waitUntil: 'commit' })
+}
+const shelfStaysWithinReach = async (page: Page) => {
+  await openWithoutScenes(page, 0)
+  await expect(page.locator('.featured')).toBeVisible()
+  await expect(page.locator('.featured-live')).toHaveCount(0)
+  const last = page.locator('.featured-list > li').last()
+  await last.scrollIntoViewIfNeeded()
+  await expect(last).toBeInViewport({ ratio: 0.9 })
+}
+const staysLoaded = async (page: Page) => {
+  let loads = 0
+  page.on('domcontentloaded', () => (loads += 1))
+  await openWithoutScenes(page, 60_000)
+  // A page that reloads itself does so several times in this while.
+  await page.waitForTimeout(2000)
+  expect(loads).toBe(1)
+}
 
 test.describe('with a finger', () => {
   test.use(phone)
@@ -182,6 +218,31 @@ test.describe('with a finger', () => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(middle, -1)
   })
 
+  test('the pen strokes lie under the marked words', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    await strokesMatch(page, [[320, 568], [375, 553], [430, 932], [600, 960], [820, 1180]])
+  })
+
+  test('the title of the shelf keeps clear of the first book', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    for (const [width, height] of [[280, 653], [320, 568], [390, 844], [412, 839]]) {
+      await page.setViewportSize({ width, height })
+      const gap = () =>
+        page.locator('.featured-title h2').evaluate((title) => {
+          const words = document.createRange()
+          words.selectNodeContents(title)
+          return document.querySelector('.featured-list > li')!.getBoundingClientRect().left - Math.max(...[...words.getClientRects()].map((line) => line.right))
+        })
+      await expect.poll(gap, { message: `${width}px` }).toBeGreaterThanOrEqual(16)
+    }
+  })
+
+  test('without its scenes, every book of the shelf can still be reached', ({ page }) => shelfStaysWithinReach(page))
+
+  test('scenes that keep failing do not reload the page again and again', ({ page }) => staysLoaded(page))
+
   test('no two books on the shelf touch', async ({ page, browserName }) => {
     await openHome(page)
     await needsFinger(page, browserName)
@@ -289,6 +350,22 @@ test.describe('on a computer', () => {
     await expect.poll(shelf).toBeGreaterThan(low)
     await page.setViewportSize({ width: 1440, height: 650 })
     await expect.poll(shelf).toBe(low)
+  })
+
+  test('the pen strokes lie under the marked words', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openHome(page)
+    await strokesMatch(page, [[1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]])
+  })
+
+  test('without its scenes, every book of the shelf can still be reached', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await shelfStaysWithinReach(page)
+  })
+
+  test('scenes that keep failing do not reload the page again and again', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await staysLoaded(page)
   })
 
   for (const size of [

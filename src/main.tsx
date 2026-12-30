@@ -8,7 +8,8 @@ import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
-// A new release removes the old page files, so a tab opened before it must reload once.
+// A new release removes the old page files, so a tab opened before it must reload once. Not more often than every ten
+// minutes: on a bad network a file can take long to fail, and the page would reload for ever.
 const RELOADED_AT = 'bookworld:reloaded-at'
 let leftAt = 0
 window.addEventListener('beforeunload', () => {
@@ -17,7 +18,7 @@ window.addEventListener('beforeunload', () => {
 window.addEventListener('vite:preloadError', () => {
   // Firefox stops the downloads of a page that is being left; a reload would then cancel the leaving.
   if (Date.now() - leftAt < 10_000) return
-  if (Date.now() - Number(sessionStorage.getItem(RELOADED_AT)) < 10_000) return
+  if (Date.now() - Number(sessionStorage.getItem(RELOADED_AT)) < 600_000) return
   sessionStorage.setItem(RELOADED_AT, String(Date.now()))
   window.location.reload()
 })

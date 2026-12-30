@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useMotion } from '../../hooks/useMotion'
@@ -31,6 +31,7 @@ export function FeaturedBooks() {
     const book = books.find((other) => other.id === item.id)
     return book ? { ...item, book } : []
   })
+  const [still, setStill] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const windowRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -44,8 +45,9 @@ export function FeaturedBooks() {
     const section = sectionRef.current!
     const query = window.matchMedia(ANY_LIVE)
     const makeRoom = () => {
-      section.classList.toggle('featured-live', query.matches)
-      section.style.height = query.matches ? `${windowRef.current!.offsetHeight + distance() * pace()}px` : ''
+      const live = query.matches && !still
+      section.classList.toggle('featured-live', live)
+      section.style.height = live ? `${windowRef.current!.offsetHeight + distance() * pace()}px` : ''
     }
     makeRoom()
     query.addEventListener('change', makeRoom)
@@ -55,7 +57,7 @@ export function FeaturedBooks() {
       query.removeEventListener('change', makeRoom)
       window.removeEventListener('resize', makeRoom)
     }
-  }, [shown.length])
+  }, [shown.length, still])
 
   useMotion(
     ({ gsap }) => {
@@ -96,6 +98,7 @@ export function FeaturedBooks() {
       return () => media.revert()
     },
     [shown.length],
+    () => setStill(true),
   )
 
   return (

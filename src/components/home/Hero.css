@@ -138,7 +138,7 @@
   font-weight: 500;
   line-height: 1.5;
   white-space: pre-line;
-  text-wrap: pretty;
+  /* No `text-wrap: pretty`: Chrome ignores it in the lit copy, whose pen strokes would then miss their words. */
 }
 
 /* One pen stroke under every line of the marked words. */
