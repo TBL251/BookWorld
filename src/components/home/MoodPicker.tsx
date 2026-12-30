@@ -1,18 +1,22 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { moods } from '../../data/books'
 import { useCatalogue } from '../../hooks/useCatalogue'
+import { useMiddleLine } from '../../hooks/useNear'
 import { RevealTitle } from '../ui/RevealTitle'
 
 export function MoodPicker() {
   const books = useCatalogue()
+  const listRef = useRef<HTMLUListElement>(null)
+  useMiddleLine(listRef, '.mood')
 
   return (
-    <section data-tone="paper" className="tone py-[clamp(6rem,14vw,12rem)]">
+    <section data-tone="paper" className="tone py-[clamp(6rem,14vw,12rem)] pointer-coarse:py-[clamp(4rem,14vw,12rem)]">
       <div className="container-page">
         <RevealTitle className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
           Hôm nay bạn muốn <em className="serif">đọc để làm gì?</em>
         </RevealTitle>
-        <ul className="mt-8 border-t-2 border-current">
+        <ul ref={listRef} className="mt-8 border-t-2 border-current">
           {moods.map((mood) => (
             <li key={mood.id} className="border-b-2 border-current">
               <Link

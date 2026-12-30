@@ -1,21 +1,25 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { categories } from '../../data/books'
 import { useCatalogue } from '../../hooks/useCatalogue'
+import { useShelfLine } from '../../hooks/useNear'
 import { RevealTitle } from '../ui/RevealTitle'
 import './GenreShelf.css'
 
 export function GenreShelf() {
   const books = useCatalogue()
   const filled = categories.filter((category) => books.some((book) => book.category === category.id))
+  const shelfRef = useRef<HTMLDivElement>(null)
+  useShelfLine(shelfRef, '.spine', books.length)
 
   return (
-    <section data-tone="indigo" data-theme="dark" className="tone pt-[clamp(6rem,14vw,12rem)] pb-[clamp(3rem,8vw,7rem)]">
+    <section data-tone="indigo" data-theme="dark" className="tone pt-[clamp(6rem,14vw,12rem)] pb-[clamp(3rem,8vw,7rem)] pointer-coarse:pt-[clamp(4rem,14vw,12rem)]">
       <div className="container-page">
         <RevealTitle className="text-section font-extrabold tracking-[-0.03em]">
           Cả kệ sách, <em className="serif">nhìn từ gáy</em>
         </RevealTitle>
       </div>
-      <div className="shelf-scroller mt-12">
+      <div ref={shelfRef} className="shelf-scroller mt-12">
         <ul className="shelf">
           {filled.map((category) => (
             <li key={category.id}>

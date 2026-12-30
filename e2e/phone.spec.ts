@@ -1,0 +1,310 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** `hasTouch` makes the main pointer coarse. Not `isMobile`: Firefox has no such setting. */
+const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, contextOptions: { reducedMotion: 'no-preference' } } as const
+
+/** The home page once its scenes are set up and its light is fully open. The scenes need the fonts for their measures. */
+const openHome = async (page: Page) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveClass(/lenis/)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.hero').evaluate((hero) => Promise.all(hero.getAnimations().map((animation) => animation.finished)))
+}
+/** Some browsers cannot pretend to be used with a finger. The one that tests run in on every machine can. */
+const needsFinger = async (page: Page, browserName: string) => {
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches)
+  test.skip(!coarse && browserName !== 'chromium', 'this browser always says that it has a mouse')
+}
+const height = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight)
+/** Until the scenes have followed, which they do on the next frame. */
+const scrollTo = (page: Page, y: number) =>
+  page.evaluate(async (to) => {
+    window.scrollTo(0, to)
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+  }, y)
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+/** Where the book comes to rest under the header, and for how long. */
+const bookScene = (page: Page) =>
+  page.evaluate(() => ({
+    start: document.querySelector('.hero > .hero-words')!.getBoundingClientRect().bottom + scrollY - document.querySelector('header')!.offsetHeight,
+    way: parseFloat(getComputedStyle(document.querySelector('.hero')!, '::before').height),
+  }))
+const shelfScene = (page: Page) =>
+  page.locator('.featured').evaluate((shelf) => ({
+    start: shelf.getBoundingClientRect().top + scrollY - document.querySelector('header')!.offsetHeight,
+    way: shelf.clientHeight - shelf.querySelector<HTMLElement>('.featured-window')!.offsetHeight,
+  }))
+/** The angle of a leaf, in degrees: 0 flat on the pile, 180 turned over to the left. */
+const angle = (page: Page, leaf: number) =>
+  page.locator('.hero-leaf').nth(leaf).evaluate((element) => {
+    const { m11, m13 } = new DOMMatrix(getComputedStyle(element).transform)
+    return Math.round((Math.atan2(Math.abs(m13), m11) * 180) / Math.PI)
+  })
+/** What stands still while the page scrolls: one page, an open book, or nothing. */
+const pinned = (page: Page) =>
+  page.evaluate(() => {
+    if (getComputedStyle(document.querySelector('.hero-book')!).position === 'sticky') return 'page'
+    return getComputedStyle(document.querySelector('.hero')!).position === 'sticky' ? 'book' : 'none'
+  })
+
+test.describe('with a finger', () => {
+  test.use(phone)
+
+  test('the scenes suit the size of the screen', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    for (const [width, height, scene] of [
+      [320, 568, 'page'],
+      [375, 553, 'page'],
+      [390, 844, 'page'],
+      [768, 1024, 'page'],
+      [844, 390, 'none'],
+      [1180, 820, 'book'],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      await expect.poll(() => pinned(page), { message: `${width}×${height}` }).toBe(scene)
+      await expect(page.locator('.featured-live')).toHaveCount(scene === 'none' ? 0 : 1)
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(() => pinned(page)).toBe('none')
+    await expect(page.locator('.featured-live')).toHaveCount(0)
+    await expect(page.locator('.near')).toHaveCount(0)
+  })
+
+  test('the pages turn while the book stands still, and nothing sticks out', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    const { start, way } = await bookScene(page)
+    expect(way).toBeGreaterThan(900)
+    const light = () => page.locator('.hero').evaluate((hero) => parseFloat(getComputedStyle(hero).getPropertyValue('--light')))
+    const lights: number[] = []
+    for (let step = 0; step <= 20; step++) {
+      await scrollTo(page, start + (way * step) / 20)
+      await expect.poll(() => page.locator('.hero-book').evaluate((book) => book.getBoundingClientRect().top - document.querySelector('header')!.offsetHeight)).toBeCloseTo(0, 0)
+      expect(await sideways(page), `step ${step}`).toBeLessThanOrEqual(0)
+      lights.push(await light())
+    }
+    // Up to the marked words on each of the three pages, and down to the drawing in between.
+    const ups = lights.filter((y, i) => y < 40 && (lights[i - 1] ?? 66) >= 40)
+    expect(ups, lights.join(' ')).toHaveLength(3)
+    await expect.poll(light).toBe(22)
+    await expect.poll(() => angle(page, 0)).toBe(105)
+    await expect.poll(() => angle(page, 1)).toBe(105)
+    await scrollTo(page, 0)
+    await expect.poll(() => angle(page, 0)).toBe(0)
+    await page.getByRole('link', { name: 'KHÁM PHÁ CỬA HÀNG' }).tap()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cửa hàng')
+  })
+
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 375, height: 553 },
+  ]) {
+    test.describe(`${size.width}×${size.height}`, () => {
+      test.use({ viewport: size })
+
+      test('the light covers neither the passage nor the line at the foot', async ({ page, browserName }) => {
+        await openHome(page)
+        await needsFinger(page, browserName)
+        const gaps = await page.locator('.hero-face:not(.hero-face-back), .hero-page-right').evaluateAll((pages) =>
+          pages.flatMap((face) => {
+            const style = getComputedStyle(face.querySelector('.hero-lit')!)
+            // Such as `radial-gradient(112px at 60% 66%, ...)`.
+            const [, radius, percent] = /([\d.]+)px at [\d.]+% ([\d.]+)%/.exec(style.backgroundImage)!.map(Number)
+            const y = (face.clientHeight * percent) / 100
+            const print = face.querySelector(':scope > .hero-print')!
+            const passage = print.querySelector<HTMLElement>('.hero-passage')!
+            return [y - radius - passage.offsetTop - passage.offsetHeight, print.querySelector<HTMLElement>('.hero-foot')!.offsetTop - y - radius]
+          }),
+        )
+        // Above and below, on three pages.
+        expect(gaps).toHaveLength(6)
+        expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0)
+      })
+
+      test('no book of the shelf is cut off', async ({ page, browserName }) => {
+        await openHome(page)
+        await needsFinger(page, browserName)
+        const cut = await page.locator('.featured-window').evaluate((shelf) => {
+          const { top, bottom } = shelf.getBoundingClientRect()
+          const parts = [...shelf.querySelectorAll('article *')].map((part) => part.getBoundingClientRect())
+          // The narrowest covers hide their author, which leaves a box without a size.
+          return parts.filter((part) => part.width > 0 && (part.top < top || part.bottom > bottom)).length
+        })
+        expect(cut).toBe(0)
+      })
+    })
+  }
+
+  test('turning the device leaves no gap and no half-turned scene', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    const upright = await height(page)
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect.poll(() => pinned(page)).toBe('none')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect.poll(() => height(page)).toBe(upright)
+
+    // A tablet goes from one page to an open book, whose leaves turn all the way.
+    const endOfTurning = () => page.evaluate(() => window.scrollTo(0, document.querySelector('.featured')!.getBoundingClientRect().top + scrollY - innerHeight))
+    for (const [width, height, last] of [
+      [768, 1024, 105],
+      [1024, 768, 180],
+      [768, 1024, 105],
+    ]) {
+      await page.setViewportSize({ width, height })
+      // The scenes are measured again a moment after a resize, so scroll until they have been.
+      await expect(async () => {
+        await scrollTo(page, 0)
+        await endOfTurning()
+        await expect.poll(() => angle(page, 1), { timeout: 1000 }).toBe(last)
+      }, `${width}×${height}`).toPass()
+    }
+  })
+
+  test('scrolling down brings all eight books by, and Back returns to the same one', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    const { start, way } = await shelfScene(page)
+    const last = page.locator('.featured-list > li').last()
+    await scrollTo(page, start + way)
+    await expect.poll(() => last.evaluate((book) => book.getBoundingClientRect().right <= innerWidth && book.getBoundingClientRect().left >= 0)).toBe(true)
+
+    const middle = Math.round(start + way / 2)
+    await scrollTo(page, middle)
+    const link = page.locator('.featured-list a[href^="/store/"]')
+    const inView = () => link.evaluateAll((all) => all.findIndex((a) => a.getBoundingClientRect().left > 0 && a.getBoundingClientRect().right < innerWidth))
+    await expect.poll(inView).toBeGreaterThan(0)
+    await link.nth(await inView()).tap()
+    await expect(page).toHaveURL(/\/store\/./)
+    await page.goBack()
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(middle, -1)
+  })
+
+  test('no two books on the shelf touch', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    const { start, way } = await shelfScene(page)
+    for (let step = 0; step <= 20; step++) {
+      await scrollTo(page, start + (way * step) / 20)
+      const gaps = await page.locator('.featured-list > li').evaluateAll((all) => {
+        const seen = all.map((book) => book.getBoundingClientRect()).filter(({ left, right }) => right > 0 && left < innerWidth)
+        return seen.slice(1).map((book, i) => Math.round(book.left - seen[i].right))
+      })
+      expect(Math.min(...gaps, 99), `step ${step}`).toBeGreaterThan(4)
+    }
+  })
+
+  test('the keyboard brings every book of the shelf into view', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    await page.getByRole('link', { name: 'Xem cả 24 cuốn' }).focus()
+    // Every book is a link and a heart.
+    for (let i = 0; i < 16; i++) {
+      await page.keyboard.press('Tab')
+      const focused = () =>
+        page.evaluate(() => {
+          const { left, right, top, bottom } = document.activeElement!.getBoundingClientRect()
+          return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight
+        })
+      await expect.poll(focused, { message: `stop ${i + 1}` }).toBe(true)
+    }
+  })
+
+  test('the middle of the screen does what a mouse would', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    // Slowly past a part of the page, noting how many items are lit at every stop.
+    const pass = (list: string, item: string) =>
+      page.evaluate(
+        async ([list, item]) => {
+          const box = document.querySelector(list)!.getBoundingClientRect()
+          const start = box.top + scrollY - innerHeight / 2
+          const items = [...document.querySelectorAll(item)]
+          const lit = new Set<number>()
+          let most = 0
+          for (let y = 10; y < box.height; y += 40) {
+            window.scrollTo(0, start + y)
+            await new Promise((resolve) => setTimeout(resolve, 50))
+            const near = items.filter((one) => one.classList.contains('near'))
+            most = Math.max(most, near.length)
+            for (const one of near) lit.add(items.indexOf(one))
+          }
+          return { lit: lit.size, most }
+        },
+        [list, item],
+      )
+    expect(await pass('ul:has(> li > .mood)', '.mood')).toEqual({ lit: await page.locator('.mood').count(), most: 1 })
+
+    const footer = () => page.locator('footer').evaluate((element) => element.getBoundingClientRect().top + scrollY)
+    const before = await footer()
+    expect(await pass('.halves', '.half')).toEqual({ lit: 2, most: 1 })
+    const listen = page.locator('.half-listen')
+    await listen.evaluate((half) => window.scrollTo(0, half.getBoundingClientRect().top + scrollY - innerHeight / 2 + 60))
+    await expect(listen).toHaveCSS('background-color', 'rgb(227, 255, 59)')
+    await expect(listen).toHaveCSS('color', 'rgb(20, 22, 43)')
+    await expect(page.locator('.half-read')).toHaveCSS('background-color', 'rgb(20, 22, 43)')
+    await expect(page.locator('.half-read')).toHaveCSS('color', 'rgb(243, 244, 248)')
+    await expect(listen.locator('path').first()).toHaveCSS('animation-name', 'half-sound')
+    expect(await footer()).toBe(before)
+  })
+
+  test('every spine gets its turn on the way along the shelf', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    const { count, lit, most } = await page.locator('.shelf-scroller').evaluate(async (shelf) => {
+      const spines = [...shelf.querySelectorAll('.spine')]
+      const lit = new Set<Element>()
+      let most = 0
+      for (let step = 0; step <= 100; step++) {
+        shelf.scrollLeft = ((shelf.scrollWidth - shelf.clientWidth) * step) / 100
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const near = spines.filter((spine) => spine.classList.contains('near'))
+        most = Math.max(most, near.length)
+        for (const spine of near) lit.add(spine)
+      }
+      return { count: spines.length, lit: lit.size, most }
+    })
+    expect({ lit, most }).toEqual({ lit: count, most: 1 })
+  })
+
+  test('the home page does not become endless', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    // 8150 on a phone. The scrollbar of a computer makes the page narrower here, so some lines break earlier.
+    expect(await height(page)).toBeLessThanOrEqual(8300)
+  })
+})
+
+test.describe('on a computer', () => {
+  test.use({ ...phone, hasTouch: false })
+
+  test('a window that becomes lower leaves no gap under the shelf', async ({ page }) => {
+    const shelf = () => page.locator('.featured').evaluate((section) => section.clientHeight)
+    await page.setViewportSize({ width: 1440, height: 650 })
+    await openHome(page)
+    const low = await shelf()
+    await page.setViewportSize({ width: 1440, height: 950 })
+    await expect.poll(shelf).toBeGreaterThan(low)
+    await page.setViewportSize({ width: 1440, height: 650 })
+    await expect.poll(shelf).toBe(low)
+  })
+
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 900, height: 900 },
+  ]) {
+    test(`a narrow window keeps its own page at ${size.width}×${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await openHome(page)
+      expect(await pinned(page)).toBe('none')
+      await expect(page.locator('.featured-live')).toHaveCount(0)
+      await page.locator('.mood').first().evaluate((mood) => window.scrollTo(0, mood.getBoundingClientRect().top + scrollY - innerHeight / 2))
+      await expect(page.locator('html')).toHaveAttribute('data-canvas', 'light')
+      await expect(page.locator('.near')).toHaveCount(0)
+      const padding = await page.locator('section').filter({ has: page.locator('.mood') }).evaluate((section) => parseFloat(getComputedStyle(section).paddingTop))
+      expect(padding).toBeGreaterThanOrEqual(96)
+    })
+  }
+})

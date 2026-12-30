@@ -5,7 +5,7 @@ import { RevealTitle } from '../ui/RevealTitle'
 
 export function MemberPrices() {
   return (
-    <section data-tone="highlight" className="tone py-[clamp(6rem,14vw,12rem)]">
+    <section data-tone="highlight" className="tone py-[clamp(6rem,14vw,12rem)] pointer-coarse:py-[clamp(4rem,14vw,12rem)]">
       <div className="container-page grid gap-x-16 gap-y-10 lg:grid-cols-2 lg:items-end">
         <div>
           <RevealTitle className="text-section font-extrabold tracking-[-0.03em] text-balance">

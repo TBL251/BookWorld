@@ -2,11 +2,13 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useMotion } from '../../hooks/useMotion'
+import { PHONE_LIVE, TABLET_LIVE } from '../../lib/phone'
 import './Hero.css'
 import { HeroDrawing } from './HeroDrawing'
 import { headlineNote, heroPages, type HeroPage } from './heroPages'
+import { turnPagesOnPhone } from './heroPhone'
 
-/** Everywhere else the light rests on the drawing and the book stays open at its first page. */
+/** Phones and tablets have conditions of their own. Everywhere else the light rests on the drawing and the book stays open at its first page. */
 const LIVE_QUERY =
   '(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
@@ -53,7 +55,8 @@ export function Hero() {
   useMotion(({ gsap }) => {
     const hero = heroRef.current!
     const media = gsap.matchMedia(hero)
-    media.add(LIVE_QUERY, () => {
+    media.add(PHONE_LIVE, () => turnPagesOnPhone(gsap, hero))
+    media.add(`${LIVE_QUERY}, ${TABLET_LIVE}`, () => {
       const header = document.querySelector('header')!
       const timeline = gsap.timeline({
         defaults: { ease: 'power1.inOut', duration: 1 },

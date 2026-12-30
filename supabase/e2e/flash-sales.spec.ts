@@ -190,32 +190,37 @@ test('the narrowest cards have room for both prices and the heart', async ({ pag
   expect(overlaps).toBe(false)
 })
 
-test.describe('with motion', () => {
-  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+for (const [device, screen] of [
+  ['a computer', {}],
+  ['a phone', { viewport: { width: 390, height: 844 }, hasTouch: true }],
+] as const) {
+  test.describe(`with motion, on ${device}`, () => {
+    test.use({ ...screen, contextOptions: { reducedMotion: 'no-preference' } })
 
-  test('the strip on the home page comes and goes without moving the shelf under it', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('html')).toHaveClass(/lenis/)
-    await page.evaluate(() => document.fonts.ready)
-    /** Where the first book stands at the moment the shelf reaches the top of the window. */
-    const shelf = async () => {
-      await page.evaluate(() => {
-        const section = document.querySelector('.featured')!
-        window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - document.querySelector('header')!.offsetHeight + 4)
-      })
-      await page.waitForTimeout(700)
-      return page.locator('.featured-list > li').first().evaluate((book) => Math.round(book.getBoundingClientRect().left))
-    }
-    const before = await shelf()
-    open(0, 3600)
-    await comeBack(page)
-    await expect(strip(page)).toContainText('90.300đ')
-    expect(Math.abs((await shelf()) - before)).toBeLessThan(15)
-    await strip(page).evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 100))
-    await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(38, 43, 99)')
-    stop()
-    await comeBack(page)
-    await expect(strip(page)).toHaveCount(0)
-    expect(Math.abs((await shelf()) - before)).toBeLessThan(15)
+    test('the strip on the home page comes and goes without moving the shelf under it', async ({ page }) => {
+      await page.goto('/')
+      await expect(page.locator('html')).toHaveClass(/lenis/)
+      await page.evaluate(() => document.fonts.ready)
+      /** Where the first book stands at the moment the shelf reaches the top of the window. */
+      const shelf = async () => {
+        await page.evaluate(() => {
+          const section = document.querySelector('.featured')!
+          window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - document.querySelector('header')!.offsetHeight + 4)
+        })
+        await page.waitForTimeout(700)
+        return page.locator('.featured-list > li').first().evaluate((book) => Math.round(book.getBoundingClientRect().left))
+      }
+      const before = await shelf()
+      open(0, 3600)
+      await comeBack(page)
+      await expect(strip(page)).toContainText('90.300đ')
+      expect(Math.abs((await shelf()) - before)).toBeLessThan(15)
+      await strip(page).evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 100))
+      await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(38, 43, 99)')
+      stop()
+      await comeBack(page)
+      await expect(strip(page)).toHaveCount(0)
+      expect(Math.abs((await shelf()) - before)).toBeLessThan(15)
+    })
   })
-})
+}

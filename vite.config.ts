@@ -12,6 +12,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
     include: ['src/**/*.test.ts'],
+    // Without this, phone.test.ts would read empty stylesheets.
+    css: { include: /\.phone\.css/ },
     // A developer's .env.local names the real database; tests stay away from it.
     env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
   },

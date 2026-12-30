@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { findEbook } from '../../data/ebooks'
+import { useMiddleLine } from '../../hooks/useNear'
 import { RevealTitle } from '../ui/RevealTitle'
 import './ReadOrListen.css'
 
@@ -7,14 +9,17 @@ const toListen = findEbook('thach-lam-ba-truyen-ngan')!
 
 /** Two halves; the one pointed at is lit and grows. */
 export function ReadOrListen() {
+  const halvesRef = useRef<HTMLDivElement>(null)
+  useMiddleLine(halvesRef, '.half')
+
   return (
-    <section data-tone="indigo" data-theme="dark" className="tone pt-[clamp(3rem,8vw,7rem)] pb-[clamp(6rem,14vw,12rem)]">
+    <section data-tone="indigo" data-theme="dark" className="tone pt-[clamp(3rem,8vw,7rem)] pb-[clamp(6rem,14vw,12rem)] pointer-coarse:pb-[clamp(4rem,14vw,12rem)]">
       <div className="container-page">
         <RevealTitle className="text-section font-extrabold tracking-[-0.03em]">
           Mở sách ngay <em className="serif">trên web</em>
         </RevealTitle>
       </div>
-      <div className="halves mt-12">
+      <div ref={halvesRef} className="halves mt-12">
         <Link to="/ebook" className="half half-read">
           <span className="half-word">Đọc</span>
           <span className="half-text">Bốn tập văn học Việt Nam. Cuốn nào cũng đọc thử được.</span>

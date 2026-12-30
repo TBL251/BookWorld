@@ -11,6 +11,7 @@ import { useShop } from '../context/shop'
 import { useCanvas } from '../hooks/useCanvas'
 import { useCatalogue } from '../hooks/useCatalogue'
 import { useMotion } from '../hooks/useMotion'
+import './HomePage.phone.css'
 
 export function HomePage() {
   const { length } = useCatalogue()

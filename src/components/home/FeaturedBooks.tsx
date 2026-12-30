@@ -2,11 +2,16 @@ import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useMotion } from '../../hooks/useMotion'
+import { PHONE_LIVE, TABLET_LIVE } from '../../lib/phone'
 import { BookCard } from '../book/BookCard'
 import './FeaturedBooks.css'
 
 const LIVE_QUERY =
   '(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+const ANY_LIVE = `${LIVE_QUERY}, ${PHONE_LIVE}, ${TABLET_LIVE}`
+
+/** How far to scroll for every pixel the shelf moves. A finger tires sooner than a wheel. */
+const pace = () => (window.matchMedia(PHONE_LIVE).matches ? 0.65 : 1)
 
 /** Sizes, heights and speeds differ, like books that people have taken out and put back. */
 const featured = [
@@ -32,15 +37,15 @@ export function FeaturedBooks() {
 
   const distance = () => Math.max(0, trackRef.current!.scrollWidth - sectionRef.current!.clientWidth)
 
-  // On a computer the page's own scroll moves the shelf sideways; elsewhere it is a plain strip to swipe. The shelf
-  // is sticky, and the section is taller by the distance to travel. That is settled before the first paint, so that
-  // going back in the history finds a page of the right height.
+  // The page's own scroll moves the shelf sideways; elsewhere it is a plain strip to swipe. The shelf is sticky, and
+  // the section is taller by the distance to scroll. That is settled before the first paint, so that going back in
+  // the history finds a page of the right height.
   useLayoutEffect(() => {
     const section = sectionRef.current!
-    const query = window.matchMedia(LIVE_QUERY)
+    const query = window.matchMedia(ANY_LIVE)
     const makeRoom = () => {
       section.classList.toggle('featured-live', query.matches)
-      section.style.height = query.matches ? `${windowRef.current!.offsetHeight + distance()}px` : ''
+      section.style.height = query.matches ? `${windowRef.current!.offsetHeight + distance() * pace()}px` : ''
     }
     makeRoom()
     query.addEventListener('change', makeRoom)
@@ -57,14 +62,14 @@ export function FeaturedBooks() {
       const section = sectionRef.current!
       const track = trackRef.current!
       const media = gsap.matchMedia()
-      media.add(LIVE_QUERY, () => {
+      media.add(ANY_LIVE, () => {
         const header = document.querySelector('header')!
         const timeline = gsap.timeline({
           defaults: { ease: 'none', duration: 1 },
           scrollTrigger: {
             trigger: section,
             start: () => `top ${header.offsetHeight}px`,
-            end: () => `+=${distance()}`,
+            end: () => `+=${distance() * pace()}`,
             scrub: true,
             invalidateOnRefresh: true,
           },
@@ -72,7 +77,8 @@ export function FeaturedBooks() {
         timeline.to(track, { x: () => -distance() }, 0)
         for (const item of track.querySelectorAll<HTMLElement>('li')) {
           const drift = Number(item.dataset.drift)
-          timeline.fromTo(item, { x: drift }, { x: -drift }, 0)
+          // The books of a phone stand closer together, so they drift less.
+          timeline.fromTo(item, { x: () => drift * pace() }, { x: () => -drift * pace() }, 0)
         }
 
         // The browser cannot scroll to a book that is only moved out of sight, so do it for keyboard users.

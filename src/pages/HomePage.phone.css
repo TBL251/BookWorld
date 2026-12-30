@@ -1,0 +1,148 @@
+/*
+ * The home page on phones and tablets. Every rule stands inside `pointer: coarse`, so a computer with a mouse gets
+ * none of them, however narrow its window. The conditions are those of src/lib/phone.ts.
+ */
+
+/* PHONE_LIVE */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) and (max-width: 1023px) and (min-height: 500px) and (orientation: portrait) {
+  /* The book fills the screen and stays there while its pages turn. */
+  .hero {
+    --light: 66%;
+    --radius: clamp(7rem, min(38cqw, 19svh), 16rem);
+    /* Not `hidden`: nothing inside could be sticky then. */
+    overflow: clip;
+  }
+
+  /* How far to scroll while the pages turn. The column is upside down, so this is its lower end. */
+  .hero::before {
+    height: 120svh;
+    content: '';
+  }
+
+  .hero-book {
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100svh - var(--header-height) - var(--edge));
+    perspective: 1500px;
+    perspective-origin: 50% 40%;
+    transform-style: preserve-3d;
+  }
+
+  .hero-page-right,
+  .hero-leaf,
+  .hero-leaf:not(:nth-child(3)) {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .hero-page-right {
+    transform: translateZ(-6px);
+  }
+
+  .hero-leaf {
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+  }
+
+  .hero-sheet {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .hero-face {
+    backface-visibility: hidden;
+  }
+
+  /* The paper bends down into the fold. */
+  .hero-page-right::after,
+  .hero-face:not(.hero-face-back)::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 9%;
+    background: linear-gradient(to right, rgb(20 22 43 / 0.24), rgb(20 22 43 / 0.05) 40%, transparent);
+    content: '';
+  }
+
+  .hero-print {
+    padding: min(3rem, 6svh) 20px 1.25rem;
+  }
+
+  .hero-passage {
+    font-size: clamp(1.375rem, min(7cqw, 4.2svh), 4rem);
+  }
+
+  .hero-lit-right {
+    --cx: 60%;
+    --y: var(--light);
+    --radius: inherit;
+  }
+
+  .hero-scribble {
+    top: 66%;
+    left: 60%;
+    width: calc(var(--radius) * 1.37);
+  }
+
+  .hero-scribble p {
+    font-size: calc(var(--radius) * 0.13);
+  }
+
+  .featured-live .featured-title {
+    width: 78vw;
+    padding-right: 0;
+  }
+
+  .featured-live .featured-list {
+    gap: 2.25rem;
+    padding-inline: 0 20px;
+  }
+
+  .featured-live .featured-list > li {
+    width: calc(var(--size) * min(40vw, 25svh));
+  }
+}
+
+/* TABLET_LIVE: the open book of a computer, from Hero.css, stays while its pages turn. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px) {
+  .hero {
+    position: sticky;
+    top: var(--header-height);
+  }
+
+  .hero-room::after {
+    display: block;
+    height: 130svh;
+    content: '';
+  }
+}
+
+/* TOUCH_LIVE: src/hooks/useNear.ts gives the class `near` to what a mouse would point at. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .mood.near .mood-ring path {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 500ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .spine.near {
+    transform: translateY(-1rem);
+  }
+
+  .half-listen.near {
+    background: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  .halves:has(.half-listen.near) .half-read {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .half-listen.near path {
+    animation: half-sound 900ms ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
