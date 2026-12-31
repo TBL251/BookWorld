@@ -79,14 +79,18 @@ test('what a customer types at checkout survives a slow account', async ({ page 
 test('the parcel is followed to the door', async ({ page }) => {
   await signUp(page)
   await addToCart(page, 'ha-noi-bam-sau-pho-phuong')
+  // Held back until the test lets it go: a slow browser would outlast any number of seconds.
+  let send = () => {}
+  const wanted = new Promise<void>((resolve) => (send = resolve))
   await page.route('**/rest/v1/provinces**', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await wanted
     await route.continue()
   })
   await page.goto('/checkout')
   // The sample is enough for an order, also when it is asked for before the list of provinces is there.
   await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
   await expect(page.getByLabel('Tỉnh, thành phố')).toContainText('Đang tải…')
+  send()
   await expect(page.getByLabel('Tỉnh, thành phố')).toHaveValue('ha-noi')
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page.getByText('Dự kiến nhận từ')).toBeVisible()
