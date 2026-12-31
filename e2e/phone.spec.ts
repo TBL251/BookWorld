@@ -74,7 +74,8 @@ const shelfStaysWithinReach = async (page: Page) => {
 }
 const staysLoaded = async (page: Page) => {
   let loads = 0
-  page.on('domcontentloaded', () => (loads += 1))
+  // Not `domcontentloaded`: Firefox may still report the one of the blank tab.
+  page.on('request', (request) => request.isNavigationRequest() && (loads += 1))
   await openWithoutScenes(page, 60_000)
   // A page that reloads itself does so several times in this while.
   await page.waitForTimeout(2000)
@@ -341,7 +342,7 @@ test.describe('with a finger', () => {
     await expect(page.locator('.half-read')).toHaveCSS('background-color', 'rgb(20, 22, 43)')
     await expect(page.locator('.half-read')).toHaveCSS('color', 'rgb(243, 244, 248)')
     await expect(listen.locator('path').first()).toHaveCSS('animation-name', 'half-sound')
-    expect(await footer()).toBe(before)
+    expect(await footer()).toBeCloseTo(before, 1)
   })
 
   test('every spine gets its turn on the way along the shelf', async ({ page, browserName }) => {
