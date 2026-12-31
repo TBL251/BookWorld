@@ -40,11 +40,13 @@ const fakeSpeech = (page: Page, { ms = 250, lang = 'vi-VN', late = 0 } = {}) =>
   )
 const said = (page: Page) => page.evaluate(() => (window as unknown as { said: { text: string; rate: number }[] }).said)
 const current = (page: Page) => page.locator('.reader-text p.is-current')
+/** The voice starts at the paragraph in view. A real click may scroll the page first: Playwright does so in Firefox. */
+const listenFromTheTop = (page: Page) => page.getByRole('button', { name: 'Nghe', exact: true }).dispatchEvent('click')
 
 test('the voice moves through the text, pauses, and continues from the same place', async ({ page }) => {
   await fakeSpeech(page)
   await page.goto('/ebook/thach-lam-ba-truyen-ngan')
-  await page.getByRole('button', { name: 'Nghe', exact: true }).click()
+  await listenFromTheTop(page)
   await page.waitForFunction(() => Number(document.querySelector('.reader-text p.is-current')!.id.slice(1)) >= 3)
   await page.getByRole('button', { name: 'Tạm dừng' }).click()
   const heard = (await said(page)).map((piece) => piece.text).join(' ')
@@ -82,7 +84,7 @@ test('listening goes on to the next chapter and stops when the page is left', as
 test('a locked ebook is only heard to the end of the sample', async ({ page }) => {
   await fakeSpeech(page, { ms: 15 })
   await page.goto('/ebook/truyen-kieu')
-  await page.getByRole('button', { name: 'Nghe', exact: true }).click()
+  await listenFromTheTop(page)
   await expect(page.getByText('Hết phần nghe thử.')).toBeVisible({ timeout: 10_000 })
   expect(await said(page)).toHaveLength(12)
 })
