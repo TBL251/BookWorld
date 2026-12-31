@@ -112,7 +112,7 @@ Khách tự hủy được khi đơn còn `pending`. Từ `confirmed` trở đi 
 
 ### 3.5. Giao diện
 
-Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Vietnam Pro và Playfair Display. Bố cục lấy cảm hứng từ cách dàn trang bằng chữ lớn của landonorris.com. Bìa sách là tranh tự vẽ hoặc bìa vẽ bằng code, không dùng ảnh bìa của nhà xuất bản.
+Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Vietnam Pro và Playfair Display. Bố cục lấy cảm hứng từ cách dàn trang bằng chữ lớn của landonorris.com. Bìa sách là tranh tự vẽ hoặc bìa vẽ bằng code, không dùng ảnh bìa của nhà xuất bản. Trên điện thoại và iPad, các trang chính giữ bố cục và hiệu ứng của bản máy tính ở cỡ nhỏ hơn; hiệu ứng rê chuột đổi thành chạm hoặc cuộn.
 
 ![Trang chủ](anh/trang-chu.jpg)
 
@@ -178,17 +178,17 @@ Mỗi lần đưa code lên nhánh `main`, GitHub Actions chạy toàn bộ test
 
 ### 5.1. Kết quả
 
-Chạy ngày 30/12/2026 trên bản cuối cùng:
+Chạy ngày 31/12/2026 trên bản đang phát hành:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 168 | 168 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Unit test | 170 | 170 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
 | Cơ sở dữ liệu, qua API thật | 95 | 95 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
-| Trình duyệt, bản lưu tại máy | 76 | 76 | Giao diện, bàn phím, chuyển động, tràn ngang |
-| Trình duyệt, nối cơ sở dữ liệu | 47 | 47 | Trọn quy trình khách và quản trị |
-| **Tổng** | **386** | **386** | |
+| Trình duyệt, bản lưu tại máy | 110 | 110 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
+| Trình duyệt, nối cơ sở dữ liệu | 50 | 50 | Trọn quy trình khách và quản trị |
+| **Tổng** | **425** | **425** | |
 
-Hai bộ test trình duyệt (123 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **123/123 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+Hai bộ test trình duyệt (160 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **160/160 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
 
 ### 5.2. Những ca quan trọng
 
@@ -220,11 +220,11 @@ Hai bộ test trình duyệt (123 ca) còn được chạy lại trên nhân Web
 | :--- | :--- |
 | Tràn ngang ở sáu bề rộng từ 320 đến 1440 px | Không có, trên mọi trang đã đo |
 | Vùng chạm | Mọi nút đo được từ 44×44 px |
-| Lighthouse Accessibility | 100 ở cả 18 trang đã đo, gồm trang yêu thích, voucher, flash sale và thanh toán gói |
-| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | Khoảng 2,2 giây khi đang có flash sale |
-| CLS | Cao nhất 0,094 ở trang sách đang có flash sale; các trang khác từ 0,061 trở xuống. Mức tốt là dưới 0,1 |
+| Lighthouse Accessibility | 100 ở cả 18 trang đã đo, gồm trang yêu thích, voucher, flash sale và thanh toán gói. Đo trước khi có bố cục điện thoại |
+| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | 2,4 giây khi chạy tại máy, đang có flash sale; 2,7 giây trên website thật, cao hơn mức 2,5 giây đặt ra ở tài liệu T1 |
+| CLS | Cao nhất 0,093 ở trang sách đang có flash sale; các trang khác từ 0,023 trở xuống. Mức tốt là dưới 0,1 |
 
-**Chưa kiểm thử:** điện thoại thật, và ứng dụng Safari trên máy Apple (mới thử nhân WebKit của nó). Các số trong bảng trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
+**Trên máy thật:** giao diện đã được xem trên iPhone bằng Safari, ở bản mở trong mạng nhà. **Chưa kiểm thử:** trọn quy trình đặt hàng trên điện thoại thật, và điện thoại Android thật. Các số trong bảng trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
 
 ## 6. Hạn chế và hướng phát triển
 
@@ -250,7 +250,7 @@ Hai bộ test trình duyệt (123 ca) còn được chạy lại trên nhân Web
 
 ## 7. Công cụ hỗ trợ
 
-Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm năm đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale; giá mới và cách tính lợi ích của gói; vào flash sale sớm theo gói), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
+Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm bảy đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale; giá mới và cách tính lợi ích của gói; vào flash sale sớm theo gói; bố cục điện thoại cho trang chủ; bố cục điện thoại cho các trang khác), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
 
 Nguồn dùng trong đồ án: văn bản ebook từ Wikisource tiếng Việt, các tác giả mất trên 50 năm; phông chữ Google Fonts; thư viện mã nguồn mở ghi trong `package.json`.
 

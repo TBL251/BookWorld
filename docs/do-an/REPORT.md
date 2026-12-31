@@ -7,7 +7,7 @@ Ngày 29/12/2026, chủ dự án giao làm hết phần còn lại của plan, t
 | Phần của plan | Kết quả |
 | :--- | :--- |
 | Đợt 6, M3: khóa ebook ở máy chủ | Đã phát hành. Website thật chỉ nhận phần đọc thử khi chưa đủ gói; 24 file JavaScript của website không còn nội dung sách |
-| Đợt 6, M1: lỗi thiết bị | Đã phát hành phần đo được trên máy Windows. **Chưa thử trên điện thoại thật** |
+| Đợt 6, M1: lỗi thiết bị | Đã phát hành phần đo được trên máy Windows. Giao diện đã xem trên iPhone; **chưa thử đặt hàng trên điện thoại thật** |
 | Mục 4.1: bắt buộc chọn tỉnh | File `014_require_province.sql` |
 | Mục 8.1: bản trình diễn không cần mạng | `npm run demo:local`, `npm run demo:video` |
 | T1–T4: tài liệu nộp | Thư mục này; bản Word và slide ở `output/` |
