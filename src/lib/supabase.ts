@@ -13,3 +13,12 @@ export const getSupabase = () =>
   (client ??= import('@supabase/supabase-js').then(({ createClient }) =>
     createClient(url!, key!, { auth: { flowType: 'pkce' } }),
   ))
+
+/** Whether someone was signed in here last time, known before the library and the server have answered. */
+export function wasSignedIn() {
+  try {
+    return Object.keys(localStorage).some((name) => /^sb-.+-auth-token$/.test(name))
+  } catch {
+    return false
+  }
+}

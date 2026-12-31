@@ -300,3 +300,27 @@ test('the shop stays readable when the server is down', async ({ page }) => {
   await expect(page.getByRole('article')).toHaveCount(24)
   await expect(page.getByRole('alert')).toContainText('Chưa kết nối được máy chủ', { timeout: 15_000 })
 })
+
+test('the button that buys a book stays where it is while the account loads', async ({ page }) => {
+  await signUp(page)
+  // Only on these the words of the book are centred, so that anything new among them moves all of them.
+  for (const [width, height] of [[1280, 800], [768, 1024]]) {
+    await page.setViewportSize({ width, height })
+    let send = () => {}
+    const wanted = new Promise<void>((resolve) => (send = resolve))
+    await page.route('**/rpc/get_my_shop', async (route) => {
+      await wanted
+      await route.continue()
+    })
+    await page.goto('/store/chi-pheo')
+    await page.evaluate(() => document.fonts.ready)
+    const shelf = page.getByRole('combobox', { name: /^Kệ trong sổ đọc/ })
+    const top = () => page.getByRole('button', { name: 'Thêm vào giỏ' }).evaluate((button) => button.getBoundingClientRect().top)
+    const before = await top()
+    await expect(shelf).toHaveCount(0)
+    send()
+    await expect(shelf).toBeVisible()
+    expect(await top(), `${width}px`).toBeCloseTo(before, 0)
+    await page.unroute('**/rpc/get_my_shop')
+  }
+})

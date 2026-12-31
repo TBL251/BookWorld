@@ -8,7 +8,7 @@ import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { Countdown } from '../components/ui/Countdown'
 import { useShop } from '../context/shop'
 import { useRequireAccount } from '../hooks/useRequireAccount'
-import { isRemote } from '../lib/supabase'
+import { isRemote, wasSignedIn } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
 import { ebooks } from '../data/ebooks'
 import { coverColors, coverTransition, luminance } from '../services/covers'
@@ -128,7 +128,10 @@ export function BookDetailPage() {
                 </Link>
               )}
             </p>
-            {state.account && <ShelfSelect book={book} className="mt-3 max-w-60" />}
+            {/* Unseen until the account is there: its room is kept, or the button above would move away under a press. */}
+            {(state.account || (status !== 'ready' && wasSignedIn())) && (
+              <ShelfSelect book={book} className={`mt-3 max-w-60 ${state.account ? '' : 'invisible'}`} />
+            )}
             {book.fictional && (
               <p className="mt-3 text-sm">Sách minh họa: cuốn này không có thật, được viết riêng cho bản demo.</p>
             )}
