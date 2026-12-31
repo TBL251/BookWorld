@@ -23,12 +23,14 @@ const scrollTo = (page: Page, y: number) =>
     for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
   }, y)
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-/** Where the book comes to rest under the header, and for how long. */
-const bookScene = (page: Page) =>
-  page.evaluate(() => ({
-    start: document.querySelector('.hero > .hero-words')!.getBoundingClientRect().bottom + scrollY - document.querySelector('header')!.offsetHeight,
-    way: parseFloat(getComputedStyle(document.querySelector('.hero')!, '::before').height),
-  }))
+/** For how long the book stands still under the header, from the top of the page on. */
+const bookWay = (page: Page) => page.locator('.hero-room').evaluate((room) => room.clientHeight - room.querySelector<HTMLElement>('.hero')!.offsetHeight)
+/** Where the light is, as in the styles: percents down the page, and a part of the width across. */
+const light = (page: Page) =>
+  page.locator('.hero').evaluate((hero) => {
+    const style = getComputedStyle(hero)
+    return { x: style.getPropertyValue('--x'), y: parseFloat(style.getPropertyValue('--y')) }
+  })
 const shelfScene = (page: Page) =>
   page.locator('.featured').evaluate((shelf) => ({
     start: shelf.getBoundingClientRect().top + scrollY - document.querySelector('header')!.offsetHeight,
@@ -40,12 +42,8 @@ const angle = (page: Page, leaf: number) =>
     const { m11, m13 } = new DOMMatrix(getComputedStyle(element).transform)
     return Math.round((Math.atan2(Math.abs(m13), m11) * 180) / Math.PI)
   })
-/** What stands still while the page scrolls: one page, an open book, or nothing. */
-const pinned = (page: Page) =>
-  page.evaluate(() => {
-    if (getComputedStyle(document.querySelector('.hero-book')!).position === 'sticky') return 'page'
-    return getComputedStyle(document.querySelector('.hero')!).position === 'sticky' ? 'book' : 'none'
-  })
+/** Whether the open book stands still while the page scrolls. */
+const pinned = (page: Page) => page.locator('.hero').evaluate((hero) => getComputedStyle(hero).position === 'sticky')
 /** Every page prints its passage twice: to be read, and unseen under the light with the pen strokes. Both must break into the same lines. */
 const strokesMatch = async (page: Page, sizes: [width: number, height: number][]) => {
   for (const [width, height] of sizes) {
@@ -90,20 +88,20 @@ test.describe('with a finger', () => {
     await openHome(page)
     await needsFinger(page, browserName)
     for (const [width, height, scene] of [
-      [320, 568, 'page'],
-      [375, 553, 'page'],
-      [390, 844, 'page'],
-      [768, 1024, 'page'],
-      [844, 390, 'none'],
-      [1180, 820, 'book'],
+      [320, 568, true],
+      [375, 553, true],
+      [390, 844, true],
+      [768, 1024, true],
+      [844, 390, false],
+      [1180, 820, true],
     ] as const) {
       await page.setViewportSize({ width, height })
       await expect.poll(() => pinned(page), { message: `${width}×${height}` }).toBe(scene)
-      await expect(page.locator('.featured-live')).toHaveCount(scene === 'none' ? 0 : 1)
+      await expect(page.locator('.featured-live')).toHaveCount(scene ? 1 : 0)
     }
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect.poll(() => pinned(page)).toBe('none')
+    await expect.poll(() => pinned(page)).toBe(false)
     await expect(page.locator('.featured-live')).toHaveCount(0)
     await expect(page.locator('.near')).toHaveCount(0)
   })
@@ -111,22 +109,21 @@ test.describe('with a finger', () => {
   test('the pages turn while the book stands still, and nothing sticks out', async ({ page, browserName }) => {
     await openHome(page)
     await needsFinger(page, browserName)
-    const { start, way } = await bookScene(page)
+    const way = await bookWay(page)
     expect(way).toBeGreaterThan(900)
-    const light = () => page.locator('.hero').evaluate((hero) => parseFloat(getComputedStyle(hero).getPropertyValue('--light')))
     const lights: number[] = []
     for (let step = 0; step <= 20; step++) {
-      await scrollTo(page, start + (way * step) / 20)
-      await expect.poll(() => page.locator('.hero-book').evaluate((book) => book.getBoundingClientRect().top - document.querySelector('header')!.offsetHeight)).toBeCloseTo(0, 0)
+      await scrollTo(page, (way * step) / 20)
+      await expect.poll(() => page.locator('.hero').evaluate((book) => book.getBoundingClientRect().top - document.querySelector('header')!.offsetHeight)).toBeCloseTo(0, 0)
       expect(await sideways(page), `step ${step}`).toBeLessThanOrEqual(0)
-      lights.push(await light())
+      lights.push((await light(page)).y)
     }
-    // Up to the marked words on each of the three pages, and down to the drawing in between.
-    const ups = lights.filter((y, i) => y < 40 && (lights[i - 1] ?? 66) >= 40)
+    // Up to the marked words on each of the three pages, down to the drawing in between, and in the end to the headline.
+    const ups = lights.filter((y, i) => y < 40 && (lights[i - 1] ?? 68) >= 40)
     expect(ups, lights.join(' ')).toHaveLength(3)
-    await expect.poll(light).toBe(22)
-    await expect.poll(() => angle(page, 0)).toBe(105)
-    await expect.poll(() => angle(page, 1)).toBe(105)
+    await expect.poll(() => light(page)).toEqual({ x: '25cqw', y: 24 })
+    await expect.poll(() => angle(page, 0)).toBe(180)
+    await expect.poll(() => angle(page, 1)).toBe(180)
     await scrollTo(page, 0)
     await expect.poll(() => angle(page, 0)).toBe(0)
     await page.getByRole('link', { name: 'KHÁM PHÁ CỬA HÀNG' }).tap()
@@ -146,8 +143,8 @@ test.describe('with a finger', () => {
         const gaps = await page.locator('.hero-face:not(.hero-face-back), .hero-page-right').evaluateAll((pages) =>
           pages.flatMap((face) => {
             const style = getComputedStyle(face.querySelector('.hero-lit')!)
-            // Such as `radial-gradient(112px at 60% 66%, ...)`.
-            const [, radius, percent] = /([\d.]+)px at [\d.]+% ([\d.]+)%/.exec(style.backgroundImage)!.map(Number)
+            // Such as `radial-gradient(72px at 78px 68%, ...)`.
+            const [, radius, percent] = /([\d.]+)px at \S+ ([\d.]+)%/.exec(style.backgroundImage)!.map(Number)
             const y = (face.clientHeight * percent) / 100
             const print = face.querySelector(':scope > .hero-print')!
             const passage = print.querySelector<HTMLElement>('.hero-passage')!
@@ -157,6 +154,18 @@ test.describe('with a finger', () => {
         // Above and below, on three pages.
         expect(gaps).toHaveLength(6)
         expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0)
+      })
+
+      test('the words of the left page stay on it', async ({ page, browserName }) => {
+        await openHome(page)
+        await needsFinger(page, browserName)
+        const outside = await page.locator('.hero > .hero-words').evaluate((words) => {
+          const { right, bottom } = words.getBoundingClientRect()
+          const text = document.createRange()
+          text.selectNodeContents(words)
+          return [...text.getClientRects()].filter((box) => box.right > right || box.bottom > bottom).length
+        })
+        expect(outside).toBe(0)
       })
 
       test('no book of the shelf is cut off', async ({ page, browserName }) => {
@@ -178,23 +187,24 @@ test.describe('with a finger', () => {
     await needsFinger(page, browserName)
     const upright = await height(page)
     await page.setViewportSize({ width: 844, height: 390 })
-    await expect.poll(() => pinned(page)).toBe('none')
+    await expect.poll(() => pinned(page)).toBe(false)
     await page.setViewportSize({ width: 390, height: 844 })
     await expect.poll(() => height(page)).toBe(upright)
 
-    // A tablet goes from one page to an open book, whose leaves turn all the way.
+    // Upright, scrolling leads the light of a tablet. On its side it does not, as on a computer.
     const endOfTurning = () => page.evaluate(() => window.scrollTo(0, document.querySelector('.featured')!.getBoundingClientRect().top + scrollY - innerHeight))
     for (const [width, height, last] of [
-      [768, 1024, 105],
-      [1024, 768, 180],
-      [768, 1024, 105],
+      [768, 1024, 24],
+      [1024, 768, 68],
+      [768, 1024, 24],
     ]) {
       await page.setViewportSize({ width, height })
       // The scenes are measured again a moment after a resize, so scroll until they have been.
       await expect(async () => {
         await scrollTo(page, 0)
         await endOfTurning()
-        await expect.poll(() => angle(page, 1), { timeout: 1000 }).toBe(last)
+        await expect.poll(() => angle(page, 1), { timeout: 1000 }).toBe(180)
+        await expect.poll(async () => (await light(page)).y, { timeout: 1000 }).toBe(last)
       }, `${width}×${height}`).toPass()
     }
   })
@@ -236,6 +246,29 @@ test.describe('with a finger', () => {
           return document.querySelector('.featured-list > li')!.getBoundingClientRect().left - Math.max(...[...words.getClientRects()].map((line) => line.right))
         })
       await expect.poll(gap, { message: `${width}px` }).toBeGreaterThanOrEqual(16)
+    }
+  })
+
+  test('the first book stands beside the title of the shelf, and no price runs under a heart', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    for (const [width, height] of [[320, 568], [390, 664], [768, 1024]]) {
+      await page.setViewportSize({ width, height })
+      // The scene is set up anew after a resize.
+      await expect(async () => {
+        await scrollTo(page, (await shelfScene(page)).start)
+        await expect(page.locator('.featured-title h2')).toBeInViewport({ ratio: 1 })
+        // The scrollbar of a computer, which a phone does not have, covers a little of it at 320px.
+        await expect(page.locator('.featured-list > li').first()).toBeInViewport({ ratio: 0.9 })
+      }, `${width}px`).toPass()
+      const under = await page.locator('.featured-list article').evaluateAll((cards) =>
+        cards.filter((card) => {
+          const price = document.createRange()
+          price.selectNodeContents(card.querySelector('a p:last-of-type')!)
+          return price.getBoundingClientRect().right > card.querySelector('svg')!.getBoundingClientRect().left
+        }).length,
+      )
+      expect(under, `${width}px`).toBe(0)
     }
   })
 
@@ -375,7 +408,7 @@ test.describe('on a computer', () => {
     test(`a narrow window keeps its own page at ${size.width}×${size.height}`, async ({ page }) => {
       await page.setViewportSize(size)
       await openHome(page)
-      expect(await pinned(page)).toBe('none')
+      expect(await pinned(page)).toBe(false)
       await expect(page.locator('.featured-live')).toHaveCount(0)
       await page.locator('.mood').first().evaluate((mood) => window.scrollTo(0, mood.getBoundingClientRect().top + scrollY - innerHeight / 2))
       await expect(page.locator('html')).toHaveAttribute('data-canvas', 'light')

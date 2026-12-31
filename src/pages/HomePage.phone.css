@@ -5,115 +5,136 @@
 
 /* PHONE_LIVE */
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) and (max-width: 1023px) and (min-height: 500px) and (orientation: portrait) {
-  /* The book fills the screen and stays there while its pages turn. */
+  /* The open book of a computer, scaled down. First, what Hero.css says for a narrow window is taken back. */
   .hero {
-    --light: 66%;
-    --radius: clamp(7rem, min(38cqw, 19svh), 16rem);
-    /* Not `hidden`: nothing inside could be sticky then. */
-    overflow: clip;
+    position: sticky;
+    top: var(--header-height);
+    display: block;
+    min-height: 0;
+    --edge: 6px;
+    --radius: clamp(4.5rem, min(22cqw, 17svh), 16rem);
+    --x: 75cqw;
   }
 
-  /* How far to scroll while the pages turn. The column is upside down, so this is its lower end. */
-  .hero::before {
-    height: 120svh;
+  .hero-room::after {
+    display: block;
+    height: 130svh;
     content: '';
   }
 
-  .hero-book {
-    position: sticky;
-    top: var(--header-height);
-    height: calc(100svh - var(--header-height) - var(--edge));
-    perspective: 1500px;
-    perspective-origin: 50% 40%;
-    transform-style: preserve-3d;
-  }
-
+  .hero-lit-left,
+  .hero-page-left,
   .hero-page-right,
-  .hero-leaf,
-  .hero-leaf:not(:nth-child(3)) {
-    position: absolute;
-    inset: 0;
+  .hero-leaf:not(:nth-child(3)),
+  .hero-face-back,
+  .hero-book::before,
+  .hero-book::after {
     display: block;
   }
 
-  .hero-page-right {
-    transform: translateZ(-6px);
-  }
-
-  .hero-leaf {
-    transform-origin: 0 50%;
-    transform-style: preserve-3d;
-  }
-
-  .hero-sheet {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-  }
-
-  .hero-face {
-    backface-visibility: hidden;
-  }
-
-  /* The paper bends down into the fold. */
-  .hero-page-right::after,
-  .hero-face:not(.hero-face-back)::after {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 9%;
-    background: linear-gradient(to right, rgb(20 22 43 / 0.24), rgb(20 22 43 / 0.05) 40%, transparent);
-    content: '';
-  }
-
-  .hero-print {
-    padding: min(3rem, 6svh) 20px 1.25rem;
-  }
-
-  /* With 4.2svh, a line more on an upright iPad once the web font arrives: the text would jump. */
-  .hero-passage {
-    font-size: clamp(1.375rem, min(7cqw, 4svh), 4rem);
-  }
-
-  /* Lines of verse stay whole, as on a computer. */
-  .hero-verse {
-    font-size: clamp(1rem, min(5.4cqw, 4.2svh), 4rem);
+  /* The upper edge of a page that is set back or turned over is drawn softly, a dark hairline on a sharp screen: it
+     goes under the header. */
+  .hero-book {
+    top: -1px;
+    height: auto;
+    border: 0;
+    perspective: 1500px;
   }
 
   .hero-lit-right {
-    --cx: 60%;
-    --y: var(--light);
+    --cx: calc(var(--x) - 50cqw);
+    --y: inherit;
     --radius: inherit;
   }
 
+  /* The headline begins as high as the passage beside it. */
+  .hero-words {
+    justify-content: flex-start;
+    padding: min(3rem, 6svh) 1.5cqw 0 20px;
+    background: none;
+  }
+
+  .hero-headline {
+    font-size: min(9.2cqw, 9svh);
+  }
+
+  .hero-lead {
+    margin-top: 1rem;
+    font-size: clamp(1rem, 2.4cqw, 1.25rem);
+  }
+
+  .hero .button {
+    margin-top: 1.25rem;
+    font-size: clamp(0.875rem, 2cqw, 1rem);
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .hero .button > span {
+    padding-inline: 1.25rem;
+  }
+
+  .hero-headline-note {
+    font-size: clamp(1rem, 2.6cqw, 1.5rem);
+  }
+
+  .hero-print {
+    padding: min(3rem, 6svh) 1.5cqw 1rem 3.8cqw;
+  }
+
+  .hero-passage {
+    font-size: clamp(1.0625rem, min(4.4cqw, 3.6svh), 4rem);
+  }
+
+  .hero-verse {
+    font-size: max(0.9375rem, 2.5cqw);
+  }
+
+  .hero-foot {
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
   .hero-scribble {
-    top: 66%;
-    left: 60%;
-    width: calc(var(--radius) * 1.37);
+    top: 68%;
+    left: 50%;
+    width: calc(var(--radius) * 1.4);
   }
 
   .hero-scribble p {
     font-size: calc(var(--radius) * 0.13);
   }
 
+  /* The shelf of a computer, scaled down: the title and the first book share the first screen. */
   .featured-live .featured-title {
-    width: 78vw;
     padding-right: 0;
   }
 
-  /* On the narrowest phones these words are wider than their column. */
-  @media (min-width: 320px) {
-    .featured-live .featured-title em {
-      white-space: nowrap;
-    }
+  .featured-live .featured-title h2 {
+    font-size: 8.2vw;
   }
 
   .featured-live .featured-list {
-    gap: 2.25rem;
-    padding-inline: 1rem 20px;
+    gap: 1.5rem;
+    padding-inline: 0 20px;
   }
 
+  /* No narrower than a price beside a heart. */
   .featured-live .featured-list > li {
-    width: calc(var(--size) * min(40vw, 25svh));
+    width: max(6.75rem, var(--size) * min(30vw, 22svh));
+  }
+
+  .featured-live .featured-list h3 {
+    font-size: 1rem;
+  }
+
+  /* The longest author would need a second line, across the picture. The name also stands below. */
+  @container (max-width: 8.5rem) {
+    .featured-live .cover-author {
+      display: none;
+    }
   }
 }
 

@@ -6,7 +6,7 @@ import { PHONE_LIVE, TABLET_LIVE } from '../../lib/phone'
 import './Hero.css'
 import { HeroDrawing } from './HeroDrawing'
 import { headlineNote, heroPages, type HeroPage } from './heroPages'
-import { turnPagesOnPhone } from './heroPhone'
+import { leadLightByScroll } from './heroPhone'
 
 /** Phones and tablets have conditions of their own. Everywhere else the light rests on the drawing and the book stays open at its first page. */
 const LIVE_QUERY =
@@ -55,8 +55,7 @@ export function Hero() {
   useMotion(({ gsap }) => {
     const hero = heroRef.current!
     const media = gsap.matchMedia(hero)
-    media.add(PHONE_LIVE, () => turnPagesOnPhone(gsap, hero))
-    media.add(`${LIVE_QUERY}, ${TABLET_LIVE}`, () => {
+    media.add({ phone: PHONE_LIVE, wide: `${LIVE_QUERY}, ${TABLET_LIVE}` }, ({ conditions }) => {
       const header = document.querySelector('header')!
       const timeline = gsap.timeline({
         defaults: { ease: 'power1.inOut', duration: 1 },
@@ -75,6 +74,7 @@ export function Hero() {
           .to(leaf, { rotateY: -180 }, i * 1.3 + 0.1)
           .fromTo(leaf.querySelectorAll('.hero-shade'), { opacity: 0 }, { opacity: 0.3, duration: 0.5, yoyo: true, repeat: 1 }, '<')
       })
+      if (conditions!.phone) return leadLightByScroll(timeline, hero)
       timeline.to({}, { duration: 0.3 })
 
       // The light starts where the stylesheet puts it, then follows the pointer.

@@ -239,7 +239,9 @@
   }
 }
 
-@media (min-width: 1024px) {
+/* The open book: on wide screens, and scaled down on phones held upright (PHONE_LIVE in src/lib/phone.ts), whose own
+   measures are in src/pages/HomePage.phone.css. */
+@media (min-width: 1024px), (pointer: coarse) and (prefers-reduced-motion: no-preference) and (max-width: 1023px) and (min-height: 500px) and (orientation: portrait) {
   .hero {
     height: calc(100svh - var(--header-height));
     min-height: 34rem;

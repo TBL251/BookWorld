@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { PHONE_LIVE, TABLET_LIVE, TOUCH_LIVE } from './phone'
 
 const sheets = import.meta.glob<string>('../**/*.phone.css', { query: '?raw', import: 'default', eager: true })
+const [hero] = Object.values(import.meta.glob<string>('../components/home/Hero.css', { query: '?raw', import: 'default', eager: true }))
 
 /** What stands before every outermost `{`. */
 const outermost = (css: string) => {
@@ -26,4 +27,6 @@ test('no rule in a phone stylesheet can reach a computer with a mouse', () => {
 
 test('the home page uses the same conditions in its script and its stylesheet', () => {
   expect(outermost(sheets['../pages/HomePage.phone.css'])).toEqual([PHONE_LIVE, TABLET_LIVE, TOUCH_LIVE].map((query) => `@media ${query}`))
+  // The open book of wide screens, which phones held upright share.
+  expect(outermost(hero)).toContain(`@media (min-width: 1024px), ${PHONE_LIVE}`)
 })

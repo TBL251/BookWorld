@@ -10,8 +10,8 @@ const LIVE_QUERY =
   '(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 const ANY_LIVE = `${LIVE_QUERY}, ${PHONE_LIVE}, ${TABLET_LIVE}`
 
-/** How far to scroll for every pixel the shelf moves. A finger tires sooner than a wheel. */
-const pace = () => (window.matchMedia(PHONE_LIVE).matches ? 0.65 : 1)
+/** The books of a phone stand closer together, so they drift less. */
+const driftScale = () => (window.matchMedia(PHONE_LIVE).matches ? 0.3 : 1)
 
 /** Sizes, heights and speeds differ, like books that people have taken out and put back. */
 const featured = [
@@ -47,7 +47,7 @@ export function FeaturedBooks() {
     const makeRoom = () => {
       const live = query.matches && !still
       section.classList.toggle('featured-live', live)
-      section.style.height = live ? `${windowRef.current!.offsetHeight + distance() * pace()}px` : ''
+      section.style.height = live ? `${windowRef.current!.offsetHeight + distance()}px` : ''
     }
     makeRoom()
     query.addEventListener('change', makeRoom)
@@ -71,7 +71,7 @@ export function FeaturedBooks() {
           scrollTrigger: {
             trigger: section,
             start: () => `top ${header.offsetHeight}px`,
-            end: () => `+=${distance() * pace()}`,
+            end: () => `+=${distance()}`,
             scrub: true,
             invalidateOnRefresh: true,
           },
@@ -79,8 +79,7 @@ export function FeaturedBooks() {
         timeline.to(track, { x: () => -distance() }, 0)
         for (const item of track.querySelectorAll<HTMLElement>('li')) {
           const drift = Number(item.dataset.drift)
-          // The books of a phone stand closer together, so they drift less.
-          timeline.fromTo(item, { x: () => drift * pace() }, { x: () => -drift * pace() }, 0)
+          timeline.fromTo(item, { x: () => drift * driftScale() }, { x: () => -drift * driftScale() }, 0)
         }
 
         // The browser cannot scroll to a book that is only moved out of sight, so do it for keyboard users.
