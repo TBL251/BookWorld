@@ -12,6 +12,7 @@ import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import { findClub, nextEvent } from '../services/club'
 import './ClubPage.css'
+import './ClubPage.phone.css'
 
 const weekday = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', timeZone: 'UTC' })
 

@@ -2,13 +2,13 @@ import type { Account } from '../types'
 
 /**
  * `percent` is the discount on books; `pointRate` is points per 10.000đ paid.
- * `earlyMinutes` is how much sooner a flash sale opens. `audience` is whom it pays for, as src/services/advice.ts works out. Delivery is free from `freeShipShare` percent of what the zone asks for.
+ * `earlyMinutes` is how much sooner a flash sale opens. `audience` is whom it pays for, as src/services/advice.ts works out, and `buys` the same in a word or two. Delivery is free from `freeShipShare` percent of what the zone asks for.
  */
 export const tiers = [
-  { id: 'free', name: 'Free', audience: 'Mới bắt đầu', price: 0, percent: 0, pointRate: 10, freeShipShare: 100, earlyMinutes: 0 },
-  { id: 'silver', name: 'Silver', audience: 'Mua 1 cuốn mỗi tháng', price: 15_000, percent: 5, pointRate: 20, freeShipShare: 70, earlyMinutes: 0 },
-  { id: 'gold', name: 'Gold', audience: 'Mua 2–3 cuốn mỗi tháng, trong một đơn', price: 39_000, percent: 10, pointRate: 30, freeShipShare: 40, earlyMinutes: 30 },
-  { id: 'platinum', name: 'Platinum', audience: 'Mua từ 4 cuốn mỗi tháng, chia 2 đơn trở lên', price: 89_000, percent: 15, pointRate: 40, freeShipShare: 0, earlyMinutes: 120 },
+  { id: 'free', name: 'Free', audience: 'Mới bắt đầu', buys: '', price: 0, percent: 0, pointRate: 10, freeShipShare: 100, earlyMinutes: 0 },
+  { id: 'silver', name: 'Silver', audience: 'Mua 1 cuốn mỗi tháng', buys: '1 cuốn', price: 15_000, percent: 5, pointRate: 20, freeShipShare: 70, earlyMinutes: 0 },
+  { id: 'gold', name: 'Gold', audience: 'Mua 2–3 cuốn mỗi tháng, trong một đơn', buys: '2–3 cuốn', price: 39_000, percent: 10, pointRate: 30, freeShipShare: 40, earlyMinutes: 30 },
+  { id: 'platinum', name: 'Platinum', audience: 'Mua từ 4 cuốn mỗi tháng, chia 2 đơn trở lên', buys: '4+ cuốn', price: 89_000, percent: 15, pointRate: 40, freeShipShare: 0, earlyMinutes: 120 },
 ] as const
 
 export type TierId = (typeof tiers)[number]['id']

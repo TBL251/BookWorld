@@ -1,16 +1,21 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { BookCover } from '../components/book/BookCover'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import { ebooks } from '../data/ebooks'
 import { findTier } from '../data/membership'
+import { useShelfLine } from '../hooks/useNear'
 import { isRemote } from '../lib/supabase'
 import { canRead, loadProgress } from '../services/reading'
 import './EbooksPage.css'
+import './EbooksPage.phone.css'
 
 export function EbooksPage() {
   const { state } = useShop()
   const tier = state.account?.tier
+  const rowRef = useRef<HTMLUListElement>(null)
+  useShelfLine(rowRef, 'li', ebooks.length)
 
   return (
     <section data-theme="dark" className="ebooks">
@@ -34,7 +39,7 @@ export function EbooksPage() {
         </p>
       </div>
 
-      <ul className="ebook-row">
+      <ul ref={rowRef} className="ebook-row">
         {ebooks.map((ebook) => {
           const open = canRead(tier, ebook)
           const progress = loadProgress(state.accountId, ebook.id)

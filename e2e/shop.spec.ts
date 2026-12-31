@@ -200,40 +200,45 @@ test('filters changed one after another all count, without errors', async ({ pag
   expect(errors).toEqual([])
 })
 
-test('a cover travels from the store to its book and back to the same place', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' })
-  const page = await context.newPage()
-  await page.addInitScript(() => {
-    const start = document.startViewTransition.bind(document)
-    const seen: string[] = []
-    Object.assign(window, { seen })
-    document.startViewTransition = ((update: ViewTransitionUpdateCallback) => {
-      const transition = start(update)
-      void transition.ready.then(
-        () => seen.push(...document.getAnimations().map((animation) => (animation.effect as KeyframeEffect).pseudoElement ?? '')),
-        (error: Error) => seen.push(`failed: ${error.message}`),
-      )
-      return transition
-    }) as typeof document.startViewTransition
+for (const [device, screen] of [
+  ['a computer', { viewport: { width: 1280, height: 800 } }],
+  ['a phone', { viewport: { width: 390, height: 844 }, hasTouch: true }],
+] as const) {
+  test(`a cover travels from the store to its book and back to the same place, on ${device}`, async ({ browser }) => {
+    const context = await browser.newContext({ ...screen, reducedMotion: 'no-preference' })
+    const page = await context.newPage()
+    await page.addInitScript(() => {
+      const start = document.startViewTransition.bind(document)
+      const seen: string[] = []
+      Object.assign(window, { seen })
+      document.startViewTransition = ((update: ViewTransitionUpdateCallback) => {
+        const transition = start(update)
+        void transition.ready.then(
+          () => seen.push(...document.getAnimations().map((animation) => (animation.effect as KeyframeEffect).pseudoElement ?? '')),
+          (error: Error) => seen.push(`failed: ${error.message}`),
+        )
+        return transition
+      }) as typeof document.startViewTransition
+    })
+    const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen.splice(0).join(' '))
+    await page.goto('/store')
+    await page.getByRole('button', { name: 'Kinh tế', exact: true }).click()
+    await expect(page.getByRole('article')).toHaveCount(3)
+    await expect.poll(seen).toContain('cover-kinh-te-hoc-o-cho')
+    await page.getByRole('button', { name: 'Kinh tế', exact: true }).click()
+    await expect(page.getByRole('article')).toHaveCount(24)
+    const book = page.getByRole('link', { name: /Nói ít hơn/ })
+    await book.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(600)
+    const place = await page.evaluate(() => window.scrollY)
+    await seen()
+    await book.click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nói ít hơn')
+    await expect.poll(seen).toContain('::view-transition-group(cover-noi-it-hon)')
+    // Long enough for Lenis to have measured this shorter page.
+    await page.waitForTimeout(400)
+    await page.goBack()
+    await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place)).toBeLessThan(3)
+    await context.close()
   })
-  const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen.splice(0).join(' '))
-  await page.goto('/store')
-  await page.getByRole('button', { name: 'Kinh tế', exact: true }).click()
-  await expect(page.getByRole('article')).toHaveCount(3)
-  await expect.poll(seen).toContain('cover-kinh-te-hoc-o-cho')
-  await page.getByRole('button', { name: 'Kinh tế', exact: true }).click()
-  await expect(page.getByRole('article')).toHaveCount(24)
-  const book = page.getByRole('link', { name: /Nói ít hơn/ })
-  await book.scrollIntoViewIfNeeded()
-  await page.waitForTimeout(600)
-  const place = await page.evaluate(() => window.scrollY)
-  await seen()
-  await book.click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nói ít hơn')
-  await expect.poll(seen).toContain('::view-transition-group(cover-noi-it-hon)')
-  // Long enough for Lenis to have measured this shorter page.
-  await page.waitForTimeout(400)
-  await page.goBack()
-  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place)).toBeLessThan(3)
-  await context.close()
-})
+}

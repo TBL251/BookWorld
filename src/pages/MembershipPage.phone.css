@@ -1,0 +1,39 @@
+/* The four steps of a wide screen, small, above the cards that stand below one another here. Each leads to its card. */
+@media (pointer: coarse) and (max-width: 1099px) {
+  .tier {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .tier-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: end;
+    margin-top: 1rem;
+    font-size: clamp(0.75rem, 3.2vw, 0.875rem);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .tier-steps > a {
+    display: grid;
+    align-content: start;
+    min-height: calc(5rem + var(--up, 0) * 1.5rem);
+    padding: 0.625rem clamp(0.25rem, 1.8vw, 1.25rem);
+  }
+
+  .tier-steps > .tier-silver {
+    --up: 1;
+  }
+
+  .tier-steps > .tier-gold {
+    --up: 2;
+  }
+
+  .tier-steps > .tier-platinum {
+    --up: 3;
+  }
+
+  .tier-steps span {
+    font-size: clamp(0.6875rem, 2.8vw, 0.8125rem);
+  }
+}

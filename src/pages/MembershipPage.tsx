@@ -14,6 +14,7 @@ import { formatNumber, formatPrice } from '../services/pricing'
 import { quote, tierGains } from '../services/tiers'
 import { tierVouchers, voucherInWords } from '../services/vouchers'
 import './MembershipPage.css'
+import './MembershipPage.phone.css'
 
 const hundreds = (value: number) => Math.round(value / 100) * 100
 
@@ -74,6 +75,17 @@ export function MembershipPage() {
 
       <TierAdvice {...choice} />
 
+      {/* Shown by MembershipPage.phone.css only. */}
+      <nav aria-label="Tới từng gói" className="tier-steps hidden">
+        {tiers.map(({ id, name, price, buys }) => (
+          <a key={id} href={`#goi-${id}`} data-theme={id === 'platinum' ? 'dark' : 'light'} className={`tier-${id}`}>
+            <strong>{name}</strong>
+            <strong>{formatPrice(price)}</strong>
+            <span>{account?.tier === id ? 'Đang dùng' : advice?.best === id ? 'Hợp nhất' : buys}</span>
+          </a>
+        ))}
+      </nav>
+
       <ul className="tiers">
         {tiers.map((tier, index) => {
           const isCurrent = account?.tier === tier.id
@@ -83,7 +95,7 @@ export function MembershipPage() {
           // Without a choice Gold is what we suggest, to whoever has less. Nobody counted what most people buy.
           const mark = advice ? advice.best === tier.id && 'Hợp với bạn nhất' : tier.id === 'gold' && currentIndex < index && 'BookWorld gợi ý'
           return (
-            <li key={tier.id} data-theme={tier.id === 'platinum' ? 'dark' : 'light'} className={`tier tier-${tier.id}`}>
+            <li key={tier.id} id={`goi-${tier.id}`} data-theme={tier.id === 'platinum' ? 'dark' : 'light'} className={`tier tier-${tier.id}`}>
               <p className="tier-mark">{[isCurrent && 'Gói của bạn', mark].filter(Boolean).map((text) => <span key={String(text)}>{text}</span>)}</p>
               <h2 className="text-4xl font-extrabold tracking-tight">{tier.name}</h2>
               <p className="sm:min-h-[3lh]">{tier.audience}</p>

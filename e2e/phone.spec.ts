@@ -372,6 +372,180 @@ test.describe('with a finger', () => {
   })
 })
 
+test.describe('the other pages, with a finger', () => {
+  test.use(phone)
+
+  /** For each row of the shelf, how wide its two covers are. */
+  const rows = (page: Page) =>
+    page.locator('.store-grid').evaluate((grid) => {
+      const all = [...grid.children].map((book) => book.getBoundingClientRect())
+      return Array.from({ length: Math.floor(all.length / 2) }, (_, i) => all.slice(2 * i, 2 * i + 2).map(({ width }) => Math.round(width)))
+    })
+
+  test('the store sets a large book beside a small one, by turns', async ({ page, browserName }) => {
+    await page.goto('/store')
+    await needsFinger(page, browserName)
+    for (const width of [360, 390, 430]) {
+      await page.setViewportSize({ width, height: 800 })
+      const shelf = await rows(page)
+      expect(shelf).toHaveLength(12)
+      for (const [i, [left, right]] of shelf.entries()) {
+        const [large, small] = i % 2 ? [right, left] : [left, right]
+        expect(large - small, `${width}px, row ${i + 1}`).toBeGreaterThan(35)
+        // As wide as on the narrowest phone, where both prices and the heart have been tried. The scrollbar takes a little here.
+        expect(small, `${width}px, row ${i + 1}`).toBeGreaterThanOrEqual(120)
+      }
+      expect(await sideways(page), `${width}px`).toBeLessThanOrEqual(0)
+    }
+    await page.setViewportSize({ width: 320, height: 568 })
+    for (const [left, right] of await rows(page)) expect(left).toBe(right)
+  })
+
+  test('the title of every book stands beside its cover and stays on the screen', async ({ page, browserName }) => {
+    await page.goto('/store')
+    await needsFinger(page, browserName)
+    await expect(page.locator('.store-grid article')).toHaveCount(24)
+    const paths = await page.locator('.store-grid article > a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))
+    for (const path of paths) {
+      await page.goto(path)
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 700 })
+        const place = await page.locator('.book-hero').evaluate((hero) => {
+          const words = document.createRange()
+          words.selectNodeContents(hero.querySelector('h1')!)
+          const [cover, title] = [hero.querySelector('.book-hero-cover')!, words].map((part) => part.getBoundingClientRect())
+          const text = hero.querySelector('.book-hero-text > p:nth-of-type(2)')!.getBoundingClientRect()
+          return {
+            beside: title.left >= cover.right && title.top < cover.bottom && title.bottom > cover.top,
+            fits: title.right <= document.documentElement.clientWidth - 19,
+            below: text.top >= cover.bottom && text.left === cover.left,
+          }
+        })
+        expect(place, `${path} at ${width}px`).toEqual({ beside: true, fits: true, below: true })
+        expect(await sideways(page), `${path} at ${width}px`).toBeLessThanOrEqual(0)
+      }
+    }
+  })
+
+  test('the heart stays beside the button that buys the book', async ({ page, browserName }) => {
+    await page.goto('/store/so-do')
+    await needsFinger(page, browserName)
+    for (const width of [320, 390, 412, 430]) {
+      await page.setViewportSize({ width, height: 800 })
+      const middle = (name: string) => page.locator('.book-hero').getByRole('button', { name }).evaluate((button) => (button.getBoundingClientRect().top + button.getBoundingClientRect().bottom) / 2)
+      expect(await middle('vào yêu thích'), `${width}px`).toBeCloseTo(await middle('Thêm vào giỏ'), 0)
+    }
+  })
+
+  test('the ebook in the middle of the shelf lies open, and a tap on it starts reading', async ({ page, browserName }) => {
+    await page.goto('/ebook')
+    await needsFinger(page, browserName)
+    const ebooks = page.locator('.ebook-row > li')
+    await expect(ebooks).toHaveCount(4)
+    const turned = () => page.locator('.ebook-cover').evaluateAll((covers) => covers.flatMap((cover, i) => (new DOMMatrix(getComputedStyle(cover).transform).m11 < 0.4 ? [i] : [])))
+    await expect.poll(turned).toEqual([0])
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 700 })
+      for (let i = 0; i < 4; i++) {
+        await ebooks.nth(i).evaluate((book) => book.scrollIntoView({ inline: 'center', block: 'nearest' }))
+        await expect.poll(turned, { message: `${width}px, book ${i + 1}` }).toEqual([i])
+      }
+      expect(await sideways(page), `${width}px`).toBeLessThanOrEqual(0)
+    }
+    await ebooks.last().locator('.ebook-page').evaluate((opening) => opening.scrollIntoView({ block: 'center' }))
+    await ebooks.last().locator('.ebook').tap()
+    await expect(page).toHaveURL('/ebook/truyen-kieu')
+
+    // On a tablet nearly all of them fit. Each still gets its turn on the way.
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto('/ebook')
+    const lit = await page.locator('.ebook-row').evaluate(async (row) => {
+      const found = new Set<number>()
+      for (let step = 0; step <= 20; step++) {
+        row.scrollLeft = ((row.scrollWidth - row.clientWidth) * step) / 20
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const near = [...row.children].flatMap((book, i) => (book.classList.contains('near') ? [i] : []))
+        found.add(near.length === 1 ? near[0] : -1)
+      }
+      return [...found]
+    })
+    expect(lit).toEqual([0, 1, 2, 3])
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(turned).toEqual([])
+  })
+
+  test('the notes of a club hang askew, and straight while someone writes', async ({ page, browserName }) => {
+    await page.goto('/account')
+    await page.getByRole('button', { name: /^Minh/ }).click()
+    await page.goto('/club')
+    await needsFinger(page, browserName)
+    const notes = page.locator('.club-notes > .club-note')
+    await expect(notes.nth(0)).toHaveCSS('rotate', '-0.5deg')
+    await expect(notes.nth(1)).toHaveCSS('rotate', '0.5deg')
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 700 })
+      expect(await sideways(page), `${width}px`).toBeLessThanOrEqual(0)
+      const edges = await notes.evaluateAll((all) => all.flatMap((note) => [note.getBoundingClientRect().left, document.documentElement.clientWidth - note.getBoundingClientRect().right]))
+      expect(Math.min(...edges), `${width}px`).toBeGreaterThan(10)
+    }
+    await notes.nth(0).getByRole('button').first().focus()
+    await expect(notes.nth(0)).toHaveCSS('rotate', 'none')
+    await expect(notes.nth(1)).toHaveCSS('rotate', '0.5deg')
+  })
+
+  test('the four steps lead to their tiers and follow the advice', async ({ page, browserName }) => {
+    await page.goto('/membership')
+    await needsFinger(page, browserName)
+    const steps = page.getByRole('navigation', { name: 'Tới từng gói' }).getByRole('link')
+    const third = steps.locator('span')
+    await expect(third).toHaveText(['', '1 cuốn', '2–3 cuốn', '4+ cuốn'])
+    await page.getByLabel('Mỗi tháng mua').selectOption('1 cuốn')
+    await expect(third).toHaveText(['', 'Hợp nhất', '2–3 cuốn', '4+ cuốn'])
+    await page.getByLabel('Mỗi tháng mua').selectOption('6 cuốn')
+    await page.getByLabel('Chia thành').selectOption('3 đơn')
+    await expect(third).toHaveText(['', '1 cuốn', '2–3 cuốn', 'Hợp nhất'])
+
+    // Also a second time, after scrolling away.
+    for (const [name, id] of [['Gold', 'gold'], ['Platinum', 'platinum'], ['Gold', 'gold'], ['Gold', 'gold']]) {
+      await steps.filter({ hasText: name }).tap()
+      await expect
+        .poll(() => page.evaluate((tier) => document.querySelector(`#goi-${tier}`)!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom, id), { message: name })
+        .toBeCloseTo(0, 0)
+      await scrollTo(page, 0)
+    }
+
+    await page.goto('/account')
+    await page.getByRole('button', { name: /^Minh/ }).click()
+    await page.goto('/membership')
+    await page.getByLabel('Mỗi tháng mua').selectOption('1 cuốn')
+    await expect(third).toHaveText(['', 'Hợp nhất', 'Đang dùng', '4+ cuốn'])
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 700 })
+      const boxes = await steps.evaluateAll((all) =>
+        all.map((step) => {
+          const { top, bottom, left, right } = step.getBoundingClientRect()
+          const lines = [...step.children].map((line) => {
+            const words = document.createRange()
+            words.selectNodeContents(line)
+            return words
+          })
+          const out = lines.filter((line) => line.getBoundingClientRect().right > right || line.getBoundingClientRect().left < left || line.getBoundingClientRect().bottom > bottom || line.getClientRects().length > 1)
+          return { top, high: bottom - top, out: out.map(String) }
+        }),
+      )
+      expect(boxes.flatMap(({ out }) => out), `${width}px`).toEqual([])
+      for (const [i, { top, high }] of boxes.entries()) {
+        expect(high).toBeGreaterThanOrEqual(44)
+        if (i > 0) expect(boxes[i - 1].top - top, `${width}px, step ${i + 1}`).toBeCloseTo(24, 0)
+      }
+      expect(await sideways(page), `${width}px`).toBeLessThanOrEqual(0)
+    }
+    await page.setViewportSize({ width: 1180, height: 820 })
+    await expect(page.locator('.tier-steps')).toBeHidden()
+  })
+})
+
 test.describe('on a computer', () => {
   test.use({ ...phone, hasTouch: false })
 
@@ -418,4 +592,20 @@ test.describe('on a computer', () => {
       expect(padding).toBeGreaterThanOrEqual(96)
     })
   }
+
+  test('a narrow window keeps its own store, book, ebooks, club and tiers', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/store')
+    expect(await page.locator('.store-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length)).toBe(2)
+    await page.goto('/store/so-do')
+    await expect(page.locator('.book-hero-text')).toHaveCSS('display', 'block')
+    await page.goto('/ebook')
+    await expect(page.locator('.ebook-row > li')).toHaveCount(4)
+    await expect(page.locator('.near')).toHaveCount(0)
+    await page.goto('/club')
+    await expect(page.locator('.club-notes > .club-note').first()).toHaveCSS('rotate', 'none')
+    await page.goto('/membership')
+    await expect(page.locator('.tiers')).toBeVisible()
+    await expect(page.locator('.tier-steps')).toBeHidden()
+  })
 })

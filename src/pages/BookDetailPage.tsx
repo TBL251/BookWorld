@@ -16,6 +16,7 @@ import { bookPrice, dealFor } from '../services/flashSale'
 import { availableCopies, quantityInCart } from '../services/orders'
 import { formatPrice } from '../services/pricing'
 import './BookDetailPage.css'
+import './BookDetailPage.phone.css'
 import { NotFoundPage } from './NotFoundPage'
 
 export function BookDetailPage() {
@@ -59,7 +60,7 @@ export function BookDetailPage() {
             <p className="mt-5 max-w-[40.6em] md:text-lg">{book.description}</p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
-              <p className="text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">
+              <p className="book-hero-price text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">
                 {formatPrice(bookPrice(state, book))}
                 {deal && (
                   <span className="mt-1 block text-lg font-medium tracking-normal">

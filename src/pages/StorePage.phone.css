@@ -1,0 +1,16 @@
+/* The shelf on phones, as uneven as on a computer: a large book and a small one, then the other way round. */
+@media (pointer: coarse) and (min-width: 360px) and (max-width: 639px) {
+  .store-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+    column-gap: 0.75rem;
+  }
+
+  .store-grid > li {
+    grid-column: span 3;
+  }
+
+  .store-grid > li:is(:nth-child(4n + 1), :nth-child(4n)) {
+    grid-column: span 4;
+  }
+}

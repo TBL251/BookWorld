@@ -7,6 +7,7 @@ import { priceRanges, searchBooks } from '../services/books'
 import { bookPrice } from '../services/flashSale'
 import { availableCopies } from '../services/orders'
 import './StorePage.css'
+import './StorePage.phone.css'
 
 const sorts = [
   { id: 'ten', name: 'Tên A–Z' },

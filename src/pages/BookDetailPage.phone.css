@@ -1,0 +1,38 @@
+/* The page of a book on phones: the cover stands beside the title, as on a computer. The rest goes below, over the full width. */
+@media (pointer: coarse) and (max-width: 767px) {
+  .book-hero-grid {
+    grid-template-columns: min(9.5rem, 38vw) minmax(0, 1fr);
+    gap: 0 1.25rem;
+  }
+
+  .book-hero-cover {
+    grid-row: span 2;
+    width: auto;
+    /* The hard shadow under it. */
+    margin-bottom: 0.5rem;
+  }
+
+  /* Its children become cells of the grid. */
+  .book-hero-text {
+    display: contents;
+  }
+
+  .book-hero-text > * {
+    grid-column: 1 / -1;
+  }
+
+  .book-hero-text > .book-hero-title {
+    grid-column: 2;
+    align-self: end;
+    font-size: clamp(1.375rem, 7.6vw, 2.5rem);
+  }
+
+  .book-hero-text > .book-hero-title + p {
+    grid-column: 2;
+  }
+
+  /* The heart stays beside the button. */
+  .book-hero-price {
+    flex-basis: 100%;
+  }
+}

@@ -16,6 +16,16 @@ const open = (from: number, until: number, slots = 5, limit = 2) =>
     insert into public.flash_sale_items (sale_id, book_id, sale_price, slots, per_user_limit)
       select s.id, b.id, b.price, ${slots}, ${limit} from s, (values ('tien-di-dau-het', 90300), ('noi-it-hon', 98100)) as b (id, price)`)
 const stop = () => sql('update public.flash_sales set active = false')
+/** Whether a price runs under the heart of a card. */
+const heartIsCovered = (page: Page, title: string) =>
+  card(page, title).evaluate((article) => {
+    const heart = article.querySelector('button')!.getBoundingClientRect()
+    return [...article.querySelectorAll('a p')].some((line) => {
+      const range = document.createRange()
+      range.selectNodeContents(line)
+      return [...range.getClientRects()].some((text) => text.width > 1 && text.right > heart.left + 1 && text.bottom > heart.top + 1 && text.top < heart.bottom - 1)
+    })
+  })
 /** What the site does when someone comes back to the tab. */
 const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
 
@@ -179,15 +189,39 @@ test('the narrowest cards have room for both prices and the heart', async ({ pag
   }
   await page.goto('/flash-sale')
   await expect(card(page, 'Tiền đi đâu hết')).toBeVisible()
-  const overlaps = await card(page, 'Tiền đi đâu hết').evaluate((article) => {
-    const heart = article.querySelector('button')!.getBoundingClientRect()
-    return [...article.querySelectorAll('a p')].some((line) => {
-      const range = document.createRange()
-      range.selectNodeContents(line)
-      return [...range.getClientRects()].some((text) => text.width > 1 && text.right > heart.left + 1 && text.bottom > heart.top + 1 && text.top < heart.bottom - 1)
-    })
+  expect(await heartIsCovered(page, 'Tiền đi đâu hết')).toBe(false)
+})
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true })
+
+  test('large and small cards have room for both prices and the heart, and so has the page of the book', async ({ page }) => {
+    open(0, 3600)
+    // The second of its category stands in the narrow place, the first of the other in the wide one.
+    for (const width of [360, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      for (const [category, title] of [['ky-nang', 'Nói ít hơn'], ['kinh-te', 'Tiền đi đâu hết']]) {
+        await page.goto(`/store?category=${category}`)
+        await expect(card(page, title)).toContainText(/−\d+%/)
+        expect(await heartIsCovered(page, title), `${title} at ${width}px`).toBe(false)
+        const outside = await card(page, title).evaluate((article) =>
+          [...article.querySelectorAll('a p')].filter((line) => {
+            const words = document.createRange()
+            words.selectNodeContents(line)
+            return words.getBoundingClientRect().right > article.getBoundingClientRect().right
+          }).length,
+        )
+        expect(outside, `${title} at ${width}px`).toBe(0)
+      }
+    }
+    await page.goto('/store/tien-di-dau-het')
+    await expect(page.locator('.book-hero-price')).toContainText('90.300đ')
+    for (const width of [390, 412, 430]) {
+      await page.setViewportSize({ width, height: 800 })
+      const middle = (name: string) => page.locator('.book-hero').getByRole('button', { name }).evaluate((button) => (button.getBoundingClientRect().top + button.getBoundingClientRect().bottom) / 2)
+      expect(await middle('vào yêu thích'), `${width}px`).toBeCloseTo(await middle('Thêm vào giỏ'), 0)
+    }
   })
-  expect(overlaps).toBe(false)
 })
 
 for (const [device, screen] of [

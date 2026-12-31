@@ -5,6 +5,7 @@ import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import { useRequireAccount } from '../hooks/useRequireAccount'
 import './StorePage.css'
+import './StorePage.phone.css'
 
 export function FavoritesPage() {
   const { state, status } = useShop()
