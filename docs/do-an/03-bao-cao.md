@@ -221,7 +221,7 @@ Hai bộ test trình duyệt (160 ca) còn được chạy lại trên nhân Web
 | Tràn ngang ở sáu bề rộng từ 320 đến 1440 px | Không có, trên mọi trang đã đo |
 | Vùng chạm | Mọi nút đo được từ 44×44 px |
 | Lighthouse Accessibility | 100 ở cả 18 trang đã đo, gồm trang yêu thích, voucher, flash sale và thanh toán gói. Đo trước khi có bố cục điện thoại |
-| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | 2,4 giây khi chạy tại máy, đang có flash sale; 2,7 giây trên website thật, cao hơn mức 2,5 giây đặt ra ở tài liệu T1 |
+| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | 2,0 giây khi chạy tại máy; 2,2 giây trên website thật, số giữa của 9 lượt đo ngày 01/01/2027, trong mức 2,5 giây đặt ra ở tài liệu T1 |
 | CLS | Cao nhất 0,093 ở trang sách đang có flash sale; các trang khác từ 0,023 trở xuống. Mức tốt là dưới 0,1 |
 
 **Trên máy thật:** giao diện đã được xem trên iPhone bằng Safari, ở bản mở trong mạng nhà. **Chưa kiểm thử:** trọn quy trình đặt hàng trên điện thoại thật, và điện thoại Android thật. Các số trong bảng trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
@@ -252,7 +252,7 @@ Hai bộ test trình duyệt (160 ca) còn được chạy lại trên nhân Web
 
 Đồ án dùng công cụ AI Claude Code của Anthropic để hỗ trợ lập kế hoạch, viết mã, viết test và soạn tài liệu. Sinh viên chọn phạm vi, duyệt sáu đợt làm website trước khi phát hành, giao cho công cụ tự quyết các chi tiết của phần cuối (ghi lại trong `REPORT.md`), sau đó chọn và duyệt thêm bảy đợt bổ sung (thanh toán và quyền lợi gói; giỏ hàng cần tài khoản và sách yêu thích; voucher và flash sale; giá mới và cách tính lợi ích của gói; vào flash sale sớm theo gói; bố cục điện thoại cho trang chủ; bố cục điện thoại cho các trang khác), và chịu trách nhiệm về nội dung. *(Sửa đoạn này cho đúng quy định khai báo của trường.)*
 
-Nguồn dùng trong đồ án: văn bản ebook từ Wikisource tiếng Việt, các tác giả mất trên 50 năm; phông chữ Google Fonts; thư viện mã nguồn mở ghi trong `package.json`.
+Nguồn dùng trong đồ án: văn bản ebook từ Wikisource tiếng Việt, các tác giả mất trên 50 năm; phông chữ lấy từ Google Fonts, giấy phép SIL OFL kèm trong `src/fonts`; thư viện mã nguồn mở ghi trong `package.json`.
 
 ## 8. Kết luận
 

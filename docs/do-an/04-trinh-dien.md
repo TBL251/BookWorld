@@ -22,7 +22,7 @@ Lệnh này xóa dữ liệu thử cũ, tạo lại từ đầu trong khoảng m
 - Đợt "Giờ vàng" mở **24 giờ** kể từ lúc chạy lệnh, nên chạy lại trong ngày trình diễn.
 - Mã OTP và email xem ở `http://localhost:14324`.
 - Đăng nhập Google không dùng được ở lớp này.
-- **Chạy ít nhất một lần khi có mạng** để máy có sẵn image Docker và phông chữ. Sau mỗi lần thêm migration cũng nên chạy thử lại.
+- **Chạy ít nhất một lần khi có mạng** để máy có sẵn image Docker. Sau mỗi lần thêm migration cũng nên chạy thử lại.
 - Đừng chạy khi đang test: hai việc dùng chung cơ sở dữ liệu thử.
 
 Quay lại video, dùng mật khẩu vừa in ra:
