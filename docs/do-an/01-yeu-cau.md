@@ -57,7 +57,7 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 | :--- | :--- |
 | Tác nhân | Thành viên |
 | Điều kiện trước | Đã đăng nhập; giỏ có từ 1 đến 50 đầu sách còn bán, tối đa 30 cuốn; đang có dưới 10 đơn chờ xác nhận, và đã đặt dưới 20 đơn trong 24 giờ qua |
-| Kết quả | Có đơn `pending`; kho giữ sách; suất flash sale và lượt mã tăng; điểm đã dùng bị trừ; giỏ rỗng; thư chờ gửi được ghi nếu người mua nhận thư |
+| Kết quả | Có đơn `pending`; kho giữ sách; suất flash sale và lượt mã tăng; điểm đã dùng bị trừ; sách đã đặt ra khỏi giỏ; thư chờ gửi được ghi nếu người mua nhận thư |
 
 **Luồng chính**
 

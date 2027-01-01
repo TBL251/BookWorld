@@ -681,7 +681,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `bookworld_release_orders` | `profiles` | Hủy đơn dở, ẩn danh đơn cũ trước khi xóa hồ sơ |
 | `bookworld_queue_emails` | `order_events` | Ghi thư chờ gửi |
 | `orders_require_province` | `orders` | Từ chối đơn mới không có tỉnh |
-| `orders_limit_open` | `orders` | Giới hạn số đơn chờ xác nhận của một người |
+| `orders_limit_open` | `orders` | Giới hạn số đơn chờ xác nhận và số đơn trong 24 giờ của một người |
 | `order_items_limit_size` | `order_items` | Giới hạn số cuốn của một đơn |
 
 ## 7. Tranh chấp và thứ tự khóa

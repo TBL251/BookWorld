@@ -74,7 +74,7 @@ Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, ch
 | Sửa giá bằng DevTools được không? | Chỉ đổi được chữ trên màn hình. Máy chủ tự tính, lệch thì từ chối |
 | Người thường gọi API quản trị? | Mỗi hàm kiểm tra quyền ở dòng đầu. Có test từng hàm |
 | Vì sao không dùng Spring Boot? | Xem Mục 3.2 của báo cáo: chống bán quá kho vẫn phải khóa trong cơ sở dữ liệu |
-| Logic nằm trong cơ sở dữ liệu có khó bảo trì? | Khó gỡ lỗi hơn Java. Bù lại có 95 test chạy qua API thật |
+| Logic nằm trong cơ sở dữ liệu có khó bảo trì? | Khó gỡ lỗi hơn Java. Bù lại có 100 test chạy qua API thật |
 | Gói thành viên có lợi thật không? | Có phần tính ngay trên trang, theo số cuốn, số đơn và nơi nhận, đã trừ tiền gói. Mua 1 cuốn mỗi tháng thì Silver, 2–3 cuốn một đơn thì Gold, từ 4 cuốn chia 2 đơn thì Platinum |
 | Thanh toán có thật không? | Không, cả đơn hàng lẫn gói thành viên. Khi nối cổng thật, thông báo có chữ ký từ ngân hàng thay cho nút mô phỏng |
 | Trợ lý có phải AI không? | Không, chỉ dò từ khóa. Trang ghi rõ |
