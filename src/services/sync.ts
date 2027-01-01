@@ -1,5 +1,5 @@
 import { getSupabase, isRemote } from '../lib/supabase'
-import { readRecord, writeRecord } from './localRecord'
+import { isRecord, readRecord, writeRecord } from './localRecord'
 import { changedParts, merge, type Parts } from './merge'
 import { isProgress, loadProgress, progressOf, progressParts, saveProgress, startedEbooks } from './reading'
 import { isTracker, loadTracker, saveTracker, trackerOf, trackerParts } from './tracker'
@@ -14,6 +14,7 @@ const CONFIRMED_KEY = 'bookworld:confirmed:v1'
 
 /** The notebook of an account, or its place and marks in one ebook. */
 interface Thing {
+  accountId: string
   key: string
   read: () => Parts
   /** False when the browser refuses to store. */
@@ -24,6 +25,7 @@ interface Thing {
 }
 
 const notebook = (accountId: string): Thing => ({
+  accountId,
   key: `${accountId}/tracker`,
   read: () => trackerParts(loadTracker(accountId)),
   write: (parts) => saveTracker(accountId, trackerOf(parts)),
@@ -38,6 +40,7 @@ const notebook = (accountId: string): Thing => ({
 })
 
 const ebook = (accountId: string, ebookId: string): Thing => ({
+  accountId,
   key: `${accountId}/reading/${ebookId}`,
   read: () => progressParts(loadProgress(accountId, ebookId)),
   write: (parts) => saveProgress(accountId, ebookId, progressOf(parts)),
@@ -86,6 +89,9 @@ export function onRefused(callback: () => void) {
 }
 
 async function send(thing: Thing) {
+  if (unsent(thing).length === 0) return
+  // Never compared with the server, such as an ebook opened here for the first time: another device may have been further.
+  if (!confirmed(thing)) receive(thing, await thing.fetch())
   const changed = unsent(thing)
   if (changed.length === 0) return
   const base = confirmed(thing) ?? {}
@@ -132,15 +138,27 @@ function changedNow(thing: Thing) {
 export const syncProgress = (accountId: string, ebookId: string) => changedNow(ebook(accountId, ebookId))
 export const syncTracker = (accountId: string) => changedNow(notebook(accountId))
 
+/** Where an ebook opens by itself. Nobody has read on from there. */
+const isOpening = (place: unknown) => isRecord(place) && place.chapter === 0 && place.block === 0
+
+/** What to compare with while nothing is confirmed. */
+function firstBase({ accountId }: Thing, mine: Parts, server: Parts | null): Parts {
+  if (!server) return {}
+  // Nothing of this account was ever confirmed: the copy is from before that was written down, and the server is right.
+  // The notebook is always written down, and after the ebooks: see `receiveReading`.
+  if (!(`${accountId}/tracker` in readRecord(CONFIRMED_KEY))) return mine
+  // An ebook that is new here. Its marks join the others, and opening it takes back no place.
+  return isOpening(mine.place) ? { place: mine.place } : {}
+}
+
 /** Takes in what the server has, and keeps what it does not know yet. */
 function receive(thing: Thing, server: Parts | null) {
   const mine = thing.read()
-  // Nothing confirmed: this copy is from before it was written down, and the server is right. If that has nothing, all of it is new.
-  const base = confirmed(thing) ?? (server ? mine : {})
+  const base = confirmed(thing) ?? firstBase(thing, mine, server)
   if (store(thing, merge(base, mine, server ?? {}), server ?? {}) && unsent(thing).length > 0) schedule(thing)
 }
 
-/** Damaged rows are left alone, here and there. */
+/** Damaged rows are left alone, here and there. Call it before `receiveTracker`, whose record tells an ebook that is new here from an old copy. */
 export function receiveReading(accountId: string, rows: Record<string, unknown>) {
   for (const ebookId of new Set([...Object.keys(rows), ...startedEbooks(accountId)])) {
     const row = rows[ebookId]

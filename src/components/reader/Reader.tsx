@@ -73,8 +73,8 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
         percent: percentAt(chapters, at),
         marks: change(loadProgress(accountId, ebook.id)?.marks ?? []),
       })
-      syncProgress(accountId, ebook.id)
-      if (!ok) setNotice('Trình duyệt không cho lưu dữ liệu nên chỗ đang đọc và dấu trang chưa được ghi.')
+      if (ok) syncProgress(accountId, ebook.id)
+      else setNotice('Trình duyệt không cho lưu dữ liệu nên chỗ đang đọc và dấu trang chưa được ghi.')
     },
     [accountId, unlocked, ebook.id, chapters, setNotice],
   )

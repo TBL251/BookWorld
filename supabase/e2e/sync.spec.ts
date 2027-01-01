@@ -244,3 +244,51 @@ test('what the server refuses is kept here, told, and not sent again and again',
   expect(sent).toBe(1)
   await expect(shown(page, 11)).toBeVisible()
 })
+
+const READING = '**/rest/v1/reading_progress**'
+/** By a link: loading the page again would bring along what the server has. */
+const followToEbook = (page: Page) => page.locator(`a[href="${EBOOK}"]`).first().click()
+
+test('an ebook opened for the first time without a connection joins what another device has', async ({ page, browser }) => {
+  const email = await signUp(page)
+  await page.goto('/ebook')
+  const other = await otherDevice(page, browser)
+  await openEbook(other, '#d9')
+  await other.getByRole('button', { name: 'Đánh dấu đoạn này' }).click()
+  await expect.poll(() => reading(email)).toEqual({ marks: [9], block: 9 })
+
+  await page.route(READING, (route) => route.abort())
+  const failed = page.waitForEvent('requestfailed', (request) => request.url().includes('/reading_progress'))
+  await followToEbook(page)
+  await page.getByRole('button', { name: 'Đánh dấu đoạn này' }).click()
+  await failed
+  await page.unroute(READING)
+  await comeBack(page)
+  await expect.poll(() => reading(email)).toEqual({ marks: [0, 9], block: 9 })
+})
+
+test('opening an ebook does not take back the place where another device stopped, but reading on does', async ({ page, browser }) => {
+  const email = await signUp(page)
+  await page.goto('/ebook')
+  const other = await otherDevice(page, browser)
+  await openEbook(other, '#d9')
+  await expect.poll(() => reading(email)?.block).toBe(9)
+  const asked = page.waitForResponse((response) => response.url().includes('/reading_progress'))
+  await followToEbook(page)
+  await asked
+  await page.waitForTimeout(2000)
+  expect(reading(email)?.block).toBe(9)
+  await readOn(page, 12)
+  await expect.poll(() => reading(email)?.block).toBe(12)
+})
+
+test('reading on at once in an ebook opened for the first time here keeps the new place', async ({ page, browser }) => {
+  const email = await signUp(page)
+  await page.goto('/ebook')
+  const other = await otherDevice(page, browser)
+  await openEbook(other, '#d9')
+  await expect.poll(() => reading(email)?.block).toBe(9)
+  await followToEbook(page)
+  await readOn(page, 30)
+  await expect.poll(() => reading(email)?.block).toBe(30)
+})
