@@ -29,10 +29,11 @@ export function FlashDeals({ flash, limit, headingLevel }: { flash: Flash; limit
 
 function Slots({ item, flash }: { item: FlashItem; flash: Flash }) {
   const { state } = useShop()
+  const limit = `mỗi người ${item.perUserLimit} cuốn`
   if (!flash.running) {
     return (
       <p className="mt-1 text-sm">
-        Giá sale <strong>{formatPrice(item.price)}</strong>, {item.slots} suất
+        Giá sale <strong>{formatPrice(item.price)}</strong>, {item.slots} suất, {limit}
       </p>
     )
   }
@@ -52,7 +53,7 @@ function Slots({ item, flash }: { item: FlashItem; flash: Flash }) {
             ? 'Đã hết suất, còn bán giá thường.'
             : state.account && item.mine === 0
               ? `Bạn đã mua đủ ${item.perUserLimit} cuốn giá sale.`
-              : `Còn ${item.left} trên ${item.slots} suất${flash.early ? ' vào sớm' : ''}`}
+              : `Còn ${item.left} trên ${item.slots} suất${flash.early ? ' vào sớm' : ''}, ${limit}`}
       </p>
     </div>
   )

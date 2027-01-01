@@ -1,13 +1,18 @@
 import { Link } from 'react-router-dom'
+import { BookCard } from '../components/book/BookCard'
 import { FlashDeals } from '../components/book/FlashDeals'
+import { QuickAdd } from '../components/book/QuickAdd'
 import { Countdown } from '../components/ui/Countdown'
 import { useShop } from '../context/shop'
 import { tiers } from '../data/membership'
+import { useCatalogue } from '../hooks/useCatalogue'
+import { availableCopies } from '../services/orders'
 import { earlyInWords } from '../services/tiers'
 
 export function FlashSalePage() {
   const { state, status } = useShop()
   const flash = state.flash?.items.length ? state.flash : null
+  const others = useCatalogue().filter((book) => availableCopies(state, book.id) > 0).slice(0, 4)
 
   return (
     <section className="container-page pt-10 pb-24">
@@ -39,9 +44,24 @@ export function FlashSalePage() {
       ) : (
         <>
           <p className="mt-4 text-lg">{status === 'loading' ? 'Đang tải đợt sale…' : 'Hiện chưa có đợt flash sale nào.'}</p>
-          <Link to="/store" className="text-link mt-2">
-            Chọn sách ở cửa hàng
-          </Link>
+          <p className="mt-2 flex flex-wrap gap-x-8">
+            <Link to="/store" className="text-link">
+              Chọn sách ở cửa hàng
+            </Link>
+            <Link to="/vouchers" className="text-link">
+              Voucher
+            </Link>
+          </p>
+          {status !== 'loading' && (
+            <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 lg:gap-x-10">
+              {others.map((book) => (
+                <li key={book.id}>
+                  <BookCard book={book} />
+                  <QuickAdd book={book} />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </section>

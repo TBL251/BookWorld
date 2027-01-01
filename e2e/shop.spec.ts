@@ -391,3 +391,15 @@ for (const [device, screen] of [
     await context.close()
   })
 }
+
+test('without a flash sale its page offers books and the vouchers', async ({ page }) => {
+  await page.goto('/flash-sale')
+  await expect(page.getByText('Hiện chưa có đợt flash sale nào.')).toBeVisible()
+  const main = page.getByRole('main')
+  await expect(main.getByRole('article')).toHaveCount(4)
+  await expect(main.getByText('Hết hàng')).toHaveCount(0)
+  await main.getByRole('button', { name: /^Thêm vào giỏ/ }).first().click()
+  await expect(page.getByRole('button', { name: /^Giỏ hàng/ })).toContainText('1')
+  await main.getByRole('link', { name: 'Voucher' }).click()
+  await expect(page).toHaveURL('/vouchers')
+})

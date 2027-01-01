@@ -57,7 +57,7 @@ test('an admin opens a sale, every page shows the same price, and stopping it en
   await expect(strip(buyer)).toContainText('90.300đ')
   await strip(buyer).getByRole('link', { name: 'Xem cả 1 cuốn' }).click()
   await expect(buyer.getByRole('heading', { level: 1 })).toHaveText('Flash sale Đêm sách')
-  await expect(buyer.getByText('Còn 4 trên 4 suất')).toBeVisible()
+  await expect(buyer.getByText('Còn 4 trên 4 suất, mỗi người 2 cuốn')).toBeVisible()
   // Cheaper than before, so another filter finds it and it comes earlier.
   await buyer.goto('/store?price=duoi-100')
   await expect(card(buyer, 'Tiền đi đâu hết')).toContainText('90.300đ')
@@ -81,6 +81,7 @@ test('an admin opens a sale, every page shows the same price, and stopping it en
   await expect(buyer.getByText('90.300đ')).toHaveCount(0)
   await buyer.goto('/flash-sale')
   await expect(buyer.getByText('Hiện chưa có đợt flash sale nào.')).toBeVisible()
+  await expect(buyer.getByRole('main').getByRole('article')).toHaveCount(4)
 })
 
 test('prices change by themselves when a sale begins and ends', async ({ page }) => {
@@ -88,7 +89,7 @@ test('prices change by themselves when a sale begins and ends', async ({ page })
   await page.goto('/flash-sale')
   await expect(page.getByText(/^Mở bán lúc/)).toBeVisible()
   await expect(card(page, 'Tiền đi đâu hết')).toContainText('129.000đ')
-  await expect(page.getByText('Giá sale 90.300đ, 5 suất')).toBeVisible()
+  await expect(page.getByText('Giá sale 90.300đ, 5 suất, mỗi người 2 cuốn')).toBeVisible()
   await expect(page.getByText(/^Kết thúc lúc/)).toBeVisible({ timeout: 10_000 })
   await expect(card(page, 'Tiền đi đâu hết')).toContainText('90.300đ')
   await expect(page.getByText('Hiện chưa có đợt flash sale nào.')).toBeVisible({ timeout: 10_000 })
