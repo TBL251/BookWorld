@@ -367,7 +367,8 @@ test('the button that buys a book stays where it is while the account loads', as
       await route.continue()
     })
     await page.goto('/store/chi-pheo')
-    await page.evaluate(() => document.fonts.ready)
+    // Not `document.fonts.ready`: it is true as well while no text has asked for a font yet.
+    await page.evaluate(() => Promise.allSettled([...document.fonts].map((font) => font.load())))
     const shelf = page.getByRole('combobox', { name: /^Kệ trong sổ đọc/ })
     const top = () => page.getByRole('button', { name: 'Thêm vào giỏ' }).evaluate((button) => button.getBoundingClientRect().top)
     const before = await top()
