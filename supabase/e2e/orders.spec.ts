@@ -234,3 +234,31 @@ test('a cancelled order goes into the cart again, as far as the books are there'
   // What does not fit leaves the cart as it was.
   await expect.poll(inCart).toBe('chi-pheo 1, giong-to 1, kinh-te-hoc-o-cho 2')
 })
+
+test('five orders and more can be told apart by their state', async ({ page }) => {
+  const email = await signUp(page)
+  const orders = page.getByRole('link', { name: /BW-E5/ })
+  const own = `(select id from auth.users where email = '${email}')`
+  const tag = email.replace(/\D/g, '').slice(-5).padStart(5, '0')
+  const add = (from: number, to: number) =>
+    sql(`insert into public.orders (id, user_id, created_at, subtotal, member_discount, code_discount, points_used, points_discount, total, points_earned, code, recipient, province_id, status)
+      select 'BW-E5${tag}' || n, ${own}, now() - n * interval '1 day', 1000, 0, 0, 0, 0, 1000, 70 + n, '', '{}', 'ha-noi', case when n < 3 then 'delivered' else 'cancelled' end from generate_series(${from}, ${to}) n`)
+  add(1, 4)
+  sql(`insert into public.order_items (order_id, book_id, title, unit_price, quantity) values ('BW-E5${tag}1', 'chi-pheo', 'Chí Phèo', 500, 1), ('BW-E5${tag}1', 'giong-to', 'Giông tố', 500, 1)`)
+  await page.reload()
+  await expect(orders).toHaveCount(4)
+  await expect(orders.first()).toContainText('Chí Phèo và 1 cuốn khác')
+  await expect(page.getByLabel('Trạng thái')).toHaveCount(0)
+  // Only what was delivered gave points.
+  await page.getByText('Điểm đã cộng và trừ').click()
+  await expect(page.getByRole('listitem').filter({ hasText: '+71' })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: '+73' })).toHaveCount(0)
+
+  add(5, 5)
+  await page.reload()
+  await expect(orders).toHaveCount(5)
+  await page.getByLabel('Trạng thái').selectOption('Đã giao')
+  await expect(orders).toHaveCount(2)
+  await page.getByLabel('Trạng thái').selectOption('Đang giao')
+  await expect(page.getByText('Không có đơn nào ở trạng thái này.')).toBeVisible()
+})

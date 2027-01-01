@@ -158,7 +158,7 @@ export function MembershipPage() {
 
       {account && (
         <div className="container-page">
-          <h2 className="mt-16 text-2xl font-extrabold tracking-tight">Lịch sử gói</h2>
+          <h2 id="lich-su" className="mt-16 scroll-mt-20 text-2xl font-extrabold tracking-tight">Lịch sử gói</h2>
           <ul className="mt-3 max-w-2xl divide-y divide-ink/15">
             {account.history.map((change, index) => (
               <li key={`${change.at}-${change.tier}`} className="flex flex-wrap justify-between gap-x-6 py-3">

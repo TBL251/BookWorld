@@ -94,6 +94,20 @@ export function cartPrice(
 export const findOrder = (state: ShopState, id: string | undefined) =>
   [...state.orders, ...(state.parked.guest?.orders ?? [])].find((order) => order.id === id)
 
+/**
+ * What each order added to the points and took from them, as the database does: they come with the delivery, and a
+ * cancelled order gives back what it took. Orders kept in the browser have no state and count at once.
+ */
+export const pointChanges = (orders: Order[]) =>
+  orders
+    .map(({ id, createdAt, status = 'delivered', pointsEarned, pointsUsed }) => ({
+      id,
+      createdAt,
+      earned: status === 'delivered' ? pointsEarned : 0,
+      used: status === 'cancelled' ? 0 : pointsUsed,
+    }))
+    .filter(({ earned, used }) => earned > 0 || used > 0)
+
 export type RecipientErrors = Partial<Record<keyof Recipient, string>>
 
 export function validateRecipient(recipient: Recipient): RecipientErrors {

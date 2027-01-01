@@ -101,6 +101,7 @@ test('notes from before stay private until their writer publishes them, and go w
 
   await page.goto('/account')
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
+  await page.getByLabel('Gõ XOA để xác nhận').fill('XOA')
   await page.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
   await expect.poll(stored).not.toContain('Bài cũ hai')

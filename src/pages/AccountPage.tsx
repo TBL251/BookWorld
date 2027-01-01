@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthForms } from '../components/account/AuthForms'
+import { OrderList } from '../components/account/OrderList'
+import { PointChanges } from '../components/account/PointChanges'
 import { RecipientFields } from '../components/shop/RecipientFields'
 import { readRecipient } from '../components/shop/readRecipient'
 import { Dialog } from '../components/ui/Dialog'
@@ -9,9 +11,9 @@ import { useShop } from '../context/shop'
 import { demoAccounts, findTier } from '../data/membership'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
+import { normalizeText } from '../services/books'
 import type { RecipientErrors } from '../services/orders'
-import { statusNames } from '../services/orderStatus'
-import { formatNumber, formatPrice } from '../services/pricing'
+import { formatNumber } from '../services/pricing'
 import { peekPlace, takePlace } from '../services/returnTo'
 import type { Account, Order } from '../types'
 
@@ -47,7 +49,8 @@ function RealAccountPage() {
   const { state, status, email, accountName, signOut, deleteAccount } = useShop()
   const { account, accountId, orders } = state
   const [recovering, setRecovering] = useState(false)
-  const [confirming, setConfirming] = useState(false)
+  /** What was typed to confirm the deletion. Null while nobody asked for it. */
+  const [typed, setTyped] = useState<string | null>(null)
   const [leaving, setLeaving] = useState<'saving' | 'asking' | null>(null)
   // Not while a forgotten password is being replaced: the account is there as soon as the code is right.
   const reason = useReturn(status === 'ready' && account !== null && !recovering)
@@ -80,7 +83,7 @@ function RealAccountPage() {
         <button type="button" className="text-link" disabled={leaving === 'saving'} onClick={() => void leave(false)}>
           {leaving === 'saving' ? 'Đang đăng xuất…' : 'Đăng xuất'}
         </button>
-        <button type="button" className="text-link text-error" onClick={() => setConfirming(true)}>
+        <button type="button" className="text-link text-error" onClick={() => setTyped('')}>
           Xóa tài khoản
         </button>
       </div>
@@ -102,27 +105,33 @@ function RealAccountPage() {
           </div>
         </div>
       </Dialog>
-      <Dialog open={confirming} onClose={() => setConfirming(false)} labelledBy="delete-title" className="modal">
+      <Dialog open={typed !== null} onClose={() => setTyped(null)} labelledBy="delete-title" className="modal">
         <div className="p-6">
           <h2 id="delete-title" className="text-2xl font-extrabold tracking-tight">
             Xóa tài khoản này?
           </h2>
           <p className="mt-3">
-            Email, thông tin nhận hàng, đơn, điểm, gói, giỏ hàng, sách yêu thích, dấu trang và ghi chú của bạn sẽ bị xóa khỏi máy chủ. Không
-            khôi phục được.
+            Email, thông tin nhận hàng, điểm, gói, giỏ hàng, sách yêu thích, sổ đọc, dấu trang, ghi chú, đánh giá, bài viết và bình luận
+            trong câu lạc bộ của bạn sẽ bị xóa khỏi máy chủ. Không khôi phục được.
           </p>
+          <p className="mt-3">Đơn chưa giao sẽ bị hủy. Đơn cũ được giữ để thống kê, không còn tên, số điện thoại hay địa chỉ của bạn.</p>
+          <label className="mt-4 block font-medium">
+            Gõ XOA để xác nhận
+            <input className="field mt-1" autoComplete="off" value={typed ?? ''} onChange={(event) => setTyped(event.target.value)} />
+          </label>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <button
               type="button"
               className="button"
+              disabled={normalizeText(typed ?? '') !== 'xoa'}
               onClick={() => {
-                setConfirming(false)
+                setTyped(null)
                 void deleteAccount()
               }}
             >
               <span className="bw-fold">Xóa vĩnh viễn</span>
             </button>
-            <button type="button" className="text-link" onClick={() => setConfirming(false)}>
+            <button type="button" className="text-link" onClick={() => setTyped(null)}>
               Giữ tài khoản
             </button>
           </div>
@@ -197,9 +206,14 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
             <br />
             {account.expiresAt ? `Hết hạn ${formatDate(account.expiresAt)}` : 'Không có ngày hết hạn'}
             <br />
-            <Link to="/membership" className="text-link">
-              Xem và đổi gói
-            </Link>
+            <span className="flex flex-wrap gap-x-8">
+              <Link to="/membership" className="text-link">
+                Xem và đổi gói
+              </Link>
+              <Link to="/membership#lich-su" className="text-link">
+                Lịch sử gói
+              </Link>
+            </span>
           </dd>
         </div>
         <div>
@@ -208,6 +222,7 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
             <span className="text-3xl font-extrabold tracking-tight tabular-nums">{formatNumber(account.points)}</span>
             <br />
             Đổi 100 điểm lấy 1.000đ, tối đa 20% mỗi đơn
+            <PointChanges orders={orders} />
           </dd>
         </div>
       </dl>
@@ -231,18 +246,7 @@ function AccountDetails({ account, orders }: { account: Account; orders: Order[]
               </Link>
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-ink/15">
-              {orders.map((order) => (
-                <li key={order.id} className="flex flex-wrap items-baseline justify-between gap-x-6 py-2">
-                  <Link to={`/order/${order.id}`} className="text-link">
-                    {order.id}
-                  </Link>
-                  <span className="text-muted">{formatDate(order.createdAt)}</span>
-                  {order.status && <span className="font-medium">{statusNames[order.status]}</span>}
-                  <span className="font-medium tabular-nums">{formatPrice(order.total)}</span>
-                </li>
-              ))}
-            </ul>
+            <OrderList orders={orders} />
           )}
           {account.orderEmails !== undefined && (
             <label className="mt-4 flex min-h-11 items-center gap-3 font-medium">

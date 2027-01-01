@@ -184,6 +184,27 @@ test('points reduce the total and leave the balance', async ({ page }) => {
   await expect(page).toHaveURL(/\/order\//)
   await page.goto('/account')
   await expect(page.getByText('992', { exact: true })).toBeVisible()
+  await page.getByText('Điểm đã cộng và trừ').click()
+  const changes = page.getByRole('group').filter({ hasText: 'Tính từ các đơn của bạn.' }).getByRole('listitem')
+  await expect(changes).toHaveCount(1)
+  await expect(changes).toContainText('+192')
+  await expect(changes).toContainText('−1.600')
+  await page.getByRole('link', { name: 'Lịch sử gói' }).click()
+  await expect(page.getByRole('heading', { name: 'Lịch sử gói' })).toBeInViewport()
+})
+
+test('the list of orders names the books', async ({ page }) => {
+  await chooseAccount(page, 'Linh')
+  for (const slug of ['so-do', 'chi-pheo', 'giong-to']) {
+    await page.goto(`/store/${slug}`)
+    await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  }
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page).toHaveURL(/\/order\//)
+  await page.goto('/account')
+  await page.getByRole('link', { name: 'Số đỏ và 2 cuốn khác' }).click()
+  await expect(page).toHaveURL(/\/order\/BW-/)
 })
 
 test('accounts do not see each other, and signing out returns to the guest', async ({ page }) => {

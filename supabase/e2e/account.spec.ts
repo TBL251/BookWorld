@@ -429,7 +429,15 @@ test('the book finder answers without asking the server', async ({ page }) => {
 test('an account can be deleted', async ({ page }) => {
   const email = await signUp(page)
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
-  await page.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
+  const remove = page.getByRole('button', { name: 'Xóa vĩnh viễn' })
+  await expect(remove).toBeDisabled()
+  await page.getByLabel('Gõ XOA để xác nhận').fill('XOA')
+  await page.getByRole('button', { name: 'Giữ tài khoản' }).click()
+  // Asked again each time.
+  await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
+  await expect(remove).toBeDisabled()
+  await page.getByLabel('Gõ XOA để xác nhận').fill('xóa')
+  await remove.click()
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
   expect(sql(`select count(*) from auth.users where email = '${email}'`)).toBe('0')
 })

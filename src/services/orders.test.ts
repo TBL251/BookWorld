@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
 import { promos } from '../data/promos'
-import { availableCopies, buyAgain, cartTooBig, cartWithout, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
+import { availableCopies, buyAgain, cartTooBig, cartWithout, placeOrder, pointChanges, quantityInCart, setQuantity, validateRecipient } from './orders'
 
 const empty: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const request = {
@@ -102,4 +102,16 @@ test('an order bought again joins the cart, and what does not fit is explained',
   // Fewer are left than the cart holds: it is not made smaller here.
   const over = { ...empty, cart: [{ bookId: 'may-tinh-nghi-gi', quantity: 4 }] }
   expect(buyAgain(over, [line('may-tinh-nghi-gi', 1)])[0]).toMatchObject({ quantity: 4, added: 0, problem: 'thêm được 0 trên 1 cuốn' })
+})
+
+test('points come with the delivery, and a cancelled order gives back what it took', () => {
+  const placed = placeOrder(setQuantity(empty, 'so-do', 1), request)
+  if (!placed.ok) throw new Error(placed.error)
+  const order = { ...placed.order, pointsEarned: 90, pointsUsed: 100 }
+  const changes = (status?: 'pending' | 'delivered' | 'cancelled') => pointChanges([{ ...order, status }]).map(({ earned, used }) => [earned, used])
+  // Orders kept in the browser have no state, and their points are there at once.
+  expect(changes()).toEqual([[90, 100]])
+  expect(changes('delivered')).toEqual([[90, 100]])
+  expect(changes('pending')).toEqual([[0, 100]])
+  expect(changes('cancelled')).toEqual([])
 })
