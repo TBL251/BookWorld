@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PagesChart } from '../components/tracker/PagesChart'
 import { SessionForm } from '../components/tracker/SessionForm'
+import { ShelfForm } from '../components/tracker/ShelfForm'
 import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { useShop } from '../context/shop'
 import { catalogue, findBook } from '../data/books'
+import { useBriefly } from '../hooks/useBriefly'
+import { useSaved } from '../hooks/useSaved'
 import { useTracker } from '../hooks/useTracker'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
@@ -14,6 +17,7 @@ import {
   daysOf,
   MAX_GOAL,
   removeSession,
+  restoreSession,
   setGoals,
   shelves,
   totalsByDay,
@@ -26,6 +30,8 @@ const periods: { id: Period; name: string }[] = [
   { id: 'month', name: 'Tháng này' },
 ]
 const RECENT = 8
+/** What a guest sees: a week that nobody has read. */
+const example = daysOf('week', '2026-12-21').map((date, index) => ({ date, pages: [25, 0, 40, 18, 32, 60, 45][index], minutes: [30, 0, 50, 25, 40, 75, 55][index] }))
 
 export function TrackerPage() {
   const { state, status } = useShop()
@@ -49,6 +55,10 @@ export function TrackerPage() {
           <Link to="/account" className="button mt-6">
             <span className="bw-fold">{isRemote ? 'Đăng nhập để mở sổ' : 'Chọn tài khoản demo'}</span>
           </Link>
+          <h2 className="mt-14 mb-16 text-2xl font-extrabold tracking-tight">Ví dụ: số trang mỗi ngày trong một tuần</h2>
+          <div className="max-w-3xl">
+            <PagesChart days={example} today="" />
+          </div>
         </>
       )}
     </section>
@@ -58,6 +68,7 @@ export function TrackerPage() {
 function Notebook() {
   const { tracker, change } = useTracker()
   const [period, setPeriod] = useState<Period>('week')
+  const [saved, report] = useSaved()
   const today = dayOf(new Date())
   const days = totalsByDay(tracker.sessions, daysOf(period, today))
   const pages = days.reduce((sum, day) => sum + day.pages, 0)
@@ -121,12 +132,15 @@ function Notebook() {
                     value={tracker.goals[id] || ''}
                     placeholder="Chưa đặt"
                     onChange={(event) =>
-                      change((current) => setGoals(current, { ...current.goals, [id]: Number(event.target.value) }))
+                      report(change((current) => setGoals(current, { ...current.goals, [id]: Number(event.target.value) })))
                     }
                   />
                 </label>
               ))}
             </div>
+            <p role="status" className="mt-2 min-h-6 font-medium">
+              {saved}
+            </p>
           </fieldset>
         </div>
       </div>
@@ -134,6 +148,7 @@ function Notebook() {
       <h2 className="mt-20 text-section font-extrabold tracking-[-0.03em]">
         Ba <em className="serif">kệ sách</em>
       </h2>
+      <ShelfForm />
       <div className="mt-6 grid gap-x-10 gap-y-12 md:grid-cols-3">
         {shelves.map((shelf) => {
           const onShelf = catalogue.filter((book) => tracker.shelves[book.id] === shelf.id)
@@ -172,20 +187,44 @@ function Notebook() {
       <h2 className="mt-20 text-section font-extrabold tracking-[-0.03em]">
         Các lần đọc <em className="serif">gần đây</em>
       </h2>
-      <SessionList sessions={tracker.sessions} onRemove={(id) => change((current) => removeSession(current, id))} />
+      <SessionList sessions={tracker.sessions} change={change} />
     </>
   )
 }
 
-function SessionList({ sessions, onRemove }: { sessions: Session[]; onRemove: (id: string) => void }) {
+function SessionList({ sessions, change }: { sessions: Session[]; change: ReturnType<typeof useTracker>['change'] }) {
   const [showAll, setShowAll] = useState(false)
-  if (sessions.length === 0) return <p className="mt-4 text-muted">Chưa ghi lần đọc nào.</p>
+  /** Its line stays for a moment, to take it back. */
+  const [removed, showRemoved] = useBriefly<{ session: Session; index: number }>(8000)
+  const rows = removed ? [...sessions.slice(0, removed.index), removed.session, ...sessions.slice(removed.index)] : sessions
+  if (rows.length === 0) return <p className="mt-4 text-muted">Chưa ghi lần đọc nào.</p>
 
   return (
     <>
       <ul className="mt-4 max-w-3xl divide-y divide-ink/15 border-t-2 border-ink">
-        {(showAll ? sessions : sessions.slice(0, RECENT)).map((session) => {
+        {(showAll ? rows : rows.slice(0, RECENT)).map((session) => {
           const title = findBook(session.bookId)?.title ?? 'Sách không còn trong danh mục'
+          if (session === removed?.session) {
+            return (
+              <li key="removed" className="flex flex-wrap items-center gap-x-6 py-2">
+                <span>
+                  Đã xóa lần đọc <strong>{title}</strong>.
+                </span>
+                <button
+                  type="button"
+                  autoFocus
+                  className="min-h-11 font-bold underline underline-offset-4"
+                  aria-label={`Hoàn tác xóa lần đọc ${title}`}
+                  onClick={() => {
+                    showRemoved(null)
+                    change((current) => restoreSession(current, session))
+                  }}
+                >
+                  Hoàn tác
+                </button>
+              </li>
+            )
+          }
           return (
             <li key={session.id} className="flex flex-wrap items-center gap-x-6 py-2">
               <span className="min-w-40 flex-1 font-bold">{title}</span>
@@ -195,9 +234,11 @@ function SessionList({ sessions, onRemove }: { sessions: Session[]; onRemove: (i
               </span>
               <button
                 type="button"
-                className="min-h-11 font-medium underline underline-offset-4"
+                className="min-h-11 min-w-11 font-medium underline underline-offset-4"
                 aria-label={`Xóa lần đọc ${title} ngày ${formatDate(session.date)}`}
-                onClick={() => onRemove(session.id)}
+                onClick={() => {
+                  if (change((current) => removeSession(current, session.id))) showRemoved({ session, index: sessions.indexOf(session) })
+                }}
               >
                 Xóa
               </button>

@@ -42,6 +42,8 @@
 .ebook-page {
   position: absolute;
   inset: 1.5% 1.5% 1.5% 0;
+  /* Folded like the cover (--fold in BookCover.css), or white paper shows at its corner. */
+  clip-path: polygon(0 0, 89% 0, 100% 7.4%, 100% 100%, 0 100%);
   display: flex;
   align-items: center;
   background: linear-gradient(to right, rgb(20 22 43 / 0.3), transparent 30%), #fff;

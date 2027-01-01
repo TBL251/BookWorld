@@ -28,6 +28,7 @@ test('a post is seen by everyone, answered, reported, and moderated', async ({ p
   await expect(page.getByText('Đã đăng bài viết.')).toBeVisible()
   const post = (tab: typeof page) => tab.getByRole('article', { name: 'Mười trang <b>mỗi tối</b>' })
   await expect(post(page)).toContainText('Bạn viết ngày')
+  await expect(post(page)).toBeFocused()
 
   await visitor.goto('/club?nhom=cham-lai')
   await expect(post(visitor)).toContainText('Hoa, ngày')

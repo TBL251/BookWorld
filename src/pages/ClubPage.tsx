@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { OldNotes } from '../components/club/OldNotes'
 import { PostForm } from '../components/club/PostForm'
@@ -68,6 +68,17 @@ function ClubRoom({ club }: { club: Club }) {
   const [removing, setRemoving] = useState<ClubPost | null>(null)
   const [failed, setFailed] = useState('')
   const [typedName, setName] = useState<string | null>(null)
+  /** The post just written, and where to look for it once it is drawn. */
+  const [posted, setPosted] = useState<{ title: string } | null>(null)
+  const notesRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // The newest of their own. It is another one when the posts could not be loaded again.
+    const own = notesRef.current!.querySelector<HTMLElement>('[data-mine]')
+    if (!posted || own?.getAttribute('aria-label') !== posted.title) return
+    own.focus({ preventScroll: true })
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    own.querySelector('h3')!.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' })
+  }, [posted])
   const signedIn = state.accountId !== null
   const canWrite = signedIn && feed !== null && !feed.banned
   const event = nextEvent(club, new Date())
@@ -120,7 +131,7 @@ function ClubRoom({ club }: { club: Club }) {
               </p>
             )}
             {!feed && !error && <p className="mb-6">Đang tải bài viết…</p>}
-            <div className="club-notes">
+            <div ref={notesRef} className="club-notes">
               {feed?.posts.map((post) => (
                 <PostItem
                   key={post.id}
@@ -154,7 +165,14 @@ function ClubRoom({ club }: { club: Club }) {
               <p className="club-note font-bold">Tài khoản này đang bị khóa quyền viết trong câu lạc bộ.</p>
             ) : signedIn ? (
               <div className="club-note">
-                <PostForm {...naming} onSave={(input) => store.post({ name, ...input })} />
+                <PostForm
+                  {...naming}
+                  onSave={async (input) => {
+                    const problem = await store.post({ name, ...input })
+                    if (!problem) setPosted({ title: input.title.trim() })
+                    return problem
+                  }}
+                />
               </div>
             ) : (
               status !== 'loading' && (

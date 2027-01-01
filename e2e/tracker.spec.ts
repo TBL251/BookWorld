@@ -16,8 +16,10 @@ const log = async (page: Page, title: string, pages: string, minutes: string, da
   await page.getByRole('button', { name: 'Ghi vào sổ' }).click()
 }
 
-test('a guest is asked to choose an account', async ({ page }) => {
+test('a guest sees an example, and is asked to choose an account', async ({ page }) => {
   await page.goto('/tracker')
+  await expect(page.getByRole('heading', { name: 'Ví dụ: số trang mỗi ngày trong một tuần' })).toBeVisible()
+  await expect(page.locator('main svg rect[rx]')).not.toHaveCount(0)
   await page.getByRole('link', { name: 'Chọn tài khoản demo' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chọn tài khoản demo')
 })
@@ -69,6 +71,46 @@ test('sessions fill the chart, the goal and the shelves, and survive a reload', 
   await expect(page.getByText('90 trang', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: /^Xóa lần đọc Số đỏ/ }).click()
   await expect(page.getByText('60 trang', { exact: true })).toBeVisible()
+})
+
+test('a book is put on a shelf from the notebook itself', async ({ page }) => {
+  await choose(page, 'Linh')
+  await page.goto('/tracker')
+  await page.getByRole('button', { name: 'Xếp lên kệ' }).click()
+  await expect(page.getByLabel('Xếp cuốn')).toBeFocused()
+  await expect(page.getByText('Chọn một cuốn sách.')).toBeVisible()
+  await page.getByLabel('Xếp cuốn').selectOption('Chí Phèo')
+  await page.getByLabel('Lên kệ').selectOption('Đã đọc')
+  await page.getByRole('button', { name: 'Xếp lên kệ' }).click()
+  await expect(page.getByText('Đã xếp Chí Phèo lên kệ Đã đọc.')).toBeVisible()
+  await expect(page.getByLabel('Kệ trong sổ đọc của Chí Phèo')).toHaveValue('done')
+  // It stands there now, where its shelf can be changed.
+  await expect(page.getByLabel('Xếp cuốn').getByRole('option', { name: 'Chí Phèo' })).toHaveCount(0)
+})
+
+test('a removed entry can be taken back for a moment, and goals say that they are saved', async ({ page }) => {
+  await choose(page, 'Minh')
+  await page.goto('/tracker')
+  await log(page, 'Số đỏ', '30', '45')
+  await expect(page.getByText('30 trang', { exact: true })).toBeVisible()
+  // Put away meanwhile: taking the entry back must not fetch the book from there.
+  await page.getByLabel('Kệ trong sổ đọc của Số đỏ').selectOption('Muốn đọc')
+  const remove = page.getByRole('button', { name: /^Xóa lần đọc Số đỏ/ })
+  const undo = page.getByRole('button', { name: 'Hoàn tác' })
+  await remove.click()
+  await expect(page.getByText('0 trang', { exact: true })).toBeVisible()
+  await expect(undo).toBeFocused()
+  await undo.click()
+  await expect(page.getByText('30 trang', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Kệ trong sổ đọc của Số đỏ')).toHaveValue('want')
+  await expect(undo).toHaveCount(0)
+  await remove.click()
+  await expect(undo).toHaveCount(0, { timeout: 10_000 })
+  await expect(page.getByText('Chưa ghi lần đọc nào.')).toBeVisible()
+
+  await expect(page.getByText('Đã lưu.')).toHaveCount(0)
+  await page.getByLabel('Trang mỗi tuần').fill('50')
+  await expect(page.getByText('Đã lưu.')).toBeVisible()
 })
 
 test('wrong sessions are explained and focused', async ({ page }) => {

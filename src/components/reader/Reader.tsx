@@ -64,10 +64,11 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
   const percent = percentAt(chapters, place)
   const mark = findMark(marks, place)
 
+  /** False when nothing was stored. */
   const store = useCallback(
     (at: Position, change = (stored: Mark[]) => stored) => {
       // Samples are not tracked, so a downgrade never overwrites the place in the full text.
-      if (!accountId || !unlocked) return
+      if (!accountId || !unlocked) return false
       const ok = saveProgress(accountId, ebook.id, {
         ...at,
         percent: percentAt(chapters, at),
@@ -75,6 +76,7 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
       })
       if (ok) syncProgress(accountId, ebook.id)
       else setNotice('Trình duyệt không cho lưu dữ liệu nên chỗ đang đọc và dấu trang chưa được ghi.')
+      return ok
     },
     [accountId, unlocked, ebook.id, chapters, setNotice],
   )
@@ -402,6 +404,7 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
         onClose={() => setShowMarks(false)}
         chapters={chapters}
         marks={marks}
+        dark={settings.dark}
         linkTo={(item) => `/ebook/${ebook.id}?phan=${item.chapter + 1}#d${item.block}`}
         onNote={(item, note) => store(place, (stored) => setNote(stored, item, note))}
         onRemove={(item) => store(place, (stored) => toggleMark(stored, item))}

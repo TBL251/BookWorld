@@ -68,6 +68,22 @@ test('posts and comments survive a reload, stay in their club, and can be delete
   await expect(own).toHaveCount(0)
 })
 
+test('a new post comes into view', async ({ page }) => {
+  await choose(page, 'Linh')
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/club')
+  await write(page, 'Bài thứ nhất', 'Một')
+  const post = (title: string) => page.getByRole('article', { name: title })
+  await expect(post('Bài thứ nhất')).toBeFocused()
+  await expect(post('Bài thứ nhất').getByRole('heading')).toBeInViewport()
+  await write(page, 'Bài thứ hai', 'Hai')
+  await expect(post('Bài thứ hai')).toBeFocused()
+  await expect(post('Bài thứ hai').getByRole('heading')).toBeInViewport()
+  // Not under the bar at the top.
+  const bar = (await page.getByRole('banner').boundingBox())!
+  expect((await post('Bài thứ hai').getByRole('heading').boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+})
+
 test('a sign-up is for one meeting and belongs to one account', async ({ page }) => {
   await choose(page, 'Minh')
   await page.goto('/club')

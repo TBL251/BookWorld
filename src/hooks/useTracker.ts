@@ -10,10 +10,13 @@ export function useTracker() {
   const raw = useSyncExternalStore(onTrackersChanged, readTrackers)
   const tracker = useMemo(() => trackerIn(raw, accountId), [raw, accountId])
 
+  /** False when nothing was stored. */
   const change = (update: (current: Tracker) => Tracker) => {
-    if (!accountId) return
-    if (saveTracker(accountId, update(loadTracker(accountId)))) syncTracker(accountId)
+    if (!accountId) return false
+    const ok = saveTracker(accountId, update(loadTracker(accountId)))
+    if (ok) syncTracker(accountId)
     else setNotice('Trình duyệt không cho lưu dữ liệu nên sổ đọc chưa được ghi.')
+    return ok
   }
   return { tracker, change }
 }

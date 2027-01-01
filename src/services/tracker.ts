@@ -84,10 +84,15 @@ export function validateSession(session: Omit<Session, 'id'>, today: string): Se
   return errors
 }
 
+/** Takes a removed entry back. The shelves stay as they are. */
+export const restoreSession = (tracker: Tracker, session: Session): Tracker => ({
+  ...tracker,
+  sessions: [session, ...tracker.sessions].sort((a, b) => b.date.localeCompare(a.date)),
+})
+
 /** Reading a book that is not finished puts it on the "Đang đọc" shelf. */
 export function addSession(tracker: Tracker, session: Session): Tracker {
-  const sessions = [session, ...tracker.sessions].sort((a, b) => b.date.localeCompare(a.date))
-  const next = { ...tracker, sessions }
+  const next = restoreSession(tracker, session)
   return tracker.shelves[session.bookId] === 'done' ? next : setShelf(next, session.bookId, 'reading')
 }
 

@@ -23,7 +23,7 @@ interface PostItemProps {
   onRemove?: () => void
 }
 
-const textButton = 'min-h-11 font-medium underline underline-offset-4'
+const textButton = 'min-h-11 min-w-11 text-left font-medium underline underline-offset-4'
 
 export function PostItem({ id, title, text, byline, hidden, samples = [], comments, store, canWrite, isSample = false, mine, name, onName, onRemove }: PostItemProps) {
   const [open, setOpen] = useState<'comment' | 'edit' | null>(null)
@@ -64,8 +64,8 @@ export function PostItem({ id, title, text, byline, hidden, samples = [], commen
   }
 
   return (
-    <article aria-label={title} className="club-note">
-      <h3 className="text-2xl leading-tight font-extrabold tracking-tight break-words">{title}</h3>
+    <article aria-label={title} className="club-note" {...(mine && { 'data-mine': true, tabIndex: -1 })}>
+      <h3 className="scroll-mt-24 text-2xl leading-tight font-extrabold tracking-tight break-words">{title}</h3>
       <p className="mt-1 text-sm">{byline}</p>
       {hidden && <p className="mt-2 font-bold">Bài này đang bị ẩn, người khác không thấy.</p>}
       <p className="mt-3 break-words whitespace-pre-line">{text}</p>

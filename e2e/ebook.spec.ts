@@ -57,7 +57,15 @@ test('the place, marks and notes come back after a reload', async ({ page }) => 
   await read(page, 7)
   await page.getByRole('button', { name: 'Đánh dấu đoạn này' }).click()
   await page.getByRole('button', { name: /^Dấu trang/ }).click()
+  const saved = page.getByRole('dialog').getByText('Đã lưu.')
+  await expect(saved).toHaveCount(0)
   await page.getByLabel('Ghi chú').fill('đói quá')
+  await expect(saved).toBeVisible()
+  await page.getByLabel('Ghi chú').press('End')
+  await page.keyboard.type('!')
+  await expect(saved).toHaveCount(0)
+  await page.keyboard.press('Backspace')
+  await expect(saved).toBeVisible()
   await page.keyboard.press('Escape')
   await read(page, 12)
   await page.waitForTimeout(600)
@@ -122,6 +130,25 @@ test('text size, line spacing and dark background are remembered, and the header
   await expect(page.locator('.reader-text')).toHaveCSS('font-size', '20px')
   await expect(page.locator('.reader-text')).toHaveCSS('line-height', '43px')
   await expect(page.getByRole('button', { name: 'Nền tối' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the drawer of marks is as dark as the page, and says when a note is not saved', async ({ page }) => {
+  await choose(page, 'Minh')
+  await page.goto('/ebook/thach-lam-ba-truyen-ngan')
+  await read(page, 9)
+  await page.getByRole('button', { name: 'Đánh dấu đoạn này' }).click()
+  await page.getByRole('button', { name: 'Nền tối' }).click()
+  await page.getByRole('button', { name: /^Dấu trang/ }).click()
+  const drawer = page.getByRole('dialog', { name: 'Dấu trang' })
+  await expect(drawer).toHaveCSS('background-color', 'rgb(20, 22, 43)')
+  await expect(drawer.getByLabel('Ghi chú')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('full')
+    }
+  })
+  await drawer.getByLabel('Ghi chú').fill('mất')
+  await expect(drawer.getByText('Chưa lưu được.')).toBeVisible()
 })
 
 test('the phone menu reaches every page', async ({ page }) => {
