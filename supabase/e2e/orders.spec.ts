@@ -76,6 +76,21 @@ test('what a customer types at checkout survives a slow account', async ({ page 
   await expect(page.getByLabel('Họ tên')).toHaveValue('Người Gõ Nhanh')
 })
 
+test('an order whose answer gets lost on the way is shown all the same', async ({ page }) => {
+  await signUp(page)
+  await addToCart(page, 'giong-to')
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await page.route('**/rpc/place_order', async (route) => {
+    await route.fetch()
+    await route.abort()
+  })
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
+  const id = page.url().split('/').at(-1)!
+  expect(sql(`select count(*) from public.orders where user_id = (select user_id from public.orders where id = '${id}')`)).toBe('1')
+})
+
 test('the parcel is followed to the door', async ({ page }) => {
   await signUp(page)
   await addToCart(page, 'ha-noi-bam-sau-pho-phuong')

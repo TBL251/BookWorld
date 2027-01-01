@@ -264,6 +264,9 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
 
         if (outcome.error) {
           await refresh()
+          // Only the answer may have been lost on the way.
+          const placed = latest.current.orders.find((item) => item.id === id)
+          if (placed) return { ok: true, order: placed, state: latest.current }
           return { ok: false, error: customerMessage(outcome.error) }
         }
         const order = (outcome as { data: Order }).data
