@@ -22,6 +22,28 @@ test('a guest is asked to choose an account', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chọn tài khoản demo')
 })
 
+// The letters that stand in for the web font are wider, and on a slow connection they stay for seconds.
+test('the days under the chart fit the narrowest phones without the web font', async ({ page }) => {
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort())
+  await choose(page, 'Linh')
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/tracker')
+    const chart = page.locator('figure')
+    await expect(chart).toBeVisible()
+    expect(await chart.evaluate((element) => element.getBoundingClientRect().right), `${width}px`).toBeLessThanOrEqual(width)
+    const overlap = await chart.locator('svg ~ div').last().evaluate((row) => {
+      const days = [...row.children].map((day) => {
+        const words = document.createRange()
+        words.selectNodeContents(day)
+        return words.getBoundingClientRect()
+      })
+      return Math.max(...days.slice(1).map((day, index) => days[index].right - day.left))
+    })
+    expect(overlap, `${width}px`).toBeLessThanOrEqual(1)
+  }
+})
+
 test('sessions fill the chart, the goal and the shelves, and survive a reload', async ({ page }) => {
   await choose(page, 'Minh')
   await page.goto('/store/so-do')

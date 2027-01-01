@@ -30,7 +30,7 @@ export function DayChart({ days, today, columns, formatAxis = formatNumber }: Da
 
   return (
     <figure>
-      <div className="grid grid-cols-[auto_1fr] gap-x-2">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
         <div className="relative min-w-10 text-right text-sm text-muted tabular-nums" style={{ height: HEIGHT }} aria-hidden="true">
           {[top, top / 2, 0].map((value) => (
             <span key={value} className="absolute right-0 -translate-y-1/2" style={{ top: HEIGHT * (1 - value / top) }}>
@@ -96,7 +96,9 @@ export function DayChart({ days, today, columns, formatAxis = formatNumber }: Da
                   className={`flex justify-center pt-1.5 whitespace-nowrap ${day.date === today ? 'font-bold' : 'text-muted'}`}
                   style={{ width: `${slot}%` }}
                 >
-                  {label}
+                  {/* On the narrowest phones seven times "Thứ" does not fit side by side. */}
+                  {label.startsWith('Thứ ') && <span className="whitespace-pre max-[389px]:hidden">Thứ </span>}
+                  {label.replace('Thứ ', '')}
                 </span>
               )
             })}
