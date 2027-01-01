@@ -1,10 +1,15 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Route } from '@playwright/test'
 import { sql } from '../tests/helpers.ts'
 import { signUp } from './signUp.ts'
 
 // Both tests empty the clubs first.
 test.describe.configure({ mode: 'serial' })
 const clear = () => sql('delete from public.club_posts; delete from public.club_comments; delete from public.club_attendees')
+/** So that a second click comes before the answer. */
+const slowly = async (route: Route) => {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  await route.continue()
+}
 test.beforeEach(clear)
 test.afterAll(clear)
 
@@ -37,8 +42,10 @@ test('a post is seen by everyone, answered, reported, and moderated', async ({ p
   await post(reader).getByRole('button', { name: 'Gửi bình luận' }).click()
   await expect(post(reader).getByText('Tên này dành cho cửa hàng.')).toBeVisible()
   await post(reader).getByLabel('Tên hiển thị (mọi người thấy)').fill('Bình')
-  await post(reader).getByRole('button', { name: 'Gửi bình luận' }).click()
+  await reader.route('**/rpc/add_club_comment', slowly)
+  await post(reader).getByRole('button', { name: 'Gửi bình luận' }).dblclick()
   await expect(post(reader)).toContainText('Tôi cũng vậy')
+  expect(sql('select count(*) from public.club_comments')).toBe('1')
   await reader.getByRole('button', { name: 'Đăng ký tham gia' }).click()
   await expect(reader.getByText('1 người đăng ký')).toBeVisible()
   await post(reader).getByRole('button', { name: /^Báo cáo bài/ }).click()
@@ -85,7 +92,8 @@ test('notes from before stay private until their writer publishes them, and go w
   await expect(page.getByRole('heading', { name: 'Còn trong trình duyệt này' })).toBeVisible()
   expect(sql('select count(*) from public.club_posts')).toBe('0')
   await page.getByLabel('Tên hiển thị (mọi người thấy)').first().fill('An')
-  await page.getByRole('button', { name: 'Đăng lên câu lạc bộ: Bài cũ một' }).click()
+  await page.route('**/rpc/save_club_post', slowly)
+  await page.getByRole('button', { name: 'Đăng lên câu lạc bộ: Bài cũ một' }).dblclick()
   await expect(page.getByRole('article', { name: 'Bài cũ một' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Đăng lên câu lạc bộ: Bài cũ một' })).toHaveCount(0)
   expect(sql('select string_agg(title, \',\') from public.club_posts')).toBe('Bài cũ một')

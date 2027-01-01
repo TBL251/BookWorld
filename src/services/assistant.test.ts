@@ -14,6 +14,11 @@ test.each([
   ['70-100k', 70_000, 100_000],
   ['khoảng 100k', 80_000, 120_000],
   ['dưới 0,1 triệu', undefined, 100_000],
+  ['không dưới 100k', 100_000, undefined],
+  ['không hơn 100k', undefined, 100_000],
+  ['không trên 100.000đ', undefined, 100_000],
+  ['100k', 80_000, 120_000],
+  ['100.000 đồng', 80_000, 120_000],
 ])('reads the price in "%s"', (text, minPrice, maxPrice) => {
   const question = understand(`sách ${text}`)
   expect([question.minPrice, question.maxPrice]).toEqual([minPrice, maxPrice])
@@ -33,6 +38,20 @@ test.each([
   ['sách của Vũ Trọng Phụng rẻ nhất', ['so-do', 'giong-to']],
 ])('%s', (text, ids) => {
   expect(ask(text)).toEqual(ids)
+})
+
+test('an age is not a price, and neither is a number without a unit', () => {
+  for (const text of ['Truyện cho bé dưới 10 tuổi', 'sách cho trẻ từ 6 đến 10 tuổi', 'sách cho người trên 50 tuổi', '100 bí quyết']) {
+    const { minPrice, maxPrice } = understand(text)
+    expect([minPrice, maxPrice], text).toEqual([undefined, undefined])
+  }
+  expect(ask('Truyện cho bé dưới 10 tuổi').length).toBeGreaterThan(0)
+  expect(understand('truyện cho bé 10 tuổi dưới 90k')).toMatchObject({ maxPrice: 90_000, category: 'van-hoc' })
+})
+
+test('a name in full counts more than its words one by one', () => {
+  // "Nam" is also in the titles about Việt Nam.
+  expect(ask('sách của Nam Cao')).toEqual(['chi-pheo'])
 })
 
 test('sold-out books come last', () => {

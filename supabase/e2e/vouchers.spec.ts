@@ -25,6 +25,22 @@ test('a gold member picks the voucher of the tier, orders, and finds it used', a
   await expect(card(page, 'SILVER25').getByRole('button', { name: 'Chép mã SILVER25' })).toBeVisible()
 })
 
+test('a guest is not asked to sign in for a code that nobody can use now', async ({ page }) => {
+  const id = crypto.randomUUID().slice(0, 5).toUpperCase()
+  sql(`insert into public.promo_codes (code, kind, value, is_public, usage_limit, used_count, starts_at) values
+    ('HET${id}', 'percent', 5, true, 1, 1, null), ('SAU${id}', 'percent', 5, true, null, 0, now() + interval '1 day'), ('NGAY${id}', 'percent', 5, true, 2, 1, null)`)
+  try {
+    await page.goto('/vouchers')
+    await expect(card(page, `HET${id}`)).toContainText('đã hết lượt dùng')
+    await expect(card(page, `HET${id}`).getByRole('button')).toHaveCount(0)
+    await expect(card(page, `SAU${id}`)).toContainText('dùng được từ')
+    await expect(card(page, `SAU${id}`).getByRole('button')).toHaveCount(0)
+    await expect(card(page, `NGAY${id}`).getByRole('button', { name: 'Đăng nhập để dùng' })).toBeVisible()
+  } finally {
+    sql(`delete from public.promo_codes where code like '%${id}'`)
+  }
+})
+
 test('a voucher made by an admin is found by guests, until it is switched off', async ({ page, browser }) => {
   const visitor = await (await browser.newContext({ baseURL: 'http://localhost:4173', reducedMotion: 'reduce' })).newPage()
   const code = `VOU${crypto.randomUUID().slice(0, 5).toUpperCase()}`

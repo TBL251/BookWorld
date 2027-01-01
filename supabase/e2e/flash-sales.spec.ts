@@ -127,6 +127,31 @@ test('Gold gets in early to half of the slots, and the page opens the rest by it
   await expect(page.getByRole('main')).toContainText('còn 5 trên 5 suất, mỗi người 4 cuốn')
 })
 
+test('a book without copies left promises nothing more, and one without early slots says when', async ({ page }) => {
+  const email = await signUp(page)
+  sql(`update public.profiles set tier = 'gold', expires_at = now() + interval '9 days' where id = (select id from auth.users where email = '${email}')`)
+  const deal = (title: string) => page.getByRole('main').getByRole('listitem').filter({ hasText: title })
+  const stock = sql("select stock from public.books where id = 'noi-it-hon'")
+  sql("update public.books set stock = sold where id = 'noi-it-hon'")
+  try {
+    // A single slot, so none of it before the sale opens to everyone.
+    open(600, 7200, 1)
+    await page.goto('/flash-sale')
+    // No day: it is never more than two hours away, and "tomorrow" was wrong after midnight.
+    await expect(deal('Tiền đi đâu hết')).toContainText(/Hết suất vào sớm, mở tiếp lúc \d\d:\d\d\.$/)
+    await expect(deal('Nói ít hơn')).toContainText('Hết hàng')
+    await expect(deal('Nói ít hơn')).not.toContainText('suất')
+    stop()
+    open(0, 7200)
+    await page.reload()
+    await expect(deal('Tiền đi đâu hết')).toContainText('Còn 5 trên 5 suất')
+    await expect(deal('Nói ít hơn')).toContainText('Hết hàng')
+    await expect(deal('Nói ít hơn')).not.toContainText('còn bán giá thường')
+  } finally {
+    sql(`update public.books set stock = ${stock} where id = 'noi-it-hon'`)
+  }
+})
+
 test('an admin is told when a sale opens early at once, and can then only stop it', async ({ page }) => {
   const email = await signUp(page)
   sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)

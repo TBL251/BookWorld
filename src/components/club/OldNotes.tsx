@@ -19,6 +19,7 @@ interface OldNotesProps {
 export function OldNotes({ club, store, name, onName }: OldNotesProps) {
   const { notes, change } = useClubNotes()
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
   const posts = notes.posts.filter((post) => post.clubId === club.id)
   const comments = notes.comments.flatMap((comment) => {
     const post = club.posts.find((item) => item.id === comment.postId)
@@ -27,7 +28,9 @@ export function OldNotes({ club, store, name, onName }: OldNotesProps) {
   if (posts.length + comments.length === 0) return null
 
   const publish = async (action: Promise<string>, forget: () => void) => {
+    setSending(true)
     const problem = await action
+    setSending(false)
     setError(problem)
     if (!problem) forget()
   }
@@ -58,7 +61,7 @@ export function OldNotes({ club, store, name, onName }: OldNotesProps) {
             <p className="font-bold break-words">{item.title}</p>
             <p className="line-clamp-3 break-words whitespace-pre-line">{item.text}</p>
             <div className="flex flex-wrap gap-x-6">
-              <button type="button" className="text-link" aria-label={`Đăng lên câu lạc bộ: ${item.title}`} onClick={() => void item.publish()}>
+              <button type="button" className="text-link" disabled={sending} aria-label={`Đăng lên câu lạc bộ: ${item.title}`} onClick={() => void item.publish()}>
                 Đăng lên câu lạc bộ
               </button>
               <button type="button" className="min-h-11 underline underline-offset-4" aria-label={`Xóa khỏi trình duyệt: ${item.title}`} onClick={item.forget}>

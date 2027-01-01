@@ -75,16 +75,14 @@ function VoucherCard({ voucher, onCopy }: { voucher: Voucher; onCopy: () => void
           <Link to="/membership" className="text-link">
             Xem gói {findTier(minTier).name}
           </Link>
-        ) : !account ? (
+        ) : refusal ? null : !account ? (
           <button type="button" className="text-link" onClick={() => requireAccount('để dùng voucher', () => {})}>
             {isRemote ? 'Đăng nhập' : 'Chọn tài khoản'} để dùng
           </button>
         ) : (
-          !refusal && (
-            <button type="button" className="text-link" aria-label={`Chép mã ${code}`} onClick={onCopy}>
-              Chép mã
-            </button>
-          )
+          <button type="button" className="text-link" aria-label={`Chép mã ${code}`} onClick={onCopy}>
+            Chép mã
+          </button>
         )}
       </div>
     </li>

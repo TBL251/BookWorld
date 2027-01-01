@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { newEmail, readCode, sql } from '../tests/helpers.ts'
 import { buyTier } from '../../e2e/buyTier.ts'
 import { addToCart } from './addToCart.ts'
@@ -289,6 +289,28 @@ test('a cart filled before accounts were needed moves into the account', async (
   expect(sql(`select quantity from public.cart_items c join auth.users u on u.id = c.user_id where u.email = '${email}'`)).toBe('2')
 })
 
+test('a line of the cart stops at 99, and an old cart on top of it does not block the shop', async ({ page }) => {
+  const email = await signUp(page)
+  sql(`insert into public.books (id, title, author, description, category, mood, price, stock, cover) values ('rat-nhieu', 'Rất nhiều', 'Người Thử', 'x',
+      'van-hoc', 'cham-lai', 1000, 500, '{"background":"#ff7a59","foreground":"#14162b","layout":"circle"}') on conflict do nothing;
+    insert into public.cart_items (user_id, book_id, quantity) select id, 'rat-nhieu', 97 from auth.users where email = '${email}'`)
+  try {
+    await page.evaluate(() =>
+      localStorage.setItem('bookworld:shop:v2', JSON.stringify({ cart: [{ bookId: 'rat-nhieu', quantity: 5 }], orders: [], account: null, accountId: null, sold: {}, parked: {} })),
+    )
+    await page.goto('/store/rat-nhieu')
+    await expect(page.getByRole('alert')).toContainText('Mỗi cuốn có tối đa 99 bản trong giỏ')
+    await expect(cartButton(page)).toContainText('99')
+    await expect(page.getByRole('main').getByRole('button', { name: 'Thêm vào giỏ' })).toHaveCount(0)
+    await page.getByRole('main').getByRole('button', { name: 'Xem giỏ hàng' }).click()
+    await expect(cart(page).getByRole('button', { name: 'Thêm một cuốn Rất nhiều' })).toBeDisabled()
+    await cart(page).getByRole('button', { name: 'Bớt một cuốn Rất nhiều' }).click()
+    await expect(cartButton(page)).toContainText('98')
+  } finally {
+    sql(`delete from public.cart_items where book_id = 'rat-nhieu'; delete from public.books where id = 'rat-nhieu'`)
+  }
+})
+
 test('someone whose session is gone is asked to sign in, not told about the network', async ({ page }) => {
   await signUp(page)
   await page.goto('/store/chi-pheo')
@@ -330,6 +352,72 @@ test('an account can be deleted', async ({ page }) => {
   await page.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
   expect(sql(`select count(*) from auth.users where email = '${email}'`)).toBe('0')
+})
+
+test('an account deleted on another device leaves this one as a guest', async ({ page }) => {
+  const email = await signUp(page)
+  sql(`delete from auth.users where email = '${email}'`)
+  await page.goto('/store')
+  await expect(page.getByRole('alert')).toHaveText(/^Phiên đăng nhập đã hết/)
+  await expect(page.getByRole('article')).toHaveCount(24)
+  await expect(page.getByRole('link', { name: 'Tài khoản', exact: true }).first()).toBeVisible()
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => /^sb-|:(tracker|reading|confirmed):/.test(key) && localStorage.getItem(key) !== '{}'))).toEqual([])
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+})
+
+test('when no new code can be sent, the one that is there still opens the account', async ({ page, browser }) => {
+  const codeStep = (tab: Page) => tab.getByRole('heading', { name: 'Nhập mã OTP trong email' })
+  const alert = (tab: Page) => tab.locator('form').getByRole('alert')
+  const tooSoon = (route: Route) => route.fulfill({ status: 429, json: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'x' } })
+  const use = async (tab: Page, code: string) => {
+    await tab.getByLabel('Mã 6 chữ số').fill(code)
+    await tab.getByRole('button', { name: 'Xác nhận' }).click()
+    await expect(tab.getByRole('heading', { level: 1 })).toContainText('Chào')
+  }
+
+  // Signed up, and came back without having typed the code.
+  await page.goto('/account')
+  const email = newEmail()
+  await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel(/^Mật khẩu/).fill(password)
+  await page.getByLabel('Nhập lại mật khẩu').fill(password)
+  await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
+  await expect(codeStep(page)).toBeFocused()
+  const first = await readCode(email)
+  await page.route('**/auth/v1/resend**', (route) => route.abort())
+  await submitSignIn(page, email)
+  await expect(codeStep(page)).toBeFocused()
+  await expect(alert(page)).toContainText('Kiểm tra kết nối mạng')
+  await expect(page.getByText('mã gồm 6 chữ số đã được gửi')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Gửi lại mã', exact: true })).toBeEnabled()
+  await page.unroute('**/auth/v1/resend**')
+  await page.route('**/auth/v1/resend**', tooSoon)
+  await submitSignIn(page, email)
+  await expect(codeStep(page)).toBeFocused()
+  await expect(alert(page)).toContainText('Nếu bạn vừa nhận mã thì dùng mã đó')
+  await expect(page.getByText('mã gồm 6 chữ số đã được gửi')).toBeHidden()
+  // A wrong code says so, which has nothing to do with the sending.
+  await page.getByLabel('Mã 6 chữ số').fill('000000')
+  await page.getByRole('button', { name: 'Xác nhận' }).click()
+  await expect(alert(page)).toContainText('Mã không đúng')
+  await use(page, first)
+
+  // The password typed twice within a minute.
+  const other = await (await browser.newContext({ baseURL: 'http://localhost:4173' })).newPage()
+  sql(`update auth.users set confirmation_sent_at = now() - interval '1 hour', recovery_sent_at = now() - interval '1 hour' where email = '${email}'`)
+  await submitSignIn(other, email)
+  await expect(codeStep(other)).toBeFocused()
+  await expect(other.getByText('Mã xác thực đăng nhập gồm 6 chữ số đã được gửi')).toBeVisible()
+  await expect.poll(() => readCode(email)).not.toBe(first)
+  const second = await readCode(email)
+  await other.getByRole('button', { name: 'Quay lại đăng nhập' }).click()
+  await other.route('**/auth/v1/otp**', tooSoon)
+  await submitSignIn(other, email)
+  await expect(codeStep(other)).toBeFocused()
+  await expect(alert(other)).toContainText('Nếu bạn vừa nhận mã thì dùng mã đó')
+  await use(other, second)
 })
 
 test('Google is offered only when the project has it', async ({ page }) => {

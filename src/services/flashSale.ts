@@ -50,6 +50,8 @@ export const percentOff = (price: number, normal: number) => Math.round((1 - pri
 const time = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const date = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: 'numeric', month: 'numeric' })
 
+export const timeOf = (iso: string) => time.format(new Date(iso))
+
 /** "22:00 hôm nay", for a moment near `now` on the clock of the server. */
 export function whenInWords(iso: string, now: number) {
   const at = new Date(iso)

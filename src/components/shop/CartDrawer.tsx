@@ -5,7 +5,7 @@ import { findBook } from '../../data/books'
 import { findTier } from '../../data/membership'
 import { isRemote } from '../../lib/supabase'
 import { bookPrice, slotsExceeded } from '../../services/flashSale'
-import { availableCopies, cartExceedsSlots, cartHasShortage, cartPrice } from '../../services/orders'
+import { availableCopies, cartExceedsSlots, cartHasShortage, cartPrice, cartTooBig, MAX_PER_ORDER } from '../../services/orders'
 import { calculatePrice, formatPrice } from '../../services/pricing'
 import { tierAbove } from '../../services/tiers'
 import { BookCover } from '../book/BookCover'
@@ -119,8 +119,10 @@ export function CartDrawer() {
                   </Link>
                 </p>
               )}
-              {shortage ? (
-                <p className="mt-4 font-medium text-error">Chỉnh số lượng ở trên để đặt hàng tiếp.</p>
+              {shortage || cartTooBig(state) ? (
+                <p className="mt-4 font-medium text-error">
+                  {shortage ? 'Chỉnh số lượng ở trên để đặt hàng tiếp.' : `Mỗi đơn có tối đa ${MAX_PER_ORDER} cuốn. Bớt sách để đặt hàng, phần còn lại đặt thành đơn khác.`}
+                </p>
               ) : (
                 <Link to="/checkout" className="button mt-4 w-full" onClick={close}>
                   <span className="bw-fold">Đặt hàng</span>

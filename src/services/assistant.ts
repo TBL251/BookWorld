@@ -28,6 +28,7 @@ const ignored = new Set(
 )
 
 const NUMBER = String.raw`(\d+(?:[.,]\d+)*)\s*(k|nghin|ngan|tr|trieu|d|dong)?\b`
+const PRICE = NUMBER.replace(')?', ')')
 
 function amount(digits: string, unit = ''): number {
   if (unit === 'tr' || unit === 'trieu') return Number(digits.replace(',', '.')) * 1_000_000
@@ -62,20 +63,28 @@ export function understand(question: string): Question {
     return true
   }
 
+  // An age is no price.
+  take('(?:(?:tu|duoi|tren|khoang)\\s+)?\\d+(?:\\s*(?:den|toi|-)\\s*\\d+)?\\s*tuoi', () => undefined)
   take(`(?:tu|khoang|gia)?\\s*${NUMBER}\\s*(?:den|toi|-)\\s*${NUMBER}`, ([, low, lowUnit, high, highUnit]) => {
     result.minPrice = amount(low, lowUnit ?? highUnit)
     result.maxPrice = amount(high, highUnit)
   })
-  take(`(?:duoi|toi da|khong qua|it hon|re hon|nho hon|chua toi)\\s*${NUMBER}`, ([, value, unit]) => {
+  // Before "dưới", which says the opposite.
+  take(`khong (?:duoi|it hon|re hon)\\s*${NUMBER}`, ([, value, unit]) => {
+    result.minPrice = amount(value, unit)
+  })
+  take(`(?:khong hon|khong tren|duoi|toi da|khong qua|it hon|re hon|nho hon|chua toi)\\s*${NUMBER}`, ([, value, unit]) => {
     result.maxPrice = amount(value, unit)
   })
   take(`(?:tren|hon|toi thieu|it nhat|tu)\\s*${NUMBER}`, ([, value, unit]) => {
     result.minPrice = amount(value, unit)
   })
-  take(`(?:khoang|tam|gia|co)\\s*${NUMBER}`, ([, value, unit]) => {
+  const around = ([, value, unit]: RegExpMatchArray) => {
     result.minPrice = amount(value, unit) * 0.8
     result.maxPrice = amount(value, unit) * 1.2
-  })
+  }
+  // On its own only with a unit: "100 bí quyết" is a title.
+  if (!take(`(?:khoang|tam|gia|co)\\s*${NUMBER}`, around) && result.minPrice === undefined && result.maxPrice === undefined) take(PRICE, around)
   take('con hang|con sach', () => (result.onlyAvailable = true))
   take('re nhat|gia re|re thoi|re', () => (result.cheapest = true))
 
@@ -147,6 +156,10 @@ export function recommend(question: Question, available: (book: Book) => number,
       priceOf(book) <= maxPrice &&
       (!onlyAvailable || available(book) > 0),
   )
+  // All the words in a row, such as the name of a writer, say more than one of them somewhere.
+  const phrase = ` ${words.join(' ')} `
+  const exact = words.length > 1 ? found.filter((book) => haystack(book).name.includes(phrase)) : []
+  if (exact.length > 0) found = exact
   if (words.length > 0) {
     const best = Math.max(0, ...found.map((book) => score(book, words)))
     // Unknown words are dropped when something else was understood. Without that, one common

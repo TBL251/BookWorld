@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { tabAlongShelf } from './tabAlongShelf'
 
 /** `hasTouch` makes the main pointer coarse. Not `isMobile`: Firefox has no such setting. */
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, contextOptions: { reducedMotion: 'no-preference' } } as const
@@ -294,17 +295,7 @@ test.describe('with a finger', () => {
   test('the keyboard brings every book of the shelf into view', async ({ page, browserName }) => {
     await openHome(page)
     await needsFinger(page, browserName)
-    await page.getByRole('link', { name: 'Xem cả 24 cuốn' }).focus()
-    // Every book is a link and a heart.
-    for (let i = 0; i < 16; i++) {
-      await page.keyboard.press('Tab')
-      const focused = () =>
-        page.evaluate(() => {
-          const { left, right, top, bottom } = document.activeElement!.getBoundingClientRect()
-          return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight
-        })
-      await expect.poll(focused, { message: `stop ${i + 1}` }).toBe(true)
-    }
+    await tabAlongShelf(page)
   })
 
   test('the middle of the screen does what a mouse would', async ({ page, browserName }) => {

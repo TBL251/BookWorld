@@ -13,7 +13,7 @@ import { books, findBook, findCategory, findMood } from '../data/books'
 import { ebooks } from '../data/ebooks'
 import { coverColors, coverTransition, luminance } from '../services/covers'
 import { bookPrice, dealFor } from '../services/flashSale'
-import { availableCopies, quantityInCart } from '../services/orders'
+import { availableCopies, mostInCart, quantityInCart } from '../services/orders'
 import { formatPrice } from '../services/pricing'
 import './BookDetailPage.css'
 import './BookDetailPage.phone.css'
@@ -79,7 +79,7 @@ export function BookDetailPage() {
                     })
                   }
                 >
-                  <span className="bw-fold">{inCart >= available ? 'Xem giỏ hàng' : 'Thêm vào giỏ'}</span>
+                  <span className="bw-fold">{inCart >= mostInCart(state, book.id) ? 'Xem giỏ hàng' : 'Thêm vào giỏ'}</span>
                 </button>
               ) : (
                 <button type="button" className="button" disabled>

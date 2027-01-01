@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { books } from '../src/data/books'
 import { chooseAccount } from './chooseAccount'
 
 const cart = (page: Page) => page.getByRole('dialog', { name: 'Giỏ hàng' })
@@ -46,6 +47,43 @@ test('sold-out books and stock limits', async ({ page }) => {
 
   await addToCart(page, 'may-tinh-nghi-gi')
   await expect(page.getByRole('button', { name: 'Thêm một cuốn Máy tính nghĩ gì' })).toBeDisabled()
+})
+
+test('a cart with more than an order takes says so before the form is filled in', async ({ page }) => {
+  await chooseAccount(page, 'Linh')
+  const items = ['so-do', 'chi-pheo', 'giong-to', 'truyen-kieu'].map((bookId) => ({ bookId, quantity: Math.min(8, books.find(({ id }) => id === bookId)!.stock) }))
+  const count = items.reduce((sum, { quantity }) => sum + quantity, 0)
+  expect(count).toBe(30)
+  await page.evaluate((cart) => {
+    const shop = JSON.parse(localStorage.getItem('bookworld:shop:v2')!) as object
+    localStorage.setItem('bookworld:shop:v2', JSON.stringify({ ...shop, cart }))
+  }, items)
+  await page.goto('/store/noi-it-hon')
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  await expect(cart(page)).toContainText('Mỗi đơn có tối đa 30 cuốn.')
+  await expect(cart(page).getByRole('link', { name: 'Đặt hàng' })).toHaveCount(0)
+  await page.goto('/checkout')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Mỗi đơn có tối đa 30 cuốn.')
+  await page.getByRole('button', { name: 'Mở giỏ hàng' }).click()
+  await cart(page).getByRole('button', { name: 'Xóa Nói ít hơn khỏi giỏ' }).click()
+  await expect(cart(page).getByRole('link', { name: 'Đặt hàng' })).toBeVisible()
+  await expect(page.getByText('Mỗi đơn có tối đa 30 cuốn.')).toHaveCount(0)
+})
+
+test.describe('someone in New York', () => {
+  test.use({ timezoneId: 'America/New_York' })
+  test('an order shows the day in Vietnam, and a long link stays inside the page', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-30T19:00:00Z'))
+    await page.setViewportSize({ width: 390, height: 844 })
+    await addToCart(page, 'so-do')
+    await page.goto('/checkout')
+    await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+    await page.getByLabel('Ghi chú (không bắt buộc)').fill(`https://maps.example.com/${'x'.repeat(150)}`)
+    await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
+    await expect(page.getByText(/^Mã đơn/)).toContainText('02:00 31 tháng 12, 2026')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  })
 })
 
 test('refused codes explain why and keep the total', async ({ page }) => {

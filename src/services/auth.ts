@@ -1,6 +1,9 @@
 import type { AuthError } from '@supabase/supabase-js'
 import { getSupabase } from '../lib/supabase'
 
+/** A code was sent a moment ago, or all emails of this hour are used up: the service answers both in the same way. */
+export const TOO_SOON = 'over_email_send_rate_limit'
+
 const messages: Record<string, string> = {
   invalid_credentials: 'Email hoặc mật khẩu chưa đúng.',
   email_not_confirmed: 'Email này chưa xác nhận. Nhập mã vừa được gửi lại cho bạn.',
@@ -8,7 +11,7 @@ const messages: Record<string, string> = {
   weak_password: 'Mật khẩu quá dễ đoán. Dùng ít nhất 8 ký tự và khó đoán hơn.',
   same_password: 'Mật khẩu mới phải khác mật khẩu cũ.',
   email_address_invalid: 'Email này không dùng được. Kiểm tra lại chính tả.',
-  over_email_send_rate_limit: 'Vừa gửi mã rồi. Chờ khoảng một phút rồi thử lại.',
+  [TOO_SOON]: 'Chưa gửi được mã mới. Nếu bạn vừa nhận mã thì dùng mã đó, nếu chưa thì chờ ít phút rồi gửi lại.',
   over_request_rate_limit: 'Bạn thử quá nhiều lần. Chờ vài phút rồi thử lại.',
   user_banned: 'Tài khoản này đang bị khóa.',
 }

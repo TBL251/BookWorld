@@ -7,6 +7,7 @@ import {
   signInWithEmailOtp,
   signInWithGoogle,
   signUp,
+  TOO_SOON,
   verifyCode,
   type AuthResult,
   type CodeType,
@@ -37,6 +38,8 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
   const [wait, setWait] = useState(0)
+  /** No code could be sent just now. One from before may still be in the inbox. */
+  const [unsent, setUnsent] = useState(false)
   const [google, setGoogle] = useState(false)
   const [mismatch, setMismatch] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -59,6 +62,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     setStep(next)
     setError('')
     setInfo('')
+    setUnsent(false)
     setMismatch(false)
   }
 
@@ -73,6 +77,14 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     setCodeType(type)
     setWait(RESEND_SECONDS)
     go('code')
+  }
+
+  /** The place for a code, also when no new one could be sent because there has just been one. */
+  const goOn = (type: CodeType, { error: failed, code }: AuthResult) => {
+    if (failed && code !== TOO_SOON) return
+    askForCode(type)
+    setError(failed)
+    setUnsent(failed !== '')
   }
 
   const run = async (work: () => Promise<AuthResult>) => {
@@ -99,18 +111,20 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     if (step === 'signin') {
       // Hold the form so the brief session between password check and local signOut never flashes the account page.
       onRecovering(true)
-      const { error: failed, code } = await run(() => signInWithEmailOtp(address, read('password')))
+      const outcome = await run(() => signInWithEmailOtp(address, read('password')))
       onRecovering(false)
-      if (code === 'email_not_confirmed') {
-        await sendCode(address, 'signup')
+      if (outcome.code === 'email_not_confirmed') {
         askForCode('signup')
-      } else if (!failed) {
-        askForCode('email')
+        const sent = await run(() => sendCode(address, 'signup'))
+        setUnsent(sent.error !== '')
+        if (sent.error && sent.code !== TOO_SOON) setWait(0)
+      } else {
+        goOn('email', outcome)
       }
     } else if (step === 'signup') {
       if (!(await run(() => signUp(address, read('password')))).error) askForCode('signup')
     } else if (step === 'forgot') {
-      if (!(await run(() => sendCode(address, 'recovery'))).error) askForCode('recovery')
+      goOn('recovery', await run(() => sendCode(address, 'recovery')))
     } else if (step === 'code') {
       if (codeType === 'recovery') onRecovering(true)
       const { error: failed } = await run(() => verifyCode(address, read('code').replace(/\s/g, ''), codeType))
@@ -158,7 +172,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
       <form key={step} onSubmit={(event) => void submit(event)}>
         {step === 'code' ? (
           <>
-            <p className="mt-3">
+            <p className="mt-3" hidden={unsent}>
               {codeType === 'email'
                 ? `Mã xác thực đăng nhập gồm 6 chữ số đã được gửi tới ${email}.`
                 : codeType === 'signup'
@@ -263,6 +277,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
             onClick={async () => {
               if (!(await run(() => sendCode(email, codeType))).error) {
                 setInfo('Đã gửi mã mới.')
+                setUnsent(false)
                 setWait(RESEND_SECONDS)
               }
             }}

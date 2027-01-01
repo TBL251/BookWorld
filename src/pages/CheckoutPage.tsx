@@ -11,7 +11,7 @@ import { findTier } from '../data/membership'
 import { useShipping } from '../hooks/useShipping'
 import { isRemote } from '../lib/supabase'
 import { bookPrice } from '../services/flashSale'
-import { cartExceedsSlots, cartHasShortage, cartPrice, type RecipientErrors } from '../services/orders'
+import { cartExceedsSlots, cartHasShortage, cartPrice, cartTooBig, MAX_PER_ORDER, type RecipientErrors } from '../services/orders'
 import { formatNumber, formatPrice, freeShippingFrom } from '../services/pricing'
 import type { PaymentMethod, Promo } from '../types'
 
@@ -168,9 +168,14 @@ export function CheckoutPage() {
               </>
             )}
             <div role="alert">
-              {(orderError || cartHasShortage(state) || cartExceedsSlots(state)) && (
+              {(orderError || cartHasShortage(state) || cartExceedsSlots(state) || cartTooBig(state)) && (
                 <p className="mt-6 font-medium text-error">
-                  {orderError || (cartHasShortage(state) ? 'Một số sách không còn bán hoặc không đủ số lượng.' : 'Một số sách vượt số suất giá flash sale.')}{' '}
+                  {orderError ||
+                    (cartHasShortage(state)
+                      ? 'Một số sách không còn bán hoặc không đủ số lượng.'
+                      : cartExceedsSlots(state)
+                        ? 'Một số sách vượt số suất giá flash sale.'
+                        : `Mỗi đơn có tối đa ${MAX_PER_ORDER} cuốn. Bớt sách trong giỏ, phần còn lại đặt thành đơn khác.`)}{' '}
                   <button type="button" className="min-h-11 underline" onClick={() => setCartOpen(true)}>
                     Mở giỏ hàng
                   </button>

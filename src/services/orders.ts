@@ -9,9 +9,15 @@ export function availableCopies(state: ShopState, bookId: string) {
   return book && !book.hidden ? Math.max(0, book.stock - (state.sold[bookId] ?? 0)) : 0
 }
 
+/** What the database takes for one line of a cart, and for one order. */
+export const MAX_PER_BOOK = 99
+export const MAX_PER_ORDER = 30
+
+export const mostInCart = (state: ShopState, bookId: string) => Math.min(availableCopies(state, bookId), MAX_PER_BOOK)
+
 /** Quantity is limited to the copies left; zero removes the line. */
 export function setQuantity(state: ShopState, bookId: string, quantity: number): ShopState {
-  const allowed = Math.min(quantity, availableCopies(state, bookId))
+  const allowed = Math.min(quantity, mostInCart(state, bookId))
   if (allowed <= 0) return { ...state, cart: state.cart.filter((item) => item.bookId !== bookId) }
   if (!state.cart.some((item) => item.bookId === bookId)) {
     return { ...state, cart: [...state.cart, { bookId, quantity: allowed }] }
@@ -39,6 +45,8 @@ export const cartSubtotal = (state: ShopState) =>
 
 export const cartHasShortage = (state: ShopState) =>
   state.cart.some((item) => item.quantity > availableCopies(state, item.bookId))
+
+export const cartTooBig = (state: ShopState) => state.cart.reduce((sum, { quantity }) => sum + quantity, 0) > MAX_PER_ORDER
 
 /** Whether a line asks for more copies than its sale price is good for. The database refuses such an order. */
 export const cartExceedsSlots = (state: ShopState) =>

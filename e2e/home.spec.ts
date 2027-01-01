@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { chooseAccount } from './chooseAccount'
+import { tabAlongShelf } from './tabAlongShelf'
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test.describe(`home page, reduced motion: ${reducedMotion}`, () => {
@@ -43,6 +44,25 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   })
 }
 
+test('leaving before the fonts have come breaks nothing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  let send = () => {}
+  const wanted = new Promise<void>((resolve) => (send = resolve))
+  await page.route('**/*.woff2', async (route) => {
+    await wanted
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  await page.getByRole('link', { name: 'Cửa hàng', exact: true }).first().click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cửa hàng')
+  send()
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(300)
+  expect(errors).toEqual([])
+})
+
 test('the header follows the section under it', async ({ page }) => {
   await page.goto('/')
   const header = page.locator('header')
@@ -82,18 +102,7 @@ test.describe('with motion', () => {
   test('the keyboard brings every book of the sideways shelf into view', async ({ page }) => {
     await page.goto('/')
     await settled(page)
-    await page.getByRole('link', { name: 'Xem cả 24 cuốn' }).focus()
-    // Every book is a link and a heart.
-    for (let i = 0; i < 16; i++) {
-      await page.keyboard.press('Tab')
-      const focused = () =>
-        page.evaluate(() => {
-          const { left, right, top, bottom } = document.activeElement!.getBoundingClientRect()
-          return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight
-        })
-      await expect.poll(focused, { message: `stop ${i + 1}` }).toBe(true)
-    }
-    await expect(page.locator(':focus')).toHaveAccessibleName('Thêm Tiền đi đâu hết vào yêu thích')
+    await tabAlongShelf(page)
   })
 
   test('the light follows the pointer, and the store link works while a page turns', async ({ page }) => {

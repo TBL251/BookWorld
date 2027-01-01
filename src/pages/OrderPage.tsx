@@ -13,7 +13,7 @@ import { isWaitingForTransfer, paymentNames } from '../services/orderStatus'
 import { formatNumber } from '../services/pricing'
 import { NotFoundPage } from './NotFoundPage'
 
-const dateFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'long', timeStyle: 'short' })
+const dateFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' })
 
 const headings = {
   pending: 'Đã ghi nhận đơn minh họa',
@@ -73,7 +73,7 @@ export function OrderPage() {
         )}
       </div>
       <h2 className="mt-12 text-2xl font-extrabold tracking-tight">Người nhận</h2>
-      <address className="mt-2 not-italic">
+      <address className="mt-2 break-words not-italic">
         {recipient.name}
         <br />
         {recipient.phone}

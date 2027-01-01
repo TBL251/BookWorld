@@ -52,7 +52,8 @@ export function FeaturedBooks() {
     makeRoom()
     query.addEventListener('change', makeRoom)
     window.addEventListener('resize', makeRoom)
-    void document.fonts.ready.then(makeRoom)
+    // The page may have been left by then.
+    void document.fonts.ready.then(() => windowRef.current && makeRoom())
     return () => {
       query.removeEventListener('change', makeRoom)
       window.removeEventListener('resize', makeRoom)
@@ -86,10 +87,18 @@ export function FeaturedBooks() {
         const reveal = ({ target }: FocusEvent) => {
           if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
           const { left, width } = target.getBoundingClientRect()
-          if (left >= 0 && left + width <= section.clientWidth) return
-          const x = left - Number(gsap.getProperty(track, 'x')) - (section.clientWidth - width) / 2
           const { start, end } = timeline.scrollTrigger!
-          window.scrollTo(0, start + Math.min(1, Math.max(0, x / distance())) * (end - start))
+          const way = distance()
+          // All the books fit beside each other.
+          if (way === 0) return
+          // Where it is on the shelf, and where that will be on the screen. Not where it is drawn now: some browsers have
+          // just scrolled down to it, others are about to, and the shelf has not followed yet.
+          const x = left - Number(gsap.getProperty(track, 'x'))
+          const progress = (window.scrollY - start) / (end - start)
+          const next = x - progress * way
+          if (progress >= 0 && progress <= 1 && next >= 0 && next + width <= section.clientWidth) return
+          const middle = (x - (section.clientWidth - width) / 2) / way
+          window.scrollTo(0, start + Math.min(1, Math.max(0, middle)) * (end - start))
         }
         section.addEventListener('focusin', reveal)
         return () => section.removeEventListener('focusin', reveal)

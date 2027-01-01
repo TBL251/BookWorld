@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
 import { promos } from '../data/promos'
-import { availableCopies, cartWithout, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
+import { availableCopies, cartTooBig, cartWithout, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
 
 const empty: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const request = {
@@ -17,6 +17,17 @@ const request = {
 test('quantity never exceeds the copies left', () => {
   expect(quantityInCart(setQuantity(empty, 'may-tinh-nghi-gi', 5), 'may-tinh-nghi-gi')).toBe(1)
   expect(setQuantity(empty, 'tat-den', 1).cart).toEqual([])
+})
+
+test('a line holds at most 99 copies, and an order 30', () => {
+  const full = { ...empty, sold: { 'so-do': -500, 'chi-pheo': -500 } }
+  const most = setQuantity(full, 'so-do', 150)
+  expect(quantityInCart(most, 'so-do')).toBe(99)
+  // One less is one less, and not at once what an order takes.
+  expect(quantityInCart(setQuantity(most, 'so-do', 98), 'so-do')).toBe(98)
+  const order = setQuantity(setQuantity(full, 'so-do', 16), 'chi-pheo', 14)
+  expect(cartTooBig(order)).toBe(false)
+  expect(cartTooBig(setQuantity(order, 'chi-pheo', 15))).toBe(true)
 })
 
 test('zero removes a line', () => {

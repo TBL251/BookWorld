@@ -29,12 +29,15 @@ export function PostItem({ id, title, text, byline, hidden, samples = [], commen
   const [open, setOpen] = useState<'comment' | 'edit' | null>(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const [sending, setSending] = useState(false)
   const errorId = useId()
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const field = event.currentTarget.querySelector('textarea')!
+    setSending(true)
     const problem = validateComment(field.value) || (await store.comment(id, isSample, { name: name ?? '', text: field.value }))
+    setSending(false)
     setError(problem)
     if (problem) field.focus()
     else setOpen(null)
@@ -127,7 +130,7 @@ export function PostItem({ id, title, text, byline, hidden, samples = [], commen
             </p>
           )}
           <div className="mt-2 flex gap-6">
-            <button type="submit" className="text-link">
+            <button type="submit" className="text-link" disabled={sending}>
               {store.report ? 'Gửi bình luận' : 'Lưu bình luận'}
             </button>
             <button

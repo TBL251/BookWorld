@@ -5,7 +5,7 @@ import { findTier } from '../data/membership'
 import { getSupabase } from '../lib/supabase'
 import { setFavorite } from '../services/accounts'
 import { afterChange, readFlash, untilChange, type FlashAnswer } from '../services/flashSale'
-import { cartWithout, quantityInCart, setQuantity } from '../services/orders'
+import { availableCopies, cartWithout, MAX_PER_BOOK, quantityInCart, setQuantity } from '../services/orders'
 import { loadShop, saveShop } from '../services/storage'
 import { forget, inOrder, onRefused, receiveReading, receiveTracker, sendAll } from '../services/sync'
 import { quote } from '../services/tiers'
@@ -110,6 +110,13 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
 
       const supabase = await getSupabase()
       const { data, error } = await supabase.rpc('get_my_shop')
+      // Its only answer of that kind: the account is gone, for example deleted on another device.
+      if (error?.code === CUSTOMER_ERROR) {
+        await supabase.auth.signOut({ scope: 'local' })
+        forget(session.user.id)
+        setNotice(SIGNED_OUT)
+        return guest
+      }
       if (error) throw error
       const shop = data as MyShop
       if (!shop.account) return { ...guest, orders: shop.orders }
@@ -123,18 +130,22 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
 
       // The cart filled before signing in moves into the account.
       if (guest.cart.length > 0) {
-        let reduced = false
+        const reasons = new Set<string>()
         for (const item of guest.cart) {
           const wanted = quantityInCart(next, item.bookId) + item.quantity
           next = setQuantity(next, item.bookId, wanted)
-          if (quantityInCart(next, item.bookId) < wanted) reduced = true
+          if (quantityInCart(next, item.bookId) < wanted) {
+            reasons.add(
+              availableCopies(next, item.bookId) > MAX_PER_BOOK ? `Mỗi cuốn có tối đa ${MAX_PER_BOOK} bản trong giỏ.` : 'Một số sách giảm số lượng vì không còn đủ hàng.',
+            )
+          }
         }
         const rows = next.cart.map((item) => ({ book_id: item.bookId, quantity: item.quantity }))
         const saved = rows.length > 0 ? await supabase.from('cart_items').upsert(rows) : { error: null }
         if (saved.error) throw saved.error
         // Keep what was added to the guest cart since it was read above.
         saveGuestCart(cartWithout(readGuest().cart, guest.cart))
-        if (reduced) setNotice('Giỏ của bạn đã gộp vào tài khoản. Một số sách giảm số lượng vì không còn đủ hàng.')
+        if (reasons.size > 0) setNotice(['Giỏ của bạn đã gộp vào tài khoản.', ...reasons].join(' '))
       }
       return next
     }

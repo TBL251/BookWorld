@@ -1,6 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import { useShop } from '../../context/shop'
-import { availableCopies } from '../../services/orders'
+import { mostInCart } from '../../services/orders'
 import type { Book } from '../../types'
 
 export function QuantityControl({ book, quantity }: { book: Book; quantity: number }) {
@@ -17,7 +17,7 @@ export function QuantityControl({ book, quantity }: { book: Book; quantity: numb
         type="button"
         className={button}
         aria-label={`Thêm một cuốn ${book.title}`}
-        disabled={quantity >= availableCopies(state, book.id)}
+        disabled={quantity >= mostInCart(state, book.id)}
         onClick={() => setQuantity(book.id, quantity + 1)}
       >
         <Plus size={18} aria-hidden="true" />
