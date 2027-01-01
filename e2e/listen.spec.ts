@@ -117,3 +117,11 @@ test('a voice that arrives late starts to read, but not after the controls were 
   await expect(page.getByText('Đang tìm giọng đọc…')).toBeHidden()
   await expect.poll(async () => (await said(page)).length).toBeGreaterThan(0)
 })
+
+test('without a Vietnamese voice its buttons wait', async ({ page }) => {
+  await fakeSpeech(page, { lang: 'en-US' })
+  await page.goto('/ebook/thach-lam-ba-truyen-ngan')
+  await listenFromTheTop(page)
+  await expect(page.getByRole('status').filter({ hasText: 'giọng' })).toBeVisible()
+  for (const name of ['Nghe tiếp', 'Đoạn trước', 'Đoạn sau']) await expect(page.getByRole('button', { name })).toBeDisabled()
+})

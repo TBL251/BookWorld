@@ -132,3 +132,10 @@ test('the phone menu reaches every page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đọc ngay trên web')
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden()
 })
+
+test('each story names its own source', async ({ page }) => {
+  for (const [part, name] of [[1, 'Gió_lạnh_đầu_mùa'], [2, 'Nhà_mẹ_Lê'], [3, 'Dưới_bóng_hoàng_lan']] as const) {
+    await page.goto(`/ebook/thach-lam-ba-truyen-ngan?phan=${part}`)
+    await expect(page.getByRole('link', { name: 'Wikisource tiếng Việt' })).toHaveAttribute('href', `https://vi.wikisource.org/wiki/${encodeURIComponent(name)}`)
+  }
+})

@@ -108,8 +108,10 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
     let timer = 0
     const update = () => {
       frame = 0
+      // The page may be gone by the time its last frame is drawn.
+      if (!textRef.current) return
       const line = window.innerHeight * READING_LINE
-      const blocks = [...textRef.current!.children]
+      const blocks = [...textRef.current.children]
       const next = blocks.findIndex((item) => item.getBoundingClientRect().top > line)
       const current = Math.max(0, (next === -1 ? blocks.length : next) - 1)
       setBlock(current)
@@ -315,7 +317,7 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
 
         <p className="mt-16 text-sm text-(--secondary)">
           Tác phẩm đã hết thời hạn bảo hộ ({ebook.source.credit}). Văn bản lấy từ{' '}
-          <a href={ebook.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+          <a href={ebook.source.pages[chapter] ?? ebook.source.pages[0]} target="_blank" rel="noreferrer" className="underline underline-offset-4">
             Wikisource tiếng Việt
           </a>
           , có thể còn lỗi chép.
@@ -327,6 +329,7 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
       >
         {listen && (
           <ListenBar
+            hasVoice={listen.voice !== null}
             playing={playing}
             message={listenMessage}
             rate={settings.rate}

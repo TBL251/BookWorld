@@ -2,6 +2,8 @@ import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react'
 import { RATES } from '../../services/speech'
 
 interface ListenBarProps {
+  /** Without one there is nothing to hear, and `message` says what to do. */
+  hasVoice: boolean
   playing: boolean
   message: string
   rate: number
@@ -17,18 +19,18 @@ interface ListenBarProps {
 const button = 'grid size-11 shrink-0 place-items-center disabled:opacity-35'
 
 export function ListenBar(props: ListenBarProps) {
-  const { playing, message, rate, canGoBack, canGoForward, onPlay, onPause, onSkip, onRate, onClose } = props
+  const { hasVoice, playing, message, rate, canGoBack, canGoForward, onPlay, onPause, onSkip, onRate, onClose } = props
 
   return (
     <div role="group" aria-label="Nghe sách" className="mx-auto max-w-[44rem] border-b border-current/20 px-5 py-1">
       <div className="flex items-center gap-1">
-        <button type="button" className={button} aria-label="Đoạn trước" disabled={!canGoBack} onClick={() => onSkip(-1)}>
+        <button type="button" className={button} aria-label="Đoạn trước" disabled={!hasVoice || !canGoBack} onClick={() => onSkip(-1)}>
           <SkipBack aria-hidden="true" />
         </button>
-        <button type="button" className={button} aria-label={playing ? 'Tạm dừng' : 'Nghe tiếp'} onClick={playing ? onPause : onPlay}>
+        <button type="button" className={button} aria-label={playing ? 'Tạm dừng' : 'Nghe tiếp'} disabled={!hasVoice} onClick={playing ? onPause : onPlay}>
           {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
         </button>
-        <button type="button" className={button} aria-label="Đoạn sau" disabled={!canGoForward} onClick={() => onSkip(1)}>
+        <button type="button" className={button} aria-label="Đoạn sau" disabled={!hasVoice || !canGoForward} onClick={() => onSkip(1)}>
           <SkipForward aria-hidden="true" />
         </button>
         <label className="ml-2 flex items-center gap-2 font-medium">

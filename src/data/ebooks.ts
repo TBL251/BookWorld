@@ -17,8 +17,8 @@ export interface Ebook {
   /** Printed edition in the store. */
   bookId: string
   verse?: true
-  /** Public-domain text; `credit` says why and which edition. */
-  source: { url: string; credit: string }
+  /** Public-domain text: one page for the whole book, or one for each chapter. `credit` says why and which edition. */
+  source: { pages: string[]; credit: string }
 }
 
 const wikisource = (page: string) => `https://vi.wikisource.org/wiki/${encodeURIComponent(page.replaceAll(' ', '_'))}`
@@ -37,7 +37,7 @@ export const ebooks: Ebook[] = [
     opening: 'Buổi sáng hôm nay, mùa đông đột nhiên đến, không báo trước.',
     requiredTier: 'free',
     bookId: 'gio-dau-mua',
-    source: { url: wikisource('Gió lạnh đầu mùa'), credit: 'Thạch Lam mất năm 1942' },
+    source: { pages: ['Gió lạnh đầu mùa', 'Nhà mẹ Lê', 'Dưới bóng hoàng lan'].map(wikisource), credit: 'Thạch Lam mất năm 1942' },
   },
   {
     id: 'ha-noi-bam-sau-pho-phuong',
@@ -48,7 +48,7 @@ export const ebooks: Ebook[] = [
     requiredTier: 'silver',
     bookId: 'ha-noi-bam-sau-pho-phuong',
     source: {
-      url: wikisource('Hà Nội băm sáu phố phường'),
+      pages: [wikisource('Hà Nội băm sáu phố phường')],
       credit: 'Thạch Lam mất năm 1942; theo bản Đời nay 1943',
     },
   },
@@ -60,7 +60,7 @@ export const ebooks: Ebook[] = [
     opening: 'Lão Hạc thổi cái mồi rơm, châm đóm.',
     requiredTier: 'gold',
     bookId: 'chi-pheo',
-    source: { url: wikisource('Lão Hạc'), credit: 'Nam Cao mất năm 1951' },
+    source: { pages: ['Lão Hạc', 'Đời thừa'].map(wikisource), credit: 'Nam Cao mất năm 1951' },
   },
   {
     id: 'truyen-kieu',
@@ -71,7 +71,7 @@ export const ebooks: Ebook[] = [
     requiredTier: 'platinum',
     bookId: 'truyen-kieu',
     verse: true,
-    source: { url: wikisource('Truyện Kiều'), credit: 'Nguyễn Du mất năm 1820' },
+    source: { pages: [wikisource('Truyện Kiều')], credit: 'Nguyễn Du mất năm 1820' },
   },
 ]
 
