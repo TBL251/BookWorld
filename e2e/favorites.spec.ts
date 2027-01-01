@@ -18,6 +18,8 @@ test('a heart in the store fills the favorites, which stay until taken off', asy
   // The newest first, and sold out is said.
   await expect(page.getByRole('main').getByRole('article')).toContainText(['Tắt đèn', 'Số đỏ'])
   await expect(card(page, 'Tắt đèn')).toContainText('Hết hàng')
+  const covers = await page.getByRole('main').locator('.cover-frame').evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().height)))
+  expect(covers[0]).toBe(covers[1])
 
   // With the keyboard, which goes on from the top of the page when a card is gone.
   await heart(page, 'Tắt đèn').focus()

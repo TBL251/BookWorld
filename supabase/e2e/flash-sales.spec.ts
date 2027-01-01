@@ -174,6 +174,31 @@ test('the last copy that goes while the sale is being asked about leaves no prom
   }
 })
 
+test('the bar of the site has room for a sale and a long name, and only an admin sees the way to the admin pages', async ({ page }) => {
+  const email = await signUp(page)
+  const user = `(select id from auth.users where email = '${email}')`
+  sql(`update public.profiles set name = 'Nguyễn Thị Hoàng Phương Thảo Nguyên Anh Thư' where id = ${user}`)
+  open(0, 3600)
+  const bar = page.getByRole('navigation', { name: 'Chính' })
+  const account = page.locator('nav[aria-label="Chính"] a[href="/account"]').first()
+  for (const width of [320, 390, 768, 1024, 1279, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/store')
+    await expect(account).toContainText('Nguyễn')
+    await expect(page.locator('nav[aria-label="Chính"] a[href="/flash-sale"]').first()).toBeAttached()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px`).toBeLessThanOrEqual(0)
+    // At least "Tài khoản" can be read wherever the link is.
+    if (width >= 1024) expect((await account.boundingBox())!.width, `${width}px`).toBeGreaterThan(70)
+  }
+  await bar.getByRole('button', { name: 'Mở menu' }).click()
+  await expect(page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Quản trị' })).toHaveCount(0)
+  sql(`insert into public.admin_users (user_id) values (${user})`)
+  await page.reload()
+  await bar.getByRole('button', { name: 'Mở menu' }).click()
+  await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Quản trị' }).click()
+  await expect(page.getByRole('navigation', { name: 'Các phần quản trị' })).toBeVisible()
+})
+
 test('an admin is told when a sale opens early at once, and can then only stop it', async ({ page }) => {
   const email = await signUp(page)
   sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)

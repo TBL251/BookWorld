@@ -1,4 +1,4 @@
-import { books } from '../data/books'
+import { books, categories, moods } from '../data/books'
 import type { Book } from '../types'
 
 export const priceRanges = [
@@ -22,11 +22,13 @@ export const normalizeText = (text: string) =>
 
 export function searchBooks(filters: BookFilters, available: (book: Book) => number, priceOf: (book: Book) => number): Book[] {
   const query = normalizeText(filters.query ?? '')
+  // Not for fewer letters: "văn" is in the names of writers as well.
+  const shelves: string[] = query.length < 4 ? [] : [...categories, ...moods].filter(({ name }) => normalizeText(name).startsWith(query)).map(({ id }) => id)
   const range = priceRanges.find((item) => item.id === filters.price)
 
   const result = books.filter(
     (book) =>
-      normalizeText(`${book.title} ${book.author}`).includes(query) &&
+      (normalizeText(`${book.title} ${book.author}`).includes(query) || shelves.includes(book.category) || shelves.includes(book.mood)) &&
       (!filters.category || book.category === filters.category) &&
       (!filters.mood || book.mood === filters.mood) &&
       (!range || (priceOf(book) >= range.min && priceOf(book) <= range.max)) &&

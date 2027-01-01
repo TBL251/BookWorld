@@ -18,7 +18,7 @@ test('find a book, use a code, order, and reload the order', async ({ page }) =>
   await page.getByRole('link', { name: 'KHÁM PHÁ CỬA HÀNG' }).click()
   // The new page gives the focus to its heading, which must not happen while the text is being typed.
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-  await page.getByLabel('Tìm theo tên hoặc tác giả').fill('lap trinh')
+  await page.getByLabel('Tìm theo tên, tác giả hoặc thể loại').fill('lap trinh')
   await expect(page.getByRole('status').filter({ hasText: 'cuốn' })).toHaveText('1 cuốn')
   await page.getByRole('link', { name: /Lập trình từ con số không/ }).click()
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
@@ -72,6 +72,55 @@ test('several books go into the cart from the list, by mouse and by keyboard', a
   const last = book('Máy tính nghĩ gì').getByRole('button')
   await last.filter({ hasText: 'Thêm vào giỏ' }).click()
   await expect(last.filter({ hasText: 'Trong giỏ: 1' })).toBeDisabled()
+})
+
+test('the magnifier leads to the search field, from anywhere', async ({ page }) => {
+  const field = page.getByRole('searchbox')
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Tìm sách', exact: true }).click()
+  await expect(field).toBeFocused()
+  await expect(page).toHaveURL('/store#tim')
+  await page.keyboard.type('tam ly')
+  await expect(page.getByRole('article')).toHaveCount(2)
+  await expect(field).toBeFocused()
+
+  // From further down on the same page, and not under the bar.
+  await page.goto('/store?category=van-hoc')
+  await page.evaluate(() => scrollTo(0, 1200))
+  await page.getByRole('link', { name: 'Tìm sách', exact: true }).click()
+  await expect(field).toBeFocused()
+  const bar = (await page.getByRole('banner').boundingBox())!
+  await expect.poll(async () => (await field.boundingBox())!.y).toBeGreaterThanOrEqual(bar.height)
+})
+
+test('the filters are taken off with one press, which keeps the keyboard on the page', async ({ page }) => {
+  await page.goto('/store')
+  const clear = page.getByRole('button', { name: 'Xóa bộ lọc' })
+  await expect(clear).toHaveCount(0)
+  await page.getByRole('searchbox').fill('so do')
+  await page.getByLabel('Chỉ sách còn hàng').check()
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await clear.press('Enter')
+  await expect(page.getByRole('article')).toHaveCount(24)
+  await expect(page).toHaveURL('/store')
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  await expect(clear).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  // Also when nothing fits.
+  await page.getByRole('searchbox').fill('không có đâu')
+  await expect(page.getByRole('heading', { name: 'Không có cuốn nào khớp' })).toBeVisible()
+  await clear.click()
+  await expect(page.getByRole('article')).toHaveCount(24)
+})
+
+test('the menu of a wide screen has every part of the site', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await expect(menu.getByRole('link')).toHaveText(['Cửa hàng', 'Yêu thích', 'Voucher', 'Flash sale', 'Trợ lý tìm sách', 'Ebook', 'Sổ đọc', 'Câu lạc bộ', 'Thành viên', 'Tài khoản'])
+  await menu.getByRole('link', { name: 'Trợ lý tìm sách' }).click()
+  await expect(page).toHaveURL('/assistant')
+  await expect(menu).toBeHidden()
 })
 
 test('sold-out books and stock limits', async ({ page }) => {

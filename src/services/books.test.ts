@@ -22,6 +22,16 @@ test('search ignores marks, case and đ', () => {
   expect(ids({ query: 'không có đâu' })).toEqual([])
 })
 
+test('the name of a category or a mood finds its books, from the fourth letter on', () => {
+  expect(ids({ query: 'tâm lý' })).toEqual(ids({ category: 'tam-ly' }))
+  expect(ids({ query: 'KINH TE' })).toEqual(ids({ category: 'kinh-te' }))
+  expect(ids({ query: 'cham lai' })).toEqual(expect.arrayContaining(ids({ mood: 'cham-lai' })))
+  expect(ids({ query: 'kinh tế', price: 'duoi-100' })).toEqual([])
+  // "Vạn" and "Văn" are in names as well, and only the beginning of a word counts.
+  expect(ids({ query: 'văn' }).length).toBeLessThan(ids({ category: 'van-hoc' }).length)
+  expect(ids({ query: 'nh tế' })).toEqual(books.filter(({ title }) => title.includes('Kinh tế')).map(({ id }) => id))
+})
+
 test('filters combine', () => {
   expect(ids({ category: 'cong-nghe', mood: 'bat-tay-lam', price: 'tren-150' })).toEqual([
     'lap-trinh-tu-con-so-khong',

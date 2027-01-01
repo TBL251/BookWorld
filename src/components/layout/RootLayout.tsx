@@ -8,7 +8,7 @@ import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 
 export function RootLayout() {
-  const { pathname } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const previousPath = useRef(pathname)
   const headerRef = useRef<HTMLElement>(null)
   const theme = useHeaderTheme(headerRef)
@@ -17,11 +17,14 @@ export function RootLayout() {
   useSmoothScroll()
 
   useEffect(() => {
+    // The magnifier in the bar, pressed on the store itself as well.
+    const field = hash === '#tim' && document.getElementById('tim')
+    if (field) field.focus()
     if (previousPath.current === pathname) return
     previousPath.current = pathname
     setCartOpen(false)
-    document.querySelector('h1')?.focus({ preventScroll: true })
-  }, [pathname, setCartOpen])
+    if (!field) document.querySelector('h1')?.focus({ preventScroll: true })
+  }, [pathname, hash, key, setCartOpen])
 
   return (
     <>

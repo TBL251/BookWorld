@@ -5,8 +5,6 @@ import { QuickAdd } from '../components/book/QuickAdd'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import { useRequireAccount } from '../hooks/useRequireAccount'
-import './StorePage.css'
-import './StorePage.phone.css'
 
 export function FavoritesPage() {
   const { state, status } = useShop()
@@ -41,7 +39,7 @@ export function FavoritesPage() {
             {count > 0 ? `${count} cuốn` : 'Chưa có cuốn nào.'}
           </p>
           {count > 0 ? (
-            <ul className="store-grid">
+            <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 lg:gap-x-10">
               {books.map((book) => (
                 <li key={book.id}>
                   <BookCard book={book} />

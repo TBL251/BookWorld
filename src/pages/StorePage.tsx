@@ -20,6 +20,7 @@ export function StorePage() {
   const { state } = useShop()
   const [params, setParams] = useSearchParams()
   const searchRef = useRef<HTMLInputElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const query = params.get('q') ?? ''
   const mood = params.get('mood')
   const category = params.get('category')
@@ -94,12 +95,13 @@ export function StorePage() {
       <title>Cửa hàng | BookWorld</title>
       <meta name="description" content="Tìm sách theo tên, tác giả, tâm trạng, thể loại và giá." />
       <search className="store-head">
-        <h1 tabIndex={-1} className="text-display">
+        <h1 ref={headingRef} tabIndex={-1} className="text-display">
           Cửa <em className="serif">hàng</em>
         </h1>
         <label className="block text-sm font-medium">
-          Tìm theo tên hoặc tác giả
+          Tìm theo tên, tác giả hoặc thể loại
           <input
+            id="tim"
             ref={searchRef}
             type="search"
             defaultValue={query}
@@ -135,6 +137,19 @@ export function StorePage() {
           />
           Chỉ sách còn hàng
         </label>
+        {params.toString() !== '' && (
+          <button
+            type="button"
+            className="text-link mr-auto"
+            onClick={() => {
+              setParams({}, { replace: true, preventScrollReset: true, viewTransition: true })
+              // This button goes, and the keyboard would start again at the top.
+              headingRef.current!.focus({ preventScroll: true })
+            }}
+          >
+            Xóa bộ lọc
+          </button>
+        )}
         <p role="status" className="text-lg font-bold tabular-nums">
           {result.length} cuốn
         </p>
@@ -153,9 +168,6 @@ export function StorePage() {
         <div className="mt-12">
           <h2 className="text-2xl font-bold">Không có cuốn nào khớp</h2>
           <p className="mt-2 text-muted">Thử từ khóa ngắn hơn, hoặc bỏ bớt điều kiện lọc.</p>
-          <button type="button" className="text-link mt-2" onClick={() => setParams({}, { replace: true, preventScrollReset: true, viewTransition: true })}>
-            Xóa bộ lọc
-          </button>
           {suggested.length > 0 && (
             <>
               <h2 className="mt-12 text-2xl font-bold">Có thể bạn thích</h2>

@@ -1,4 +1,4 @@
-import { Heart, Menu, X } from 'lucide-react'
+import { Heart, Menu, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useShop } from '../../context/shop'
@@ -16,8 +16,15 @@ export function Navbar() {
     { to: '/tracker', label: 'Sổ đọc' },
     { to: '/club', label: 'Câu lạc bộ' },
     { to: '/membership', label: 'Thành viên' },
-    { to: '/account', label: accountName ? `Tài khoản ${accountName}` : 'Tài khoản' },
+    { to: '/account', label: 'Tài khoản' },
   ]
+  const more = [
+    { to: '/favorites', label: 'Yêu thích' },
+    { to: '/vouchers', label: 'Voucher' },
+    { to: '/flash-sale', label: 'Flash sale' },
+    { to: '/assistant', label: 'Trợ lý tìm sách' },
+  ]
+  const link = 'py-2.5 underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px]'
 
   return (
     <nav aria-label="Chính">
@@ -26,17 +33,28 @@ export function Navbar() {
           <img src="/branding/bookworld-logo.svg" alt="" width="30" height="32" className="max-[439px]:w-6" />
           BookWorld
         </Link>
-        <div className="flex min-w-0 items-center gap-4 pl-4 font-medium lg:gap-8">
+        <div className="flex min-w-0 items-center gap-4 pl-4 font-medium lg:gap-6 xl:gap-7">
+          {/* First, so that the others stay where they are when it comes. */}
+          {state.flash?.running && (
+            <NavLink to="/flash-sale" className={`${link} shrink-0 max-xl:hidden`}>
+              Flash sale
+            </NavLink>
+          )}
           {links.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
               // Only the account name may be cut when space runs out.
-              className={`block py-2.5 underline-offset-[0.4em] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-lg:hidden ${to === '/account' ? 'max-w-56 truncate' : 'shrink-0'}`}
+              className={`${link} max-lg:hidden ${to === '/account' ? 'relative max-w-56 truncate' : 'shrink-0'}`}
             >
               {label}
+              {to === '/account' && accountName && <span className="max-xl:sr-only"> {accountName}</span>}
             </NavLink>
           ))}
+          {/* There is no room for it on the narrowest phones, where the menu leads to the store. */}
+          <Link to="/store#tim" aria-label="Tìm sách" className="grid size-11 shrink-0 place-items-center max-[359px]:hidden">
+            <Search size={22} aria-hidden="true" />
+          </Link>
           {/* On narrower screens it is in the menu, on the account page and in the footer. */}
           <NavLink to="/favorites" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 underline-offset-[0.4em] aria-[current=page]:underline aria-[current=page]:decoration-[3px] max-xl:hidden">
             <Heart size={22} fill={favorites > 0 ? 'currentColor' : 'none'} aria-hidden="true" />
@@ -59,7 +77,7 @@ export function Navbar() {
           </button>
           <button
             type="button"
-            className="-mr-2 grid size-11 place-items-center lg:hidden"
+            className="-mr-2 grid size-11 shrink-0 place-items-center"
             aria-label="Mở menu"
             onClick={() => setMenuOpen(true)}
           >
@@ -79,14 +97,15 @@ export function Navbar() {
             </button>
           </div>
           <ul className="mt-4 border-t-2 border-ink">
-            {[links[0], { to: '/favorites', label: 'Yêu thích' }, { to: '/vouchers', label: 'Voucher' }, { to: '/flash-sale', label: 'Flash sale' }, ...links.slice(1)].map(({ to, label }) => (
+            {[links[0], ...more, ...links.slice(1), ...(state.isAdmin ? [{ to: '/admin', label: 'Quản trị' }] : [])].map(({ to, label }) => (
               <li key={to} className="border-b-2 border-ink">
                 <NavLink
                   to={to}
-                  className="block py-4 text-3xl font-extrabold tracking-tight aria-[current=page]:underline"
+                  className="block py-3 text-2xl font-extrabold tracking-tight aria-[current=page]:underline"
                   onClick={() => setMenuOpen(false)}
                 >
-                  {label} {to === '/account' && state.account && (
+                  {label} {to === '/account' && accountName}{' '}
+                  {to === '/account' && state.account && (
                     <span className="align-middle text-base tracking-normal">
                       <TierBadge tier={state.account.tier} />
                     </span>
