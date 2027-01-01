@@ -103,7 +103,8 @@ try {
   await shop.getByRole('searchbox').pressSequentially('tien di dau', { delay: 110 })
   await beat(customer)
   await shop.getByRole('article').getByRole('link').first().click()
-  await shop.getByRole('button', { name: 'Thêm vào giỏ' }).waitFor()
+  // Not the button under the book in the store, which is still there for a moment.
+  await shop.getByRole('button', { name: 'Thêm vào giỏ', exact: true }).waitFor()
   await say(customer, 'Trang sách: giá sale, số suất còn lại, giờ kết thúc')
   await shop.getByRole('button', { name: 'Thêm vào giỏ' }).click()
   await beat(customer)

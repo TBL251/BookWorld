@@ -21,7 +21,8 @@ test('find a book, use a code, order, and reload the order', async ({ page }) =>
   await page.getByLabel('Tìm theo tên, tác giả hoặc thể loại').fill('lap trinh')
   await expect(page.getByRole('status').filter({ hasText: 'cuốn' })).toHaveText('1 cuốn')
   await page.getByRole('link', { name: /Lập trình từ con số không/ }).click()
-  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  // Not the button under the book in the store, which is still there for a moment.
+  await page.getByRole('button', { name: 'Thêm vào giỏ', exact: true }).click()
   await cart(page).getByRole('link', { name: 'Đặt hàng' }).click()
 
   await page.getByLabel('Mã giảm giá').fill('newmember')
@@ -262,6 +263,17 @@ test('resetting demo data restores stock and clears orders', async ({ page }) =>
 
   await page.goto(orderUrl)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Không tìm thấy trang này')
+})
+
+test('a press right after Escape opens the cart again', async ({ page }) => {
+  await page.goto('/store/so-do')
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).press('Enter')
+  await expect(cart(page)).toBeVisible()
+  // Both at once: the browser tells of the closing only after the second one.
+  await Promise.all([page.keyboard.press('Escape'), page.keyboard.press('Enter')])
+  await page.waitForTimeout(300)
+  await expect(cart(page)).toBeVisible()
+  await expect(cart(page)).toContainText('178.000đ')
 })
 
 test('the whole purchase works with the keyboard', async ({ page }) => {

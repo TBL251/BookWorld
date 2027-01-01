@@ -24,7 +24,15 @@ export function Dialog({ open, onClose, labelledBy, className, children }: Dialo
       ref={ref}
       aria-labelledby={labelledBy}
       className={className}
-      onClose={onClose}
+      // Escape: closed from above like any other way. By itself the browser tells of it a moment later, and a press that
+      // opened it again meanwhile would be undone.
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClose={() => {
+        if (!ref.current!.open) onClose()
+      }}
       onPointerDown={(event) => {
         pressed.current = event.target
       }}
