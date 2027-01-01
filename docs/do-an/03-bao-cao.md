@@ -154,7 +154,7 @@ Hàm `place_order` làm mọi việc trong một giao dịch:
 3. Khóa các dòng sách **theo thứ tự mã** rồi mới kiểm tra kho.
 4. Khóa rồi trừ suất flash sale: còn suất nhưng ít hơn số muốn mua thì từ chối, hết suất thì tính giá thường. Trong giờ mở sớm chỉ Gold và Platinum được giá sale, với nửa số suất. Khóa mã giảm giá và tăng lượt dùng.
 5. Tính lại toàn bộ giá. Tổng khác số người mua đã thấy thì từ chối.
-6. Tăng `sold`, ghi đơn, trừ điểm, xóa giỏ.
+6. Tăng `sold`, ghi đơn, trừ điểm, bỏ sách đã đặt khỏi giỏ.
 
 Lỗi ở bất kỳ bước nào thì không có gì được ghi.
 

@@ -549,14 +549,14 @@ sequenceDiagram
       F->>D: Tăng sold của sách, suất đã bán và lượt dùng mã
       F->>D: Ghi orders, order_items, order_events
       D->>D: Trigger ghi email_outbox
-      F->>D: Trừ điểm, xóa giỏ
+      F->>D: Trừ điểm, bỏ sách đã đặt khỏi giỏ
       F-->>W: Đơn pending
     end
   end
   W-->>K: Trang đơn hoặc lý do bị từ chối
 ```
 
-Các điều kiện: người gọi có tài khoản, sách còn bán và đủ kho, không quá số suất flash sale còn lại, mã dùng được, tổng tiền khớp, đơn không quá 30 cuốn, và người mua có dưới 10 đơn chờ xác nhận.
+Các điều kiện: người gọi có tài khoản, sách còn bán và đủ kho, không quá số suất flash sale còn lại, mã dùng được, tổng tiền khớp, đơn không quá 30 cuốn, và người mua có dưới 10 đơn chờ xác nhận và dưới 20 đơn trong 24 giờ qua.
 
 ### 5.2. Hủy đơn
 
@@ -662,7 +662,7 @@ Nằm trong schema `private`, không ai gọi được qua API.
 | `cancel_order` | Hoàn kho, suất flash sale, điểm, lượt mã |
 | `release_orders` | Trigger: hủy đơn dở và ẩn danh khi xóa tài khoản |
 | `require_province` | Trigger: đơn mới phải có tỉnh |
-| `limit_open_orders` | Trigger: mỗi tài khoản có tối đa 10 đơn chờ xác nhận |
+| `limit_open_orders` | Trigger: mỗi tài khoản có tối đa 10 đơn chờ xác nhận và 20 đơn trong 24 giờ |
 | `limit_order_size` | Trigger: tối đa 30 cuốn mỗi đơn |
 | `queue_emails` | Trigger: ghi thư chờ khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy; tối đa 20 thư mỗi khách trong 24 giờ |
 | `new_mailer_token` | Tạo khóa mới cho mailer |
