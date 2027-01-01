@@ -55,7 +55,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       refresh: async () => true,
       setOrderEmails: async () => false,
       chooseAccount,
-      signOut: async () => chooseAccount(null),
+      signOut: async () => {
+        chooseAccount(null)
+        return true
+      },
       deleteAccount: async () => false,
       buyTier: async (tier, paymentId) => {
         const next = changeTier(readShop().state, tier, new Date(), paymentId)

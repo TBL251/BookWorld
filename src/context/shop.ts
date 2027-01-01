@@ -25,7 +25,8 @@ export interface Shop {
   email: string | null
   /** Demo accounts only. Null returns to the guest. */
   chooseAccount: (id: string | null) => void
-  signOut: () => Promise<void>
+  /** False when something written on this device could not be saved and would be lost; `anyway` leaves all the same. */
+  signOut: (anyway?: boolean) => Promise<boolean>
   /** Real accounts only: removes the account and everything it owns. False when it failed. */
   deleteAccount: () => Promise<boolean>
   /** Records the pretended payment of a tier, at the price of its quote. The same payment id counts once. False when it failed; `notice` then says why. */

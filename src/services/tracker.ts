@@ -1,5 +1,6 @@
 import { findBook } from '../data/books'
 import { accountRecord, isRecord, parseRecord, without } from './localRecord'
+import type { Parts } from './merge'
 
 export const shelves = [
   { id: 'want', name: 'Muốn đọc' },
@@ -110,21 +111,40 @@ const isSession = (value: unknown) =>
   isWhole(value.pages as number, MAX_PAGES) &&
   isWhole(value.minutes as number, MAX_MINUTES)
 
-/** Damaged data reads as an empty notebook. Unknown books are kept: the catalogue may not have arrived yet. */
+/** Unknown books are kept: the catalogue may not have arrived yet. */
+export const isTracker = (value: unknown): value is Tracker =>
+  isRecord(value) &&
+  isRecord(value.shelves) &&
+  Object.values(value.shelves).every((id) => shelves.some((shelf) => shelf.id === id)) &&
+  Array.isArray(value.sessions) &&
+  value.sessions.every(isSession) &&
+  isRecord(value.goals) &&
+  [value.goals.week, value.goals.month].every((goal) => isWhole(goal as number, MAX_GOAL))
+
+/** Damaged data reads as an empty notebook. */
 export function toTracker(value: unknown): Tracker {
-  if (
-    !isRecord(value) ||
-    !isRecord(value.shelves) ||
-    !Object.values(value.shelves).every((id) => shelves.some((shelf) => shelf.id === id)) ||
-    !Array.isArray(value.sessions) ||
-    !value.sessions.every(isSession) ||
-    !isRecord(value.goals) ||
-    ![value.goals.week, value.goals.month].every((goal) => isWhole(goal as number, MAX_GOAL))
-  ) {
-    return emptyTracker
-  }
-  const { goals, sessions, shelves: placed } = value as unknown as Tracker
+  if (!isTracker(value)) return emptyTracker
+  const { goals, sessions, shelves: placed } = value
   return { goals, sessions, shelves: placed }
+}
+
+/** Each entry, each book on a shelf and each goal. */
+export const trackerParts = ({ shelves: placed, sessions, goals }: Tracker): Parts => ({
+  ...Object.fromEntries(Object.entries(placed).map(([id, shelf]) => [`shelf/${id}`, shelf])),
+  ...Object.fromEntries(sessions.map((session) => [`session/${session.id}`, session])),
+  ...(goals.week > 0 && { 'goal/week': goals.week }),
+  ...(goals.month > 0 && { 'goal/month': goals.month }),
+})
+
+export function trackerOf(parts: Parts): Tracker {
+  const under = (start: string) => Object.entries(parts).filter(([key]) => key.startsWith(start))
+  return {
+    shelves: Object.fromEntries(under('shelf/').map(([key, shelf]) => [key.slice('shelf/'.length), shelf as ShelfId])),
+    sessions: under('session/')
+      .map(([, session]) => session as Session)
+      .sort((a, b) => b.date.localeCompare(a.date)),
+    goals: { week: (parts['goal/week'] as number | undefined) ?? 0, month: (parts['goal/month'] as number | undefined) ?? 0 },
+  }
 }
 
 export const TRACKER_KEY = 'bookworld:tracker:v1'

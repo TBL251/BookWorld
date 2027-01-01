@@ -11,6 +11,8 @@ import {
   setShelf,
   toTracker,
   totalsByDay,
+  trackerOf,
+  trackerParts,
   validateSession,
   type Session,
 } from './tracker'
@@ -76,6 +78,19 @@ test('damaged data reads as empty, and unknown books are kept', () => {
   }
   const old = { ...emptyTracker, shelves: { 'da-xoa': 'done', 'so-do': 'done' }, sessions: [session({ bookId: 'da-xoa' })] }
   expect(toTracker(old)).toEqual(old)
+})
+
+test('the notebook comes back from its parts, the newest day first', () => {
+  const sessions = [session({ id: 'b', date: '2026-12-29' }), session({ id: 'c' }), session({ id: 'a' })]
+  const notebook = { shelves: { 'so-do': 'reading' as const }, sessions, goals: { week: 120, month: 0 } }
+  const parts = trackerParts(notebook)
+  expect(Object.keys(parts)).toEqual(['shelf/so-do', 'session/b', 'session/c', 'session/a', 'goal/week'])
+  expect(trackerOf(parts)).toEqual(notebook)
+  // One that another device added arrives at the end.
+  const late = session({ id: 'd', date: '2026-12-30' })
+  expect(trackerOf({ ...parts, 'session/d': late }).sessions).toEqual([late, ...sessions])
+  expect(trackerOf({})).toEqual(emptyTracker)
+  expect(trackerParts(emptyTracker)).toEqual({})
 })
 
 beforeEach(() => {

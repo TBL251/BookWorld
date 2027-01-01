@@ -9,10 +9,13 @@ import {
   loadProgress,
   loadSettings,
   percentAt,
+  progressOf,
+  progressParts,
   SAMPLE_BLOCKS,
   sampleOf,
   saveProgress,
   setNote,
+  startedEbooks,
   toggleMark,
 } from './reading'
 
@@ -66,13 +69,30 @@ test('marks toggle, stay in reading order and hold a note', () => {
   expect(toggleMark(marks, { chapter: 1, block: 0 })).toHaveLength(1)
 })
 
+test('the place and the marks come back from their parts, in reading order', () => {
+  const marks = [
+    { chapter: 0, block: 12, note: '' },
+    { chapter: 1, block: 2, note: 'hay' },
+  ]
+  const progress = { chapter: 1, block: 3, percent: 40, marks }
+  const parts = progressParts(progress)
+  expect(parts).toEqual({ place: { chapter: 1, block: 3, percent: 40 }, 'mark/0/12': '', 'mark/1/2': 'hay' })
+  expect(progressOf(Object.fromEntries(Object.entries(parts).reverse()))).toEqual(progress)
+  expect(progressParts(null)).toEqual({})
+  expect(progressOf({})).toBeNull()
+})
+
 test('progress is kept per account; guests save nothing; damaged data is ignored', () => {
   const progress = { chapter: 0, block: 3, percent: 10, marks: [] }
-  saveProgress('minh', 'truyen-kieu', () => progress)
-  saveProgress('linh', 'truyen-kieu', (saved) => ({ ...progress, block: saved ? 9 : 1 }))
+  saveProgress('minh', 'truyen-kieu', progress)
+  saveProgress('linh', 'truyen-kieu', { ...progress, block: 1 })
   expect(loadProgress('minh', 'truyen-kieu')).toEqual(progress)
   expect(loadProgress('linh', 'truyen-kieu')?.block).toBe(1)
   expect(loadProgress(null, 'truyen-kieu')).toBeNull()
+  expect(startedEbooks('minh')).toEqual(['truyen-kieu'])
+  saveProgress('minh', 'truyen-kieu', null)
+  expect(loadProgress('minh', 'truyen-kieu')).toBeNull()
+  expect(startedEbooks('minh')).toEqual([])
 
   stored['bookworld:reading:v1'] = '{"minh/truyen-kieu":{"chapter":-1}}'
   expect(loadProgress('minh', 'truyen-kieu')).toBeNull()

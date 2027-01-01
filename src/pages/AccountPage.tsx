@@ -48,6 +48,7 @@ function RealAccountPage() {
   const { account, accountId, orders } = state
   const [recovering, setRecovering] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [leaving, setLeaving] = useState<'saving' | 'asking' | null>(null)
   // Not while a forgotten password is being replaced: the account is there as soon as the code is right.
   const reason = useReturn(status === 'ready' && account !== null && !recovering)
 
@@ -61,6 +62,11 @@ function RealAccountPage() {
     )
   }
 
+  const leave = async (anyway: boolean) => {
+    setLeaving('saving')
+    setLeaving((await signOut(anyway)) ? null : 'asking')
+  }
+
   return (
     <PageShell title={`Chào ${accountName}`}>
       <p className="mt-2 text-muted">{email}</p>
@@ -71,13 +77,31 @@ function RealAccountPage() {
       )}
       <AccountDetails key={accountId} account={account} orders={orders} />
       <div className="mt-12 flex flex-wrap gap-x-8 border-t-2 border-ink pt-4">
-        <button type="button" className="text-link" onClick={() => void signOut()}>
-          Đăng xuất
+        <button type="button" className="text-link" disabled={leaving === 'saving'} onClick={() => void leave(false)}>
+          {leaving === 'saving' ? 'Đang đăng xuất…' : 'Đăng xuất'}
         </button>
         <button type="button" className="text-link text-error" onClick={() => setConfirming(true)}>
           Xóa tài khoản
         </button>
       </div>
+      <Dialog open={leaving === 'asking'} onClose={() => setLeaving((now) => (now === 'asking' ? null : now))} labelledBy="leave-title" className="modal">
+        <div className="p-6">
+          <h2 id="leave-title" className="text-2xl font-extrabold tracking-tight">
+            Còn phần chưa lưu
+          </h2>
+          <p className="mt-3">
+            Phần vừa ghi trong sổ đọc hoặc dấu trang chưa lên được máy chủ, có thể vì mất mạng. Đăng xuất bây giờ thì mất phần đó.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button type="button" className="button" onClick={() => setLeaving(null)}>
+              <span className="bw-fold">Ở lại</span>
+            </button>
+            <button type="button" className="text-link text-error" onClick={() => void leave(true)}>
+              Vẫn đăng xuất
+            </button>
+          </div>
+        </div>
+      </Dialog>
       <Dialog open={confirming} onClose={() => setConfirming(false)} labelledBy="delete-title" className="modal">
         <div className="p-6">
           <h2 id="delete-title" className="text-2xl font-extrabold tracking-tight">

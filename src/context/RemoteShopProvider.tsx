@@ -6,17 +6,16 @@ import { getSupabase } from '../lib/supabase'
 import { setFavorite } from '../services/accounts'
 import { afterChange, readFlash, untilChange, type FlashAnswer } from '../services/flashSale'
 import { quantityInCart, setQuantity } from '../services/orders'
-import { isProgress, replaceProgress, type Progress } from '../services/reading'
 import { loadShop, saveShop } from '../services/storage'
-import { flushAll, isProgressPending, isTrackerPending } from '../services/sync'
+import { forget, inOrder, onRefused, receiveReading, receiveTracker, sendAll } from '../services/sync'
 import { quote } from '../services/tiers'
 import { saveNotes } from '../services/club'
-import { saveTracker, toTracker } from '../services/tracker'
 import type { Account, Book, CartItem, Order, Promo, ShopState } from '../types'
 import { ShopContext, type Shop } from './shop'
 
 const OFFLINE = 'Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'
 const SIGNED_OUT = 'Phiên đăng nhập đã hết. Đăng nhập lại rồi thử tiếp.'
+const REFUSED = 'Máy chủ không nhận phần vừa ghi trong sổ đọc hoặc dấu trang, có thể vì quá dài. Phần đó chỉ còn trong trình duyệt này.'
 /** SQLSTATE of errors whose message is written for customers, see supabase/migrations/002_functions.sql. */
 const CUSTOMER_ERROR = 'BW001'
 /** What the database answers to someone without a session. */
@@ -28,7 +27,7 @@ interface MyShop {
   orders: Order[]
   account: Account | null
   isAdmin: boolean
-  reading: Record<string, Progress>
+  reading: Record<string, unknown>
 }
 
 /** A cart needs an account now. One filled before that waits in this browser until its owner signs in. */
@@ -53,16 +52,6 @@ const guestState = (): ShopState => {
 
 const customerMessage = (error: { code?: string; message: string }) =>
   error.code === CUSTOMER_ERROR ? error.message : OFFLINE
-
-/** Runs one request at a time, so a slow answer never overwrites a newer change. */
-function createQueue() {
-  let last: Promise<unknown> = Promise.resolve()
-  return <T,>(work: () => Promise<T>): Promise<T> => {
-    const next = last.then(work, work)
-    last = next.catch(() => undefined)
-    return next
-  }
-}
 
 interface BookRow extends Omit<Book, 'fictional' | 'hidden'> {
   fictional: boolean
@@ -95,12 +84,6 @@ async function fetchFlash() {
   return readFlash(data as FlashAnswer, Date.now())
 }
 
-/** Removes what the server also holds. Club notes exist only here, so just deleting the account removes them. */
-const forget = (accountId: string) => {
-  replaceProgress(accountId, {})
-  saveTracker(accountId, null)
-}
-
 export function RemoteShopProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(guestState)
   const [email, setEmail] = useState<string | null>(null)
@@ -119,8 +102,6 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       setState(next)
     }
 
-    const inOrder = createQueue()
-
     const fetchShop = async (session: Session | null): Promise<ShopState> => {
       // Together, so that a price does not change right after it has been shown.
       const [sold, flash] = await Promise.all([fetchCatalogue(), fetchFlash()])
@@ -134,13 +115,10 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       if (!shop.account) return { ...guest, orders: shop.orders }
 
       const { id } = session.user
-      const reading = Object.entries(shop.reading).filter(([ebookId, value]) => isProgress(value) && !isProgressPending(ebookId))
-      replaceProgress(id, Object.fromEntries(reading))
-      if (!isTrackerPending()) {
-        const { data: row, error: failed } = await supabase.from('trackers').select('data').maybeSingle()
-        if (failed) throw failed
-        saveTracker(id, toTracker(row?.data))
-      }
+      receiveReading(id, shop.reading)
+      const { data: row, error: failed } = await supabase.from('trackers').select('data').maybeSingle<{ data: unknown }>()
+      if (failed) throw failed
+      receiveTracker(id, row?.data)
       let next: ShopState = { ...guest, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, favorites: shop.favorites, isAdmin: shop.isAdmin }
 
       // The cart filled before signing in moves into the account.
@@ -294,13 +272,22 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         change(async () => (await getSupabase()).from('profiles').update({ ...profile, ward, province_id: provinceId || null }).eq('id', latest.current.accountId)),
       setOrderEmails: (wanted) =>
         change(async () => (await getSupabase()).from('profiles').update({ order_emails: wanted }).eq('id', latest.current.accountId)),
-      signOut: async () => {
-        await flushAll()
+      signOut: async (anyway = false) => {
         const { accountId } = latest.current
-        await (await getSupabase()).auth.signOut({ scope: 'local' })
-        await refresh()
-        // Last, because a load that was already running may still have stored the account's data.
-        if (accountId) forget(accountId)
+        // Without a connection this could take much longer, and the answer would be the same.
+        const tooLong = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000))
+        if (accountId && !anyway && !(await Promise.race([sendAll(accountId), tooLong]))) return false
+        // In the queue, because a load that is still running would bring the account back. The shop is loaded again when
+        // the client says that the session is gone, and until then, or without a connection, this is a guest as well.
+        await inOrder(async () => {
+          await (await getSupabase()).auth.signOut({ scope: 'local' })
+          const { sold, flash } = latest.current
+          show({ ...guestState(), sold, flash })
+          setEmail(null)
+          // Club notes exist only here, so just deleting the account removes them.
+          if (accountId) forget(accountId)
+        })
+        return true
       },
       deleteAccount: async () => {
         const { accountId } = latest.current
@@ -353,6 +340,8 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [actions])
+
+  useEffect(() => onRefused(() => setNotice(REFUSED)), [])
 
   const { flash } = state
   useEffect(() => {

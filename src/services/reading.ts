@@ -1,6 +1,7 @@
 import type { Chapter, Ebook } from '../data/ebooks'
 import { tiers, type TierId } from '../data/membership'
-import { isRecord, readRecord, writeRecord } from './localRecord'
+import { accountRecord, isRecord, parseRecord, readRecord, writeRecord } from './localRecord'
+import type { Parts } from './merge'
 import { RATES } from './speech'
 
 export interface Position {
@@ -73,25 +74,44 @@ export const isProgress = (value: unknown): value is Progress =>
 
 const progressKey = (accountId: string, ebookId: string) => `${accountId}/${ebookId}`
 
-export function loadProgress(accountId: string | null, ebookId: string): Progress | null {
-  if (!accountId) return null
-  const saved = readRecord(READING_KEY)[progressKey(accountId, ebookId)]
+const record = accountRecord(READING_KEY)
+export const readReading = record.read
+export const onReadingChanged = record.watch
+
+export function progressIn(raw: string | null, accountId: string | null, ebookId: string): Progress | null {
+  const saved = accountId && parseRecord(raw)[progressKey(accountId, ebookId)]
   return isProgress(saved) ? saved : null
 }
+export const loadProgress = (accountId: string | null, ebookId: string) => progressIn(readReading(), accountId, ebookId)
 
-/** Merges into the stored value, so another tab's marks are kept. False when the browser refuses to store. */
-export function saveProgress(accountId: string, ebookId: string, change: (saved: Progress | null) => Progress) {
-  const next = change(loadProgress(accountId, ebookId))
-  return writeRecord(READING_KEY, { ...readRecord(READING_KEY), [progressKey(accountId, ebookId)]: next })
-}
+/** Null removes it. False when the browser refuses to store. */
+export const saveProgress = (accountId: string, ebookId: string, progress: Progress | null) => record.save(progressKey(accountId, ebookId), progress)
 
-/** Makes the browser copy of one account equal to the server's; `{}` removes it. Unsent changes are kept by the caller. */
-export function replaceProgress(accountId: string, progress: Record<string, Progress>) {
-  const others = Object.entries(readRecord(READING_KEY)).filter(
-    ([key]) => !key.startsWith(`${accountId}/`) || (Object.keys(progress).length > 0 && !(key.slice(accountId.length + 1) in progress)),
-  )
-  const own = Object.entries(progress).map(([ebookId, value]) => [progressKey(accountId, ebookId), value])
-  return writeRecord(READING_KEY, Object.fromEntries([...others, ...own]))
+/** The ebooks that this browser knows a place in. */
+export const startedEbooks = (accountId: string) =>
+  Object.keys(readRecord(READING_KEY)).flatMap((key) => (key.startsWith(`${accountId}/`) ? [key.slice(accountId.length + 1)] : []))
+
+/** The place where the reader stopped, and each mark with its note. */
+export const progressParts = (progress: Progress | null): Parts =>
+  progress
+    ? {
+        place: { chapter: progress.chapter, block: progress.block, percent: progress.percent },
+        ...Object.fromEntries(progress.marks.map(({ chapter, block, note }) => [`mark/${chapter}/${block}`, note])),
+      }
+    : {}
+
+/** Null without a place: there is none without having opened the ebook. */
+export function progressOf({ place, ...marks }: Parts): Progress | null {
+  if (!place) return null
+  return {
+    ...(place as Omit<Progress, 'marks'>),
+    marks: Object.entries(marks)
+      .map(([key, note]) => {
+        const [, chapter, block] = key.split('/').map(Number)
+        return { chapter, block, note: note as string }
+      })
+      .sort((a, b) => a.chapter - b.chapter || a.block - b.block),
+  }
 }
 
 export function loadSettings(): ReaderSettings {

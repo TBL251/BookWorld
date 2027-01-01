@@ -1,5 +1,5 @@
 import { AlignVerticalSpaceAround, Bookmark, BookmarkCheck, Headphones, List, Moon, Sun } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import type { Chapter, Ebook } from '../../data/ebooks'
@@ -9,7 +9,10 @@ import {
   findMark,
   loadProgress,
   loadSettings,
+  onReadingChanged,
   percentAt,
+  progressIn,
+  readReading,
   saveProgress,
   saveSettings,
   setNote,
@@ -39,7 +42,9 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
   const [params, setParams] = useSearchParams()
   const { hash } = useLocation()
   const [saved] = useState(() => loadProgress(accountId, ebook.id))
-  const [marks, setMarks] = useState<Mark[]>(saved?.marks ?? [])
+  // Always as stored, because another device may add some.
+  const raw = useSyncExternalStore(onReadingChanged, readReading)
+  const marks = useMemo(() => progressIn(raw, accountId, ebook.id)?.marks ?? [], [raw, accountId, ebook.id])
   const [settings, setSettings] = useState(loadSettings)
   const [showMarks, setShowMarks] = useState(false)
   const [status, setStatus] = useState('')
@@ -60,16 +65,16 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
   const mark = findMark(marks, place)
 
   const store = useCallback(
-    (at: Position, nextMarks?: Mark[]) => {
+    (at: Position, change = (stored: Mark[]) => stored) => {
       // Samples are not tracked, so a downgrade never overwrites the place in the full text.
       if (!accountId || !unlocked) return
-      const ok = saveProgress(accountId, ebook.id, (current) => ({
+      const ok = saveProgress(accountId, ebook.id, {
         ...at,
         percent: percentAt(chapters, at),
-        marks: nextMarks ?? current?.marks ?? [],
-      }))
+        marks: change(loadProgress(accountId, ebook.id)?.marks ?? []),
+      })
       syncProgress(accountId, ebook.id)
-      if (!ok) setNotice('Trình duyệt không cho lưu dữ liệu. Chỗ đang đọc và dấu trang sẽ mất khi bạn đóng trang.')
+      if (!ok) setNotice('Trình duyệt không cho lưu dữ liệu nên chỗ đang đọc và dấu trang chưa được ghi.')
     },
     [accountId, unlocked, ebook.id, chapters, setNotice],
   )
@@ -134,10 +139,6 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
     window.dispatchEvent(new Event('resize'))
   }, [settings])
 
-  const changeMarks = (next: Mark[]) => {
-    setMarks(next)
-    store(place, next)
-  }
   const goTo = useCallback(
     (index: number) => {
       setParams({ phan: String(index + 1) })
@@ -363,7 +364,7 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
                 className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 font-medium"
                 aria-pressed={!!mark}
                 onClick={() => {
-                  changeMarks(toggleMark(marks, place))
+                  store(place, (stored) => toggleMark(stored, place))
                   setStatus(mark ? 'Đã bỏ đánh dấu.' : 'Đã đánh dấu đoạn đang đọc.')
                 }}
               >
@@ -399,8 +400,8 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
         chapters={chapters}
         marks={marks}
         linkTo={(item) => `/ebook/${ebook.id}?phan=${item.chapter + 1}#d${item.block}`}
-        onNote={(item, note) => changeMarks(setNote(marks, item, note))}
-        onRemove={(item) => changeMarks(toggleMark(marks, item))}
+        onNote={(item, note) => store(place, (stored) => setNote(stored, item, note))}
+        onRemove={(item) => store(place, (stored) => toggleMark(stored, item))}
       />
     </section>
   )
