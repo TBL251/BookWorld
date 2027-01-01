@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { sql } from '../tests/helpers.ts'
 import { addToCart } from './addToCart.ts'
-import { signUp } from './signUp.ts'
+import { createAccount, signUp } from './signUp.ts'
 
 async function signUpAdmin(page: Page) {
   const email = await signUp(page)
@@ -32,6 +32,21 @@ test('others are turned away', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Quản trị' })).toHaveCount(0)
   await page.goto('/admin?tab=don-hang')
   await expect(page.getByText('Trang này chỉ dành cho người quản trị.')).toBeVisible()
+})
+
+test('a guest who opens the admin page comes back to it after signing in', async ({ page }) => {
+  await page.goto('/admin?tab=don-hang')
+  // Nobody is sent to a button that is not there.
+  await expect(page.getByText('hãy đăng nhập lại bằng mã OTP')).not.toContainText('Google')
+  await page.getByRole('link', { name: 'Tới trang tài khoản' }).click()
+  await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để mở trang quản trị.')).toBeVisible()
+  await createAccount(page)
+  await expect(page).toHaveURL('/admin?tab=don-hang')
+  // Signed in by now, so the same link leads to the account and not round in a circle.
+  await page.getByRole('link', { name: 'Tới trang tài khoản' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await page.waitForTimeout(1500)
+  await expect(page).toHaveURL('/account')
 })
 
 test('an order goes from the customer to the admin and back with points', async ({ page, browser }) => {

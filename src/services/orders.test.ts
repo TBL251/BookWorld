@@ -30,6 +30,13 @@ test('a line holds at most 99 copies, and an order 30', () => {
   expect(cartTooBig(setQuantity(order, 'chi-pheo', 15))).toBe(true)
 })
 
+test('an order of more than 30 copies is refused', () => {
+  const most = setQuantity({ ...empty, sold: { 'so-do': -500 } }, 'so-do', 30)
+  expect(placeOrder(most, { ...request, expectedTotal: 30 * 89_000 }).ok).toBe(true)
+  const over = placeOrder(setQuantity(most, 'so-do', 31), { ...request, expectedTotal: 31 * 89_000 })
+  expect(over).toMatchObject({ ok: false, error: expect.stringContaining('tối đa 30 cuốn') })
+})
+
 test('zero removes a line', () => {
   expect(setQuantity(setQuantity(empty, 'so-do', 2), 'so-do', 0).cart).toEqual([])
 })

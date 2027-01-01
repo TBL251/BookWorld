@@ -83,7 +83,7 @@ export function BookDetailPage() {
               )}
               <FavoriteButton book={book} />
             </div>
-            {deal && (
+            {deal && available > 0 && (
               <div className="mt-4 border-l-8 border-current pl-4">
                 <p className="text-lg font-medium tabular-nums">
                   <OldPrice price={deal.price} normal={book.price} />

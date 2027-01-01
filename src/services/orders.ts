@@ -115,6 +115,9 @@ export function placeOrder(state: ShopState, request: OrderRequest): OrderResult
   if (cartHasShortage(state)) {
     return { ok: false, error: 'Một số sách không còn đủ số lượng. Chỉnh lại giỏ hàng rồi đặt tiếp.' }
   }
+  if (cartTooBig(state)) {
+    return { ok: false, error: `Mỗi đơn có tối đa ${MAX_PER_ORDER} cuốn. Bớt sách để đặt hàng, phần còn lại đặt thành đơn khác.` }
+  }
 
   const { codeError, ...price } = cartPrice(state, request)
   if (codeError) return { ok: false, error: codeError }

@@ -51,12 +51,15 @@ test('a customer uses a code, pays the pretend transfer, and cancels', async ({ 
 
   await page.reload()
   await expect(page.locator('address')).toContainText('1 Đường Minh Họa, Phường Minh Họa, Đà Nẵng')
+  await expect(page.getByText('Mua với gói Free')).toBeVisible()
   await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
   await page.getByRole('button', { name: 'Giữ đơn' }).click()
   await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
   await page.getByRole('button', { name: 'Hủy đơn này' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đơn đã hủy')
   await expect(page.getByText('Bạn đã hủy đơn, tiền đã hoàn (mô phỏng)')).toBeVisible()
+  // No points to look forward to.
+  await expect(page.getByText('Mua với gói Free')).toHaveCount(0)
   expect(left('luc-van-tien')).toBe(before)
 })
 

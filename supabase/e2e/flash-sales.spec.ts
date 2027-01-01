@@ -152,6 +152,26 @@ test('a book without copies left promises nothing more, and one without early sl
   }
 })
 
+test('the last copy that goes while the sale is being asked about leaves no promise on its page', async ({ page }) => {
+  const stock = sql("select stock from public.books where id = 'noi-it-hon'")
+  open(0, 3600)
+  const answered = page.waitForResponse('**/rpc/flash_sale')
+  await page.goto('/store/noi-it-hon')
+  const sale = (await (await answered).json()) as unknown
+  await expect(page.getByText(/còn \d+ trên \d+ suất/)).toBeVisible()
+  sql("update public.books set stock = sold where id = 'noi-it-hon'")
+  try {
+    // The server counts the copies that are left. This is its answer from a moment before the last one went.
+    await page.route('**/rpc/flash_sale', (route) => route.fulfill({ json: sale }))
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Hết hàng' })).toBeDisabled()
+    await page.waitForTimeout(500)
+    await expect(page.getByText(/còn \d+ trên \d+ suất/)).toHaveCount(0)
+  } finally {
+    sql(`update public.books set stock = ${stock} where id = 'noi-it-hon'`)
+  }
+})
+
 test('an admin is told when a sale opens early at once, and can then only stop it', async ({ page }) => {
   const email = await signUp(page)
   sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)

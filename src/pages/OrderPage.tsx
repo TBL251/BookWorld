@@ -60,7 +60,7 @@ export function OrderPage() {
       {order.status && <OrderProgress order={order} status={order.status} />}
       <div className="mt-10">
         <PriceSummary lines={order.lines} price={order} code={order.code} />
-        {order.tier && (
+        {order.tier && order.status !== 'cancelled' && (
           <p className="mt-4">
             Mua với gói {findTier(order.tier).name}, nhận {formatNumber(order.pointsEarned)} điểm
             {order.status && order.status !== 'delivered' && ' khi đơn giao thành công'}.
