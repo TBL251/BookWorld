@@ -16,7 +16,7 @@ docker start $name > /dev/null
 failed=0
 # path, status, and the start of Cache-Control
 expect() {
-  answer=$(curl -s -o /dev/null --retry 10 --retry-connrefused --retry-delay 1 -w '%{http_code} %header{cache-control} %header{x-content-type-options}' "http://127.0.0.1:4199$1")
+  answer=$(curl -s -o /dev/null --retry 10 --retry-all-errors --retry-delay 1 -w '%{http_code} %header{cache-control} %header{x-content-type-options}' "http://127.0.0.1:4199$1")
   case "$answer" in
     "$2 $3"*nosniff) echo "ok   $1" ;;
     *) echo "FAIL $1: $answer, expected $2 $3 with the security headers"; failed=1 ;;
