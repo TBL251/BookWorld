@@ -31,6 +31,12 @@ function Write-Log([string]$message) {
     } catch { Write-Host "cannot write the log: $($_.Exception.Message)" }
 }
 
+# This runs every five minutes, so what is still true is written once. Two such lines may take turns.
+function Write-LogOnce([string]$message) {
+    $last = @(Get-Content $logFile -Tail 2 -ErrorAction SilentlyContinue)
+    if (-not ($last | Where-Object { $_.EndsWith($message) })) { Write-Log $message }
+}
+
 # Docker writes progress to stderr, which PowerShell 5.1 would turn into a terminating error.
 function Invoke-Docker {
     $ErrorActionPreference = 'Continue'
@@ -75,9 +81,13 @@ function Start-Mailer {
     if (-not (Test-Path (Join-Path $PSScriptRoot 'mailer.env'))) { return }
     $up = Invoke-Docker compose --project-directory $PSScriptRoot --profile mail up -d bookworld-mailer
     if ($up.Ok) { return }
-    $problem = "mailer did not start: $($up.Output | Select-Object -Last 1)"
-    # This runs every five minutes; the same problem is written once.
-    if (-not "$(Get-Content $logFile -Tail 1 -ErrorAction SilentlyContinue)".EndsWith($problem)) { Write-Log $problem }
+    Write-LogOnce "mailer did not start: $($up.Output | Select-Object -Last 1)"
+}
+
+# When an image was built. Nothing when that cannot be told, for example because the image is gone.
+function Get-Created([string]$tag) {
+    $label = Invoke-Docker image inspect --format '{{index .Config.Labels \"org.opencontainers.image.created\"}}' "${image}:$tag"
+    try { [DateTimeOffset]::Parse("$($label.Output | Select-Object -First 1)", [Globalization.CultureInfo]::InvariantCulture) } catch { $null }
 }
 
 $mutex = New-Object Threading.Mutex($false, 'Local\BookWorldDeploy')
@@ -106,6 +116,14 @@ try {
     }
 
     if ($new -eq $current) { Start-Mailer; exit 0 }
+    # This host went back to an older image by itself once. To go back on purpose, see README.md.
+    $newAt = Get-Created 'latest'
+    $currentAt = Get-Created $current
+    if ($newAt -and $currentAt -and $newAt -le $currentAt) {
+        Write-LogOnce "ignored $new, which is older than $current"
+        Start-Mailer
+        exit 0
+    }
     if ((Test-Path $failedFile) -and "$(Get-Content $failedFile -TotalCount 1)".Trim() -eq $new) { exit 0 }
 
     $pull = Invoke-Docker pull --quiet "${image}:$new"

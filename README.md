@@ -75,7 +75,7 @@ Mỗi lần push code vào `main`, GitHub chạy test, đạt thì build image r
 6. Nếu image để private, chạy `docker login ghcr.io` bằng token chỉ có quyền `read:packages`.
 7. Tạo tác vụ Task Scheduler tên `BookWorld deploy` chạy `deploy.ps1` mỗi 5 phút khi đã đăng nhập Windows.
 
-Khi `docker-compose.yml` hoặc `deploy.ps1` thay đổi trong repo, chép lại vào thư mục deploy.
+Khi `docker-compose.yml` hoặc `deploy.ps1` thay đổi trong repo, chép lại vào thư mục deploy. Trước khi chép `deploy.ps1`, chạy `scripts\deploy.check.ps1`: file này thử nó với Docker giả, không đụng website.
 
 ### Vận hành
 
