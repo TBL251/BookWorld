@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PriceSummary } from '../components/shop/PriceSummary'
 import { OrderProgress } from '../components/order/OrderProgress'
@@ -6,6 +6,7 @@ import { PretendTransfer } from '../components/order/PretendTransfer'
 import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
 import { findTier } from '../data/membership'
+import { useRequireAccount } from '../hooks/useRequireAccount'
 import { isRemote } from '../lib/supabase'
 import { findOrder } from '../services/orders'
 import { isWaitingForTransfer, paymentNames } from '../services/orderStatus'
@@ -24,10 +25,22 @@ const headings = {
 
 export function OrderPage() {
   const { id } = useParams()
-  const { state, status, cancelOrder, payDemo } = useShop()
+  const { state, status, refresh, cancelOrder, payDemo } = useShop()
+  const requireAccount = useRequireAccount()
   const [asking, setAsking] = useState(false)
   const order = findOrder(state, id)
-  if (!order) return status === 'loading' ? <p className="container-page py-20">Đang tải đơn…</p> : <NotFoundPage />
+  // The links in the emails are often opened where nobody is signed in.
+  const isGuest = isRemote && !order && !state.account
+  useEffect(() => {
+    if (isGuest) requireAccount('để xem đơn', () => {}, { replace: true })
+  }, [isGuest, requireAccount])
+
+  if (!order) {
+    if (!isRemote) return <NotFoundPage />
+    if (status === 'error') return <NoOrder title="Chưa tải được đơn này" text="Kiểm tra mạng rồi thử lại." onRetry={() => void refresh()} />
+    if (status === 'loading' || isGuest) return <p className="container-page py-20">Đang tải đơn…</p>
+    return <NoOrder title="Đơn này không nằm trong tài khoản của bạn" text="Kiểm tra lại mã đơn, hoặc đăng nhập bằng tài khoản đã đặt." />
+  }
 
   const { recipient } = order
 
@@ -115,6 +128,27 @@ export function OrderPage() {
           </div>
         </div>
       </Dialog>
+    </section>
+  )
+}
+
+function NoOrder({ title, text, onRetry }: { title: string; text: string; onRetry?: () => void }) {
+  return (
+    <section className="container-page py-20">
+      <title>{`${title} | BookWorld`}</title>
+      <h1 tabIndex={-1} className="text-section font-extrabold tracking-tight">
+        {title}
+      </h1>
+      <p className="mt-4 text-muted">{text}</p>
+      {onRetry ? (
+        <button type="button" className="text-link mt-6" onClick={onRetry}>
+          Thử lại
+        </button>
+      ) : (
+        <Link to="/account" className="text-link mt-6">
+          Xem tài khoản
+        </Link>
+      )}
     </section>
   )
 }

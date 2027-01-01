@@ -181,7 +181,61 @@ test('stock is shared: one person buys the last copy and others see it gone', as
   await other.goto('/store/may-tinh-nghi-gi')
   await expect(other.getByRole('button', { name: 'Hết hàng' })).toBeDisabled()
   await other.goto(orderUrl)
-  await expect(other.getByRole('heading', { level: 1 })).toHaveText('Không tìm thấy trang này')
+  await expect(other.getByRole('heading', { level: 1 })).toHaveText('Đơn này không nằm trong tài khoản của bạn')
+})
+
+test('the link in an order email leads a guest through sign-in to the order', async ({ page, browser }) => {
+  const email = await signUp(page)
+  await add(page, 'giong-to')
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
+  const link = page.url()
+
+  const phone = await (await browser.newContext({ baseURL: 'http://localhost:4173' })).newPage()
+  const title = phone.getByRole('heading', { level: 1 })
+  const titles: string[] = []
+  await phone.exposeFunction('sawTitle', (text: string) => titles.push(text))
+  await phone.addInitScript(() =>
+    new MutationObserver(() => {
+      const text = document.querySelector('main h1')?.textContent
+      if (text) (window as unknown as { sawTitle: (text: string) => void }).sawTitle(text)
+    }).observe(document, { childList: true, subtree: true }),
+  )
+  await phone.goto(link)
+  await expect(phone.getByText('Đăng nhập hoặc tạo tài khoản để xem đơn.')).toBeVisible()
+  // Nothing that is not true in between.
+  expect([...new Set(titles)]).toEqual(['Tài khoản'])
+  await signIn(phone, email)
+  await expect(phone).toHaveURL(link)
+  await expect(title).toHaveText('Đã ghi nhận đơn minh họa')
+
+  await phone.route('http://localhost:14321/**', (route) => route.abort())
+  await phone.reload()
+  await expect(title).toHaveText('Chưa tải được đơn này', { timeout: 15_000 })
+  await phone.unroute('http://localhost:14321/**')
+  await phone.getByRole('button', { name: 'Thử lại' }).click()
+  await expect(title).toHaveText('Đã ghi nhận đơn minh họa')
+})
+
+test('an order from before accounts opens without one', async ({ page }) => {
+  const order = {
+    ...{ id: 'BW-AAAA0001', createdAt: '2026-12-01T00:00:00Z', lines: [], code: '', tier: null, subtotal: 89_000, total: 89_000 },
+    ...{ memberDiscount: 0, codeDiscount: 0, pointsUsed: 0, pointsDiscount: 0, shippingFee: 0, pointsEarned: 0 },
+    recipient: { name: 'An', phone: '0900 000 000', address: '1 Đường Minh Họa', note: '' },
+  }
+  await page.addInitScript(
+    (shop) => localStorage.setItem('bookworld:shop:v2', JSON.stringify(shop)),
+    { cart: [], favorites: [], orders: [order], account: null, accountId: null, sold: {}, parked: {} },
+  )
+  const loaded = page.waitForResponse(/rest\/v1\/rpc\/flash_sale/)
+  await page.goto('/order/BW-AAAA0001')
+  await loaded
+  // Time to be sent away, once it is known that nobody is signed in.
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL('/order/BW-AAAA0001')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
 })
 
 test('the cart follows the account, quick clicks included', async ({ page }) => {
