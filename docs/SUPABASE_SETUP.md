@@ -71,7 +71,7 @@ Trong **Authentication → Sign In / Providers**:
 
 4. Trong **Authentication → Emails → Templates**, thay nội dung:
    - **Confirm signup**: dán `supabase/templates/confirmation.html`, tiêu đề `Mã xác nhận BookWorld`.
-   - **Magic Link**: dán `supabase/templates/login_otp.html`, tiêu đề `Mã đăng nhập BookWorld` (dùng cho bước 2 nhập OTP khi đăng nhập).
+   - **Magic Link**: dán `supabase/templates/login_otp.html`, tiêu đề `Mã đăng nhập BookWorld` (dùng khi quản trị viên mở trang quản trị).
    - **Reset password**: dán `supabase/templates/recovery.html`, tiêu đề `Đặt lại mật khẩu BookWorld`.
 
 Mẫu mặc định chỉ có đường link, không có mã, nên bỏ qua bước này thì người dùng không thấy OTP.
@@ -145,7 +145,7 @@ insert into public.admin_users (user_id)
 select id from auth.users where email = 'EMAIL_CUA_BAN';
 ```
 
-Thu lại quyền: thay `insert…` bằng `delete from public.admin_users where user_id = (select id from auth.users where email = 'EMAIL_CUA_BAN');`. Admin phải đăng nhập bằng mã OTP hoặc Google; phiên chỉ dùng mật khẩu bị từ chối.
+Thu lại quyền: thay `insert…` bằng `delete from public.admin_users where user_id = (select id from auth.users where email = 'EMAIL_CUA_BAN');`. Đăng nhập bằng mật khẩu thì mở `/admin` và nhập mã từ email; đăng nhập bằng Google thì vào thẳng. Phiên chỉ dùng mật khẩu bị từ chối.
 
 Xem kho:
 

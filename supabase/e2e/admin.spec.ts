@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { sql } from '../tests/helpers.ts'
+import { readCode, sql } from '../tests/helpers.ts'
 import { addToCart } from './addToCart.ts'
-import { createAccount, signUp } from './signUp.ts'
+import { createAccount, password, signUp } from './signUp.ts'
 
 async function signUpAdmin(page: Page) {
   const email = await signUp(page)
@@ -36,17 +36,41 @@ test('others are turned away', async ({ page }) => {
 
 test('a guest who opens the admin page comes back to it after signing in', async ({ page }) => {
   await page.goto('/admin?tab=don-hang')
-  // Nobody is sent to a button that is not there.
-  await expect(page.getByText('hãy đăng nhập lại bằng mã OTP')).not.toContainText('Google')
   await page.getByRole('link', { name: 'Tới trang tài khoản' }).click()
   await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để mở trang quản trị.')).toBeVisible()
-  await createAccount(page)
+  const email = await createAccount(page)
   await expect(page).toHaveURL('/admin?tab=don-hang')
-  // Signed in by now, so the same link leads to the account and not round in a circle.
-  await page.getByRole('link', { name: 'Tới trang tài khoản' }).click()
+  // The same for everyone: the page does not say who is an admin.
+  await expect(page.getByRole('button', { name: `Gửi mã tới ${email}` })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Tới trang tài khoản' })).toHaveCount(0)
+})
+
+test('an admin who signed in with the password gives the emailed code on the admin page', async ({ page }) => {
+  const email = await signUp(page)
+  sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Mật khẩu').fill(password)
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
-  await page.waitForTimeout(1500)
-  await expect(page).toHaveURL('/account')
+  await expect(page.getByRole('link', { name: 'Vào trang quản trị' })).toHaveCount(0)
+
+  await page.goto('/admin?tab=don-hang')
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }))
+  sql(`update auth.users set confirmation_sent_at = now() - interval '1 hour', recovery_sent_at = now() - interval '1 hour' where email = '${email}'`)
+  const old = await readCode(email)
+  await page.getByRole('button', { name: `Gửi mã tới ${email}` }).click()
+  await expect.poll(() => readCode(email)).not.toBe(old)
+  await page.getByLabel('Mã 6 chữ số').fill('000000')
+  await page.getByRole('button', { name: 'Mở trang quản trị' }).click()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Mã không đúng')
+  await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))
+  await page.getByRole('button', { name: 'Mở trang quản trị' }).click()
+  await expect(page.getByRole('group', { name: 'Lọc đơn' })).toBeVisible()
+  expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
+  await page.goto('/account')
+  await expect(page.getByRole('link', { name: 'Vào trang quản trị' })).toBeVisible()
 })
 
 test('an order goes from the customer to the admin and back with points', async ({ page, browser }) => {

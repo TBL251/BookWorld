@@ -33,18 +33,11 @@ export async function signUp(email: string, password: string) {
   return result((await (await getSupabase()).auth.signUp({ email, password })).error)
 }
 
-/**
- * Verifies email + password, clears the temporary session, then emails a 6-digit login OTP.
- * shortcut: password check + local signOut runs on the client, upgrade to a server/Edge Function if strict server-side 2FA is needed.
- */
-export async function signInWithEmailOtp(email: string, password: string): Promise<AuthResult> {
-  const { auth } = await getSupabase()
-  const checked = await auth.signInWithPassword({ email, password })
-  if (checked.error) return result(checked.error)
-  await auth.signOut({ scope: 'local' })
-  return sendCode(email, 'email')
+export async function signIn(email: string, password: string) {
+  return result((await (await getSupabase()).auth.signInWithPassword({ email, password })).error)
 }
 
+/** `email` is for someone who has an account, to open the admin page. */
 export async function sendCode(email: string, type: CodeType) {
   const { auth } = await getSupabase()
   if (type === 'signup') return result((await auth.resend({ email, type })).error)

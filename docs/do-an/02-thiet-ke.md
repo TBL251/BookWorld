@@ -15,7 +15,7 @@ flowchart TB
     M[Mailer Node.js]
   end
   subgraph SB[Supabase]
-    AU[Đăng nhập: mật khẩu và OTP, Google]
+    AU[Đăng nhập: mật khẩu, mã OTP, Google]
     API[API PostgREST]
     DB[(PostgreSQL: bảng, RLS, hàm)]
   end

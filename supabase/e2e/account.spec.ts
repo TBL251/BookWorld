@@ -21,17 +21,13 @@ async function submitSignIn(page: Page, email: string, secret = password) {
   await page.goto('/account')
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Mật khẩu').fill(secret)
-  await page.getByRole('button', { name: 'Tiếp tục & gửi mã OTP', exact: true }).click()
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
 }
 
 async function signIn(page: Page, email: string, secret = password) {
-  sql(`update auth.users set confirmation_sent_at = now() - interval '1 hour', recovery_sent_at = now() - interval '1 hour' where email = '${email}'`)
-  const before = await readCode(email).catch(() => '')
   await submitSignIn(page, email, secret)
-  await expect(page.getByRole('heading', { name: 'Nhập mã OTP trong email' })).toBeFocused()
-  await expect.poll(() => readCode(email)).not.toBe(before)
-  await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))
-  await page.getByRole('button', { name: 'Xác nhận' }).click()
+  // Not the heading: whoever came from another page is led back there.
+  await expect(page.getByRole('link', { name: /^Tài khoản ./ })).toBeAttached()
 }
 
 const add = async (page: Page, slug: string) => {
@@ -125,6 +121,26 @@ test('a new account needs the same password twice', async ({ page }) => {
   await page.getByRole('button', { name: 'Gửi mã xác nhận' }).click()
   await expect(page.getByRole('heading', { name: 'Nhập mã OTP trong email' })).toBeFocused()
   expect(sent).toHaveLength(1)
+})
+
+test('the password is enough, can be looked at, and no letter is sent', async ({ page }) => {
+  const email = await signUp(page)
+  const letters = async () =>
+    ((await (await fetch(`http://localhost:14324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()) as { messages: unknown[] }).messages.length
+  expect(await letters()).toBe(1)
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+  const secret = page.getByLabel('Mật khẩu')
+  await secret.fill(password)
+  await expect(secret).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Hiện mật khẩu' }).click()
+  await expect(secret).toHaveAttribute('type', 'text')
+  await expect(secret).toHaveValue(password)
+  await expect(page.getByRole('button', { name: 'Hiện mật khẩu' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await page.waitForTimeout(1000)
+  expect(await letters()).toBe(1)
 })
 
 test('wrong password, wrong code, and a forgotten password', async ({ page }) => {
@@ -430,7 +446,7 @@ test('an account deleted on another device leaves this one as a guest', async ({
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
 })
 
-test('when no new code can be sent, the one that is there still opens the account', async ({ page, browser }) => {
+test('when no new code can be sent, the one that is there still opens the account', async ({ page }) => {
   const codeStep = (tab: Page) => tab.getByRole('heading', { name: 'Nhập mã OTP trong email' })
   const alert = (tab: Page) => tab.locator('form').getByRole('alert')
   const tooSoon = (route: Route) => route.fulfill({ status: 429, json: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'x' } })
@@ -468,20 +484,23 @@ test('when no new code can be sent, the one that is there still opens the accoun
   await expect(alert(page)).toContainText('Mã không đúng')
   await use(page, first)
 
-  // The password typed twice within a minute.
-  const other = await (await browser.newContext({ baseURL: 'http://localhost:4173' })).newPage()
+  // The code for the admin page, asked for twice within a minute.
   sql(`update auth.users set confirmation_sent_at = now() - interval '1 hour', recovery_sent_at = now() - interval '1 hour' where email = '${email}'`)
-  await submitSignIn(other, email)
-  await expect(codeStep(other)).toBeFocused()
-  await expect(other.getByText('Mã xác thực đăng nhập gồm 6 chữ số đã được gửi')).toBeVisible()
+  await page.goto('/admin')
+  const ask = page.getByRole('button', { name: `Gửi mã tới ${email}` })
+  const answer = page.getByRole('main').getByRole('alert')
+  await ask.click()
+  await expect(page.getByLabel('Mã 6 chữ số')).toBeFocused()
   await expect.poll(() => readCode(email)).not.toBe(first)
   const second = await readCode(email)
-  await other.getByRole('button', { name: 'Quay lại đăng nhập' }).click()
-  await other.route('**/auth/v1/otp**', tooSoon)
-  await submitSignIn(other, email)
-  await expect(codeStep(other)).toBeFocused()
-  await expect(alert(other)).toContainText('Nếu bạn vừa nhận mã thì dùng mã đó')
-  await use(other, second)
+  await page.reload()
+  await page.route('**/auth/v1/otp**', tooSoon)
+  await ask.click()
+  await expect(answer).toContainText('Nếu bạn vừa nhận mã thì dùng mã đó')
+  await page.getByLabel('Mã 6 chữ số').fill(second)
+  await page.getByRole('button', { name: 'Mở trang quản trị' }).click()
+  // The right code, but of somebody who is no admin.
+  await expect(answer).toHaveText('Tài khoản này không có quyền quản trị.')
 })
 
 test('Google is offered only when the project has it', async ({ page }) => {

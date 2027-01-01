@@ -4,7 +4,7 @@ import {
   isGoogleEnabled,
   sendCode,
   setPassword,
-  signInWithEmailOtp,
+  signIn,
   signInWithGoogle,
   signUp,
   TOO_SOON,
@@ -12,6 +12,7 @@ import {
   type AuthResult,
   type CodeType,
 } from '../../services/auth'
+import { CodeField } from './CodeField'
 
 type Step = 'signin' | 'signup' | 'forgot' | 'code' | 'password'
 
@@ -25,7 +26,7 @@ const titles: Record<Step, string> = {
 const RESEND_SECONDS = 60
 
 interface AuthFormsProps {
-  /** Keeps this form mounted while completing recovery or 2-step email OTP login. */
+  /** Keeps this form mounted while a forgotten password is being replaced: the account is there as soon as the code is right. */
   onRecovering: (recovering: boolean) => void
 }
 
@@ -42,6 +43,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
   const [unsent, setUnsent] = useState(false)
   const [google, setGoogle] = useState(false)
   const [mismatch, setMismatch] = useState(false)
+  const [shown, setShown] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -64,6 +66,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     setInfo('')
     setUnsent(false)
     setMismatch(false)
+    setShown(false)
   }
 
   const shownStep = useRef(step)
@@ -109,17 +112,12 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
     setEmail(address)
 
     if (step === 'signin') {
-      // Hold the form so the brief session between password check and local signOut never flashes the account page.
-      onRecovering(true)
-      const outcome = await run(() => signInWithEmailOtp(address, read('password')))
-      onRecovering(false)
+      const outcome = await run(() => signIn(address, read('password')))
       if (outcome.code === 'email_not_confirmed') {
         askForCode('signup')
         const sent = await run(() => sendCode(address, 'signup'))
         setUnsent(sent.error !== '')
         if (sent.error && sent.code !== TOO_SOON) setWait(0)
-      } else {
-        goOn('email', outcome)
       }
     } else if (step === 'signup') {
       if (!(await run(() => signUp(address, read('password')))).error) askForCode('signup')
@@ -173,25 +171,12 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
         {step === 'code' ? (
           <>
             <p className="mt-3" hidden={unsent}>
-              {codeType === 'email'
-                ? `Mã xác thực đăng nhập gồm 6 chữ số đã được gửi tới ${email}.`
-                : codeType === 'signup'
-                  ? `Nếu ${email} chưa có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`
-                  : `Nếu ${email} có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`}{' '}
+              {codeType === 'signup'
+                ? `Nếu ${email} chưa có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`
+                : `Nếu ${email} có tài khoản, mã gồm 6 chữ số đã được gửi tới đó.`}{' '}
               Không thấy thư thì xem mục Thư rác.
             </p>
-            <label className="mt-5 block font-medium">
-              Mã 6 chữ số
-              <input
-                name="code"
-                required
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="\s*(\d\s*){6}"
-                title="Mã gồm 6 chữ số"
-                className="field mt-1 text-2xl font-bold tracking-[0.3em] tabular-nums"
-              />
-            </label>
+            <CodeField />
           </>
         ) : (
           step !== 'password' && (
@@ -206,7 +191,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
             {step === 'signin' ? 'Mật khẩu' : 'Mật khẩu, ít nhất 8 ký tự'}
             <input
               name="password"
-              type="password"
+              type={shown ? 'text' : 'password'}
               required
               minLength={step === 'signin' ? undefined : 8}
               maxLength={72}
@@ -223,7 +208,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
             <input
               id="confirm"
               name="confirm"
-              type="password"
+              type={shown ? 'text' : 'password'}
               required
               maxLength={72}
               autoComplete="new-password"
@@ -239,6 +224,11 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
             )}
           </div>
         )}
+        {(step === 'signin' || step === 'signup' || step === 'password') && (
+          <button type="button" aria-pressed={shown} className="text-link mt-1" onClick={() => setShown(!shown)}>
+            Hiện mật khẩu
+          </button>
+        )}
         {step === 'signup' && (
           <p className="mt-4 text-sm text-muted">
             BookWorld là website minh họa. Email, tên, địa chỉ và đơn thử của bạn được lưu trên Supabase để đăng nhập ở máy
@@ -253,7 +243,7 @@ export function AuthForms({ onRecovering }: AuthFormsProps) {
           <span className="bw-fold">
             {busy
               ? 'Đang gửi…'
-              : { signin: 'Tiếp tục & gửi mã OTP', signup: 'Gửi mã xác nhận', forgot: 'Gửi mã', code: 'Xác nhận', password: 'Lưu mật khẩu' }[step]}
+              : { signin: 'Đăng nhập', signup: 'Gửi mã xác nhận', forgot: 'Gửi mã', code: 'Xác nhận', password: 'Lưu mật khẩu' }[step]}
           </span>
         </button>
       </form>

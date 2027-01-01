@@ -60,17 +60,22 @@ async function say({ page }, text, rest = 2600) {
 const beat = ({ page }, time = 1100) => page.waitForTimeout(time * PACE)
 
 async function signIn({ page }, email) {
-  sql(`update auth.users set confirmation_sent_at = now() - interval '1 hour', recovery_sent_at = now() - interval '1 hour' where email = '${email}'`)
-  const old = await readCode(email).catch(() => '')
   await page.goto('/account')
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Mật khẩu').fill(password)
-  await page.getByRole('button', { name: 'Tiếp tục & gửi mã OTP', exact: true }).click()
-  await page.getByRole('heading', { name: 'Nhập mã OTP trong email' }).waitFor()
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+}
+/** An admin also gives a code from the email. */
+async function openAdmin({ page }, email) {
+  sql(`update auth.users set confirmation_sent_at = now() - interval '1 hour', recovery_sent_at = now() - interval '1 hour' where email = '${email}'`)
+  const old = await readCode(email)
+  await page.goto('/admin')
+  await page.getByRole('button', { name: `Gửi mã tới ${email}` }).click()
   await expect.poll(() => readCode(email)).not.toBe(old)
   await page.getByLabel('Mã 6 chữ số').fill(await readCode(email))
-  await page.getByRole('button', { name: 'Xác nhận' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await page.getByRole('button', { name: 'Mở trang quản trị' }).click()
+  await page.getByRole('navigation', { name: 'Các phần quản trị' }).waitFor()
 }
 const tab = (name) => admin.page.getByRole('navigation', { name: 'Các phần quản trị' }).getByRole('button', { name }).click()
 const stock = (id) => Number(sql(`select stock - sold from public.books where id = '${id}'`))
@@ -80,6 +85,7 @@ const [customer, admin] = [await newPage(), await newPage()]
 try {
   await signIn(customer, 'khach@bookworld.test')
   await signIn(admin, 'admin@bookworld.test')
+  await openAdmin(admin, 'admin@bookworld.test')
   const pointsBefore = points()
 
   const shop = customer.page

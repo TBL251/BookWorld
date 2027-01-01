@@ -58,7 +58,7 @@ Script tự bấm trọn kịch bản dưới đây trong khoảng hai phút, ch
 | 3 ngày trước | Khởi động lại máy; xem Docker Desktop, tunnel và tác vụ `BookWorld deploy` có tự chạy lại không. Ngừng thêm tính năng |
 | 2 ngày trước | Ngắt mạng thật rồi chạy `demo:local` và tập trọn kịch bản |
 | 1 ngày trước | Mở website thật, vì Supabase miễn phí có thể tự dừng khi khoảng một tuần không dùng. Tạo file `deploy\PAUSE`. Quay lại video |
-| 1 giờ trước | Chạy lại `demo:local` để flash sale mẫu còn giờ; nếu dùng website thật thì mở đợt sale trong `/admin`. Đăng nhập sẵn hai trình duyệt, vì mã OTP có thể tới chậm. Tắt chế độ ngủ của máy |
+| 1 giờ trước | Chạy lại `demo:local` để flash sale mẫu còn giờ; nếu dùng website thật thì mở đợt sale trong `/admin`. Đăng nhập sẵn hai trình duyệt và mở sẵn `/admin`, vì mã OTP cho trang quản trị có thể tới chậm. Tắt chế độ ngủ của máy |
 | Sau khi xong | Xóa `deploy\PAUSE` |
 
 ## 4. Câu hay bị hỏi

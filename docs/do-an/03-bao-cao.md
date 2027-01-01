@@ -37,7 +37,7 @@ Người đọc thường không biết tên cuốn mình cần, chỉ biết m�
 
 | Phần | Thật | Mô phỏng |
 | :--- | :--- | :--- |
-| Tài khoản | Đăng ký, mã OTP qua email, đăng nhập Google | |
+| Tài khoản | Đăng ký có mã OTP qua email, đăng nhập bằng mật khẩu hoặc Google | |
 | Đơn hàng | Giữ kho, tính giá, lịch sử, hủy, phân quyền | |
 | Thanh toán | | COD và QR; mã QR không quét được |
 | Giao hàng | | Phí, ngày dự kiến, mã vận đơn, các mốc |
@@ -235,7 +235,7 @@ Hai bộ test trình duyệt (202 ca) còn được chạy lại trên nhân Web
 - Voucher của gói cộng với miễn phí giao mọi đơn có thể làm cửa hàng lỗ với khách Platinum ở xa đặt nhiều đơn nhỏ. Tiền là mô phỏng nên chấp nhận; bán thật thì cần mức đơn tối thiểu.
 - Giới hạn mỗi người của voucher và flash sale tính theo tài khoản, nên người lập thêm tài khoản dùng được thêm.
 - Một người có thể giữ kho bằng tối đa 10 đơn chờ xác nhận, mỗi đơn 30 cuốn; lập thêm tài khoản thì giữ được nhiều hơn. Quản trị phải hủy tay; đơn QR chưa trả không tự hết hạn.
-- Bước nhập OTP sau mật khẩu do trình duyệt thực hiện. Riêng quyền quản trị được máy chủ kiểm tra thêm.
+- Khách đăng nhập chỉ bằng mật khẩu, nên ai biết mật khẩu thì vào được tài khoản đó. Riêng trang quản trị đòi thêm mã OTP qua email, và máy chủ kiểm tra điều này.
 - Trợ lý chỉ dò từ khóa, không hiểu câu phức tạp.
 - Giọng đọc phụ thuộc trình duyệt; máy không có giọng tiếng Việt thì không nghe được.
 
