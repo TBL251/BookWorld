@@ -92,7 +92,7 @@ test('fonts that arrive late do not move the reading place', async ({ page }) =>
   await page.goto('/ebook/thach-lam-ba-truyen-ngan')
   await read(page, 60)
   await page.waitForTimeout(600)
-  await page.route('https://fonts.gstatic.com/**', async (route) => {
+  await page.route('**/*.woff2', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1200))
     await route.continue()
   })

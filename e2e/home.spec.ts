@@ -30,6 +30,8 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await page.goto('/')
       // Before the page is drawn no font has been asked for, and `ready` would mean nothing.
       await expect(page.getByRole('heading', { level: 1 })).toContainText('MỞ MỘT TRANG')
+      // The opening scene comes first, on its own.
+      await expect(page.locator('.featured')).toBeAttached()
       await page.evaluate(() => document.fonts.ready)
       const height = () => page.evaluate(() => document.documentElement.scrollHeight)
       const before = await height()
@@ -43,6 +45,44 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     })
   })
 }
+
+test('the page needs no other server, and the opening scene is drawn before the rest', async ({ page, baseURL }) => {
+  const elsewhere: string[] = []
+  page.on('request', (request) => {
+    if (!request.url().startsWith(baseURL!) && !request.url().startsWith('data:')) elsewhere.push(request.url())
+  })
+  await page.addInitScript(() => {
+    const look = () => {
+      if (document.querySelector('.hero')) Object.assign(window, { restAtFirst: document.querySelector('.featured') !== null })
+      else requestAnimationFrame(look)
+    }
+    requestAnimationFrame(look)
+  })
+  // Chrome takes back its pretended setting while it reloads, and the page would save another place.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const restAtFirst = () => page.evaluate(() => (window as unknown as { restAtFirst: boolean }).restAtFirst)
+  await page.goto('/')
+  await expect(page.locator('.featured')).toBeAttached()
+  await expect.poll(restAtFirst).toBe(false)
+  await page.evaluate(() => document.fonts.ready)
+  const shown = await page.evaluate(() => [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family.replaceAll('"', '')))
+  expect(shown).toEqual(expect.arrayContaining(['Be Vietnam Pro', 'Playfair Display', 'Playwrite VN']))
+  expect(elsewhere).toEqual([])
+
+  // A reload returns to the place where the reader was, so everything must be there at once.
+  await expect(page.locator('html')).toHaveClass(/lenis/)
+  const place = await page.locator('.featured').evaluate((shelf) => Math.round(shelf.getBoundingClientRect().top + scrollY + 200))
+  await page.evaluate((y) => window.scrollTo(0, y), place)
+  await page.reload()
+  await expect(page.locator('.featured')).toBeAttached()
+  await expect.poll(restAtFirst).toBe(true)
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(place)
+  // So does coming back in the same tab by typing the address.
+  await page.goto('/store')
+  await page.goto('/')
+  await expect.poll(restAtFirst).toBe(true)
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(place)
+})
 
 test('leaving before the fonts have come breaks nothing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -76,6 +116,7 @@ test.describe('with motion', () => {
 
   /** The sideways shelf takes its height from the fonts, and follows the keyboard once the animations are set up. */
   const settled = async (page: Page) => {
+    await expect(page.locator('.featured')).toBeAttached()
     await expect(page.locator('html')).toHaveClass(/lenis/)
     await page.evaluate(() => document.fonts.ready)
   }

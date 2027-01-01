@@ -38,4 +38,9 @@ for kind in js css; do
   expect "/${file#dist/}" 200 'public, max-age=31536000, immutable'
 done
 expect /assets/khong-co.js 404 ''
+# The script that the first words wait for travels well packed.
+script=$(ls dist/assets/index-*.js | head -n 1)
+size=$(curl -s -H 'Accept-Encoding: gzip' "http://127.0.0.1:4199/${script#dist/}" | wc -c)
+most=$(gzip -5 -c "$script" | wc -c)
+if [ "$size" -le "$most" ]; then echo "ok   $size bytes for the first script"; else echo "FAIL the first script takes $size bytes, expected $most at most"; failed=1; fi
 exit $failed

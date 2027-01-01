@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts/fonts.css';
 
 /*
  * What is shown until the web fonts arrive: fonts of the device, stretched to the same measures, so that lines do not

@@ -160,7 +160,8 @@ test('an entry whose answer got lost is kept once', async ({ page }) => {
   })
   await write(page, 77)
   await expect.poll(() => entries(email)).toEqual([77])
-  await page.unroute(TRACKERS)
+  // The answer is taken away a moment after the server has written.
+  await page.unrouteAll({ behavior: 'wait' })
   await comeBack(page)
   await write(page, 78)
   await expect.poll(() => sorted(email)).toEqual([77, 78])

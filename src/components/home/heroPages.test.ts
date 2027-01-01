@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import html from '../../../index.html?raw'
 import { ebooks } from '../../data/ebooks'
+import fonts from '../../fonts/fonts.css?raw'
 import { loadFile } from '../../services/ebookText'
 import { headlineNote, heroPages } from './heroPages'
 
@@ -11,9 +11,9 @@ test('the printed pages quote the ebooks word for word', async () => {
   }
 })
 
-test('the handwriting font is asked for every letter of the notes', () => {
-  const link = /family=Playwrite\+VN&text=([^&"]+)/.exec(html)![1]
-  const letters = new Set(decodeURIComponent(link))
+test('the handwriting font has every letter of the notes', () => {
+  const face = fonts.split('@font-face').find((text) => text.includes('Playwrite VN'))!
+  const letters = new Set([.../unicode-range: ([^;]+)/.exec(face)![1].matchAll(/U\+(\w+)/g)].map(([, code]) => String.fromCodePoint(parseInt(code, 16))))
   expect([...headlineNote, ...heroPages.flatMap(({ note }) => [...note])].filter((letter) => !letters.has(letter))).toEqual([])
 })
 

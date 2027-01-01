@@ -443,6 +443,48 @@ test('the shop stays readable when the server is down', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Chưa kết nối được máy chủ', { timeout: 15_000 })
 })
 
+test('the button that buys a book stays where it is when the fonts come late and when the session has run out', async ({ browser }) => {
+  for (const width of [390, 768, 1280]) {
+    const context = await browser.newContext({ baseURL: 'http://localhost:4173', viewport: { width, height: width === 768 ? 1024 : 800 }, hasTouch: width < 1000, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    const place = () => page.getByRole('button', { name: 'Thêm vào giỏ' }).evaluate((button) => [button.getBoundingClientRect().left, button.getBoundingClientRect().top].map(Math.round))
+    /** Holds back what the address names until the returned function is called. */
+    const hold = async (url: string) => {
+      let send = () => {}
+      const wanted = new Promise<void>((resolve) => (send = resolve))
+      await page.route(url, async (route) => {
+        await wanted
+        await route.continue()
+      })
+      return send
+    }
+    const loadFonts = () => page.evaluate(() => Promise.allSettled([...document.fonts].map((font) => font.load())))
+
+    const sendFonts = await hold('**/*.woff2')
+    // Safari counts the fonts among what a page has to load.
+    await page.goto('/store/chi-pheo', { waitUntil: 'commit' })
+    await expect(page.getByText('Chưa gồm phí giao hàng')).toBeVisible()
+    const before = await place()
+    sendFonts()
+    await loadFonts()
+    expect(await place(), `fonts, ${width}px`).toEqual(before)
+
+    await page.evaluate(() => {
+      const session = { access_token: 'a.b.c', refresh_token: 'gone', token_type: 'bearer', expires_in: 3600, expires_at: 1, user: { id: crypto.randomUUID() } }
+      localStorage.setItem('sb-localhost-auth-token', JSON.stringify(session))
+    })
+    const sendAnswer = await hold('**/auth/v1/token**')
+    await page.reload()
+    await loadFonts()
+    expect(await place(), `session, ${width}px`).toEqual(before)
+    sendAnswer()
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('sb-localhost-auth-token'))).toBeNull()
+    await page.waitForTimeout(300)
+    expect(await place(), `no session, ${width}px`).toEqual(before)
+    await context.close()
+  }
+})
+
 test('the button that buys a book stays where it is while the account loads', async ({ page }) => {
   await signUp(page)
   // Only on these the words of the book are centred, so that anything new among them moves all of them.

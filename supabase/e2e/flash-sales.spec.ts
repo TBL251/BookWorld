@@ -176,6 +176,30 @@ test('an admin is told when a sale opens early at once, and can then only stop i
   await expect(sale).toContainText('Đã dừng')
 })
 
+test('the button that buys a book stays where it is when its deal arrives', async ({ browser }) => {
+  open(0, 3600)
+  for (const width of [390, 768, 1280]) {
+    const context = await browser.newContext({ baseURL: 'http://localhost:4173', viewport: { width, height: width === 768 ? 1024 : 800 }, hasTouch: width < 1000, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    let send = () => {}
+    const wanted = new Promise<void>((resolve) => (send = resolve))
+    await page.route('**/rpc/flash_sale', async (route) => {
+      await wanted
+      await route.continue()
+    })
+    await page.goto('/store/tien-di-dau-het')
+    await page.evaluate(() => Promise.allSettled([...document.fonts].map((font) => font.load())))
+    const place = () => page.getByRole('button', { name: 'Thêm vào giỏ' }).evaluate((button) => [button.getBoundingClientRect().left, button.getBoundingClientRect().top].map(Math.round))
+    const before = await place()
+    await expect(page.locator('.book-hero-price')).toHaveText('129.000đ')
+    send()
+    await expect(page.locator('.book-hero-price')).toContainText('90.300đ')
+    await expect(page.getByText('−30%').first()).toBeVisible()
+    expect(await place(), `${width}px`).toEqual(before)
+    await context.close()
+  }
+})
+
 test('the form of a sale goes when that sale is stopped, and names a book that is hidden now', async ({ page }) => {
   const email = await signUp(page)
   sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)
@@ -280,6 +304,7 @@ for (const [device, screen] of [
 
     test('the strip on the home page comes and goes without moving the shelf under it', async ({ page }) => {
       await page.goto('/')
+      await expect(page.locator('.featured')).toBeAttached()
       await expect(page.locator('html')).toHaveClass(/lenis/)
       await page.evaluate(() => document.fonts.ready)
       /** Where the first book stands at the moment the shelf reaches the top of the window. */

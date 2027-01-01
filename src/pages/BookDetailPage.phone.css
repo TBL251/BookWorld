@@ -30,9 +30,4 @@
   .book-hero-text > .book-hero-title + p {
     grid-column: 2;
   }
-
-  /* The heart stays beside the button. */
-  .book-hero-price {
-    flex-basis: 100%;
-  }
 }

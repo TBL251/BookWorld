@@ -7,6 +7,7 @@ const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, contextOp
 /** The home page once its scenes are set up and its light is fully open. The scenes need the fonts for their measures. */
 const openHome = async (page: Page) => {
   await page.goto('/')
+  await expect(page.locator('.featured')).toBeAttached()
   await expect(page.locator('html')).toHaveClass(/lenis/)
   await page.evaluate(() => document.fonts.ready)
   await page.locator('.hero').evaluate((hero) => Promise.all(hero.getAnimations().map((animation) => animation.finished)))

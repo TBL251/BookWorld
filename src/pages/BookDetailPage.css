@@ -23,20 +23,55 @@
 }
 
 @media (min-width: 768px) {
+  /*
+   * The cover stands in the middle of the window, and the words where they would be in the middle beside it at their
+   * usual height. They are not centred for real: a deal, a font or the shelf that comes later would then move the
+   * button away under a press.
+   */
   .book-hero-grid {
+    /* As tall as the window allows. */
+    --cover: clamp(14rem, min(36vw, 52svh), 32rem);
+    --usual: 36rem;
+    --top: max(2.5rem, (100svh - var(--header-height) - 1.5 * var(--cover) - 0.5rem) / 2);
     min-height: calc(100svh - var(--header-height));
     grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
+    align-content: start;
     column-gap: clamp(2.5rem, 6vw, 6rem);
-    padding-block: 2.5rem 3rem;
+    padding-block: var(--top) 3rem;
   }
 
-  /* As tall as the window allows. */
   .book-hero-cover {
-    width: clamp(14rem, min(36vw, 52svh), 32rem);
+    width: var(--cover);
+  }
+
+  .book-hero-text {
+    margin-top: max(2.5rem - var(--top), (1.5 * var(--cover) - var(--usual)) / 2);
   }
 
   .book-hero-title {
     font-size: clamp(2.75rem, min(6vw, 11svh), 6rem);
+  }
+}
+
+/* Always on a line of its own where the button may not fit beside it, whatever the font and the price. */
+@media (max-width: 1023px) {
+  .book-hero-price {
+    flex-basis: 100%;
+  }
+}
+
+/* In between, most titles fit on one line. */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  .book-hero-grid {
+    --usual: 28rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* As wide as any price below a million, so that a deal or the font does not move the button sideways. */
+  .book-hero-price {
+    min-width: 5.05em;
+    margin-right: -1rem;
   }
 }

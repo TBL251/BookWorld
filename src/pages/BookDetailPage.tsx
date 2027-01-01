@@ -62,11 +62,6 @@ export function BookDetailPage() {
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
               <p className="book-hero-price text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">
                 {formatPrice(bookPrice(state, book))}
-                {deal && (
-                  <span className="mt-1 block text-lg font-medium tracking-normal">
-                    <OldPrice price={deal.price} normal={book.price} />
-                  </span>
-                )}
               </p>
               {available > 0 ? (
                 <button
@@ -89,7 +84,10 @@ export function BookDetailPage() {
               <FavoriteButton book={book} />
             </div>
             {deal && (
-              <div className="mt-3 border-l-8 border-current pl-4">
+              <div className="mt-4 border-l-8 border-current pl-4">
+                <p className="text-lg font-medium tabular-nums">
+                  <OldPrice price={deal.price} normal={book.price} />
+                </p>
                 <p className="font-bold">
                   <Link to="/flash-sale" className="underline underline-offset-4">
                     Flash sale
@@ -128,7 +126,7 @@ export function BookDetailPage() {
                 </Link>
               )}
             </p>
-            {/* Unseen until the account is there: its room is kept, or the button above would move away under a press. */}
+            {/* Unseen until the account is there: its room is kept, so that nothing below moves. */}
             {(state.account || (status !== 'ready' && wasSignedIn())) && (
               <ShelfSelect book={book} className={`mt-3 max-w-60 ${state.account ? '' : 'invisible'}`} />
             )}

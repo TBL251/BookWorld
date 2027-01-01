@@ -24,7 +24,7 @@ test('a guest is asked to choose an account', async ({ page }) => {
 
 // The letters that stand in for the web font are wider, and on a slow connection they stay for seconds.
 test('the days under the chart fit the narrowest phones without the web font', async ({ page }) => {
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort())
+  await page.route('**/*.woff2', (route) => route.abort())
   await choose(page, 'Linh')
   for (const width of [320, 360]) {
     await page.setViewportSize({ width, height: 844 })
