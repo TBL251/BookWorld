@@ -34,9 +34,36 @@ test('the free tier asks as often as it likes, and an empty question is explaine
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-test('a guest is sent to sign in or to the store', async ({ page }) => {
+test('a guest asks as well, and sees the books without scrolling', async ({ page }) => {
+  for (const [width, height] of [[390, 844], [1280, 800]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/assistant')
+    await ask(page, 'Tiểu thuyết trinh thám')
+    await expect(page.getByRole('heading', { name: '8 cuốn hợp với bạn' })).toBeFocused()
+    await expect(page.getByText('Trợ lý hiểu là: thể loại Văn học. Không có cuốn nào nhắc tới “trinh thám”')).toBeVisible()
+    // At least half of the first cover.
+    const cover = (await page.getByRole('article').first().locator('.cover-frame').boundingBox())!
+    expect(cover.y + cover.height / 2, `${width}px`).toBeLessThan(height)
+    expect(cover.y, `${width}px`).toBeGreaterThan(0)
+  }
+
+  await ask(page, 'Sách giảm giá')
+  await expect(page.getByText('Hiện không có cuốn nào đang giảm giá.')).toBeVisible()
+  await page.getByRole('main').getByRole('link', { name: 'Xem voucher' }).click()
+  await expect(page).toHaveURL('/vouchers')
+})
+
+test('an answer goes with the account that asked', async ({ page }) => {
+  await choose(page, 'Minh')
   await page.goto('/assistant')
-  await expect(page.getByRole('link', { name: 'Chọn tài khoản demo' })).toBeVisible()
-  await page.getByRole('link', { name: 'tự lọc ở cửa hàng' }).click()
-  await expect(page.getByRole('article')).toHaveCount(24)
+  await ask(page, 'sách kinh tế')
+  await expect(page.getByRole('article')).toHaveCount(3)
+  await page.evaluate(() => {
+    const shop = JSON.parse(localStorage.getItem('bookworld:shop:v2')!) as { account: unknown; accountId: unknown }
+    const now = JSON.stringify({ ...shop, account: null, accountId: null })
+    localStorage.setItem('bookworld:shop:v2', now)
+    window.dispatchEvent(new StorageEvent('storage', { key: 'bookworld:shop:v2', newValue: now }))
+  })
+  await expect(page.getByRole('article')).toHaveCount(0)
+  await expect(page.getByLabel('Câu hỏi của bạn')).toBeVisible()
 })

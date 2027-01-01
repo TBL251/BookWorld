@@ -4,8 +4,7 @@ import { BookCard } from '../components/book/BookCard'
 import { useShop } from '../context/shop'
 import { useCatalogue } from '../hooks/useCatalogue'
 import { books } from '../data/books'
-import { isRemote } from '../lib/supabase'
-import { describe, examples, recommend, understand } from '../services/assistant'
+import { describe, examples, missing, recommend, understand } from '../services/assistant'
 import { bookPrice } from '../services/flashSale'
 import { availableCopies } from '../services/orders'
 import type { Book } from '../types'
@@ -14,41 +13,26 @@ import './AssistantPage.css'
 export function AssistantPage() {
   const { state, status } = useShop()
   const { length } = useCatalogue()
-  const { account, accountId } = state
-  const [answer, setAnswer] = useState<Answer | null>(null)
+  const { accountId } = state
+  const [given, setGiven] = useState<Answer | null>(null)
+  // It leaves with the account that asked.
+  const answer = given?.accountId === accountId ? given : null
 
   return (
     <>
       <title>Trợ lý tìm sách | BookWorld</title>
       <meta name="description" content="Mô tả cuốn sách bạn muốn đọc bằng một câu, trợ lý lọc danh mục giúp bạn." />
-      <section className="ask">
+      <section className={`ask ${answer ? 'is-answered' : ''}`}>
         <h1 tabIndex={-1} className="text-display">
           Bạn muốn <em className="serif">đọc gì?</em>
         </h1>
-        <p className="mt-3 max-w-[40.6em] text-lg">
+        <p className="mt-3 max-w-[40.6em] text-lg" hidden={answer !== null}>
           Tả bằng một câu: chủ đề, tâm trạng, tác giả hay mức giá. Trợ lý tìm theo từ khóa trong {length} cuốn của cửa hàng,
           không phải AI.
         </p>
-        {status === 'loading' ? (
-          <p className="mt-6">Đang tải…</p>
-        ) : accountId && account ? (
-          <Assistant key={accountId} accountId={accountId} onAnswer={setAnswer} />
-        ) : (
-          <>
-            <Link to="/account" className="button mt-6">
-              <span className="bw-fold">{isRemote ? 'Đăng nhập để hỏi' : 'Chọn tài khoản demo'}</span>
-            </Link>
-            <p className="mt-4">
-              Hoặc{' '}
-              <Link to="/store" className="font-bold underline underline-offset-4">
-                tự lọc ở cửa hàng
-              </Link>
-              , không cần tài khoản.
-            </p>
-          </>
-        )}
+        {status === 'loading' ? <p className="mt-6">Đang tải…</p> : <Assistant key={accountId} accountId={accountId} onAnswer={setGiven} />}
       </section>
-      {answer?.accountId === accountId && answer && <AnswerShelf key={answer.at} answer={answer} />}
+      {answer && <AnswerShelf key={answer.at} answer={answer} />}
     </>
   )
 }
@@ -57,13 +41,17 @@ interface Answer {
   question: string
   understood: string[]
   books: Book[]
-  accountId: string
+  /** What none of these books speaks of, or empty. */
+  missing: string
+  /** Asked for books on sale when there is none at all. */
+  noSale: boolean
+  accountId: string | null
   /** Tells two answers to the same question apart. */
   at: number
 }
 
 interface AssistantProps {
-  accountId: string
+  accountId: string | null
   onAnswer: (answer: Answer) => void
 }
 
@@ -82,12 +70,17 @@ function Assistant({ accountId, onAnswer }: AssistantProps) {
     }
     setError('')
     const request = understand(question)
+    const priceOf = (book: Book) => bookPrice(state, book)
+    const found = recommend(request, (book) => availableCopies(state, book.id), priceOf)
+    const unknown = missing(request, found)
     onAnswer({
       question,
       accountId,
       at: Date.now(),
-      understood: describe(request),
-      books: recommend(request, (book) => availableCopies(state, book.id), (book) => bookPrice(state, book)),
+      understood: describe(unknown ? { ...request, typed: '' } : request),
+      books: found,
+      missing: unknown,
+      noSale: request.onSale && books.every((book) => priceOf(book) === book.price),
     })
   }
 
@@ -119,7 +112,7 @@ function Assistant({ accountId, onAnswer }: AssistantProps) {
         </div>
       </form>
 
-      <div role="group" aria-label="Câu hỏi mẫu" className="mt-3 flex flex-wrap justify-center gap-x-6">
+      <div role="group" aria-label="Câu hỏi mẫu" className="ask-examples mt-3 flex flex-wrap justify-center gap-x-6">
         {examples.map((example) => (
           <button
             key={example}
@@ -152,8 +145,17 @@ function AnswerShelf({ answer }: { answer: Answer }) {
         {answer.understood.length > 0
           ? `Trợ lý hiểu là: ${answer.understood.join(', ')}.`
           : 'Trợ lý chưa nhận ra chủ đề, tác giả hay mức giá nào.'}
+        {answer.missing && ` Không có cuốn nào nhắc tới “${answer.missing}”, dưới đây là những cuốn hợp với phần còn lại.`}
       </p>
-      {answer.books.length > 0 ? (
+      {answer.noSale ? (
+        <p className="mt-4">
+          Hiện không có cuốn nào đang giảm giá.{' '}
+          <Link to="/vouchers" className="font-bold underline underline-offset-4">
+            Xem voucher
+          </Link>{' '}
+          để giảm cho cả đơn.
+        </p>
+      ) : answer.books.length > 0 ? (
         <ul className="answer-shelf mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10">
           {answer.books.map((book) => (
             <li key={book.id}>

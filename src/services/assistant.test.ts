@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest'
-import { describe as explain, examples, recommend, understand } from './assistant'
+import { books } from '../data/books'
+import { describe as explain, examples, missing, recommend, understand } from './assistant'
 
-const ask = (text: string) => recommend(understand(text), (book) => book.stock, (book) => book.price).map((book) => book.id)
+/** With these books at two thirds of their price. */
+const ask = (text: string, sale: string[] = []) =>
+  recommend(understand(text), (book) => book.stock, (book) => (sale.includes(book.id) ? (book.price * 2) / 3 : book.price)).map((book) => book.id)
 
 test.each([
   ['dưới 200k', undefined, 200_000],
@@ -45,8 +48,43 @@ test('an age is not a price, and neither is a number without a unit', () => {
     const { minPrice, maxPrice } = understand(text)
     expect([minPrice, maxPrice], text).toEqual([undefined, undefined])
   }
-  expect(ask('Truyện cho bé dưới 10 tuổi').length).toBeGreaterThan(0)
-  expect(understand('truyện cho bé 10 tuổi dưới 90k')).toMatchObject({ maxPrice: 90_000, category: 'van-hoc' })
+  expect(understand('truyện cho bé 10 tuổi dưới 90k')).toMatchObject({ maxPrice: 90_000, category: 'thieu-nhi', words: [] })
+})
+
+test('someone up to 15 gets books for children, unless a book is named', () => {
+  const forChildren = ['coc-go-cua-nha-troi', 'meo-mun-so-bong-minh']
+  for (const text of ['Truyện cho bé dưới 10 tuổi', 'tiểu thuyết cho trẻ từ 6 đến 10 tuổi', 'truyện 8 tuổi', 'truyện cho con']) expect(ask(text), text).toEqual(forChildren)
+  for (const text of ['truyện cho người trên 15 tuổi', 'truyện 30 tuổi']) expect(understand(text).category, text).toBe('van-hoc')
+  expect(ask('Truyện Kiều cho bé 10 tuổi')).toEqual(['truyen-kieu'])
+})
+
+test('books on sale are those that cost less now', () => {
+  const sale = ['so-do', 'chi-pheo']
+  for (const text of ['Sách giảm giá', 'có cuốn nào đang sale không', 'flash sale', 'sách khuyến mãi']) {
+    expect(ask(text, sale).sort(), text).toEqual(['chi-pheo', 'so-do'])
+    expect(ask(text), text).toEqual([])
+  }
+  expect(ask('sách kinh tế giảm giá', sale)).toEqual([])
+  expect(ask('sách giảm giá dưới 50k', sale)).toEqual(['chi-pheo'])
+  expect(explain(understand('sách giảm giá'))).toEqual(['đang giảm giá'])
+})
+
+test('a present is any book that can be bought, or one for a child', () => {
+  const inStock = books.filter(({ stock }) => stock > 0).map(({ id }) => id)
+  for (const text of ['Quà tặng bạn gái', 'sách làm quà cho mẹ', 'món quà sinh nhật cho thầy', 'quà tặng']) {
+    expect(understand(text).words, text).toEqual([])
+    expect(ask(text).sort(), text).toEqual(inStock.sort())
+  }
+  for (const text of ['quà tặng bé 5 tuổi', 'quà sinh nhật cho con gái', 'quà tặng cháu']) expect(understand(text), text).toMatchObject({ category: 'thieu-nhi', onlyAvailable: true, words: [] })
+  expect(understand('quà tặng còn hàng không quá 100.000đ')).toMatchObject({ maxPrice: 100_000, onlyAvailable: true, category: undefined, words: [] })
+})
+
+test('what no book speaks of is named, and the rest is answered all the same', () => {
+  const without = (text: string) => missing(understand(text), recommend(understand(text), (book) => book.stock, (book) => book.price))
+  expect(ask('Tiểu thuyết trinh thám')).toHaveLength(8)
+  expect(without('Tiểu thuyết trinh thám')).toBe('trinh thám')
+  expect(without('sách trinh thám dưới 100k')).toBe('trinh thám')
+  for (const text of ['Truyện buồn của Nam Cao', 'sách kinh tế', 'tàu ngầm hạt nhân', ...examples]) expect(without(text), text).toBe('')
 })
 
 test('a name in full counts more than its words one by one', () => {

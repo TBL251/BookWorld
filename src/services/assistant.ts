@@ -44,6 +44,7 @@ export interface Question {
   maxPrice?: number
   onlyAvailable: boolean
   cheapest: boolean
+  onSale: boolean
   /** What is left after everything above was understood. */
   words: string[]
   /** The same words as the customer typed them, or the title of a named book. */
@@ -52,7 +53,7 @@ export interface Question {
 
 export function understand(question: string): Question {
   let text = ` ${normalizeText(question).replace(/[–—]/g, '-').replace(/[^\p{L}\p{N}.,-]+/gu, ' ')} `
-  const result: Question = { onlyAvailable: false, cheapest: false, words: [], typed: '' }
+  const result: Question = { onlyAvailable: false, cheapest: false, onSale: false, words: [], typed: '' }
 
   /** Applies the first match and removes it, so its words are not searched again. */
   const take = (pattern: string, apply: (match: RegExpMatchArray) => void) => {
@@ -63,8 +64,13 @@ export function understand(question: string): Question {
     return true
   }
 
+  let forChildren = false
   // An age is no price.
-  take('(?:(?:tu|duoi|tren|khoang)\\s+)?\\d+(?:\\s*(?:den|toi|-)\\s*\\d+)?\\s*tuoi', () => undefined)
+  take('(?:(tren)\\s+|(?:tu|duoi|khoang)\\s+)?(\\d+)(?:\\s*(?:den|toi|-)\\s*\\d+)?\\s*tuoi', ([, above, age]) => {
+    forChildren = !above && Number(age) <= 15
+  })
+  // Before the prices, which begin with "giá" as well.
+  take('(?:dang )?(?:giam gia|flash sale|khuyen mai|sale)', () => (result.onSale = true))
   take(`(?:tu|khoang|gia)?\\s*${NUMBER}\\s*(?:den|toi|-)\\s*${NUMBER}`, ([, low, lowUnit, high, highUnit]) => {
     result.minPrice = amount(low, lowUnit ?? highUnit)
     result.maxPrice = amount(high, highUnit)
@@ -86,20 +92,37 @@ export function understand(question: string): Question {
   // On its own only with a unit: "100 bí quyết" is a title.
   if (!take(`(?:khoang|tam|gia|co)\\s*${NUMBER}`, around) && result.minPrice === undefined && result.maxPrice === undefined) take(PRICE, around)
   take('con hang|con sach', () => (result.onlyAvailable = true))
+  // Never "quà" alone: without its marks it is the "quá" of "không quá 100.000đ".
+  const receivers = '(be|con gai|con trai|con|chau)|ban gai|ban trai|ban than|nguoi yeu|bo|me|ong|ba|vo|chong|thay|co giao|co'
+  take(`(?:qua tang|qua sinh nhat|mon qua|lam qua)(?: sinh nhat)?(?:(?: cho)? (?:${receivers}))?`, ([, child]) => {
+    result.onlyAvailable = true
+    forChildren ||= child !== undefined
+  })
   take('re nhat|gia re|re thoi|re', () => (result.cheapest = true))
 
+  /** Longest first, so "buồn cười" is not read as "buồn". */
+  const longestFirst = (words: string[]) => [...words].sort((a, b) => b.length - a.length)
+  /** Its other words say the same once more, and are not searched for. */
+  const drop = (words: string[]) => {
+    for (const word of longestFirst(words)) while (take(word, () => undefined)) continue
+  }
   const takeOne = <Id extends string>(lists: Record<Id, string[]>) => {
-    // Longest first, so "buồn cười" is not read as "buồn".
-    const options = Object.entries<string[]>(lists).flatMap(([id, words]) => words.map((word) => ({ id: id as Id, word })))
-    options.sort((a, b) => b.word.length - a.word.length)
-    return options.find(({ word }) => take(word, () => undefined))?.id
+    const ids = Object.keys(lists) as Id[]
+    const first = longestFirst(ids.flatMap((id) => lists[id])).find((word) => take(word, () => undefined))
+    const found = ids.find((id) => first !== undefined && lists[id].includes(first))
+    if (found) drop(lists[found])
+    return found
   }
   // The title is searched as words too, so naming a book must win over the topics inside its name.
   const named = books.find((book) => text.includes(` ${normalizeText(book.title)} `))
   if (named) return { ...result, words: normalizeText(named.title).split(' '), typed: named.title }
 
   result.mood = takeOne(moodWords)
-  result.category = takeOne(categoryWords)
+  // "Truyện cho bé" is no literature.
+  if (forChildren || takeOne({ 'thieu-nhi': categoryWords['thieu-nhi'] })) {
+    result.category = 'thieu-nhi'
+    drop([...categoryWords['thieu-nhi'], ...categoryWords['van-hoc']])
+  } else result.category = takeOne(categoryWords)
   result.words = text
     .replace(/[.,-]/g, ' ')
     .split(' ')
@@ -110,7 +133,7 @@ export function understand(question: string): Question {
 }
 
 /** What was understood, in words the customer can check. */
-export function describe({ category, mood, minPrice, maxPrice, onlyAvailable, cheapest, typed }: Question): string[] {
+export function describe({ category, mood, minPrice, maxPrice, onlyAvailable, cheapest, onSale, typed }: Question): string[] {
   const price =
     minPrice !== undefined && maxPrice !== undefined
       ? `giá ${formatPrice(minPrice)} đến ${formatPrice(maxPrice)}`
@@ -121,6 +144,7 @@ export function describe({ category, mood, minPrice, maxPrice, onlyAvailable, ch
     category && `thể loại ${findCategory(category).name}`,
     mood && `tâm trạng ${findMood(mood).name}`,
     price,
+    onSale && 'đang giảm giá',
     onlyAvailable && 'còn hàng',
     cheapest && 'rẻ trước',
     typed !== '' && `có chữ “${typed}”`,
@@ -144,8 +168,8 @@ const score = (book: Book, words: string[]) => {
 }
 
 export function recommend(question: Question, available: (book: Book) => number, priceOf: (book: Book) => number): Book[] {
-  const { category, mood, minPrice = 0, maxPrice = Infinity, onlyAvailable, cheapest, words } = question
-  const understood = Boolean(category || mood || question.minPrice || question.maxPrice || onlyAvailable || cheapest)
+  const { category, mood, minPrice = 0, maxPrice = Infinity, onlyAvailable, cheapest, onSale, words } = question
+  const understood = Boolean(category || mood || question.minPrice || question.maxPrice || onlyAvailable || cheapest || onSale)
   if (!understood && words.length === 0) return []
 
   let found = books.filter(
@@ -154,7 +178,8 @@ export function recommend(question: Question, available: (book: Book) => number,
       (!mood || book.mood === mood) &&
       priceOf(book) >= minPrice &&
       priceOf(book) <= maxPrice &&
-      (!onlyAvailable || available(book) > 0),
+      (!onlyAvailable || available(book) > 0) &&
+      (!onSale || priceOf(book) < book.price),
   )
   // All the words in a row, such as the name of a writer, say more than one of them somewhere.
   const phrase = ` ${words.join(' ')} `
@@ -174,6 +199,9 @@ export function recommend(question: Question, available: (book: Book) => number,
   // Books that can be bought come first; the sort keeps the order otherwise.
   return found.sort((a, b) => Number(available(b) > 0) - Number(available(a) > 0))
 }
+
+/** What the customer typed and none of the books found speaks of; they fit only the rest of the question. */
+export const missing = ({ words, typed }: Question, found: Book[]) => (found.every((book) => score(book, words) === 0) && found.length > 0 ? typed : '')
 
 export const examples = [
   'Sách kinh tế dưới 150k',

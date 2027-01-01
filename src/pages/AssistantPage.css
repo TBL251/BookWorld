@@ -10,6 +10,26 @@
   text-align: center;
 }
 
+/* Then the books come first, above the lower edge of a laptop. */
+.ask.is-answered {
+  min-height: 0;
+  padding-block: 1.5rem;
+}
+
+.ask.is-answered h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.ask.is-answered form {
+  margin-top: 1rem;
+}
+
+@media (max-width: 767px) {
+  .ask.is-answered .ask-examples {
+    display: none;
+  }
+}
+
 .ask-field {
   width: 100%;
   min-width: 0;
