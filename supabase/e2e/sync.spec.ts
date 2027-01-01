@@ -1,6 +1,7 @@
-import { expect as usual, test, type Browser, type Page } from '@playwright/test'
+import { expect as usual, test, type Browser, type Page, type Route } from '@playwright/test'
 import { sql } from '../tests/helpers.ts'
-import { signUp } from './signUp.ts'
+import { addToCart } from './addToCart.ts'
+import { createAccount, signUp } from './signUp.ts'
 
 // The notebook and the marks are kept in the browser and sent a moment later. These are the ways in which an entry got
 // lost between the two.
@@ -291,4 +292,85 @@ test('reading on at once in an ebook opened for the first time here keeps the ne
   await followToEbook(page)
   await readOn(page, 30)
   await expect.poll(() => reading(email)?.block).toBe(30)
+})
+
+const API = 'http://localhost:14321/**'
+/** No answer at all, until the returned function is called. What was asked before that stays without one: taking the
+    route away instead would let it through. */
+async function hang(page: Page) {
+  let hanging = true
+  const held: Route[] = []
+  await page.route(API, (route) => (hanging ? void held.push(route) : route.continue()))
+  return { held, end: () => (hanging = false) }
+}
+const signInForm = (page: Page) => page.getByRole('heading', { name: 'Đăng nhập' })
+const toAccount = (page: Page) => page.getByRole('link', { name: /^Tài khoản ./ }).click()
+const signOut = (page: Page) => page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+const hasSession = (page: Page) => page.evaluate(() => Object.keys(localStorage).some((name) => /^sb-.+-auth-token$/.test(name)))
+
+for (const expired of [false, true]) {
+  test(`leaving anyway takes a moment while the network hangs${expired ? ', also when the session has to be renewed' : ''}`, async ({ page }) => {
+    test.setTimeout(60_000)
+    const email = await signUp(page)
+    await openTracker(page)
+    const network = await hang(page)
+    await write(page, 55)
+    if (expired)
+      await page.evaluate(() => {
+        const key = Object.keys(localStorage).find((name) => /^sb-.+-auth-token$/.test(name))!
+        localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), expires_at: 1 }))
+      })
+    await toAccount(page)
+    await signOut(page)
+    await page.getByRole('button', { name: 'Vẫn đăng xuất' }).click()
+    await expect(signInForm(page)).toBeVisible({ timeout: 1000 })
+    await expect(page.getByRole('banner').getByRole('alert')).toBeHidden()
+    expect(await hasSession(page)).toBe(false)
+
+    // In the same tab: what still hangs holds the next person back for 15 seconds at most.
+    network.end()
+    await createAccount(page)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào', { timeout: 25_000 })
+    expect(entries(email)).toEqual([])
+  })
+}
+
+test('leaving with everything saved does not wait for a network that hangs', async ({ page }) => {
+  await signUp(page)
+  await hang(page)
+  await signOut(page)
+  await expect(signInForm(page)).toBeVisible({ timeout: 5000 })
+})
+
+test('what one account still had to send never reaches the next one', async ({ page }) => {
+  test.setTimeout(60_000)
+  await signUp(page)
+  await addToCart(page, 'truyen-kieu')
+  const network = await hang(page)
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Thêm một cuốn Truyện Kiều' }).click()
+  await page.keyboard.press('Escape')
+  await toAccount(page)
+  await signOut(page)
+  await expect(signInForm(page)).toBeVisible()
+  network.end()
+  const next = await createAccount(page)
+  await expect.poll(() => hasSession(page)).toBe(true)
+  // Only now the connection of before breaks off.
+  for (const route of network.held) await route.abort().catch(() => undefined)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào', { timeout: 25_000 })
+  await page.waitForTimeout(1000)
+  expect(sql(`select count(*) from public.cart_items where user_id = ${user(next)}`)).toBe('0')
+})
+
+test('whoever signs in right after someone left is not thrown out again', async ({ page }) => {
+  await signUp(page)
+  await page.route('**/auth/v1/logout**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  await signOut(page)
+  await createAccount(page)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await page.waitForTimeout(2000)
+  expect(await hasSession(page)).toBe(true)
 })

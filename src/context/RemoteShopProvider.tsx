@@ -2,12 +2,12 @@ import type { Session } from '@supabase/supabase-js'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { findBook, initialPosition, setCatalogue } from '../data/books'
 import { findTier } from '../data/membership'
-import { getSupabase } from '../lib/supabase'
+import { forgetSession, getSupabase } from '../lib/supabase'
 import { setFavorite } from '../services/accounts'
 import { afterChange, readFlash, untilChange, type FlashAnswer } from '../services/flashSale'
 import { availableCopies, cartWithout, MAX_PER_BOOK, quantityInCart, setQuantity } from '../services/orders'
 import { loadShop, saveShop } from '../services/storage'
-import { forget, inOrder, onRefused, receiveReading, receiveTracker, sendAll } from '../services/sync'
+import { forget, inOrder, onRefused, receiveReading, receiveTracker, sendAll, startOver, thisRound } from '../services/sync'
 import { quote } from '../services/tiers'
 import { saveNotes } from '../services/club'
 import type { Account, Book, CartItem, Order, Promo, ShopState } from '../types'
@@ -103,13 +103,20 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
     }
 
     const fetchShop = async (session: Session | null): Promise<ShopState> => {
+      const current = thisRound()
+      /** After every answer: whoever asked may have left meanwhile, and nothing of theirs is stored here again. */
+      const stillHere = () => {
+        if (!current()) throw new Error('Signed out meanwhile')
+      }
       // Together, so that a price does not change right after it has been shown.
       const [sold, flash] = await Promise.all([fetchCatalogue(), fetchFlash()])
+      stillHere()
       const guest = { ...guestState(), sold, flash }
       if (!session) return guest
 
       const supabase = await getSupabase()
       const { data, error } = await supabase.rpc('get_my_shop')
+      stillHere()
       // Its only answer of that kind: the account is gone, for example deleted on another device.
       if (error?.code === CUSTOMER_ERROR) {
         await supabase.auth.signOut({ scope: 'local' })
@@ -124,6 +131,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       const { id } = session.user
       receiveReading(id, shop.reading)
       const { data: row, error: failed } = await supabase.from('trackers').select('data').maybeSingle<{ data: unknown }>()
+      stillHere()
       if (failed) throw failed
       receiveTracker(id, row?.data)
       let next: ShopState = { ...guest, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, favorites: shop.favorites, isAdmin: shop.isAdmin }
@@ -142,6 +150,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         }
         const rows = next.cart.map((item) => ({ book_id: item.bookId, quantity: item.quantity }))
         const saved = rows.length > 0 ? await supabase.from('cart_items').upsert(rows) : { error: null }
+        stillHere()
         if (saved.error) throw saved.error
         // Keep what was added to the guest cart since it was read above.
         saveGuestCart(cartWithout(readGuest().cart, guest.cart))
@@ -152,10 +161,12 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
 
     const refresh = () =>
       inOrder(async () => {
+        const current = thisRound()
         try {
           const { data } = await (await getSupabase()).auth.getSession()
           const before = changes.current
           const next = await fetchShop(data.session)
+          if (!current()) return false
           // Changed meanwhile: the change is still on its way to the server, so keep it on screen.
           const changed = changes.current !== before && latest.current.accountId === next.accountId
           savedFavorites.current = next.favorites
@@ -164,6 +175,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
           setStatus('ready')
           return true
         } catch {
+          if (!current()) return false
           setStatus('error')
           setNotice(OFFLINE)
           return false
@@ -173,9 +185,10 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
     /** Slots go and an admin may stop the sale, while the rest of the shop stays as it is. */
     const refreshFlash = () =>
       inOrder(async () => {
+        const current = thisRound()
         try {
           const flash = await fetchFlash()
-          show({ ...latest.current, flash })
+          if (current()) show({ ...latest.current, flash })
         } catch {
           // Asked again in a minute, and an order at a price that no longer counts is refused.
         }
@@ -285,16 +298,32 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         // Without a connection this could take much longer, and the answer would be the same.
         const tooLong = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000))
         if (accountId && !anyway && !(await Promise.race([sendAll(accountId), tooLong]))) return false
-        // In the queue, because a load that is still running would bring the account back. The shop is loaded again when
-        // the client says that the session is gone, and until then, or without a connection, this is a guest as well.
-        await inOrder(async () => {
-          await (await getSupabase()).auth.signOut({ scope: 'local' })
-          const { sold, flash } = latest.current
-          show({ ...guestState(), sold, flash })
-          setEmail(null)
-          // Club notes exist only here, so just deleting the account removes them.
-          if (accountId) forget(accountId)
-        })
+        const { auth } = await getSupabase()
+        // In the queue, because a load that is still running would bring the account back, and because the form to sign in
+        // must come only after it: what the next person does would be thrown away below.
+        const left =
+          !anyway &&
+          (await Promise.race([
+            inOrder(() => auth.signOut({ scope: 'local' })).then(
+              ({ error }) => !error,
+              () => false,
+            ),
+            tooLong,
+          ]))
+        if (!left) {
+          startOver()
+          forgetSession()
+          // Without a session it asks nobody. It tells this page that the account is gone.
+          await auth.signOut({ scope: 'local' })
+        }
+        // The shop is loaded again when the client says that the session is gone. Until then, or without a connection, this
+        // is a guest as well.
+        const { sold, flash } = latest.current
+        show({ ...guestState(), sold, flash })
+        setEmail(null)
+        setNotice('')
+        // Club notes exist only here, so just deleting the account removes them.
+        if (accountId) forget(accountId)
         return true
       },
       deleteAccount: async () => {

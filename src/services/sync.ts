@@ -1,4 +1,4 @@
-import { getSupabase, isRemote } from '../lib/supabase'
+import { dropRequests, getSupabase, isRemote } from '../lib/supabase'
 import { isRecord, readRecord, writeRecord } from './localRecord'
 import { changedParts, merge, type Parts } from './merge'
 import { isProgress, loadProgress, progressOf, progressParts, saveProgress, startedEbooks } from './reading'
@@ -76,8 +76,35 @@ function createQueue() {
     return next
   }
 }
-/** Loading the shop waits here as well, because it brings these things along. */
-export const inOrder = createQueue()
+let queue = createQueue()
+let round = 0
+
+/** The returned function is true as long as `startOver()` has not been called since. */
+export function thisRound() {
+  const mine = round
+  return () => mine === round
+}
+
+/**
+ * Loading the shop waits here as well, because it brings these things along. Work of an earlier round neither starts nor
+ * answers: it would run in the name of whoever signed in since.
+ */
+export function inOrder<T>(work: () => Promise<T>): Promise<T> {
+  const current = thisRound()
+  return new Promise((resolve, reject) => {
+    queue(() => (current() ? work() : Promise.reject(new Error('Signed out meanwhile')))).then(
+      (value) => current() && resolve(value),
+      (error: unknown) => current() && reject(error as Error),
+    )
+  })
+}
+
+/** For leaving the account while the network hangs: nothing waits for what was asked before. */
+export function startOver() {
+  dropRequests()
+  queue = createQueue()
+  round += 1
+}
 
 const waiting = new Map<string, { thing: Thing; timer: number }>()
 /** What the server does not take, such as a notebook that is too large. Tried again after the next change. */
@@ -89,9 +116,14 @@ export function onRefused(callback: () => void) {
 }
 
 async function send(thing: Thing) {
+  const current = thisRound()
   if (unsent(thing).length === 0) return
   // Never compared with the server, such as an ebook opened here for the first time: another device may have been further.
-  if (!confirmed(thing)) receive(thing, await thing.fetch())
+  if (!confirmed(thing)) {
+    const server = await thing.fetch()
+    if (!current()) return
+    receive(thing, server)
+  }
   const changed = unsent(thing)
   if (changed.length === 0) return
   const base = confirmed(thing) ?? {}
@@ -100,6 +132,8 @@ async function send(thing: Thing) {
   const placeOnly = changed.join() === 'place'
   const sent = placeOnly ? mine : merge(base, mine, (await thing.fetch()) ?? {})
   const { error } = await thing.send(sent, placeOnly)
+  // This browser has forgotten the account since.
+  if (!current()) return
   if (error) {
     // Classes 22 and 23 are about the value itself, so the same value is refused again.
     if (/^2[23]/.test(error.code ?? '')) {
