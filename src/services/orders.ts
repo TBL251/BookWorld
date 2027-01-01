@@ -1,6 +1,6 @@
 import { findBook } from '../data/books'
 import { findTier } from '../data/membership'
-import type { CartItem, Order, PaymentMethod, Price, Promo, Recipient, ShippingZone, ShopState } from '../types'
+import type { CartItem, Order, OrderLine, PaymentMethod, Price, Promo, Recipient, ShippingZone, ShopState } from '../types'
 import { bookPrice, slotsExceeded } from './flashSale'
 import { calculatePrice } from './pricing'
 
@@ -36,6 +36,23 @@ export const cartWithout = (cart: CartItem[], taken: CartItem[]) =>
 
 export const quantityInCart = (state: ShopState, bookId: string) =>
   state.cart.find((item) => item.bookId === bookId)?.quantity ?? 0
+
+/** How many of each book of an order the cart has to hold for it to be bought again, on top of what is there, and why not all of them fit. */
+export const buyAgain = (state: ShopState, lines: OrderLine[]) =>
+  lines.map(({ bookId, title, quantity }) => {
+    const inCart = quantityInCart(state, bookId)
+    const added = Math.max(0, Math.min(quantity, mostInCart(state, bookId) - inCart))
+    const book = findBook(bookId)
+    const problem =
+      added === quantity
+        ? ''
+        : !book || book.hidden
+          ? 'không còn bán'
+          : availableCopies(state, bookId) === 0
+            ? 'hết hàng'
+            : `thêm được ${added} trên ${quantity} cuốn`
+    return { bookId, title, quantity: inCart + added, added, problem }
+  })
 
 export const cartSubtotal = (state: ShopState) =>
   state.cart.reduce((sum, item) => {

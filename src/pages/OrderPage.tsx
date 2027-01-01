@@ -8,7 +8,7 @@ import { useShop } from '../context/shop'
 import { findTier } from '../data/membership'
 import { useRequireAccount } from '../hooks/useRequireAccount'
 import { isRemote } from '../lib/supabase'
-import { findOrder } from '../services/orders'
+import { buyAgain, findOrder } from '../services/orders'
 import { isWaitingForTransfer, paymentNames } from '../services/orderStatus'
 import { formatNumber } from '../services/pricing'
 import { NotFoundPage } from './NotFoundPage'
@@ -25,9 +25,10 @@ const headings = {
 
 export function OrderPage() {
   const { id } = useParams()
-  const { state, status, refresh, cancelOrder, payDemo } = useShop()
+  const { state, status, refresh, cancelOrder, payDemo, setQuantity, setCartOpen } = useShop()
   const requireAccount = useRequireAccount()
   const [asking, setAsking] = useState(false)
+  const [missing, setMissing] = useState('')
   const order = findOrder(state, id)
   // The links in the emails are often opened where nobody is signed in.
   const isGuest = isRemote && !order && !state.account
@@ -43,6 +44,15 @@ export function OrderPage() {
   }
 
   const { recipient } = order
+  const addAgain = () => {
+    const books = buyAgain(state, order.lines)
+    const fits = books.filter(({ added }) => added > 0)
+    for (const { bookId, quantity } of fits) setQuantity(bookId, quantity)
+    const problems = books.filter(({ problem }) => problem).map(({ title, problem }) => `${title} (${problem})`)
+    setMissing(problems.length > 0 ? `${fits.length > 0 ? 'Đã thêm vào giỏ, trừ' : 'Không thêm được'} ${problems.join(', ')}.` : '')
+    // The cart would cover what is said here.
+    if (problems.length === 0) setCartOpen(true)
+  }
 
   return (
     <section className="container-page max-w-3xl pt-10 pb-24">
@@ -97,12 +107,20 @@ export function OrderPage() {
         <Link to="/store" className="text-link">
           Tiếp tục xem sách
         </Link>
+        {(order.status === 'delivered' || order.status === 'cancelled') && (
+          <button type="button" className="text-link" onClick={addAgain}>
+            Mua lại
+          </button>
+        )}
         {order.status === 'pending' && (
           <button type="button" className="text-link text-error" onClick={() => setAsking(true)}>
             Hủy đơn
           </button>
         )}
       </div>
+      <p role="status" className="font-medium">
+        {missing}
+      </p>
       <Dialog open={asking} onClose={() => setAsking(false)} labelledBy="cancel-title" className="modal">
         <div className="p-6">
           <h2 id="cancel-title" className="text-2xl font-extrabold tracking-tight">

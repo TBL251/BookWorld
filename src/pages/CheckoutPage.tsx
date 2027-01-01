@@ -125,9 +125,12 @@ export function CheckoutPage() {
           <form ref={formRef} noValidate onSubmit={submit}>
             <div className="border-l-8 border-highlight bg-white p-4">
               <p>Đây là đơn minh họa: không giao hàng và không thu tiền. Đừng nhập thông tin cá nhân thật.</p>
-              <button type="button" className="text-link" onClick={fillSample}>
-                Điền thông tin mẫu
-              </button>
+              {/* Not over an address that is there already. */}
+              {!account.profile.address && (
+                <button type="button" className="text-link" onClick={fillSample}>
+                  Điền thông tin mẫu
+                </button>
+              )}
             </div>
             {/* A new key refills the fields when the account changes. */}
             <RecipientFields

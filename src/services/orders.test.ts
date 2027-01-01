@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
 import { promos } from '../data/promos'
-import { availableCopies, cartTooBig, cartWithout, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
+import { availableCopies, buyAgain, cartTooBig, cartWithout, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
 
 const empty: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const request = {
@@ -86,4 +86,20 @@ test('recipient details are checked field by field', () => {
   expect(Object.keys(validateRecipient(parts))).toEqual(['provinceId', 'ward', 'address'])
   expect(validateRecipient({ ...parts, address: '1 Lê Lợi', ward: 'Bến Thành', provinceId: 'ho-chi-minh' })).toEqual({})
   expect(Object.keys(validateRecipient({ name: '', phone: '0123', address: '', note: '' }))).toEqual(['name', 'phone', 'address'])
+})
+
+test('an order bought again joins the cart, and what does not fit is explained', () => {
+  const line = (bookId: string, quantity: number) => ({ bookId, title: bookId, unitPrice: 1, quantity })
+  // One copy of "may-tinh-nghi-gi" is left, and none of "tat-den".
+  const state = { ...empty, cart: [{ bookId: 'so-do', quantity: 1 }], sold: { 'chi-pheo': 0 } }
+  const answer = buyAgain(state, [line('so-do', 2), line('may-tinh-nghi-gi', 3), line('tat-den', 1), line('khong-con-trong-danh-muc', 1)])
+  expect(answer.map(({ quantity, added, problem }) => [quantity, added, problem])).toEqual([
+    [3, 2, ''],
+    [1, 1, 'thêm được 1 trên 3 cuốn'],
+    [0, 0, 'hết hàng'],
+    [0, 0, 'không còn bán'],
+  ])
+  // Fewer are left than the cart holds: it is not made smaller here.
+  const over = { ...empty, cart: [{ bookId: 'may-tinh-nghi-gi', quantity: 4 }] }
+  expect(buyAgain(over, [line('may-tinh-nghi-gi', 1)])[0]).toMatchObject({ quantity: 4, added: 0, problem: 'thêm được 0 trên 1 cuốn' })
 })

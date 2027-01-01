@@ -195,3 +195,42 @@ test('a book added on the server can be found and bought, and hidden again', asy
     sql("delete from public.books where id = 'nui-lua'")
   }
 })
+
+test('a cancelled order goes into the cart again, as far as the books are there', async ({ page }) => {
+  const email = await signUp(page)
+  sql(`update public.profiles set name = 'An', phone = '0900 000 001', address = '12 Phố Minh Họa', ward = 'Hoàn Kiếm', province_id = 'ha-noi'
+    where id = (select id from auth.users where email = '${email}')`)
+  for (const slug of ['giong-to', 'chi-pheo', 'kinh-te-hoc-o-cho']) await addToCart(page, slug)
+  await page.goto('/checkout')
+  await expect(page.getByLabel('Số nhà, tên đường')).toHaveValue('12 Phố Minh Họa')
+  // Nothing offers to write over the address.
+  await expect(page.getByRole('button', { name: 'Điền thông tin mẫu' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  const again = page.getByRole('button', { name: 'Mua lại' })
+  await expect(page.getByRole('button', { name: 'Hủy đơn', exact: true })).toBeVisible()
+  await expect(again).toHaveCount(0)
+  await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
+  await page.getByRole('button', { name: 'Hủy đơn này' }).click()
+
+  await again.click()
+  const cart = page.getByRole('dialog', { name: 'Giỏ hàng' })
+  await expect(cart.getByRole('listitem')).toHaveCount(3)
+  await page.keyboard.press('Escape')
+  const inCart = () => sql(`select string_agg(book_id || ' ' || quantity, ', ' order by book_id) from public.cart_items c join auth.users u on u.id = c.user_id where u.email = '${email}'`)
+  await expect.poll(inCart).toBe('chi-pheo 1, giong-to 1, kinh-te-hoc-o-cho 1')
+
+  // Only in this browser, because the other tests buy these books as well.
+  await page.route('**/rest/v1/books**', async (route) => {
+    const answer = await route.fetch()
+    const rows = ((await answer.json()) as { id: string; stock: number; sold: number; is_active: boolean }[]).map((row) =>
+      row.id === 'chi-pheo' ? { ...row, stock: row.sold } : row.id === 'giong-to' ? { ...row, is_active: false } : row,
+    )
+    await route.fulfill({ response: answer, json: rows })
+  })
+  await page.reload()
+  await again.click()
+  await expect(page.getByText('Đã thêm vào giỏ, trừ Chí Phèo (hết hàng), Giông tố (không còn bán).')).toBeVisible()
+  await expect(cart).toBeHidden()
+  // What does not fit leaves the cart as it was.
+  await expect.poll(inCart).toBe('chi-pheo 1, giong-to 1, kinh-te-hoc-o-cho 2')
+})

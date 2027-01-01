@@ -29,7 +29,9 @@ test('find a book, use a code, order, and reload the order', async ({ page }) =>
   await page.getByRole('button', { name: 'Áp dụng' }).click()
   await expect(page.getByText('Đã áp dụng NEWMEMBER.')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  // The address of the account is there, so nothing offers to write over it.
+  await expect(page.getByLabel('Địa chỉ')).not.toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Điền thông tin mẫu' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).dblclick()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
   await expect(page.getByText('159.000đ')).toBeVisible()
@@ -179,7 +181,6 @@ test.describe('someone in New York', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await addToCart(page, 'so-do')
     await page.goto('/checkout')
-    await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
     await page.getByLabel('Ghi chú (không bắt buộc)').fill(`https://maps.example.com/${'x'.repeat(150)}`)
     await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
@@ -240,7 +241,7 @@ test('two tabs share the cart and the last copy is sold once', async ({ page, co
 
   for (const tab of [page, other]) {
     await tab.goto('/checkout')
-    await tab.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+    await expect(tab.getByRole('button', { name: 'Xác nhận đơn minh họa' })).toBeVisible()
   }
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page).toHaveURL(/\/order\//)
@@ -250,7 +251,6 @@ test('two tabs share the cart and the last copy is sold once', async ({ page, co
 test('resetting demo data restores stock and clears orders', async ({ page }) => {
   await addToCart(page, 'may-tinh-nghi-gi')
   await page.goto('/checkout')
-  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
   await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
   await expect(page).toHaveURL(/\/order\//)
   const orderUrl = page.url()
@@ -291,8 +291,6 @@ test('the whole purchase works with the keyboard', async ({ page }) => {
   await cart(page).getByRole('link', { name: 'Đặt hàng' }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).focus()
-  await page.keyboard.press('Enter')
   await page.getByLabel('Ghi chú').focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/order\//)
