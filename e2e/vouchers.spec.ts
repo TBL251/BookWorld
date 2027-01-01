@@ -70,11 +70,45 @@ test('a guest sees every voucher and is asked for an account to use one', async 
   ])
 })
 
-test('a code is copied, or read out when the browser refuses', async ({ page, context, browserName }) => {
+test('the button of a code says that it is copied, or the card that the browser refuses', async ({ page, context, browserName }) => {
   await chooseAccount(page, 'Linh')
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/vouchers')
-  await page.getByRole('button', { name: 'Chép mã BOOK10' }).click()
-  await expect(page.getByRole('main').getByRole('status')).toContainText('BOOK10')
+  // The others ask for a permission that a test cannot give.
+  if (browserName !== 'chromium') await page.evaluate(() => void (navigator.clipboard.writeText = () => Promise.resolve()))
+  const button = card(page, 'BOOK10').getByRole('button')
+  await button.click()
+  await expect(button).toHaveText('Đã chép')
+  await expect(card(page, 'BOOK10').getByRole('status')).toContainText('Đã chép mã BOOK10.')
   if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('BOOK10')
+  await expect(button).toHaveText('Chép mã')
+
+  await page.evaluate(() => void (navigator.clipboard.writeText = () => Promise.reject(new Error('refused'))))
+  await button.click()
+  await expect(card(page, 'BOOK10').getByText('Trình duyệt không cho chép. Gõ mã BOOK10 khi đặt hàng.')).toBeInViewport()
+  await expect(button).toHaveText('Chép mã')
+})
+
+test('the cart says what the vouchers take off, and leads to them', async ({ page }) => {
+  const cart = page.getByRole('dialog', { name: 'Giỏ hàng' })
+  const vouchers = cart.getByRole('link', { name: /voucher dùng được/ })
+  await page.goto('/store/so-do')
+  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
+  // A code needs an account.
+  await expect(cart.getByRole('link', { name: 'Đặt hàng' })).toBeVisible()
+  await expect(vouchers).toHaveCount(0)
+
+  await chooseAccount(page, 'Minh')
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.getByRole('button', { name: /^Giỏ hàng/ }).click()
+  await expect(vouchers).toHaveText('Có 2 voucher dùng được, giảm tới 25.000đ')
+  await vouchers.click()
+  await expect(page).toHaveURL('/checkout#voucher')
+  await expect(page.getByRole('heading', { name: 'Voucher của bạn' })).toBeInViewport()
+  // From the page itself as well, after scrolling away.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.getByRole('button', { name: /^Giỏ hàng/ }).click()
+  await vouchers.click()
+  await expect(cart).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Voucher của bạn' })).toBeInViewport()
 })

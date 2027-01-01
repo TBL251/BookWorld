@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import { findBook } from '../../data/books'
 import { findTier } from '../../data/membership'
+import { useVouchers } from '../../hooks/useVouchers'
 import { isRemote, wasSignedIn } from '../../lib/supabase'
 import { bookPrice, slotsExceeded } from '../../services/flashSale'
 import { availableCopies, cartExceedsSlots, cartHasShortage, cartPrice, cartTooBig, MAX_PER_ORDER } from '../../services/orders'
 import { calculatePrice, formatPrice } from '../../services/pricing'
 import { tierAbove } from '../../services/tiers'
+import { offersFor } from '../../services/vouchers'
 import { BookCover } from '../book/BookCover'
 import { OldPrice } from '../book/BookPrice'
 import { Dialog } from '../ui/Dialog'
@@ -22,6 +24,9 @@ export function CartDrawer() {
   const price = cartPrice(state)
   const shortage = cartHasShortage(state) || cartExceedsSlots(state)
   const above = tierAbove(state.account?.tier)
+  // A code needs an account.
+  const { vouchers } = useVouchers(isCartOpen && state.account !== null)
+  const usable = state.account && vouchers ? offersFor(state, vouchers).filter(({ reason }) => !reason) : []
   const saving = above ? calculatePrice(price.subtotal, { memberPercent: above.percent }).memberDiscount - price.memberDiscount : 0
 
   return (
@@ -125,9 +130,17 @@ export function CartDrawer() {
                   {shortage ? 'Chỉnh số lượng ở trên để đặt hàng tiếp.' : `Mỗi đơn có tối đa ${MAX_PER_ORDER} cuốn. Bớt sách để đặt hàng, phần còn lại đặt thành đơn khác.`}
                 </p>
               ) : (
-                <Link to="/checkout" className="button mt-4 w-full" onClick={close}>
-                  <span className="bw-fold">Đặt hàng</span>
-                </Link>
+                <>
+                  {usable.length > 0 && (
+                    <Link to="/checkout#voucher" className="text-link mt-1" onClick={close}>
+                      Có {usable.length} voucher dùng được, giảm {usable.length > 1 && 'tới '}
+                      {formatPrice(usable[0].discount)}
+                    </Link>
+                  )}
+                  <Link to="/checkout" className="button mt-4 w-full" onClick={close}>
+                    <span className="bw-fold">Đặt hàng</span>
+                  </Link>
+                </>
               )}
             </div>
           </>

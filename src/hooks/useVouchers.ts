@@ -4,8 +4,8 @@ import { getSupabase, isRemote } from '../lib/supabase'
 import { demoVouchers } from '../services/vouchers'
 import type { Voucher } from '../types'
 
-/** The public vouchers and whether this person can use them. Null while loading. */
-export function useVouchers(): { vouchers: Voucher[] | null; failed: boolean } {
+/** The public vouchers and whether this person can use them. Null while loading, and until they are `wanted`. */
+export function useVouchers(wanted = true): { vouchers: Voucher[] | null; failed: boolean } {
   const { state, status } = useShop()
   const [loaded, setLoaded] = useState<Voucher[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -14,7 +14,7 @@ export function useVouchers(): { vouchers: Voucher[] | null; failed: boolean } {
   // Everything about the account is loaded anew after each order and when the visitor comes back, and so is this.
   const { account } = state
   useEffect(() => {
-    if (!isRemote || status === 'loading') return
+    if (!isRemote || !wanted || status === 'loading') return
     let current = true
     void getSupabase()
       .then((supabase) => supabase.rpc('my_vouchers'))
@@ -29,7 +29,7 @@ export function useVouchers(): { vouchers: Voucher[] | null; failed: boolean } {
     return () => {
       current = false
     }
-  }, [account, status])
+  }, [account, status, wanted])
 
   return { vouchers: demo ?? loaded, failed }
 }

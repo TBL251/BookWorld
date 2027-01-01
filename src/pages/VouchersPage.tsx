@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { TierBadge } from '../components/ui/TierBadge'
 import { useShop } from '../context/shop'
 import { findTier } from '../data/membership'
+import { useBriefly } from '../hooks/useBriefly'
 import { useRequireAccount } from '../hooks/useRequireAccount'
 import { useVouchers } from '../hooks/useVouchers'
 import { isRemote } from '../lib/supabase'
@@ -11,13 +12,6 @@ import type { Voucher } from '../types'
 
 export function VouchersPage() {
   const { vouchers, failed } = useVouchers()
-  const [message, setMessage] = useState('')
-
-  const copy = (code: string) =>
-    navigator.clipboard.writeText(code).then(
-      () => setMessage(`Đã chép mã ${code}. Dán vào ô Mã giảm giá khi đặt hàng.`),
-      () => setMessage(`Trình duyệt không cho chép. Gõ mã ${code} khi đặt hàng.`),
-    )
 
   return (
     <section className="container-page pt-10 pb-24">
@@ -27,17 +21,14 @@ export function VouchersPage() {
         Voucher
       </h1>
       <p className="mt-4 max-w-[40.6em] text-lg">Mỗi đơn dùng một mã. Voucher bạn dùng được cũng hiện sẵn ở bước đặt hàng.</p>
-      <p role="status" className="mt-2 min-h-7 font-bold">
-        {message}
-      </p>
       {vouchers === null ? (
-        <p>{failed ? 'Chưa tải được voucher. Kiểm tra mạng rồi tải lại trang.' : 'Đang tải voucher…'}</p>
+        <p className="mt-8">{failed ? 'Chưa tải được voucher. Kiểm tra mạng rồi tải lại trang.' : 'Đang tải voucher…'}</p>
       ) : vouchers.length === 0 ? (
-        <p>Hiện chưa có voucher nào.</p>
+        <p className="mt-8">Hiện chưa có voucher nào.</p>
       ) : (
-        <ul className="mt-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {vouchers.map((voucher) => (
-            <VoucherCard key={voucher.code} voucher={voucher} onCopy={() => void copy(voucher.code)} />
+            <VoucherCard key={voucher.code} voucher={voucher} />
           ))}
         </ul>
       )}
@@ -45,10 +36,20 @@ export function VouchersPage() {
   )
 }
 
-function VoucherCard({ voucher, onCopy }: { voucher: Voucher; onCopy: () => void }) {
+function VoucherCard({ voucher }: { voucher: Voucher }) {
   const { account } = useShop().state
   const requireAccount = useRequireAccount()
   const { code, title, minTier, left, refusal } = voucher
+  const [copied, showCopied] = useBriefly<true>(2000)
+  const [refused, setRefused] = useState(false)
+  const copy = () =>
+    navigator.clipboard.writeText(code).then(
+      () => {
+        showCopied(true)
+        setRefused(false)
+      },
+      () => setRefused(true),
+    )
   const needsTier = findTier(account?.tier ?? 'free').price < findTier(minTier).price
 
   return (
@@ -80,10 +81,13 @@ function VoucherCard({ voucher, onCopy }: { voucher: Voucher; onCopy: () => void
             {isRemote ? 'Đăng nhập' : 'Chọn tài khoản'} để dùng
           </button>
         ) : (
-          <button type="button" className="text-link" aria-label={`Chép mã ${code}`} onClick={onCopy}>
-            Chép mã
+          <button type="button" className="text-link" aria-label={`${copied ? 'Đã chép' : 'Chép'} mã ${code}`} onClick={() => void copy()}>
+            {copied ? 'Đã chép' : 'Chép mã'}
           </button>
         )}
+        <p role="status" className={refused ? 'font-medium' : 'sr-only'}>
+          {refused ? `Trình duyệt không cho chép. Gõ mã ${code} khi đặt hàng.` : copied && `Đã chép mã ${code}. Dán vào ô Mã giảm giá khi đặt hàng.`}
+        </p>
       </div>
     </li>
   )
