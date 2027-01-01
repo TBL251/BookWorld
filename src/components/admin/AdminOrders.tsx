@@ -40,7 +40,8 @@ function OrderList({ args }: { args: Record<string, unknown> }) {
   const { refresh } = useShop()
   const { data: orders, setData, error, reload } = useAdminData<Order[]>('admin_orders', args)
   const [openId, setOpenId] = useState<string | null>(null)
-  const [hasMore, setHasMore] = useState(true)
+  /** The last order of all, once it has been reached. Loading again begins at the first page, which ends at another. */
+  const [end, setEnd] = useState<string | null>(null)
   const [status, setStatus] = useState('')
 
   const loadMore = async () => {
@@ -50,8 +51,9 @@ function OrderList({ args }: { args: Record<string, unknown> }) {
       setStatus(result.error)
       return
     }
-    setHasMore(result.data.length === PAGE)
-    setData([...orders!, ...result.data])
+    const all = [...orders!, ...result.data]
+    if (result.data.length < PAGE) setEnd(all.at(-1)!.id)
+    setData(all)
   }
 
   if (!orders) return error ? <LoadState error={error} onRetry={reload} /> : <p className="mt-6">Đang tải đơn…</p>
@@ -90,7 +92,7 @@ function OrderList({ args }: { args: Record<string, unknown> }) {
           ))}
         </ul>
       )}
-      {hasMore && orders.length >= PAGE && (
+      {orders.length >= PAGE && orders.at(-1)!.id !== end && (
         <button type="button" className="text-link mt-4" onClick={() => void loadMore()}>
           Xem đơn cũ hơn
         </button>

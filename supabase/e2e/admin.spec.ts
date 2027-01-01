@@ -10,6 +10,8 @@ async function signUpAdmin(page: Page) {
   await page.getByRole('link', { name: 'Vào trang quản trị' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quản trị')
 }
+/** What the site does when someone comes back to the tab. */
+const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Các phần quản trị' }).getByRole('button', { name }).click()
 const orderBook = async (page: Page, slug: string) => {
   await page.goto(`/store/${slug}`)
@@ -103,6 +105,12 @@ test('books and codes are managed without touching the code', async ({ page, bro
   await form.getByRole('button', { name: 'Lưu sách' }).click()
   await expect(form.getByRole('alert')).toHaveText('Nhập tên sách.')
   await form.getByLabel('Tên sách').fill('Số đỏ')
+  // To select the text, out of the form and onto the page behind it.
+  const field = (await form.getByLabel('Tên sách').boundingBox())!
+  await page.mouse.move(field.x + 60, field.y + field.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(20, field.y, { steps: 5 })
+  await page.mouse.up()
   await form.getByRole('button', { name: 'Lưu sách' }).click()
   await expect(form.getByRole('alert')).toContainText('Đã có sách trùng tên')
   await form.getByLabel('Tên sách').fill(title)
@@ -161,4 +169,53 @@ test('books and codes are managed without touching the code', async ({ page, bro
   await expect(page.getByText(`Đã tắt mã ${code}.`)).toBeVisible()
   await tryCode('Không có mã này.')
   sql(`delete from public.books where id = '${slug}'; delete from public.promo_codes where code = '${code}'`)
+})
+
+test('after coming back to the tab, the older orders can still be reached', async ({ page }) => {
+  await signUpAdmin(page)
+  // Older than any order of the other tests.
+  sql(`insert into public.orders (id, user_id, created_at, subtotal, member_discount, code_discount, points_used, points_discount, total, points_earned, code, recipient, province_id, status)
+    select 'BW-C2' || lpad(upper(to_hex(n)), 6, '0'), null, timestamptz '2020-01-01' - n * interval '1 minute', 1000, 0, 0, 0, 0, 1000, 0, '', '{}', 'ha-noi', 'cancelled' from generate_series(1, 72) n`)
+  try {
+    await tab(page, 'Đơn hàng')
+    await page.getByRole('button', { name: 'Đã hủy', exact: true }).click()
+    const orders = page.getByRole('article', { name: /^Đơn BW-/ })
+    const oldest = page.getByRole('article', { name: 'Đơn BW-C2000048' })
+    const more = page.getByRole('button', { name: 'Xem đơn cũ hơn' })
+    const seeAll = async () => {
+      await expect(orders).toHaveCount(50)
+      for (let shown = 50; !(await oldest.isVisible()); shown = await orders.count()) {
+        await more.click()
+        await expect.poll(() => orders.count()).toBeGreaterThan(shown)
+      }
+      await expect(more).toHaveCount(0)
+    }
+    await seeAll()
+    await comeBack(page)
+    await seeAll()
+    await page.getByRole('button', { name: 'Tải lại' }).click()
+    await seeAll()
+  } finally {
+    sql(`delete from public.orders where id like 'BW-C20000%'`)
+  }
+})
+
+test('a code switched off or on while its form is open stays that way when the form is saved', async ({ page }) => {
+  const code = `TAT${crypto.randomUUID().slice(0, 5).toUpperCase()}`
+  sql(`insert into public.promo_codes (code, kind, value) values ('${code}', 'percent', 5)`)
+  await signUpAdmin(page)
+  await tab(page, 'Mã giảm giá')
+  const row = page.getByRole('listitem').filter({ hasText: code })
+  for (const [press, now, title] of [['Tắt', 'Bật', 'Mã thử một'], ['Bật', 'Tắt', 'Mã thử hai']]) {
+    await page.getByRole('button', { name: `Sửa mã ${code}` }).click()
+    await page.getByLabel('Tên khách sẽ thấy').fill(title)
+    await page.getByRole('button', { name: `${press} mã ${code}` }).click()
+    await expect(page.getByText(`Đã ${press.toLowerCase()} mã ${code}.`)).toBeVisible()
+    await expect(page.getByLabel('Tên khách sẽ thấy')).toHaveValue(title)
+    await page.getByRole('button', { name: 'Lưu mã' }).click()
+    await expect(page.getByText(`Đã lưu mã ${code}.`)).toBeVisible()
+    await expect(row).toContainText(title)
+    await expect(page.getByRole('button', { name: `${now} mã ${code}` })).toBeVisible()
+  }
+  sql(`delete from public.promo_codes where code = '${code}'`)
 })

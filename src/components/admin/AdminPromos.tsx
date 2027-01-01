@@ -20,7 +20,7 @@ const situation = ({ active, isPublic, startsAt }: AdminPromo, now: number) =>
 
 export function AdminPromos() {
   const { data: promos, error, reload } = useAdminData<AdminPromo[]>('admin_promos')
-  const [editing, setEditing] = useState<AdminPromo | null>(null)
+  const [editingCode, setEditingCode] = useState<string | null>(null)
   const [status, setStatus] = useState('')
   const [failed, setFailed] = useState('')
   const [now] = useState(() => Date.now())
@@ -39,6 +39,9 @@ export function AdminPromos() {
   }
 
   if (!promos) return error ? <LoadState error={error} onRetry={reload} /> : <p className="mt-6">Đang tải mã…</p>
+
+  // From the list, which may have switched it off since.
+  const editing = promos.find(({ code }) => code === editingCode) ?? null
 
   return (
     <div className="mt-8 grid gap-x-16 gap-y-14 lg:grid-cols-[1.4fr_1fr]">
@@ -61,7 +64,7 @@ export function AdminPromos() {
                   {promo.usageLimit !== null && ` trên ${formatNumber(promo.usageLimit)}`} lượt, {situation(promo, now)}
                 </p>
               </div>
-              <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Sửa mã ${promo.code}`} onClick={() => setEditing(promo)}>
+              <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Sửa mã ${promo.code}`} onClick={() => setEditingCode(promo.code)}>
                 Sửa
               </button>
               <button
@@ -81,10 +84,10 @@ export function AdminPromos() {
         promo={editing}
         taken={promos.map(({ code }) => code)}
         failed={failed}
-        onCancel={() => setEditing(null)}
+        onCancel={() => setEditingCode(null)}
         onSave={async (promo) => {
           const saved = await save(promo, `Đã lưu mã ${promo.code}.`)
-          if (saved) setEditing(null)
+          if (saved) setEditingCode(null)
           return saved
         }}
       />

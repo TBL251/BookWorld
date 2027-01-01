@@ -11,6 +11,7 @@ interface DialogProps {
 /** Native modal: the browser handles focus, Escape and returning focus to the opener. */
 export function Dialog({ open, onClose, labelledBy, className, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const pressed = useRef<EventTarget>(null)
 
   useEffect(() => {
     const dialog = ref.current!
@@ -24,9 +25,13 @@ export function Dialog({ open, onClose, labelledBy, className, children }: Dialo
       aria-labelledby={labelledBy}
       className={className}
       onClose={onClose}
+      onPointerDown={(event) => {
+        pressed.current = event.target
+      }}
       onClick={(event) => {
-        // Children cover the dialog, so only the backdrop reports the dialog itself.
-        if (event.target === event.currentTarget) onClose()
+        // Children cover the dialog, so only the backdrop reports the dialog itself. So does a press that began inside,
+        // such as selecting text, and ended on the backdrop.
+        if (event.target === event.currentTarget && pressed.current === event.currentTarget) onClose()
       }}
     >
       {children}

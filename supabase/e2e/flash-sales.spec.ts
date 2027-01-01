@@ -176,6 +176,28 @@ test('an admin is told when a sale opens early at once, and can then only stop i
   await expect(sale).toContainText('Đã dừng')
 })
 
+test('the form of a sale goes when that sale is stopped, and names a book that is hidden now', async ({ page }) => {
+  const email = await signUp(page)
+  sql(`insert into public.admin_users (user_id) select id from auth.users where email = '${email}'`)
+  open(86_400, 90_000)
+  sql(`update public.books set is_active = false where id = 'noi-it-hon'`)
+  try {
+    await page.goto('/admin?tab=flash-sale')
+    await page.getByRole('button', { name: 'Sửa đợt Giờ vàng' }).click()
+    await expect(page.getByRole('heading', { name: 'Sửa đợt Giờ vàng' })).toBeVisible()
+    const chosen = () => page.getByRole('combobox', { name: /^Sách/ }).evaluateAll((all) => all.map((one) => (one as HTMLSelectElement).selectedOptions[0].text).sort())
+    await expect.poll(chosen).toEqual(['Nói ít hơn (đã ẩn)', 'Tiền đi đâu hết'])
+    await expect(page.getByRole('button', { name: 'Bỏ Nói ít hơn' })).toBeVisible()
+    await page.getByRole('button', { name: 'Dừng đợt Giờ vàng' }).click()
+    await page.getByRole('button', { name: 'Dừng đợt này' }).click()
+    await expect(page.getByText('Đã dừng đợt Giờ vàng.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Mở đợt flash sale' })).toBeVisible()
+    await expect(page.getByLabel('Tên đợt')).toHaveValue('')
+  } finally {
+    sql(`update public.books set is_active = true where id = 'noi-it-hon'`)
+  }
+})
+
 test('a sale that ends at checkout is explained, and the next press orders at the normal price', async ({ page }) => {
   await signUp(page)
   open(0, 3600)

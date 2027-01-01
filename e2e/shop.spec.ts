@@ -49,6 +49,25 @@ test('sold-out books and stock limits', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Thêm một cuốn Máy tính nghĩ gì' })).toBeDisabled()
 })
 
+test('a drawer closes by a press beside it or Escape, not by a selection that ends beside it', async ({ page }) => {
+  await page.goto('/store')
+  const open = () => page.getByRole('button', { name: /Giỏ hàng/ }).click()
+  await open()
+  const heading = (await cart(page).getByRole('heading', { name: 'Giỏ hàng' }).boundingBox())!
+  await page.mouse.move(heading.x + heading.width - 2, heading.y + heading.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(40, 400, { steps: 5 })
+  await page.mouse.up()
+  // Closing would take a moment.
+  await page.waitForTimeout(300)
+  await expect(cart(page)).toBeVisible()
+  await page.mouse.click(40, 400)
+  await expect(cart(page)).toBeHidden()
+  await open()
+  await page.keyboard.press('Escape')
+  await expect(cart(page)).toBeHidden()
+})
+
 test('a cart with more than an order takes says so before the form is filled in', async ({ page }) => {
   await chooseAccount(page, 'Linh')
   const items = ['so-do', 'chi-pheo', 'giong-to', 'truyen-kieu'].map((bookId) => ({ bookId, quantity: Math.min(8, books.find(({ id }) => id === bookId)!.stock) }))

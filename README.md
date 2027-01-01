@@ -19,6 +19,7 @@ npm run dev
 | `npm test` | Unit test cho giá, tồn kho, tìm kiếm, lưu trữ |
 | `npm run build` | Kiểm tra kiểu và build vào `dist` |
 | `npm run test:e2e` | Test trình duyệt trên bản build, cần chạy `npm run build` trước và có Google Chrome. Nếu có `.env.local` thì đặt `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY` rỗng khi build; test từ chối chạy trên bản nối cơ sở dữ liệu thật |
+| `sh docker/check.sh` | Chạy thử nginx với bản build và kiểm mã trả về, thời hạn cache của từng loại đường dẫn; cần `npm run build` trước và có Docker. Trên Windows chạy bằng Git Bash |
 | `npm run preview` | Xem bản build |
 
 ## Tài khoản thật và kho chung (Supabase)

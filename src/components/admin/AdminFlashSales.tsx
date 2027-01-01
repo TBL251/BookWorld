@@ -34,8 +34,12 @@ export function AdminFlashSales() {
     setStatus('')
     setFailed('')
     const result = await callAdmin('admin_stop_flash_sale', { p_id: sale.id })
-    if (result.error !== null) setFailed(result.error)
-    else await changed(`Đã dừng đợt ${sale.title}.`)
+    if (result.error !== null) {
+      setFailed(result.error)
+      return
+    }
+    setEditing((current) => (current?.id === sale.id ? null : current))
+    await changed(`Đã dừng đợt ${sale.title}.`)
   }
 
   if (!sales) return error ? <LoadState error={error} onRetry={reload} /> : <p className="mt-6">Đang tải các đợt sale…</p>
@@ -213,6 +217,8 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
       </p>
       {rows.map((row, index) => {
         const book = books.find(({ id }) => id === row.bookId)
+        // A book hidden since then is not among them. The database refuses it, so say which one to replace.
+        const hidden = book ? undefined : sale?.items.find(({ bookId }) => bookId === row.bookId)
         const number = (name: 'price' | 'slots' | 'perUserLimit', label: string) => (
           <label className="flex flex-col justify-end text-sm font-medium">
             {label}
@@ -226,6 +232,7 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
               Sách
               <select className="field mt-1" value={row.bookId} onChange={(event) => change(row.key, { bookId: event.target.value })}>
                 <option value="">Chọn sách</option>
+                {hidden && <option value={hidden.bookId}>{hidden.title} (đã ẩn)</option>}
                 {books.map(({ id, title }) => (
                   <option key={id} value={id} disabled={id !== row.bookId && rows.some(({ bookId }) => bookId === id)}>
                     {title}
@@ -245,7 +252,7 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
             </div>
             {rows.length > 1 && (
               <button type="button" className="text-link" onClick={() => setRows((current) => current.filter(({ key }) => key !== row.key))}>
-                Bỏ {book?.title ?? `dòng ${index + 1}`}
+                Bỏ {(book ?? hidden)?.title ?? `dòng ${index + 1}`}
               </button>
             )}
           </fieldset>
