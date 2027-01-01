@@ -53,12 +53,27 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
+        with:
+          # All of it, to tell which of two commits is the older one.
+          fetch-depth: 0
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # A run that ends late must not take the name back from a newer commit. Compared with what is published, not with
+      # the head of main: a commit of documents only moves the head and publishes nothing.
+      - id: newest
+        run: |
+          live=$(docker buildx imagetools inspect "ghcr.io/${GITHUB_REPOSITORY,,}:latest" --format '{{index .Image.Config.Labels "org.opencontainers.image.revision"}}')
+          # Anything but a commit, after a hiccup of the registry, stops here instead of deciding by chance.
+          [[ "$live" =~ ^[0-9a-f]{40}$ ]]
+          answer=0
+          git merge-base --is-ancestor "$live" "$GITHUB_SHA" || answer=$?
+          # Above 1: that commit is unknown here, for example after the history was rewritten. Someone has to look.
+          [ "$answer" -le 1 ]
+          echo "latest=$([ "$answer" -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - id: meta
         uses: docker/metadata-action@v6
         with:
@@ -66,7 +81,8 @@ jobs:
           # deploy.ps1 looks images up by the full commit SHA.
           tags: |
             type=sha,format=long,prefix=
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ steps.newest.outputs.latest }}
+          flavor: latest=false
       - uses: docker/build-push-action@v7
         with:
           context: .
