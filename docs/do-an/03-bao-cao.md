@@ -126,9 +126,9 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 
 | Nhóm | Tính năng |
 | :--- | :--- |
-| Mua hàng | Tìm kiếm không dấu, lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng; mã giảm giá và voucher (công khai, hoặc riêng theo gói và dùng lại được sau 30 ngày); flash sale có giờ, số suất và giới hạn mỗi người, Gold và Platinum vào sớm; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
+| Mua hàng | Tìm kiếm không dấu theo tên, tác giả, thể loại; lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng, dùng được cả khi chưa đăng nhập; mã giảm giá và voucher (công khai, hoặc riêng theo gói và dùng lại được sau 30 ngày); flash sale có giờ, số suất và giới hạn mỗi người, Gold và Platinum vào sớm; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
 | Sau mua | Trang đơn, mã vận đơn, các mốc giao hàng, hủy đơn, email khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy, đánh giá sách đã nhận |
-| Thành viên | Đăng ký OTP, Google, quên mật khẩu, bốn gói, phần tính gói nào lợi nhất theo cách mua, thanh toán gói mô phỏng, gia hạn, lên gói chỉ trả phần chênh, lịch sử gói, xóa tài khoản |
+| Thành viên | Đăng ký có mã OTP, đăng nhập bằng mật khẩu hoặc Google, quên mật khẩu, bốn gói, phần tính gói nào lợi nhất theo cách mua, thanh toán gói mô phỏng, gia hạn, lên gói chỉ trả phần chênh, lịch sử gói, xóa tài khoản |
 | Đọc sách | Bốn ebook, dấu trang, ghi chú, cỡ chữ, giãn dòng, nền tối, nghe bằng giọng của trình duyệt, sổ đọc, trợ lý tìm sách theo từ khóa |
 | Cộng đồng | Ba câu lạc bộ, bài viết, bình luận, đăng ký buổi đọc, báo cáo, hạn mức ngày |
 | Quản trị | Tổng quan, đơn hàng, sách và kho, mã giảm giá, flash sale, đánh giá, câu lạc bộ |
@@ -178,17 +178,17 @@ Mỗi lần đưa code lên nhánh `main`, GitHub Actions chạy toàn bộ test
 
 ### 5.1. Kết quả
 
-Chạy ngày 01/01/2027 trên bản đang phát hành:
+Chạy ngày 02/01/2027 trên bản đang phát hành:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 186 | 186 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Unit test | 191 | 191 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
 | Cơ sở dữ liệu, qua API thật | 100 | 100 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
-| Trình duyệt, bản lưu tại máy | 118 | 118 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
-| Trình duyệt, nối cơ sở dữ liệu | 84 | 84 | Trọn quy trình khách và quản trị |
-| **Tổng** | **488** | **488** | |
+| Trình duyệt, bản lưu tại máy | 124 | 124 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
+| Trình duyệt, nối cơ sở dữ liệu | 91 | 91 | Trọn quy trình khách và quản trị |
+| **Tổng** | **506** | **506** | |
 
-Hai bộ test trình duyệt (202 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **202/202 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+Hai bộ test trình duyệt (215 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **215/215 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
 
 ### 5.2. Những ca quan trọng
 
