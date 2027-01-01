@@ -182,13 +182,13 @@ Chạy ngày 01/01/2027 trên bản đang phát hành:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 185 | 185 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Unit test | 186 | 186 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
 | Cơ sở dữ liệu, qua API thật | 100 | 100 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
-| Trình duyệt, bản lưu tại máy | 116 | 116 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
-| Trình duyệt, nối cơ sở dữ liệu | 74 | 74 | Trọn quy trình khách và quản trị |
-| **Tổng** | **475** | **475** | |
+| Trình duyệt, bản lưu tại máy | 118 | 118 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
+| Trình duyệt, nối cơ sở dữ liệu | 84 | 84 | Trọn quy trình khách và quản trị |
+| **Tổng** | **488** | **488** | |
 
-Hai bộ test trình duyệt (190 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **190/190 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+Hai bộ test trình duyệt (202 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **202/202 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
 
 ### 5.2. Những ca quan trọng
 
