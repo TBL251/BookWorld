@@ -35,6 +35,10 @@ services:
       GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway/templates/confirmation.html
       GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://gateway/templates/login_otp.html
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway/templates/recovery.html
+      # The same as docs/SUPABASE_SETUP.md asks for in the real project.
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Mã xác nhận BookWorld
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Mã đăng nhập BookWorld
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Đặt lại mật khẩu BookWorld
       GOTRUE_SMTP_HOST: mail
       GOTRUE_SMTP_PORT: 1025
       GOTRUE_SMTP_ADMIN_EMAIL: bookworld@example.com
