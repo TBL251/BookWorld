@@ -128,6 +128,16 @@ test('an order takes shared stock, moves points, empties the cart, and repeats s
   expect(shop.orders).toHaveLength(1)
 })
 
+test('an order takes only its own copies out of the cart', async () => {
+  const { client } = await signUp()
+  // The phone has added a book and a copy since the computer opened the checkout.
+  await client.from('cart_items').insert([{ book_id: 'so-do', quantity: 3 }, { book_id: 'chi-pheo', quantity: 1 }, { book_id: 'truyen-kieu', quantity: 1 }])
+  const { data, error } = await order(client, 89_000 * 2 + 65_000, { p_items: [{ bookId: 'so-do', quantity: 2 }, { bookId: 'chi-pheo', quantity: 1 }] })
+  expect(error ?? data.total).toBe(89_000 * 2 + 65_000 + FEE)
+  const { cart } = (await client.rpc('get_my_shop')).data
+  expect(cart.sort((a: { bookId: string }, b: { bookId: string }) => a.bookId.localeCompare(b.bookId))).toEqual([{ bookId: 'so-do', quantity: 1 }, { bookId: 'truyen-kieu', quantity: 1 }])
+})
+
 test('the last copy is sold once when many people order together', async () => {
   const people = await Promise.all(Array.from({ length: 6 }, signUp))
   const answers = await Promise.all(

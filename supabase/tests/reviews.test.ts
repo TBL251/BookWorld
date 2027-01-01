@@ -37,6 +37,9 @@ test('only someone who received the book may review it', async () => {
   for (const bad of [{ p_rating: 0 }, { p_rating: 6 }, { p_rating: null }, { p_name: ' ' }, { p_name: 'x'.repeat(51) }, { p_body: 'x'.repeat(1001) }]) {
     expect((await save(reader.client, bad)).error?.code, JSON.stringify(bad)).toBe('BW001')
   }
+  for (const name of ['BookWorld (quản trị)', 'Quản  Trị viên', 'ADMIN']) {
+    expect((await save(reader.client, { p_name: name })).error, name).toMatchObject({ code: 'BW001', message: expect.stringContaining('dành cho cửa hàng') })
+  }
   const { data } = await newClient().rpc('book_reviews', { p_book_id: 'chi-pheo' })
   expect(data).toMatchObject({ count: 1, average: 5, reviews: [{ name: 'An', rating: 5, body: 'Hay.', mine: false }] })
   expect(JSON.stringify(data)).not.toContain(reader.id)

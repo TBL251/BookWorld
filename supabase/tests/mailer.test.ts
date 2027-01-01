@@ -84,6 +84,22 @@ test('people who said no, and deleted accounts get nothing', async () => {
   expect(await inbox(leaving.email)).toEqual([])
 })
 
+test('emails to people who said no meanwhile are not tried, and hold nobody up', async () => {
+  sql('delete from public.email_outbox; delete from public.admin_users')
+  const [changed, other] = await Promise.all([signUp(), signUp()])
+  // As many as are taken at once. There are not that many copies, so each order finds the shelf full again.
+  for (const client of [...Array(10).fill(changed.client), other.client]) {
+    sql('update public.books set sold = 0')
+    await place(client)
+  }
+  expect(sql('select count(*) from public.email_outbox')).toBe('11')
+  sql(`update public.profiles set order_emails = false where id = '${changed.id}'; insert into public.admin_users (user_id) values ('${admin.id}')`)
+  const { data } = await newClient().rpc('claim_emails', { p_token: token })
+  expect(data.map(({ to }: { to: string }) => to)).toEqual([other.email])
+  expect(sql(`select max(attempts) from public.email_outbox where user_id = '${changed.id}'`)).toBe('0')
+  sql('delete from public.email_outbox')
+})
+
 test('a mail server that is down loses nothing and never blocks an order', async () => {
   const { client, email } = await signUp()
   await place(client)

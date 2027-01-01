@@ -5,7 +5,7 @@ import { findTier } from '../data/membership'
 import { getSupabase } from '../lib/supabase'
 import { setFavorite } from '../services/accounts'
 import { afterChange, readFlash, untilChange, type FlashAnswer } from '../services/flashSale'
-import { quantityInCart, setQuantity } from '../services/orders'
+import { cartWithout, quantityInCart, setQuantity } from '../services/orders'
 import { loadShop, saveShop } from '../services/storage'
 import { forget, inOrder, onRefused, receiveReading, receiveTracker, sendAll } from '../services/sync'
 import { quote } from '../services/tiers'
@@ -133,12 +133,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         const saved = rows.length > 0 ? await supabase.from('cart_items').upsert(rows) : { error: null }
         if (saved.error) throw saved.error
         // Keep what was added to the guest cart since it was read above.
-        const moved = new Map(guest.cart.map((item) => [item.bookId, item.quantity]))
-        saveGuestCart(
-          readGuest()
-            .cart.map((item) => ({ ...item, quantity: item.quantity - (moved.get(item.bookId) ?? 0) }))
-            .filter((item) => item.quantity > 0),
-        )
+        saveGuestCart(cartWithout(readGuest().cart, guest.cart))
         if (reduced) setNotice('Giỏ của bạn đã gộp vào tài khoản. Một số sách giảm số lượng vì không còn đủ hàng.')
       }
       return next
@@ -227,10 +222,12 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         })
       },
       submitOrder: async ({ id, recipient, promo, usePoints, expectedTotal, paymentMethod }) => {
+        let items: CartItem[] = []
         const outcome = await inOrder(async () => {
+          items = latest.current.cart
           return (await getSupabase()).rpc('place_order', {
             p_id: id,
-            p_items: latest.current.cart,
+            p_items: items,
             p_code: promo?.code ?? '',
             p_use_points: usePoints,
             p_expected_total: expectedTotal,
@@ -248,7 +245,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
           return { ok: false, error: customerMessage(outcome.error) }
         }
         const order = (outcome as { data: Order }).data
-        const next = { ...latest.current, cart: [], orders: [order, ...latest.current.orders.filter((item) => item.id !== order.id)] }
+        const next = { ...latest.current, cart: cartWithout(latest.current.cart, items), orders: [order, ...latest.current.orders.filter((item) => item.id !== order.id)] }
         show(next)
         void refresh()
         return { ok: true, order, state: next }

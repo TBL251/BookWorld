@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { ShopState } from '../types'
 import { promos } from '../data/promos'
-import { availableCopies, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
+import { availableCopies, cartWithout, placeOrder, quantityInCart, setQuantity, validateRecipient } from './orders'
 
 const empty: ShopState = { cart: [], favorites: [], sold: {}, orders: [], account: null, accountId: null, parked: {} }
 const request = {
@@ -21,6 +21,12 @@ test('quantity never exceeds the copies left', () => {
 
 test('zero removes a line', () => {
   expect(setQuantity(setQuantity(empty, 'so-do', 2), 'so-do', 0).cart).toEqual([])
+})
+
+test('only the ordered copies leave the cart', () => {
+  const cart = [{ bookId: 'so-do', quantity: 3 }, { bookId: 'chi-pheo', quantity: 1 }, { bookId: 'truyen-kieu', quantity: 2 }]
+  expect(cartWithout(cart, [{ bookId: 'so-do', quantity: 2 }, { bookId: 'chi-pheo', quantity: 5 }])).toEqual([{ bookId: 'so-do', quantity: 1 }, { bookId: 'truyen-kieu', quantity: 2 }])
+  expect(cartWithout(cart, cart)).toEqual([])
 })
 
 test('an order takes stock, empties the cart and keeps a copy of prices', () => {

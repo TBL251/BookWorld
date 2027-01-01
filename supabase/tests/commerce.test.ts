@@ -245,6 +245,22 @@ test('a customer cancels while an admin confirms: one wins and nobody waits fore
   }
 })
 
+test('an account leaves while others order the same books, and nobody waits for the other', async () => {
+  const ids = ['chi-pheo', 'gio-dau-mua', 'so-do', 'truyen-kieu']
+  const prices = Object.fromEntries(sql('select id, price from public.books').split('\n').map((line) => line.trim().split('|')))
+  const all = ids.map((bookId) => ({ bookId, quantity: 1 }))
+  const goods = ids.reduce((sum, id) => sum + Number(prices[id]), 0)
+  for (let round = 0; round < 6; round++) {
+    sql('update public.books set sold = 0')
+    const [leaving, ...others] = await Promise.all([signUp(), signUp(), signUp(), signUp()])
+    // One book for each order, in the opposite way of the others.
+    for (const bookId of [...ids, ...ids].reverse()) await place(leaving.client, Number(prices[bookId]), { p_items: [{ bookId, quantity: 1 }] })
+    const answers = await Promise.all([leaving.client.rpc('delete_my_account'), ...others.map(({ client }) => order(client, goods, { p_items: all }))])
+    expect(answers.map(({ error }) => error)).toEqual([null, null, null, null])
+    expect(ids.map(sold)).toEqual([3, 3, 3, 3])
+  }
+})
+
 test('a pretend transfer is paid once, waits for an admin, and is refunded when cancelled', async () => {
   const [{ client }, other] = await Promise.all([signUp(), signUp()])
   const placed = await place(client, 89_000, { p_payment_method: 'qr' })

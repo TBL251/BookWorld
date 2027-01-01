@@ -70,6 +70,26 @@ test('an account has at most 10 orders waiting, also when two are sent at once',
   expect(waiting(id)).toBe(10)
 })
 
+test('an account places at most 20 orders a day, cancelled ones included', async () => {
+  const { client, id } = await signUp()
+  const placed: string[] = []
+  for (let i = 0; i < 20; i++) {
+    const { data, error } = await buy(client, [1])
+    expect(error, `order ${i + 1}`).toBeNull()
+    placed.push(data.id)
+    expect((await client.rpc('cancel_my_order', { p_order_id: data.id })).error).toBeNull()
+  }
+  const before = sold(books[0])
+  expect((await buy(client, [1])).error).toMatchObject({ code: 'BW001', message: expect.stringContaining('20 đơn') })
+  expect(sold(books[0])).toBe(before)
+  // Asking again for one that is there is not a new order, and yesterday's do not count.
+  expect((await buy(client, [1], { p_id: placed[0] })).data).toMatchObject({ id: placed[0] })
+  sql(`update public.orders set created_at = now() - interval '25 hours' where id = '${placed[0]}'`)
+  expect((await buy(client, [1])).error).toBeNull()
+  expect(waiting(id)).toBe(1)
+  expect((await buy(client, [1])).error?.code).toBe('BW001')
+})
+
 test('orders go on when a day has had enough emails, and only the emails stop', async () => {
   sql('delete from public.email_outbox')
   earlierEmails(admin.id, 'admin_new', 49)

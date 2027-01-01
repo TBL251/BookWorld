@@ -121,6 +121,32 @@ test('three reports hide a post until an admin decides, and a ban stops the writ
   expect((await post(writer.client)).error).toBeNull()
 })
 
+test('once an admin has kept something, it takes three people again to hide it', async () => {
+  const [writer, ...readers] = await Promise.all([signUp(), signUp(), signUp(), signUp()])
+  const { data: id } = await post(writer.client, { p_title: 'Được giữ' })
+  const isHidden = (table: string, item: string) => sql(`select is_hidden from public.${table} where id = '${item}'`) === 't'
+  for (const { client } of readers) await report(client, id)
+  expect(isHidden('club_posts', id)).toBe(true)
+  await admin.client.rpc('admin_hide_club_item', { p_kind: 'post', p_id: id, p_hidden: false })
+  await writer.client.rpc('edit_club_post', { p_id: id, p_title: 'Được giữ', p_body: 'Đọc chậm!' })
+  const item = (await admin.client.rpc('admin_club_items')).data.find((one: { id: string }) => one.id === id)
+  expect(item).toMatchObject({ reports: 0, waiting: false })
+
+  for (const [i, { client }] of readers.entries()) {
+    expect((await report(client, id)).error).toBeNull()
+    expect(isHidden('club_posts', id), `${i + 1} of three`).toBe(i === 2)
+  }
+  // Hidden by the admin: the reports stay, as the reason.
+  await admin.client.rpc('admin_hide_club_item', { p_kind: 'post', p_id: id, p_hidden: true })
+  expect(sql(`select count(*) from public.club_reports where post_id = '${id}'`)).toBe('3')
+
+  await comment(writer.client, { p_body: 'Được giữ' })
+  const said = sql(`select id from public.club_comments where user_id = '${writer.id}'`)
+  await report(readers[0].client, said, 'comment')
+  await admin.client.rpc('admin_hide_club_item', { p_kind: 'comment', p_id: said, p_hidden: false })
+  expect(sql(`select count(*) from public.club_reports where comment_id = '${said}'`)).toBe('0')
+})
+
 test('a sign-up counts once and only for the coming week', async () => {
   const [one, two] = await Promise.all([signUp(), signUp()])
   const go = (client: Client, meeting: string, going = true) => client.rpc('set_club_attendance', { p_club: 'cham-lai', p_meeting: meeting, p_going: going })

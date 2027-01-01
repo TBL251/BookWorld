@@ -1,6 +1,6 @@
 import { findBook } from '../data/books'
 import { findTier } from '../data/membership'
-import type { Order, PaymentMethod, Price, Promo, Recipient, ShippingZone, ShopState } from '../types'
+import type { CartItem, Order, PaymentMethod, Price, Promo, Recipient, ShippingZone, ShopState } from '../types'
 import { bookPrice, slotsExceeded } from './flashSale'
 import { calculatePrice } from './pricing'
 
@@ -21,6 +21,12 @@ export function setQuantity(state: ShopState, bookId: string, quantity: number):
     cart: state.cart.map((item) => (item.bookId === bookId ? { bookId, quantity: allowed } : item)),
   }
 }
+
+/** The cart without those copies. */
+export const cartWithout = (cart: CartItem[], taken: CartItem[]) =>
+  cart
+    .map((item) => ({ ...item, quantity: item.quantity - (taken.find(({ bookId }) => bookId === item.bookId)?.quantity ?? 0) }))
+    .filter(({ quantity }) => quantity > 0)
 
 export const quantityInCart = (state: ShopState, bookId: string) =>
   state.cart.find((item) => item.bookId === bookId)?.quantity ?? 0

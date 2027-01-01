@@ -91,6 +91,19 @@ test('an order whose answer gets lost on the way is shown all the same', async (
   expect(sql(`select count(*) from public.orders where user_id = (select user_id from public.orders where id = '${id}')`)).toBe('1')
 })
 
+test('a book that the phone adds during checkout on the computer stays in the cart', async ({ page }) => {
+  const email = await signUp(page)
+  await addToCart(page, 'giong-to')
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Điền thông tin mẫu' }).click()
+  await expect(page.getByLabel('Tỉnh, thành phố')).toHaveValue('ha-noi')
+  sql(`insert into public.cart_items (user_id, book_id, quantity) select id, 'chi-pheo', 1 from auth.users where email = '${email}'`)
+  await page.getByRole('button', { name: 'Xác nhận đơn minh họa' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã ghi nhận đơn minh họa')
+  await expect(page.getByRole('button', { name: /^Giỏ/ })).toContainText('1')
+  expect(sql(`select string_agg(book_id, ' ') from public.cart_items c join auth.users u on u.id = c.user_id where u.email = '${email}'`)).toBe('chi-pheo')
+})
+
 test('the parcel is followed to the door', async ({ page }) => {
   await signUp(page)
   await addToCart(page, 'ha-noi-bam-sau-pho-phuong')
