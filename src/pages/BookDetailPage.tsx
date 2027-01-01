@@ -68,10 +68,14 @@ export function BookDetailPage() {
                   type="button"
                   className="button"
                   onClick={() =>
-                    requireAccount('để thêm sách vào giỏ', (current) => {
-                      setQuantity(book.id, quantityInCart(current, book.id) + 1)
-                      setCartOpen(true)
-                    })
+                    requireAccount(
+                      'để thêm sách vào giỏ',
+                      (current) => {
+                        setQuantity(book.id, quantityInCart(current, book.id) + 1)
+                        setCartOpen(true)
+                      },
+                      { guests: true },
+                    )
                   }
                 >
                   <span className="bw-fold">{inCart >= mostInCart(state, book.id) ? 'Xem giỏ hàng' : 'Thêm vào giỏ'}</span>

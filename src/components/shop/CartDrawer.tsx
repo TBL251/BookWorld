@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import { findBook } from '../../data/books'
 import { findTier } from '../../data/membership'
-import { isRemote } from '../../lib/supabase'
+import { isRemote, wasSignedIn } from '../../lib/supabase'
 import { bookPrice, slotsExceeded } from '../../services/flashSale'
 import { availableCopies, cartExceedsSlots, cartHasShortage, cartPrice, cartTooBig, MAX_PER_ORDER } from '../../services/orders'
 import { calculatePrice, formatPrice } from '../../services/pricing'
@@ -12,11 +12,12 @@ import { BookCover } from '../book/BookCover'
 import { OldPrice } from '../book/BookPrice'
 import { Dialog } from '../ui/Dialog'
 import { QuantityControl } from './QuantityControl'
-import { SignInForCart } from './SignInForCart'
 
 export function CartDrawer() {
-  const { state, isCartOpen, setCartOpen, setQuantity } = useShop()
+  const { state, status, isCartOpen, setCartOpen, setQuantity } = useShop()
   const close = () => setCartOpen(false)
+  // Someone signed in whose account is still on its way. The cart of a guest would be the wrong one.
+  const waiting = !state.account && status !== 'ready' && wasSignedIn()
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
   const price = cartPrice(state)
   const shortage = cartHasShortage(state) || cartExceedsSlots(state)
@@ -36,13 +37,13 @@ export function CartDrawer() {
         </div>
 
         <p aria-live="polite" className="sr-only">
-          {state.account && (count > 0 ? `Giỏ có ${count} cuốn, tạm tính ${formatPrice(price.total)}` : 'Giỏ hàng trống')}
+          {!waiting && (count > 0 ? `Giỏ có ${count} cuốn, tạm tính ${formatPrice(price.total)}` : 'Giỏ hàng trống')}
         </p>
 
-        {!state.account ? (
-          <div className="px-5 py-8">
-            <SignInForCart reason="để xem giỏ hàng" onLeave={close} />
-          </div>
+        {waiting ? (
+          <p className="px-5 py-8">
+            {status === 'loading' ? 'Đang tải giỏ hàng…' : 'Chưa tải được giỏ hàng của bạn. Kiểm tra mạng rồi thử lại.'}
+          </p>
         ) : count === 0 ? (
           <div className="px-5 py-8">
             <p>Giỏ chưa có cuốn nào.</p>
@@ -102,7 +103,7 @@ export function CartDrawer() {
               })}
             </ul>
             <div className="border-t border-ink/15 p-5">
-              {price.memberDiscount > 0 && (
+              {state.account && price.memberDiscount > 0 && (
                 <p className="flex items-baseline justify-between">
                   Gói {findTier(state.account.tier).name} giảm <span>−{formatPrice(price.memberDiscount)}</span>
                 </p>

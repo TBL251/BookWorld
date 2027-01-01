@@ -6,8 +6,8 @@
 
 | Tác nhân | Là ai | Làm được gì |
 | :--- | :--- | :--- |
-| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, xem voucher và flash sale, đọc trọn ebook miễn phí, đọc thử ba cuốn còn lại, đọc câu lạc bộ. Muốn thêm giỏ hay đặt hàng thì được mời đăng nhập, xong quay lại đúng cuốn đang xem |
-| **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng, sách yêu thích, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
+| **Khách** | Người chưa đăng nhập | Tìm và xem sách, đọc đánh giá, xem voucher và flash sale, đọc trọn ebook miễn phí, đọc thử ba cuốn còn lại, đọc câu lạc bộ, bỏ sách vào giỏ. Muốn đặt hàng hay lưu yêu thích thì được mời đăng nhập, xong quay lại đúng chỗ đang xem |
+| **Thành viên** | Người có tài khoản (email và OTP, hoặc Google) | Mọi việc của khách; giỏ hàng theo tài khoản ở mọi máy, sách yêu thích, áp mã, đặt đơn, theo dõi và hủy đơn; giá theo gói, điểm, ebook theo gói, Sổ đọc, Trợ lý tìm sách, đánh giá sách đã nhận, viết trong câu lạc bộ |
 | **Quản trị** | Thành viên có tên trong bảng `admin_users` | Duyệt và giao đơn, quản lý sách, kho, mã giảm giá, flash sale, ẩn đánh giá, kiểm duyệt câu lạc bộ, xem tổng quan |
 | **Mailer** | Chương trình gửi thư, có khóa riêng | Lấy thư chờ và báo đã gửi |
 
@@ -73,8 +73,8 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 
 | Khi | Xử lý |
 | :--- | :--- |
-| Chưa đăng nhập | Website mời đăng nhập, xong quay lại trang đang xem. Gọi thẳng máy chủ thì bị từ chối, giỏ và kho không đổi |
-| Giỏ có từ trước khi bắt buộc đăng nhập | Tự chuyển vào tài khoản khi đăng nhập, không mất |
+| Chưa đăng nhập | Website mời đăng nhập, xong quay lại trang Đặt hàng. Gọi thẳng máy chủ thì bị từ chối, giỏ và kho không đổi |
+| Giỏ có từ trước khi đăng nhập | Nằm trên trình duyệt đó; tự chuyển vào tài khoản khi đăng nhập, không mất và không bị cộng hai lần |
 | Không đủ sách | Từ chối, không ghi gì. Người mua chỉnh giỏ |
 | Tổng tiền lệch | Từ chối và báo giá vừa đổi, để người mua xem lại |
 | Mã sai, chưa tới ngày, hết hạn, hết lượt (chung hoặc của riêng người đó), chưa đủ gói, không phải đơn đầu tiên, chưa đủ mức | Báo đúng lý do, giữ nguyên tổng |

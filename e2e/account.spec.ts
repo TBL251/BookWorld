@@ -141,22 +141,18 @@ test('a guest who wants a tier chooses an account first and comes back', async (
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chào Linh')
 })
 
-test('a guest chooses an account before filling a cart, and comes back to the book', async ({ page }) => {
+test('a guest fills a cart, and chooses an account to order', async ({ page }) => {
   await page.goto('/store/so-do')
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
-  await expect(page.getByText('Chọn một tài khoản để thêm sách vào giỏ.')).toBeVisible()
-  await expect(cartButton(page)).toContainText('0')
-  // Opening the empty cart meanwhile does not change where to go back to.
-  await cartButton(page).click()
   const cart = page.getByRole('dialog', { name: 'Giỏ hàng' })
-  await expect(cart).toContainText('Chọn một tài khoản để thêm sách vào giỏ và đặt hàng.')
-  await cart.getByRole('button', { name: 'Chọn tài khoản demo' }).click()
-  await expect(cart).toBeHidden()
-  await page.getByRole('button', { name: /^Linh/ }).click()
-  await expect(page).toHaveURL('/store/so-do')
-  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
   await expect(cart).toContainText('89.000đ')
   await expect(cartButton(page)).toContainText('1')
+  await cart.getByRole('link', { name: 'Đặt hàng' }).click()
+  await page.getByRole('main').getByRole('button', { name: 'Chọn tài khoản demo' }).click()
+  await expect(page.getByText('Chọn một tài khoản để đặt hàng.')).toBeVisible()
+  await page.getByRole('button', { name: /^Linh/ }).click()
+  await expect(page).toHaveURL('/checkout')
+  await expect(page.locator('dd').last()).toHaveText('89.000đ')
 })
 
 test('a cart filled before accounts were needed is announced and moves into the account', async ({ page }) => {
@@ -168,7 +164,7 @@ test('a cart filled before accounts were needed is announced and moves into the 
     ),
   )
   await page.goto('/checkout')
-  await expect(page.getByRole('main')).toContainText('Giỏ cũ trên trình duyệt này còn 2 cuốn, sẽ tự chuyển vào tài khoản của bạn.')
+  await expect(page.getByRole('main')).toContainText('Giỏ của bạn có 2 cuốn, sẽ tự chuyển vào tài khoản.')
   await expect(page.getByRole('button', { name: 'Xác nhận đơn minh họa' })).toHaveCount(0)
   await page.getByRole('main').getByRole('button', { name: 'Chọn tài khoản demo' }).click()
   await expect(page.getByText('Chọn một tài khoản để đặt hàng.')).toBeVisible()

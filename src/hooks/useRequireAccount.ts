@@ -10,6 +10,8 @@ interface Request {
   action: (state: ShopState) => void
   /** For a whole page, so that the back button does not lead into it again. */
   replace: boolean
+  /** Someone without an account may do it too, such as filling the cart. */
+  guests: boolean
 }
 
 /**
@@ -24,7 +26,7 @@ export function useRequireAccount() {
 
   const decide = useCallback(
     (request: Request) => {
-      if (state.account) request.action(state)
+      if (state.account || (request.guests && status === 'ready')) request.action(state)
       else if (status === 'loading') waiting.current = request
       else if (status === 'error') setNotice('Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.')
       else {
@@ -44,7 +46,7 @@ export function useRequireAccount() {
   }, [status, decide])
 
   return useCallback(
-    (reason: string, action: Request['action'], { replace = false } = {}) => decide({ reason, action, replace }),
+    (reason: string, action: Request['action'], { replace = false, guests = false } = {}) => decide({ reason, action, replace, guests }),
     [decide],
   )
 }

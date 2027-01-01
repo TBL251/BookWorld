@@ -41,8 +41,8 @@ const add = async (page: Page, slug: string) => {
 
 test('sign up with a code, then find everything again in another browser', async ({ page, browser }) => {
   await page.goto('/store/chi-pheo')
-  await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
-  await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để thêm sách vào giỏ.')).toBeVisible()
+  await page.getByRole('button', { name: 'Thêm Chí Phèo vào yêu thích' }).click()
+  await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để lưu sách yêu thích.')).toBeVisible()
   const email = await createAccount(page)
   await expect(page).toHaveURL('/store/chi-pheo')
   await add(page, 'chi-pheo')
@@ -280,13 +280,79 @@ test('a cart filled before accounts were needed moves into the account', async (
     ),
   )
   await page.goto('/checkout')
-  await expect(page.getByRole('main')).toContainText('Giỏ cũ trên trình duyệt này còn 2 cuốn')
+  await expect(page.getByRole('main')).toContainText('Giỏ của bạn có 2 cuốn')
   await page.getByRole('main').getByRole('button', { name: 'Đăng nhập' }).click()
   await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để đặt hàng.')).toBeVisible()
   const email = await createAccount(page)
   await expect(page).toHaveURL('/checkout')
   await expect(page.locator('dd').last()).toHaveText('130.000đ')
   expect(sql(`select quantity from public.cart_items c join auth.users u on u.id = c.user_id where u.email = '${email}'`)).toBe('2')
+})
+
+const inAccount = (email: string) =>
+  sql(`select string_agg(book_id || ':' || quantity, ',' order by book_id) from public.cart_items c join auth.users u on u.id = c.user_id where u.email = '${email}'`)
+const buy = (page: Page) => page.locator('.book-hero').getByRole('button', { name: 'Thêm vào giỏ' })
+
+test('a guest fills a cart, finds it again after a reload, and signs up to order it', async ({ page }) => {
+  for (const slug of ['chi-pheo', 'so-do']) {
+    await page.goto(`/store/${slug}`)
+    await buy(page).click()
+    await expect(cart(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
+  await page.reload()
+  await expect(cartButton(page)).toContainText('2')
+  await cartButton(page).click()
+  await expect(cart(page)).toContainText('Tạm tính 154.000đ')
+  await cart(page).getByRole('link', { name: 'Đặt hàng' }).click()
+  await page.getByRole('main').getByRole('button', { name: 'Đăng nhập' }).click()
+  const email = await createAccount(page)
+  await expect(page).toHaveURL('/checkout')
+  await expect.poll(() => inAccount(email)).toBe('chi-pheo:1,so-do:1')
+})
+
+test('a guest who presses while the books are still on their way keeps the book', async ({ page }) => {
+  await page.route('**/rest/v1/books**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  await page.goto('/store/chi-pheo')
+  await buy(page).click()
+  await expect(cartButton(page)).toContainText('1')
+  await page.waitForTimeout(500)
+  await expect(cartButton(page)).toContainText('1')
+  await expect(page).toHaveURL('/store/chi-pheo')
+})
+
+test('the tabs of a guest share one cart, which moves into the account once', async ({ page, context }) => {
+  const tab = await context.newPage()
+  await page.goto('/store/chi-pheo')
+  await tab.goto('/store/so-do')
+  await expect(buy(tab)).toBeVisible()
+  await tab.waitForTimeout(800)
+  await buy(page).click()
+  await expect(cartButton(page)).toContainText('1')
+  await buy(tab).click()
+  await expect(cartButton(tab)).toContainText('2')
+
+  // The other tab learns of the account by itself. Here it asks for it before the first one has moved the cart, and gets
+  // the answer after that.
+  let answer = () => {}
+  const moved = new Promise<void>((resolve) => (answer = resolve))
+  await tab.route('**/rpc/get_my_shop', async (route) => {
+    await moved
+    await route.continue()
+  })
+  await page.goto('/account')
+  const asked = tab.waitForRequest('**/rpc/get_my_shop')
+  const email = await createAccount(page)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await asked
+  answer()
+  await expect(tab.getByRole('link', { name: /^Tài khoản ./ })).toBeVisible()
+  await expect(cartButton(tab)).toContainText('2')
+  await tab.waitForTimeout(500)
+  expect(inAccount(email)).toBe('chi-pheo:1,so-do:1')
 })
 
 test('a line of the cart stops at 99, and an old cart on top of it does not block the shop', async ({ page }) => {
@@ -318,10 +384,8 @@ test('someone whose session is gone is asked to sign in, not told about the netw
   await page.evaluate(() => Object.keys(localStorage).forEach((key) => key.startsWith('sb-') && localStorage.removeItem(key)))
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
   await expect(page.getByRole('alert')).toHaveText(/^Phiên đăng nhập đã hết/)
-  await cart(page).getByRole('button', { name: 'Đăng nhập' }).click()
-  await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để xem giỏ hàng.')).toBeVisible()
-  await createAccount(page)
-  await expect(page).toHaveURL('/store/chi-pheo')
+  // A guest by now, whose cart is another one.
+  await expect(cart(page)).toContainText('Giỏ chưa có cuốn nào.')
 })
 
 test('without the server nobody is sent away to sign in', async ({ page }) => {

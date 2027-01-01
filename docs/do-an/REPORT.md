@@ -33,6 +33,7 @@ Ngày 29/12/2026, chủ dự án giao làm hết phần còn lại của plan, t
 | 15 | Phát hành phần cuối mà không dừng chờ duyệt | Theo yêu cầu giao ở đầu file. Mọi test đạt trước khi đẩy lên; giao diện không đổi | Lùi bản theo README |
 | 16 | Chạy test trên nhân Safari (WebKit) và Firefox bằng GitHub Actions, trong file riêng `browsers.yml` | Plan ghi hai trình duyệt này chưa kiểm tra. Chạy ở GitHub nên không phải cài gì lên máy; tách riêng để lỗi ở đó không chặn việc phát hành | Xóa file đó |
 | 17 | Sửa quy tắc tự tải lại trang trong `src/main.tsx` | Test trên Firefox cho thấy nó hủy việc rời trang: lỗi 11/40 lần trước khi sửa, 0/40 sau khi sửa | |
+| 18 | Khách chưa đăng nhập bỏ sách vào giỏ được, tới lúc đặt hàng mới cần tài khoản. Đảo lại quyết định ngày 29/12/2026 | Chủ dự án chọn ngày 01/01/2027: bắt đăng nhập ngay ở nút mua là bước thừa lớn nhất khi mua sách. Máy chủ vẫn chỉ nhận giỏ và đơn của người có tài khoản | Bỏ `guests: true` ở nút mua |
 
 ## 3. Kiểm thử bản sáng 29/12/2026
 

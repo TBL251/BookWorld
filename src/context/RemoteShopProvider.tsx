@@ -30,7 +30,7 @@ interface MyShop {
   reading: Record<string, unknown>
 }
 
-/** A cart needs an account now. One filled before that waits in this browser until its owner signs in. */
+/** The cart of someone without an account. It stays in this browser, and moves into the account at sign-in. */
 const readGuest = () => {
   const { state } = loadShop()
   return state.accountId === null ? state : { ...state, ...(state.parked.guest ?? { cart: [], favorites: [], orders: [] }) }
@@ -136,10 +136,12 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       receiveTracker(id, row?.data)
       let next: ShopState = { ...guest, accountId: id, account: shop.account, orders: shop.orders, cart: shop.cart, favorites: shop.favorites, isAdmin: shop.isAdmin }
 
-      // The cart filled before signing in moves into the account.
-      if (guest.cart.length > 0) {
+      // The cart filled before signing in moves into the account. Read only now: another tab may have moved it while the
+      // account was on its way, and then it is part of that already.
+      const { cart: waiting } = guestState()
+      if (waiting.length > 0) {
         const reasons = new Set<string>()
-        for (const item of guest.cart) {
+        for (const item of waiting) {
           const wanted = quantityInCart(next, item.bookId) + item.quantity
           next = setQuantity(next, item.bookId, wanted)
           if (quantityInCart(next, item.bookId) < wanted) {
@@ -153,7 +155,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         stillHere()
         if (saved.error) throw saved.error
         // Keep what was added to the guest cart since it was read above.
-        saveGuestCart(cartWithout(readGuest().cart, guest.cart))
+        saveGuestCart(cartWithout(readGuest().cart, waiting))
         if (reasons.size > 0) setNotice(['Giỏ của bạn đã gộp vào tài khoản.', ...reasons].join(' '))
       }
       return next
@@ -216,10 +218,15 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
         void refreshFlash()
       },
       setQuantity: (bookId: string, quantity: number) => {
-        if (!latest.current.accountId) return
-        const next = setQuantity(latest.current, bookId, quantity)
+        const { accountId } = latest.current
+        // Another tab may have changed the cart of a guest.
+        const next = setQuantity(accountId ? latest.current : { ...latest.current, cart: guestState().cart }, bookId, quantity)
         changes.current += 1
         show(next)
+        if (!accountId) {
+          if (!saveGuestCart(next.cart)) setNotice('Trình duyệt không cho lưu dữ liệu nên giỏ hàng có thể mất khi bạn chuyển tab hoặc tải lại trang.')
+          return
+        }
         const saved = quantityInCart(next, bookId)
         void inOrder(async () => {
           const table = (await getSupabase()).from('cart_items')
