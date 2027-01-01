@@ -448,6 +448,11 @@ test('the button that buys a book stays where it is when the fonts come late and
     const context = await browser.newContext({ baseURL: 'http://localhost:4173', viewport: { width, height: width === 768 ? 1024 : 800 }, hasTouch: width < 1000, reducedMotion: 'reduce' })
     const page = await context.newPage()
     const place = () => page.getByRole('button', { name: 'Thêm vào giỏ' }).evaluate((button) => [button.getBoundingClientRect().left, button.getBoundingClientRect().top].map(Math.round))
+    /** Its place beside or under the price. The words above break into lines as the fonts of the device have it. */
+    const byThePrice = async () => {
+      const [left, top] = await place()
+      return [left, top - (await page.locator('.book-hero-price').evaluate((price) => Math.round(price.getBoundingClientRect().top)))]
+    }
     /** Holds back what the address names until the returned function is called. */
     const hold = async (url: string) => {
       let send = () => {}
@@ -464,10 +469,11 @@ test('the button that buys a book stays where it is when the fonts come late and
     // Safari counts the fonts among what a page has to load.
     await page.goto('/store/chi-pheo', { waitUntil: 'commit' })
     await expect(page.getByText('Chưa gồm phí giao hàng')).toBeVisible()
-    const before = await place()
+    const early = await byThePrice()
     sendFonts()
     await loadFonts()
-    expect(await place(), `fonts, ${width}px`).toEqual(before)
+    expect(await byThePrice(), `fonts, ${width}px`).toEqual(early)
+    const before = await place()
 
     await page.evaluate(() => {
       const session = { access_token: 'a.b.c', refresh_token: 'gone', token_type: 'bearer', expires_in: 3600, expires_at: 1, user: { id: crypto.randomUUID() } }
