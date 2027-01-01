@@ -5,6 +5,7 @@ import { availableCopies } from '../../services/orders'
 import { formatPrice } from '../../services/pricing'
 import type { Flash, FlashItem } from '../../types'
 import { BookCard } from './BookCard'
+import { QuickAdd } from './QuickAdd'
 
 /** The books of a sale with their slots. `limit` shows only the first ones, which are the best deals. */
 export function FlashDeals({ flash, limit, headingLevel }: { flash: Flash; limit?: number; headingLevel?: 'h2' | 'h3' }) {
@@ -18,6 +19,8 @@ export function FlashDeals({ flash, limit, headingLevel }: { flash: Flash; limit
         <li key={book.id}>
           <BookCard book={book} headingLevel={headingLevel} />
           <Slots item={dealNow(flash, item)} flash={flash} />
+          {/* The short list is an invitation to the whole one. */}
+          {!limit && <QuickAdd book={book} />}
         </li>
       ))}
     </ul>

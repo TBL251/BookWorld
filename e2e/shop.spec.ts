@@ -41,6 +41,39 @@ test('find a book, use a code, order, and reload the order', async ({ page }) =>
   await expect(page.getByText('Còn 9 cuốn')).toBeVisible()
 })
 
+test('several books go into the cart from the list, by mouse and by keyboard', async ({ page }) => {
+  const book = (title: string) => page.getByRole('listitem').filter({ has: page.getByRole('article').filter({ hasText: title }) })
+  const cart = page.getByRole('button', { name: /^Giỏ/ })
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/store')
+    await expect(page.getByRole('article')).toHaveCount(24)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px`).toBeLessThanOrEqual(0)
+    const heights = await page.getByRole('button', { name: /^Thêm vào giỏ/ }).evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height))
+    // One of the books is sold out, and has no button.
+    expect(heights).toHaveLength(23)
+    expect(Math.min(...heights), `${width}px`).toBeGreaterThanOrEqual(44)
+    // The sold-out one stands in line with the book beside it.
+    const title = (name: string) => page.getByRole('heading', { name, exact: true }).evaluate((one) => Math.round(one.getBoundingClientRect().top))
+    expect(await title('Tắt đèn'), `${width}px`).toBe(await title('Chí Phèo'))
+  }
+  for (const title of ['Số đỏ', 'Truyện Kiều', 'Giông tố']) await book(title).getByRole('button', { name: `Thêm vào giỏ, ${title}` }).click()
+  const fourth = book('Lục Vân Tiên').getByRole('button', { name: /^Thêm vào giỏ/ })
+  await fourth.focus()
+  await page.keyboard.press('Enter')
+  await expect(cart).toContainText('4')
+  await expect(page.getByRole('dialog', { name: 'Giỏ hàng' })).toBeHidden()
+  await expect(page).toHaveURL('/store')
+  await expect(book('Lục Vân Tiên').getByRole('button', { name: /^Trong giỏ: 1/ })).toBeFocused()
+  await book('Số đỏ').getByRole('button', { name: /^Trong giỏ: 1/ }).click()
+  await expect(cart).toContainText('5')
+
+  // The only copy there is.
+  const last = book('Máy tính nghĩ gì').getByRole('button')
+  await last.filter({ hasText: 'Thêm vào giỏ' }).click()
+  await expect(last.filter({ hasText: 'Trong giỏ: 1' })).toBeDisabled()
+})
+
 test('sold-out books and stock limits', async ({ page }) => {
   await page.goto('/store/tat-den')
   await expect(page.getByRole('button', { name: 'Hết hàng' })).toBeDisabled()

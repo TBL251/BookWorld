@@ -138,7 +138,9 @@ test('a book without copies left promises nothing more, and one without early sl
     open(600, 7200, 1)
     await page.goto('/flash-sale')
     // No day: it is never more than two hours away, and "tomorrow" was wrong after midnight.
-    await expect(deal('Tiền đi đâu hết')).toContainText(/Hết suất vào sớm, mở tiếp lúc \d\d:\d\d\.$/)
+    await expect(deal('Tiền đi đâu hết')).toContainText(/Hết suất vào sớm, mở tiếp lúc \d\d:\d\d\./)
+    await expect(deal('Tiền đi đâu hết').getByRole('button', { name: /^Thêm vào giỏ/ })).toBeVisible()
+    await expect(deal('Nói ít hơn').getByRole('button', { name: /^Thêm vào giỏ/ })).toHaveCount(0)
     await expect(deal('Nói ít hơn')).toContainText('Hết hàng')
     await expect(deal('Nói ít hơn')).not.toContainText('suất')
     stop()

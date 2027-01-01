@@ -63,6 +63,24 @@ test('a customer uses a code, pays the pretend transfer, and cancels', async ({ 
   expect(left('luc-van-tien')).toBe(before)
 })
 
+test('the page of a book says what delivery costs from, as the tier has it', async ({ page }) => {
+  const fee = page.getByText('Chưa gồm phí giao hàng')
+  await page.goto('/store/chi-pheo')
+  await expect(fee).toContainText('Chưa gồm phí giao hàng (từ 15.000đ, miễn phí từ 300.000đ, tùy nơi nhận)')
+  const email = await signUp(page)
+  for (const [tier, words] of [['gold', '(từ 15.000đ, miễn phí từ 120.000đ, tùy nơi nhận)'], ['platinum', '(miễn phí với gói Platinum)']]) {
+    sql(`update public.profiles set tier = '${tier}', expires_at = now() + interval '9 days' where id = (select id from auth.users where email = '${email}')`)
+    await page.goto('/store/chi-pheo')
+    await expect(fee).toContainText(`Chưa gồm phí giao hàng ${words}`)
+  }
+  // Without the fees the sentence is right all the same.
+  await page.route('**/rest/v1/shipping_zones**', (route) => route.abort())
+  await page.goto('/store/chi-pheo')
+  await expect(fee).toBeVisible()
+  await page.waitForTimeout(1500)
+  await expect(page.getByText('(từ 15.000đ')).toBeHidden()
+})
+
 test('what a customer types at checkout survives a slow account', async ({ page }) => {
   await signUp(page)
   await page.route('**/rpc/get_my_shop', async (route) => {

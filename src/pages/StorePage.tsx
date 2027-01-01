@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
+import { QuickAdd } from '../components/book/QuickAdd'
 import { useShop } from '../context/shop'
 import { books, categories, moods } from '../data/books'
 import { priceRanges, searchBooks } from '../services/books'
@@ -144,6 +145,7 @@ export function StorePage() {
           {result.map((book) => (
             <li key={book.id}>
               <BookCard book={book} />
+              <QuickAdd book={book} />
             </li>
           ))}
         </ul>

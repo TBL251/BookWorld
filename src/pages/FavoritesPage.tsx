@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
+import { QuickAdd } from '../components/book/QuickAdd'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import { useRequireAccount } from '../hooks/useRequireAccount'
@@ -44,6 +45,7 @@ export function FavoritesPage() {
               {books.map((book) => (
                 <li key={book.id}>
                   <BookCard book={book} />
+                  <QuickAdd book={book} />
                 </li>
               ))}
             </ul>

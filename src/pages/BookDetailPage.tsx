@@ -8,16 +8,36 @@ import { ShelfSelect } from '../components/tracker/ShelfSelect'
 import { Countdown } from '../components/ui/Countdown'
 import { useShop } from '../context/shop'
 import { useRequireAccount } from '../hooks/useRequireAccount'
+import { useShipping } from '../hooks/useShipping'
 import { isRemote, wasSignedIn } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
 import { ebooks } from '../data/ebooks'
+import { findTier } from '../data/membership'
 import { coverColors, coverTransition, luminance } from '../services/covers'
 import { bookPrice, dealFor } from '../services/flashSale'
 import { availableCopies, mostInCart, quantityInCart } from '../services/orders'
-import { formatPrice } from '../services/pricing'
+import { formatPrice, freeShippingFrom } from '../services/pricing'
 import './BookDetailPage.css'
 import './BookDetailPage.phone.css'
 import { NotFoundPage } from './NotFoundPage'
+
+/** The least that delivery costs, and the least that makes it free with this tier. */
+function DeliveryFee() {
+  const { state } = useShop()
+  const { shipping } = useShipping()
+  // Unseen until the fees are there: words of the same length keep their room, so that nothing around them moves.
+  if (!shipping) {
+    return (
+      <span aria-hidden="true" className="invisible">
+        (từ 15.000đ, miễn phí từ 300.000đ, tùy nơi nhận)
+      </span>
+    )
+  }
+  const tier = findTier(state.account?.tier ?? 'free')
+  if (tier.freeShipShare === 0) return `(miễn phí với gói ${tier.name})`
+  const least = (values: number[]) => formatPrice(Math.min(...values))
+  return `(từ ${least(shipping.zones.map(({ fee }) => fee))}, miễn phí từ ${least(shipping.zones.map((zone) => freeShippingFrom(zone, tier.freeShipShare)))}, tùy nơi nhận)`
+}
 
 export function BookDetailPage() {
   const { state, status, setQuantity, setCartOpen } = useShop()
@@ -104,7 +124,11 @@ export function BookDetailPage() {
             {available > 0 ? (
               <p className="mt-2">
                 Còn {available} cuốn{inCart > 0 && `, ${inCart} cuốn đang trong giỏ của bạn`}
-                {isRemote && '. Chưa gồm phí giao hàng'}
+                {isRemote && (
+                  <>
+                    . Chưa gồm phí giao hàng <DeliveryFee />
+                  </>
+                )}
               </p>
             ) : (
               book.stock > 0 &&
