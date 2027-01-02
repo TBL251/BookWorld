@@ -2,16 +2,22 @@
   padding-block: clamp(2.5rem, 6vw, 5rem) 6rem;
 }
 
-.club-van-hoc-viet {
-  background: #c7cbff;
-}
+/* One line to swipe where many names would fill the screen. */
+@media (max-width: 767px) {
+  .club-choice:has(> :nth-child(5)) {
+    /* Where useCentred measures from. */
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
 
-.club-tien-va-viec {
-  background: var(--color-highlight);
-}
-
-.club-cham-lai {
-  background: #f7c6d9;
+  .club-choice:has(> :nth-child(5)) > button {
+    max-width: 16rem;
+    flex: none;
+  }
 }
 
 .club-name {
@@ -19,6 +25,7 @@
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.035em;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 

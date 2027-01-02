@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { QuickAdd } from '../components/book/QuickAdd'
@@ -11,6 +11,9 @@ import { availableCopies } from '../services/orders'
 import './StorePage.css'
 import './StorePage.phone.css'
 
+/** More genres than that stay folded away on a wide screen. A phone has them in one line to swipe. */
+const MOST_GENRES = 10
+
 const sorts = [
   { id: 'ten', name: 'Tên A–Z' },
   { id: 'gia-tang', name: 'Giá thấp trước' },
@@ -21,6 +24,7 @@ export function StorePage() {
   const { state } = useShop()
   const categories = useCategories()
   const moods = useMoods()
+  const [allGenres, setAllGenres] = useState(false)
   const [params, setParams] = useSearchParams()
   const searchRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -40,6 +44,8 @@ export function StorePage() {
     (book) => availableCopies(state, book.id),
     (book) => bookPrice(state, book),
   )
+
+  const filled = categories.filter(({ id }) => books.some((book) => book.category === id))
 
   // Nothing fits: other books of the chosen mood or category, or else the first on the shelf.
   const near = books.filter((book) => availableCopies(state, book.id) > 0)
@@ -77,19 +83,24 @@ export function StorePage() {
   )
 
   /** One choice at a time; choosing it again takes it back. */
-  const strip = (name: string, label: string, chosen: string | null, options: readonly { id: string; name: string }[], className: string) => (
+  const strip = (name: string, label: string, chosen: string | null, options: readonly { id: string; name: string }[], className: string, most = Infinity) => (
     <div role="group" aria-label={label} className={`store-strip ${className}`}>
-      {options.map((option) => (
+      {options.map((option, index) => (
         <button
           key={option.id}
           type="button"
           aria-pressed={chosen === option.id}
-          className="min-h-11 shrink-0 hover:underline"
+          className={`min-h-11 min-w-11 shrink-0 hover:underline ${index >= most && chosen !== option.id ? 'md:hidden' : ''}`}
           onClick={() => setFilter(name, chosen === option.id ? '' : option.id)}
         >
           <span className={`px-1 ${chosen === option.id ? 'highlight-mark' : ''}`}>{option.name}</span>
         </button>
       ))}
+      {options.length > MOST_GENRES && name === 'category' && (
+        <button type="button" aria-expanded={allGenres} className="hidden min-h-11 font-bold underline underline-offset-4 md:block" onClick={() => setAllGenres(!allGenres)}>
+          {allGenres ? 'Thu gọn' : `Xem thêm ${options.slice(most).filter(({ id }) => id !== chosen).length} thể loại`}
+        </button>
+      )}
     </div>
   )
 
@@ -121,8 +132,9 @@ export function StorePage() {
             'category',
             'Lọc theo thể loại',
             category,
-            categories.filter(({ id }) => books.some((book) => book.category === id)),
+            filled,
             'text-lg font-medium',
+            allGenres ? undefined : MOST_GENRES,
           )}
         </div>
         <div className="grid grid-cols-2 gap-x-5 md:grid-cols-[10.5rem_11rem]">

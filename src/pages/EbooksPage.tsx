@@ -7,6 +7,7 @@ import { findTier } from '../data/membership'
 import { useShelfLine } from '../hooks/useNear'
 import { useEbooks } from '../hooks/useStorefront'
 import { isRemote } from '../lib/supabase'
+import { countInWords } from '../services/pricing'
 import { canRead, loadProgress } from '../services/reading'
 import './EbooksPage.css'
 import './EbooksPage.phone.css'
@@ -21,13 +22,13 @@ export function EbooksPage() {
   return (
     <section data-theme="dark" className="ebooks">
       <title>Ebook | BookWorld</title>
-      <meta name="description" content="Đọc trên web bốn tập văn học Việt Nam đã hết thời hạn bảo hộ." />
+      <meta name="description" content={`Đọc trên web ${countInWords(ebooks.length).toLowerCase()} tập văn học Việt Nam đã hết thời hạn bảo hộ.`} />
       <div className="container-page">
         <h1 tabIndex={-1} className="text-display">
           Đọc ngay <em className="serif">trên web</em>
         </h1>
         <p className="mt-4 max-w-[40.6em] text-lg">
-          Bốn tập văn học Việt Nam đã hết thời hạn bảo hộ. Cuốn nào cũng đọc thử được, và nghe được bằng giọng
+          {countInWords(ebooks.length)} tập văn học Việt Nam đã hết thời hạn bảo hộ. Cuốn nào cũng đọc thử được, và nghe được bằng giọng
           đọc của thiết bị.{' '}
           {!state.account && (
             <>

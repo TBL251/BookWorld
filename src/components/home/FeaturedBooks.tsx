@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useMotion } from '../../hooks/useMotion'
 import { useShowcase } from '../../hooks/useStorefront'
+import { countInWords } from '../../services/pricing'
 import { PHONE_LIVE, TABLET_LIVE } from '../../lib/phone'
 import { BookCard } from '../book/BookCard'
 import './FeaturedBooks.css'
@@ -26,12 +27,15 @@ const places = [
   { size: 1.3, place: 'start', drift: 10 },
 ]
 
+/** The longer the shelf, the longer it holds the page. */
+const MOST = 12
+
 export function FeaturedBooks() {
   const books = useCatalogue()
-  const shown = useShowcase().featured.flatMap((id, index) => {
-    const book = books.find((other) => other.id === id)
-    return book ? { ...places[index % places.length], book } : []
-  })
+  const shown = useShowcase()
+    .featured.flatMap((id) => books.find((book) => book.id === id) ?? [])
+    .slice(0, MOST)
+    .map((book, index) => ({ ...places[index % places.length], book }))
   const [still, setStill] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const windowRef = useRef<HTMLDivElement>(null)
@@ -116,7 +120,7 @@ export function FeaturedBooks() {
         <div ref={trackRef} className="featured-track">
           <div className="featured-title">
             <h2 className="text-display">
-              Tám cuốn <em className="serif">để bắt đầu</em>
+              {countInWords(shown.length)} cuốn <em className="serif">để bắt đầu</em>
             </h2>
             <Link to="/store" className="text-link mt-4">
               Xem cả {books.length} cuốn

@@ -16,7 +16,11 @@ const worths = (...habit: Parameters<typeof advise>) => {
   return [savings.silver, savings.gold, savings.platinum].map((saving) => hundreds(worth(saving)))
 }
 
-test('the average book of the store', () => expect(averagePrice(books)).toBe(115_000))
+test('the average book of the store', () => {
+  expect(averagePrice(books)).toBe(115_000)
+  // Every book can be taken off the shelves.
+  expect(averagePrice([])).toBe(0)
+})
 
 test.each([
   [1, 1, near, 'silver', [6_400, -11_200, -39_900]],

@@ -21,15 +21,16 @@ export function BookCard({ book, headingLevel: Heading = 'h2' }: { book: Book; h
         <div style={coverTransition(book.id)} className={`cover-frame transition-transform duration-200 motion-safe:group-hover:-translate-y-1.5 ${soldOut ? 'opacity-60' : ''}`}>
           <BookCover book={book} />
         </div>
-        <Heading className="mt-4 text-lg leading-snug font-bold group-hover:underline">{book.title}</Heading>
-        <p className="text-sm text-(--secondary)">{book.author}</p>
+        <Heading className="mt-4 text-lg line-clamp-3 leading-snug font-bold break-words group-hover:underline">{book.title}</Heading>
+        {book.author && <p className="line-clamp-2 text-sm break-words text-(--secondary)">{book.author}</p>}
         {/* As high as the button beside it, which must not be inside the link. */}
         <p className="mt-1 flex min-h-11 flex-wrap content-center gap-x-2 pr-11 font-medium">
           <span className={isDeal ? 'font-extrabold' : ''}>{formatPrice(price)}</span>
           {soldOut && <span className="font-bold">{book.hidden ? 'Không còn bán' : 'Hết hàng'}</span>}
         </p>
         {isDeal && (
-          <p className="h-6 text-sm leading-6 whitespace-nowrap">
+          // Where there is no room for both, the percentage goes out of sight and the price stays.
+          <p className="flex h-6 flex-wrap overflow-hidden text-sm leading-6">
             <OldPrice price={price} normal={book.price} />
           </p>
         )}

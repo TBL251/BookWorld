@@ -5,6 +5,8 @@ import { useMiddleLine } from '../../hooks/useNear'
 import { useMoods } from '../../hooks/useStorefront'
 import { RevealTitle } from '../ui/RevealTitle'
 
+const MOST = 6
+
 export function MoodPicker() {
   const books = useCatalogue()
   const moods = useMoods()
@@ -18,13 +20,13 @@ export function MoodPicker() {
           Hôm nay bạn muốn <em className="serif">đọc để làm gì?</em>
         </RevealTitle>
         <ul ref={listRef} className="mt-8 border-t-2 border-current">
-          {moods.map((mood) => (
+          {moods.slice(0, MOST).map((mood) => (
             <li key={mood.id} className="border-b-2 border-current">
               <Link
                 to={`/store?mood=${mood.id}`}
                 className="mood group grid items-baseline gap-x-10 gap-y-1 py-6 md:grid-cols-[1.5fr_1fr_auto]"
               >
-                <span className="text-mood">
+                <span className="text-mood min-w-0 break-words">
                   <span className="relative inline-block">
                     {mood.name}
                     <svg aria-hidden="true" viewBox="0 0 400 100" preserveAspectRatio="none" className="mood-ring">
@@ -32,7 +34,7 @@ export function MoodPicker() {
                     </svg>
                   </span>
                 </span>
-                <span className="text-lg">{mood.description}</span>
+                <span className="min-w-0 text-lg break-words">{mood.description}</span>
                 <span className="font-medium tabular-nums">
                   {books.filter((book) => book.mood === mood.id).length} cuốn
                 </span>
@@ -40,6 +42,11 @@ export function MoodPicker() {
             </li>
           ))}
         </ul>
+        {moods.length > MOST && (
+          <Link to="/store" className="text-link mt-4">
+            Xem cả {moods.length} tâm trạng ở cửa hàng
+          </Link>
+        )}
       </div>
     </section>
   )

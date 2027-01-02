@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { findEbook } from '../../data/ebooks'
 import { useMiddleLine } from '../../hooks/useNear'
-import { useShowcase } from '../../hooks/useStorefront'
+import { useEbooks, useShowcase } from '../../hooks/useStorefront'
+import { countInWords } from '../../services/pricing'
 import { RevealTitle } from '../ui/RevealTitle'
 import './ReadOrListen.css'
 
@@ -22,7 +23,7 @@ export function ReadOrListen() {
       <div ref={halvesRef} className="halves mt-12">
         <Link to="/ebook" className="half half-read">
           <span className="half-word">Đọc</span>
-          <span className="half-text">Bốn tập văn học Việt Nam. Cuốn nào cũng đọc thử được.</span>
+          <span className="half-text">{countInWords(useEbooks().length)} tập văn học Việt Nam. Cuốn nào cũng đọc thử được.</span>
           <svg aria-hidden="true" viewBox="0 0 240 120" className="half-art">
             <path d="M4 14H236M4 44H212M4 74H228M4 104H130" />
           </svg>

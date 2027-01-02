@@ -6,25 +6,10 @@
 .tier {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   scroll-margin-top: var(--header-height);
+  overflow-wrap: break-word;
   padding: 2rem 20px;
-}
-
-.tier-free {
-  background: #fff;
-}
-
-.tier-silver {
-  background: #c7cbff;
-}
-
-.tier-gold {
-  background: var(--color-highlight);
-}
-
-.tier-platinum {
-  background: var(--color-indigo);
-  color: var(--color-paper);
 }
 
 .tier-mark {
@@ -43,7 +28,7 @@
   padding: 0.125rem 0.5rem;
 }
 
-.tier-platinum .tier-mark span {
+[data-theme='dark'] > .tier-mark span {
   background: var(--color-highlight);
   color: var(--color-ink);
 }
@@ -69,10 +54,12 @@
   }
 }
 
-/* Four steps: each tier stands higher than the one before it. */
+/* Up to four steps: each tier stands higher than the one before it. */
 @media (min-width: 1100px) {
   .tiers {
-    grid-template-columns: repeat(4, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
     align-items: end;
     --step: 2.5rem;
   }
@@ -80,31 +67,31 @@
   .tier {
     /* More than the words of any tier need at this width, so that every step can be seen. */
     --height: 50rem;
-    min-width: 0;
-    min-height: var(--height);
+    min-height: calc(var(--height) + var(--up) * var(--step));
     padding: 2rem clamp(1.25rem, 2vw, 2.5rem);
   }
 
   .tier-voucher {
     min-height: 7rem;
   }
-
-  .tier-silver {
-    min-height: calc(var(--height) + var(--step));
-  }
-
-  .tier-gold {
-    min-height: calc(var(--height) + 2 * var(--step));
-  }
-
-  .tier-platinum {
-    min-height: calc(var(--height) + 3 * var(--step));
-  }
 }
 
 @media (min-width: 1440px) {
   .tier {
     --height: 46.5rem;
+  }
+}
+
+/* More than four stand in even rows, as many beside each other as there is room for. */
+@media (min-width: 640px) {
+  .tiers:has(> :nth-child(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+    align-items: stretch;
+  }
+
+  .tiers:has(> :nth-child(5)) > .tier {
+    min-height: 0;
   }
 }
 
@@ -117,7 +104,7 @@
 
 .tier-table table {
   width: 100%;
-  min-width: 46rem;
+  min-width: calc(8rem + var(--tier-count) * 9.5rem);
   border-collapse: collapse;
   text-align: left;
 }

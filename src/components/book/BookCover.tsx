@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { coverPictures } from '../../data/coverPictures'
+import { shortTitle } from '../../services/covers'
 import type { Book } from '../../types'
 import './BookCover.css'
 
@@ -9,8 +10,10 @@ export function BookCover({ book, firstScreen }: { book: Book; firstScreen?: boo
   const picture = Object.hasOwn(coverPictures, book.id) ? coverPictures[book.id] : undefined
   const shown = picture?.src === failed ? undefined : picture
   const { background, foreground, layout } = book.cover
-  const longestWord = Math.max(...book.title.split(' ').map((word) => word.length))
-  const size = Math.min(26, 74 / (longestWord * 0.62), 150 / Math.sqrt(book.title.length * 9))
+  const title = shortTitle(book.title)
+  const longestWord = Math.max(...title.split(' ').map((word) => word.length))
+  // Never smaller than can be read: a longer title is cut, and a longer word broken.
+  const size = Math.max(7, Math.min(26, 74 / (longestWord * 0.62), 150 / Math.sqrt(title.length * 9)))
 
   return (
     <div
@@ -33,9 +36,9 @@ export function BookCover({ book, firstScreen }: { book: Book; firstScreen?: boo
         <span className="cover-shape" />
       )}
       <span className="cover-title" style={{ fontSize: `${size}cqw` }}>
-        {book.title}
+        {title}
       </span>
-      <span className="cover-author">{book.author}</span>
+      {book.author && <span className="cover-author">{shortTitle(book.author)}</span>}
     </div>
   )
 }

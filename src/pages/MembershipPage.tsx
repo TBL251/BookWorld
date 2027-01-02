@@ -11,7 +11,8 @@ import { useVouchers } from '../hooks/useVouchers'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import { worth, type Saving } from '../services/advice'
-import { formatNumber, formatPrice } from '../services/pricing'
+import { themeOf } from '../services/covers'
+import { countInWords, formatNumber, formatPrice } from '../services/pricing'
 import { quote, tierGains } from '../services/tiers'
 import { tierVouchers, voucherInWords } from '../services/vouchers'
 import './MembershipPage.css'
@@ -50,10 +51,10 @@ export function MembershipPage() {
   return (
     <section className="pt-8 pb-24">
       <title>Thành viên | BookWorld</title>
-      <meta name="description" content="So sánh bốn gói thành viên minh họa: voucher mỗi 30 ngày, mức giảm giá sách, miễn phí giao, điểm thưởng và ebook." />
+      <meta name="description" content={`So sánh ${countInWords(tiers.length).toLowerCase()} gói thành viên minh họa: voucher mỗi 30 ngày, mức giảm giá sách, miễn phí giao, điểm thưởng và ebook.`} />
       <div className="container-page">
         <h1 tabIndex={-1} className="text-display">
-          Bốn gói <em className="serif">thành viên</em>
+          {countInWords(tiers.length)} gói <em className="serif">thành viên</em>
         </h1>
         <p className="mt-4 max-w-[40.6em] text-lg">
           {account ? (
@@ -79,8 +80,8 @@ export function MembershipPage() {
 
       {/* Shown by MembershipPage.phone.css only. */}
       <nav aria-label="Tới từng gói" className="tier-steps hidden">
-        {tiers.map(({ id, name, price, buys }) => (
-          <a key={id} href={`#goi-${id}`} data-theme={id === 'platinum' ? 'dark' : 'light'} className={`tier-${id}`}>
+        {tiers.map(({ id, name, price, buys, background, foreground }, index) => (
+          <a key={id} href={`#goi-${id}`} data-theme={themeOf(background, foreground)} style={{ background, color: foreground, '--up': index } as React.CSSProperties}>
             <strong>{name}</strong>
             <strong>{formatPrice(price)}</strong>
             <span>{account?.tier === id ? 'Đang dùng' : advice?.best === id ? 'Hợp nhất' : buys}</span>
@@ -97,19 +98,25 @@ export function MembershipPage() {
           // Without a choice Gold is what we suggest, to whoever has less. Nobody counted what most people buy.
           const mark = advice ? advice.best === tier.id && 'Hợp với bạn nhất' : tier.id === 'gold' && currentRank < tierRank(tier.id) && 'BookWorld gợi ý'
           return (
-            <li key={tier.id} id={`goi-${tier.id}`} data-theme={tier.id === 'platinum' ? 'dark' : 'light'} className={`tier tier-${tier.id}`}>
+            <li
+              key={tier.id}
+              id={`goi-${tier.id}`}
+              data-theme={themeOf(tier.background, tier.foreground)}
+              className="tier"
+              style={{ background: tier.background, color: tier.foreground, '--up': index } as React.CSSProperties}
+            >
               <p className="tier-mark">{[isCurrent && 'Gói của bạn', mark].filter(Boolean).map((text) => <span key={String(text)}>{text}</span>)}</p>
               <h2 className="text-4xl font-extrabold tracking-tight">{tier.name}</h2>
               <p className="sm:min-h-[3lh]">{tier.audience}</p>
               <p className="tier-price">
                 {formatPrice(tier.price)}
-                {tier.price > 0 && <span className="text-base font-medium tracking-normal"> / 30 ngày</span>}
+                {tier.price > 0 && <span className="text-base font-medium tracking-normal whitespace-nowrap"> / 30 ngày</span>}
               </p>
               <p className="text-sm font-bold sm:min-h-[3lh]">{saving && tier.price > 0 && savingInWords(saving)}</p>
               <div className="flex min-h-14 items-center">
                 {tier.price > 0 ? (
                   offer ? (
-                    <Link to={`/membership/pay?goi=${tier.id}`} className="button w-full">
+                    <Link to={`/membership/pay?goi=${tier.id}`} className="button w-full text-center">
                       <span className="bw-fold">
                         {isCurrent
                           ? 'Gia hạn 30 ngày'

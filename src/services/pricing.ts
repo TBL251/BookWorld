@@ -24,6 +24,9 @@ export const normalizeCode = (code: string) => code.trim().toUpperCase()
 
 const formatter = new Intl.NumberFormat('vi-VN')
 export const formatNumber = (value: number) => formatter.format(value)
+const numerals = ['Không', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười']
+/** "Tám" for 8, to begin a sentence with; digits above ten. */
+export const countInWords = (count: number) => numerals[count] ?? formatNumber(count)
 export const formatPrice = (amount: number) => `${formatNumber(amount)}đ`
 
 /** Why the code does not fit this cart. The database gives the same reasons in the same words. */

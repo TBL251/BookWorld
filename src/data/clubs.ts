@@ -4,6 +4,8 @@ export interface Club {
   name: string
   description: string
   bookIds: string[]
+  /** `#rrggbb`, and light: the words on it are dark. */
+  background: string
   /** No longer open. What was written in it still names it. */
   hidden?: true
   /** Repeats every week. `weekday` is 0 for Sunday, as in Date. */
@@ -17,6 +19,7 @@ const initial: Club[] = [
     name: 'Đọc lại văn học Việt',
     description: 'Những cuốn từng phải học, đọc lại khi không còn ai chấm điểm.',
     bookIds: ['chi-pheo', 'so-do', 'tat-den'],
+    background: '#c7cbff',
     event: { title: 'Đọc chung Chí Phèo, đoạn bát cháo hành', weekday: 6, time: '20:00', place: 'Trực tuyến' },
     posts: [
       {
@@ -40,6 +43,7 @@ const initial: Club[] = [
     name: 'Chuyện tiền, chuyện việc',
     description: 'Đọc về tiền và nghề, rồi thử một việc nhỏ ngay trong tuần.',
     bookIds: ['tien-di-dau-het', 'quan-nho-co-lai', 'lap-trinh-tu-con-so-khong'],
+    background: '#e3ff3b',
     event: { title: 'Mang sổ chi tiêu ra nói chuyện', weekday: 3, time: '19:30', place: 'Trực tuyến' },
     posts: [
       {
@@ -56,6 +60,7 @@ const initial: Club[] = [
     name: 'Chậm lại mười trang',
     description: 'Mỗi tối mười trang, không đua số lượng.',
     bookIds: ['gio-dau-mua', 'mot-viec-moi-sang', 'noi-it-hon'],
+    background: '#f7c6d9',
     event: { title: 'Ba mươi phút đọc im lặng', weekday: 0, time: '21:00', place: 'Trực tuyến' },
     posts: [
       {

@@ -7,11 +7,13 @@ import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
 import type { Club } from '../data/clubs'
+import { useCentred } from '../hooks/useCentred'
 import { useClub, type ClubPost } from '../hooks/useClub'
 import { useClubs } from '../hooks/useStorefront'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import { findClub, nextEvent } from '../services/club'
+import { countInWords } from '../services/pricing'
 import './ClubPage.css'
 import './ClubPage.phone.css'
 
@@ -21,11 +23,13 @@ export function ClubPage() {
   const [params, setParams] = useSearchParams()
   const clubs = useClubs()
   const club = findClub(params.get('nhom'))
+  const choiceRef = useRef<HTMLDivElement>(null)
+  useCentred(choiceRef, club.id)
 
   return (
     <>
       <title>Câu lạc bộ | BookWorld</title>
-      <meta name="description" content="Ba câu lạc bộ đọc sách: viết bài, bình luận và đăng ký buổi đọc chung." />
+      <meta name="description" content={`${countInWords(clubs.length)} câu lạc bộ đọc sách: viết bài, bình luận và đăng ký buổi đọc chung.`} />
       <section className="container-page pt-8 pb-8">
         <h1 tabIndex={-1} className="text-display">
           Câu <em className="serif">lạc bộ</em>
@@ -43,7 +47,7 @@ export function ClubPage() {
             </>
           )}
         </p>
-        <div role="group" aria-label="Chọn câu lạc bộ" className="mt-6 flex flex-wrap gap-x-8 gap-y-1 text-xl font-bold">
+        <div ref={choiceRef} role="group" aria-label="Chọn câu lạc bộ" className="club-choice mt-6 flex flex-wrap gap-x-8 gap-y-1 text-xl font-bold">
           {clubs.map(({ id, name }) => (
             <button
               key={id}
@@ -89,7 +93,7 @@ function ClubRoom({ club }: { club: Club }) {
   const naming = isRemote ? { name, onName: setName } : {}
 
   return (
-    <section className={`club-room club-${club.id}`}>
+    <section className="club-room" style={{ background: club.background }}>
       <div className="container-page">
         <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.5fr_1fr] lg:items-end">
           <div>

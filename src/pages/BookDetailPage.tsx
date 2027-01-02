@@ -13,7 +13,7 @@ import { useEbooks } from '../hooks/useStorefront'
 import { isRemote, wasSignedIn } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
 import { findTier } from '../data/membership'
-import { coverColors, coverTransition, luminance } from '../services/covers'
+import { coverColors, coverTransition, themeOf } from '../services/covers'
 import { bookPrice, dealFor } from '../services/flashSale'
 import { availableCopies, mostInCart, quantityInCart } from '../services/orders'
 import { formatPrice, freeShippingFrom } from '../services/pricing'
@@ -54,8 +54,6 @@ export function BookDetailPage() {
   const category = findCategory(book.category)
   const ebook = ebooks.find((item) => item.bookId === book.id)
   const { background, color } = coverColors(book)
-  // Light text means a dark page: the header, buttons and focus rings follow.
-  const theme = luminance(color) > luminance(background) ? 'dark' : 'light'
   const others = books.filter((other) => other.id !== book.id)
   const sameMood = others.filter((other) => other.mood === book.mood).slice(0, 4)
   const related = [
@@ -68,7 +66,7 @@ export function BookDetailPage() {
     <>
       <title>{`${book.title} | BookWorld`}</title>
       <meta name="description" content={book.description} />
-      <section data-theme={theme} className="book-hero" style={{ background, color }}>
+      <section data-theme={themeOf(background, color)} className="book-hero" style={{ background, color }}>
         <div className="container-page book-hero-grid">
           <div style={coverTransition(book.id)} className="cover-frame book-hero-cover">
             <BookCover book={book} firstScreen />

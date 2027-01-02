@@ -19,7 +19,7 @@ export interface Saving {
   points: number
 }
 
-export const averagePrice = (books: Book[]) => Math.round(books.reduce((sum, { price }) => sum + price, 0) / books.length / 1000) * 1000
+export const averagePrice = (books: Book[]) => Math.round(books.reduce((sum, { price }) => sum + price, 0) / Math.max(1, books.length) / 1000) * 1000
 
 /** A hundred points are worth 1.000đ. */
 export const worth = ({ money, points }: Saving) => money + points * 10

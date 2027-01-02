@@ -15,5 +15,12 @@ export function luminance(hex: string) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
+/** Light words mean a dark ground: buttons and focus rings follow. */
+export const themeOf = (background: string, color: string) => (luminance(color) > luminance(background) ? 'dark' : 'light')
+
+/** What a cover or a spine has room for. Not cut by the style sheet, which would also cut the marks under the last line. */
+export const LONGEST_TITLE = 60
+export const shortTitle = (title: string) => (title.length > LONGEST_TITLE ? `${title.slice(0, LONGEST_TITLE - 1).trim()}…` : title)
+
 /** Shared by the covers of two pages, so the browser moves one to the place of the other. */
 export const coverTransition = (id: string) => ({ viewTransitionName: `cover-${id}` })

@@ -35,7 +35,7 @@ export function TierTable({ current }: { current?: TierId }) {
   return (
     <>
       <div role="region" aria-labelledby="compare" tabIndex={0} className="tier-table">
-        <table>
+        <table style={{ '--tier-count': tiers.length } as React.CSSProperties}>
           <thead>
             <tr>
               <th scope="col">
