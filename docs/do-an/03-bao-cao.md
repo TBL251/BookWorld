@@ -126,9 +126,9 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 
 | Nhóm | Tính năng |
 | :--- | :--- |
-| Mua hàng | Tìm kiếm không dấu theo tên, tác giả, thể loại; lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng, dùng được cả khi chưa đăng nhập; mã giảm giá và voucher (công khai, hoặc riêng theo gói và dùng lại được sau 30 ngày); flash sale có giờ, số suất và giới hạn mỗi người, Gold và Platinum vào sớm; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
-| Sau mua | Trang đơn, mã vận đơn, các mốc giao hàng, hủy đơn, email khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy, đánh giá sách đã nhận |
-| Thành viên | Đăng ký có mã OTP, đăng nhập bằng mật khẩu hoặc Google, quên mật khẩu, bốn gói, phần tính gói nào lợi nhất theo cách mua, thanh toán gói mô phỏng, gia hạn, lên gói chỉ trả phần chênh, lịch sử gói, xóa tài khoản |
+| Mua hàng | Tìm kiếm không dấu theo tên, tác giả, thể loại; lọc theo tâm trạng, thể loại, giá; sách yêu thích; giỏ hàng, dùng được cả khi chưa đăng nhập, báo sẵn voucher dùng được; mã giảm giá và voucher (công khai, hoặc riêng theo gói và dùng lại được sau 30 ngày); flash sale có giờ, số suất và giới hạn mỗi người, Gold và Platinum vào sớm; điểm; COD và QR mô phỏng; phí giao theo 34 tỉnh, gói cao hơn được miễn phí giao sớm hơn |
+| Sau mua | Trang đơn, mã vận đơn, các mốc giao hàng, hủy và mua lại đơn, email khi đơn được nhận, bắt đầu giao, đã giao hoặc bị hủy, đánh giá sách đã nhận |
+| Thành viên | Đăng ký có mã OTP, đăng nhập bằng mật khẩu hoặc Google, quên mật khẩu, bốn gói, phần tính gói nào lợi nhất theo cách mua, thanh toán gói mô phỏng, gia hạn, lên gói chỉ trả phần chênh, lịch sử gói và điểm, xóa tài khoản |
 | Đọc sách | Bốn ebook, dấu trang, ghi chú, cỡ chữ, giãn dòng, nền tối, nghe bằng giọng của trình duyệt, sổ đọc, trợ lý tìm sách theo từ khóa |
 | Cộng đồng | Ba câu lạc bộ, bài viết, bình luận, đăng ký buổi đọc, báo cáo, hạn mức ngày |
 | Quản trị | Tổng quan, đơn hàng, sách và kho, mã giảm giá, flash sale, đánh giá, câu lạc bộ |
@@ -182,13 +182,13 @@ Chạy ngày 02/01/2027 trên bản đang phát hành:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 191 | 191 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Unit test | 193 | 193 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
 | Cơ sở dữ liệu, qua API thật | 100 | 100 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
-| Trình duyệt, bản lưu tại máy | 124 | 124 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
-| Trình duyệt, nối cơ sở dữ liệu | 91 | 91 | Trọn quy trình khách và quản trị |
-| **Tổng** | **506** | **506** | |
+| Trình duyệt, bản lưu tại máy | 131 | 131 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
+| Trình duyệt, nối cơ sở dữ liệu | 94 | 94 | Trọn quy trình khách và quản trị |
+| **Tổng** | **518** | **518** | |
 
-Hai bộ test trình duyệt (215 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **215/215 ở cả hai.** Lần chạy đầu tìm ra một lỗi thật: trên Firefox, rời trang khi trang còn đang tải có thể bị hủy vì website tự tải lại. Trước khi sửa lỗi 11/40 lần, sau khi sửa 0/40.
+Hai bộ test trình duyệt (225 ca) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **225/225 ở cả hai.** Firefox giúp tìm ra hai lỗi thật, đã sửa: rời trang khi đang tải có thể bị hủy (11/40 lần, sau khi sửa 0/40); đăng nhập ở một tab thì tab khác có lúc vẫn hiện là khách.
 
 ### 5.2. Những ca quan trọng
 
@@ -221,8 +221,8 @@ Hai bộ test trình duyệt (215 ca) còn được chạy lại trên nhân Web
 | Tràn ngang ở sáu bề rộng từ 320 đến 1440 px | Không có, trên mọi trang đã đo |
 | Vùng chạm | Mọi nút đo được từ 44×44 px |
 | Lighthouse Accessibility | 100 ở 26 trên 27 trang, đo ở cỡ điện thoại và máy tính. Trang Sách và kho của quản trị 98 vì tiêu đề nhảy bậc |
-| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | 1,8 giây khi chạy tại máy, đang có flash sale; 2,0 giây trên website thật, số giữa của 9 lượt ngày 02/01/2027 (1,9 đến 3,0). Mức đặt ra là 2,5 giây |
-| CLS | Cao nhất 0,070 ở trang sách đang có flash sale; các trang khác từ 0,020 trở xuống. Mức tốt là dưới 0,1 |
+| LCP trang chủ, giả lập điện thoại với mạng và máy chậm | 1,8 giây khi chạy tại máy, đang có flash sale; 2,0 giây trên website thật, số giữa của 9 lượt ngày 02/01/2027 (1,9 đến 3,1). Mức đặt ra là 2,5 giây |
+| CLS | 0,11 ở trang Đặt hàng trên máy tính khi có flash sale; trang sách 0,070; còn lại tới 0,020. Mức tốt là dưới 0,1 |
 
 **Trên máy thật:** giao diện đã được xem trên iPhone bằng Safari, ở bản mở trong mạng nhà. **Chưa kiểm thử:** trọn quy trình đặt hàng trên điện thoại thật, và điện thoại Android thật. Các số trong bảng trên đo bằng Chrome và Edge trên Windows, có giả lập cỡ màn hình điện thoại.
 
