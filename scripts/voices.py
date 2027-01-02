@@ -15,11 +15,11 @@ os.environ.setdefault('HF_HUB_DISABLE_TELEMETRY', '1')
 MODEL = ('pnnbao-ump/VieNeu-TTS-v3-Turbo', 'b5daee790bf7f94da74232259b4d8388dd2b80a7')
 CODEC = ('OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX', 'ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae')
 
-# The four of the site, as in src/services/speech.ts, and who reads for each. Chosen by ear from preview-voices.py.
+# The four of the site, as in src/services/speech.ts, and who reads for each. Chosen by ear on 2027-01-02, from preview-voices.py.
 VOICES = {
-    'nu-bac': 'Ngọc Linh',
-    'nam-bac': 'Thiền Tâm Đức',
-    'nu-nam': 'Mỹ Duyên',
+    'nu-bac': 'Ngọc Huyền',
+    'nam-bac': 'Thiện Minh',
+    'nu-nam': 'Thục Đoan',
     'nam-nam': 'Đức Trí',
 }
 

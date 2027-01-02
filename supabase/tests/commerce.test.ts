@@ -63,8 +63,8 @@ test('visitors without a session can only read reviews, clubs, vouchers and the 
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', ' order by p.proname), '') from pg_proc p
       where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace) and has_function_privilege('anon', p.oid, 'execute')`),
-    // Reviews, clubs, vouchers, the sale and ebook samples are public, and the other two ask for the mailer's token.
-  ).toBe('book_reviews(text), claim_emails(text), club_feed(text,date,text[]), finish_email(text,bigint,text), flash_sale(), get_ebook(text), my_vouchers()')
+    // Reviews, clubs, vouchers, the sale, ebook samples and the right to an ebook are public, and the other two ask for the mailer's token.
+  ).toBe('book_reviews(text), claim_emails(text), club_feed(text,date,text[]), ebook_access(text), finish_email(text,bigint,text), flash_sale(), get_ebook(text), my_vouchers()')
   expect(
     sql(`select coalesce(string_agg(p.oid::regprocedure::text, ', '), '') from pg_proc p
       where p.pronamespace = 'private'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute')`),
