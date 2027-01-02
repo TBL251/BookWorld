@@ -109,3 +109,17 @@ jobs:
           tags: ${{ steps.mailer.outputs.tags }}
           labels: ${{ steps.mailer.outputs.labels }}
           cache-from: type=gha
+      - id: media
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: latest=false
+          tags: type=sha,format=long,prefix=media-
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: media
+          push: true
+          tags: ${{ steps.media.outputs.tags }}
+          labels: ${{ steps.media.outputs.labels }}
+          cache-from: type=gha

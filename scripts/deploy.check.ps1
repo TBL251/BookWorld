@@ -19,6 +19,7 @@ echo %*| findstr /c:"image.created" >nul && (echo %*| findstr /c:":latest" >nul 
 echo %*| findstr /c:"pull --quiet x/y:latest" >nul && exit /b 0
 echo %*| findstr /c:"pull --quiet" >nul && (echo no such image& exit /b 1)
 echo %*| findstr /c:"--profile mail" >nul && (echo mailer is broken& exit /b 1)
+echo %*| findstr /c:"--profile media" >nul && (echo media is broken& exit /b 1)
 exit /b 0
 '@
 
@@ -45,6 +46,7 @@ try {
     [void](New-Item -ItemType Directory -Path (Join-Path $folder 'bin'))
     [IO.File]::WriteAllText((Join-Path $folder 'bin\docker.cmd'), $docker)
     [IO.File]::WriteAllText((Join-Path $folder 'mailer.env'), '')
+    [IO.File]::WriteAllText((Join-Path $folder 'media.env'), '')
     # Another name for the lock, so that the real task is neither held up nor in the way.
     $script = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'deploy.ps1'))
     if (-not $script.Contains('Local\BookWorldDeploy')) { throw 'the lock of deploy.ps1 has another name now' }
@@ -54,7 +56,7 @@ try {
     $older = '2027-01-01T10:00:00.000Z'
     $newer = '2027-01-01T12:00:00.000Z'
     $goesOn = "cannot pull ${latest}: no such image"
-    Test-Case 'an older image stays out, and that is written once' $older $newer 0 @("ignored $latest, which is older than $running", 'mailer did not start: mailer is broken')
+    Test-Case 'an older image stays out, and that is written once' $older $newer 0 @("ignored $latest, which is older than $running", 'mailer did not start: mailer is broken', 'media did not start: media is broken')
     Test-Case 'a newer image goes on' $newer $older 1 @($goesOn, $goesOn)
     Test-Case 'an image without a date goes on' '' $older 1 @($goesOn, $goesOn)
     Test-Case 'so does one when the running image has none' $older '' 1 @($goesOn, $goesOn)

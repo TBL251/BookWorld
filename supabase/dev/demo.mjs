@@ -161,12 +161,19 @@ const mailer = spawn(process.execPath, ['mailer/index.mjs'], {
     MAIL_FROM: 'BookWorld <shop@example.com>',
   },
 })
+// The recordings that scripts/generate-audio.py made on this machine. Without them the browser reads aloud.
+const recordings = 'deploy/media-data'
+const media = existsSync(recordings) ? spawn(process.execPath, ['supabase/dev/media.mjs', recordings], { stdio: 'ignore' }) : null
 const preview = spawn(process.execPath, [vite, 'preview', '--outDir', 'dist-supabase', '--strictPort'], { stdio: 'inherit' })
 const stop = () => {
   mailer.kill()
+  media?.kill()
   preview.kill()
 }
-preview.on('exit', () => process.exit(mailer.kill() ? 0 : 1))
+preview.on('exit', () => {
+  media?.kill()
+  process.exit(mailer.kill() ? 0 : 1)
+})
 process.on('SIGINT', stop)
 process.on('SIGTERM', stop)
 console.log(`

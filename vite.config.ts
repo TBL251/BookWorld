@@ -10,6 +10,8 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react(), tailwindcss()],
+  // `node supabase/dev/media.mjs`; the preview uses it as well. Without it the site reads with the voice of the browser.
+  server: { proxy: { '/api': 'http://localhost:14330' } },
   test: {
     include: ['src/**/*.test.ts'],
     // Without this, the tests would read empty stylesheets.

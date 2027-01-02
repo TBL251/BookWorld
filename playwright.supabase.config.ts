@@ -10,10 +10,13 @@ export default defineConfig({
     { name: 'shop', testIgnore: /flash-sales/ },
     { name: 'flash sale', testMatch: /flash-sales/, dependencies: ['shop'] },
   ],
-  webServer: {
-    command: 'npx vite build --mode supabase --outDir dist-supabase && npx vite preview --outDir dist-supabase --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'npx vite build --mode supabase --outDir dist-supabase && npx vite preview --outDir dist-supabase --strictPort',
+      url: 'http://localhost:4173',
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    { command: 'node supabase/dev/media.mjs', url: 'http://localhost:14330/healthz', reuseExistingServer: false },
+  ],
 })

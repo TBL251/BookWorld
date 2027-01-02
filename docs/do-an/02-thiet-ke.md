@@ -13,6 +13,7 @@ flowchart TB
     T[Cloudflare Tunnel]
     N[nginx: file tĩnh]
     M[Mailer Node.js]
+    F[Media Node.js: bản thu, ảnh bìa]
   end
   subgraph SB[Supabase]
     AU[Đăng nhập: mật khẩu, mã OTP, Google]
@@ -23,6 +24,7 @@ flowchart TB
   R -- HTTPS --> T --> N
   R -- JWT --> API --> DB
   R --> AU --> DB
+  N -- /api --> F -- JWT của người nghe --> API
   M -- khóa mailer --> API
   M --> G
   AU --> G
@@ -36,6 +38,7 @@ flowchart TB
 | Nghiệp vụ | Hàm PL/pgSQL | Giá, kho, điểm, trạng thái đơn, phân quyền |
 | Dữ liệu | PostgreSQL | Lưu trữ, ràng buộc, khóa dòng |
 | Thư | Mailer Node.js | Lấy thư chờ trong cơ sở dữ liệu rồi gửi qua Gmail |
+| File | Media Node.js, `sharp` | Phát bản thu âm theo quyền mở ebook, nhận ảnh bìa từ quản trị. Không giữ khóa bí mật: mọi quyền hỏi cơ sở dữ liệu bằng JWT của người gọi |
 
 **Điểm chính:** không có máy chủ ứng dụng riêng. Trình duyệt gọi thẳng cơ sở dữ liệu qua API, nên mọi quy tắc quan trọng phải nằm trong cơ sở dữ liệu. Sửa giá bằng DevTools chỉ đổi con số trên màn hình; máy chủ tính lại và từ chối.
 

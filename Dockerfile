@@ -16,6 +16,16 @@ COPY mailer ./
 USER node
 CMD ["node", "index.mjs"]
 
+# Gives out recordings and covers; built with --target media.
+FROM node:26-alpine AS media
+WORKDIR /app
+COPY --from=builder /app/node_modules/sharp ./node_modules/sharp
+COPY --from=builder /app/node_modules/@img ./node_modules/@img
+COPY --from=builder /app/node_modules/detect-libc ./node_modules/detect-libc
+COPY media ./
+USER node
+CMD ["node", "index.mjs"]
+
 FROM nginx:stable-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf

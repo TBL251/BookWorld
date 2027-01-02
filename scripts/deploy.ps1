@@ -31,9 +31,9 @@ function Write-Log([string]$message) {
     } catch { Write-Host "cannot write the log: $($_.Exception.Message)" }
 }
 
-# This runs every five minutes, so what is still true is written once. Two such lines may take turns.
+# This runs every five minutes, so what is still true is written once. Three such lines may take turns.
 function Write-LogOnce([string]$message) {
-    $last = @(Get-Content $logFile -Tail 2 -ErrorAction SilentlyContinue)
+    $last = @(Get-Content $logFile -Tail 3 -ErrorAction SilentlyContinue)
     if (-not ($last | Where-Object { $_.EndsWith($message) })) { Write-Log $message }
 }
 
@@ -76,12 +76,16 @@ function Start-Site {
     return $false
 }
 
-# The emails about orders. Their mailer may fail without any effect on the site, so nothing is rolled back.
-function Start-Mailer {
-    if (-not (Test-Path (Join-Path $PSScriptRoot 'mailer.env'))) { return }
-    $up = Invoke-Docker compose --project-directory $PSScriptRoot --profile mail up -d bookworld-mailer
+# The emails about orders, and the recordings and covers. The site goes on without either, so nothing is rolled back.
+function Start-Helper([string]$name, [string]$composeProfile) {
+    if (-not (Test-Path (Join-Path $PSScriptRoot "$name.env"))) { return }
+    $up = Invoke-Docker compose --project-directory $PSScriptRoot --profile $composeProfile up -d "bookworld-$name"
     if ($up.Ok) { return }
-    Write-LogOnce "mailer did not start: $($up.Output | Select-Object -Last 1)"
+    Write-LogOnce "$name did not start: $($up.Output | Select-Object -Last 1)"
+}
+function Start-Helpers {
+    Start-Helper 'mailer' 'mail'
+    Start-Helper 'media' 'media'
 }
 
 # When an image was built. Nothing when that cannot be told, for example because the image is gone.
@@ -115,13 +119,13 @@ try {
         exit 1
     }
 
-    if ($new -eq $current) { Start-Mailer; exit 0 }
+    if ($new -eq $current) { Start-Helpers; exit 0 }
     # This host went back to an older image by itself once. To go back on purpose, see README.md.
     $newAt = Get-Created 'latest'
     $currentAt = Get-Created $current
     if ($newAt -and $currentAt -and $newAt -le $currentAt) {
         Write-LogOnce "ignored $new, which is older than $current"
-        Start-Mailer
+        Start-Helpers
         exit 0
     }
     if ((Test-Path $failedFile) -and "$(Get-Content $failedFile -TotalCount 1)".Trim() -eq $new) { exit 0 }
@@ -147,13 +151,13 @@ try {
 
     if (Test-Path $failedFile) { Remove-Item $failedFile }
     Write-Log "deployed $new"
-    Start-Mailer
+    Start-Helpers
 
     # Newest first. Only tags of this image are touched; other projects share this Docker.
     $tags = (Invoke-Docker image ls $image --format '{{.Tag}}').Output | Where-Object { $_ -match '^[0-9a-f]{40}$' }
     $keep = @($new, $current) + @($tags | Select-Object -First 3) | Where-Object { $_ } | Select-Object -Unique | Select-Object -First 3
     foreach ($tag in $tags) {
-        if ($keep -notcontains $tag) { [void](Invoke-Docker image rm "${image}:$tag" "${image}:mailer-$tag") }
+        if ($keep -notcontains $tag) { [void](Invoke-Docker image rm "${image}:$tag" "${image}:mailer-$tag" "${image}:media-$tag") }
     }
 } catch {
     Write-Log "deploy script error: $($_.Exception.Message)"

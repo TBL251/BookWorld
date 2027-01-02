@@ -18,6 +18,17 @@ services:
         required: false
     networks: [bookworld-net]
 
+  # Gives out recordings and covers. Like the mailer: deploy.ps1 starts it when media.env exists, and the site runs without it.
+  bookworld-media:
+    image: ${IMAGE_NAME}:media-${IMAGE_TAG}
+    profiles: [media]
+    restart: unless-stopped
+    env_file:
+      - path: media.env
+        required: false
+    volumes: ["./media-data:/data"]
+    networks: [bookworld-net]
+
   # Only started with COMPOSE_PROFILES=public.
   bookworld-tunnel:
     image: cloudflare/cloudflared:latest

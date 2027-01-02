@@ -137,6 +137,23 @@ MAIL_FROM=BookWorld <địa chỉ Gmail>
 
 Tắt hẳn: xóa `mailer.env` rồi chạy `docker rm -f bookworld-bookworld-mailer-1`. Đặt hàng không phụ thuộc email. Thư chờ quá một ngày sẽ bị bỏ.
 
+## 9. Bản thu âm và ảnh bìa
+
+Dịch vụ `bookworld-media` chạy trên máy này. Website chạy bình thường khi không có nó: ebook được đọc bằng giọng của trình duyệt.
+
+1. Tạo file `E:\BookWorld\deploy\media.env`. Hai giá trị này vốn công khai, không có khóa bí mật nào:
+
+```text
+SUPABASE_URL=https://bpqwumkyfvpaiflkypro.supabase.co
+SUPABASE_PUBLISHABLE_KEY=khóa bắt đầu bằng sb_publishable_
+```
+
+2. Chờ tối đa 5 phút, hoặc chạy `deploy.ps1`. Xem nhật ký: `docker logs bookworld-bookworld-media-1`.
+
+File nằm trong `deploy\media-data`: bản thu ở `audio`, sinh lại được bằng `scripts\generate-audio.py`; ảnh bìa ở `covers`, **chỉ có một bản này**, nên sao lưu cùng lúc với cơ sở dữ liệu.
+
+Tắt hẳn: xóa `media.env` rồi chạy `docker rm -f bookworld-bookworld-media-1`.
+
 ## Vận hành
 
 Cấp quyền quản trị, thay bằng email của tài khoản đã đăng ký trên website:
