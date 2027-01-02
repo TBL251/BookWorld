@@ -101,7 +101,9 @@ test('the filters are taken off with one press, which keeps the keyboard on the 
   const clear = page.getByRole('button', { name: 'Xóa bộ lọc' })
   await expect(clear).toHaveCount(0)
   await page.getByRole('searchbox').fill('so do')
-  await page.getByLabel('Chỉ sách còn hàng').check()
+  // Not `check()`, which looks at once: the box changes together with the covers, a moment later.
+  await page.getByLabel('Chỉ sách còn hàng').click()
+  await expect(page.getByLabel('Chỉ sách còn hàng')).toBeChecked()
   await expect(page.getByRole('article')).toHaveCount(1)
   await clear.press('Enter')
   await expect(page.getByRole('article')).toHaveCount(24)
