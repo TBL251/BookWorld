@@ -1,5 +1,5 @@
 import type { Chapter, Ebook } from '../data/ebooks'
-import { tiers, type TierId } from '../data/membership'
+import { tierRank, type TierId } from '../data/membership'
 import { accountRecord, isRecord, parseRecord, readRecord, writeRecord } from './localRecord'
 import type { Parts } from './merge'
 import { RATES } from './speech'
@@ -36,10 +36,8 @@ const PREFIX = 'bookworld:'
 const READING_KEY = `${PREFIX}reading:v1`
 const SETTINGS_KEY = `${PREFIX}reader:v1`
 
-const rank = (tier: TierId) => tiers.findIndex((item) => item.id === tier)
-
 /** Guests may read what the free tier may read. Online, the server checks this again: `get_ebook` in 012. */
-export const canRead = (tier: TierId | undefined, ebook: Ebook) => rank(tier ?? 'free') >= rank(ebook.requiredTier)
+export const canRead = (tier: TierId | undefined, ebook: Ebook) => tierRank(tier ?? 'free') >= tierRank(ebook.requiredTier)
 
 export const sampleOf = (chapters: Chapter[]): Chapter[] => [
   { ...chapters[0], blocks: chapters[0].blocks.slice(0, SAMPLE_BLOCKS) },

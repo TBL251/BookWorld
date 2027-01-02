@@ -53,12 +53,12 @@ test('a demo voucher is used once in thirty days', () => {
 
 test('a tier has its own codes and those below every month, once they have begun and while some are left', () => {
   const all = demoVouchers(guest)
-  const codes = (vouchers: Voucher[], index: number) => tierVouchers(vouchers, index, now).map(({ code }) => code)
-  expect([0, 1, 2, 3].map((index) => codes(all, index))).toEqual([
+  const codes = (vouchers: Voucher[], tier: string) => tierVouchers(vouchers, tier, now).map(({ code }) => code)
+  expect(['free', 'silver', 'gold', 'platinum'].map((tier) => codes(all, tier))).toEqual([
     ['BOOK10'], ['BOOK10', 'SILVER25'], ['BOOK10', 'SILVER25', 'GOLD40'], ['BOOK10', 'SILVER25', 'GOLD40', 'PLATINUM60'],
   ])
   const gone = [{ ...find(all, 'GOLD40'), left: 0 }, { ...find(all, 'SILVER25'), startsAt: '2027-01-01T00:00:00Z' }, { ...find(all, 'PLATINUM60'), perUserDays: null }]
-  expect(codes(gone, 3)).toEqual([])
+  expect(codes(gone, 'platinum')).toEqual([])
   expect(['BOOK10', 'GOLD40'].map((code) => voucherInWords(find(all, code)))).toEqual(['10%, tối đa 10.000đ', '40.000đ cho đơn từ 200.000đ'])
   expect(voucherInWords({ ...find(all, 'GOLD40'), perUserLimit: 2 })).toBe('2 lần 40.000đ cho đơn từ 200.000đ')
 })

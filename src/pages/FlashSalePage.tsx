@@ -4,13 +4,14 @@ import { FlashDeals } from '../components/book/FlashDeals'
 import { QuickAdd } from '../components/book/QuickAdd'
 import { Countdown } from '../components/ui/Countdown'
 import { useShop } from '../context/shop'
-import { tiers } from '../data/membership'
 import { useCatalogue } from '../hooks/useCatalogue'
+import { useTiers } from '../hooks/useStorefront'
 import { availableCopies } from '../services/orders'
 import { earlyInWords } from '../services/tiers'
 
 export function FlashSalePage() {
   const { state, status } = useShop()
+  const tiers = useTiers()
   const flash = state.flash?.items.length ? state.flash : null
   const others = useCatalogue().filter((book) => availableCopies(state, book.id) > 0).slice(0, 4)
 

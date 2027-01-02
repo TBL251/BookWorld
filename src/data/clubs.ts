@@ -4,12 +4,14 @@ export interface Club {
   name: string
   description: string
   bookIds: string[]
+  /** No longer open. What was written in it still names it. */
+  hidden?: true
   /** Repeats every week. `weekday` is 0 for Sunday, as in Date. */
   event: { title: string; weekday: number; time: string; place: string }
   posts: { id: string; author: string; title: string; text: string; comments: { author: string; text: string }[] }[]
 }
 
-export const clubs: Club[] = [
+const initial: Club[] = [
   {
     id: 'van-hoc-viet',
     name: 'Đọc lại văn học Việt',
@@ -66,3 +68,11 @@ export const clubs: Club[] = [
     ],
   },
 ]
+
+/** With the hidden ones and without, like `catalogue` and `books`. */
+export let allClubs = initial
+export let clubs = initial
+export function setClubs(list: Club[]) {
+  allClubs = list
+  clubs = list.filter((club) => !club.hidden)
+}

@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { PretendTransfer } from '../components/order/PretendTransfer'
 import { useShop } from '../context/shop'
-import { findTier, tiers } from '../data/membership'
+import { findTier, tierRank, type Tier } from '../data/membership'
 import { useRequireAccount } from '../hooks/useRequireAccount'
+import { useTiers } from '../hooks/useStorefront'
 import { useVouchers } from '../hooks/useVouchers'
 import { formatDate } from '../services/accounts'
 import { formatPrice } from '../services/pricing'
-import { daysLeft, newPaymentId, quote, tierGains, type Tier } from '../services/tiers'
+import { daysLeft, newPaymentId, quote, tierGains } from '../services/tiers'
 
 export function TierPaymentPage() {
   const [params] = useSearchParams()
-  const tier = tiers.find(({ id }) => id === params.get('goi'))
+  const tier = useTiers().find(({ id }) => id === params.get('goi'))
   return tier && tier.price > 0 ? <Payment key={tier.id} tier={tier} /> : <Navigate to="/membership" replace />
 }
 
@@ -33,9 +34,8 @@ function Payment({ tier }: { tier: Tier }) {
   const renewing = current?.id === tier.id
   const offer = quote(account, tier, now)
   const gains = current && !renewing ? tierGains(tier, current) : []
-  const rank = (id: string) => tiers.findIndex((item) => item.id === id)
   // Paying does not bring these back sooner, so it is said before.
-  const waiting = (vouchers ?? []).filter(({ minTier, refusal }) => refusal && minTier !== 'free' && current && rank(minTier) <= rank(current.id))
+  const waiting = (vouchers ?? []).filter(({ minTier, refusal }) => refusal && minTier !== 'free' && current && tierRank(minTier) <= tierRank(current.id))
 
   return (
     <section className="container-page pt-10 pb-24">
@@ -99,7 +99,7 @@ function Payment({ tier }: { tier: Tier }) {
         </div>
       )}
       <Link to="/membership" className="text-link mt-6">
-        Xem lại bốn gói
+        Xem lại các gói
       </Link>
     </section>
   )

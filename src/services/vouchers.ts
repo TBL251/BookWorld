@@ -1,4 +1,4 @@
-import { findTier, tiers } from '../data/membership'
+import { findTier, tierRank, tiers, type TierId } from '../data/membership'
 import { promos } from '../data/promos'
 import type { Order, Promo, ShopState, Voucher } from '../types'
 import { formatDate } from './accounts'
@@ -73,8 +73,8 @@ export function offersFor(state: ShopState, vouchers: Voucher[]): Offer[] {
 export const hasBegun = ({ startsAt, left }: Voucher, now: Date) => left !== 0 && (startsAt === null || Date.parse(startsAt) <= now.getTime())
 
 /** The codes that a tier has again every thirty days, its own and those of the tiers below. */
-export const tierVouchers = (vouchers: Voucher[], tierIndex: number, now: Date) =>
-  vouchers.filter((voucher) => voucher.perUserDays === 30 && hasBegun(voucher, now) && tiers.findIndex(({ id }) => id === voucher.minTier) <= tierIndex)
+export const tierVouchers = (vouchers: Voucher[], tier: TierId, now: Date) =>
+  vouchers.filter((voucher) => voucher.perUserDays === 30 && hasBegun(voucher, now) && tierRank(voucher.minTier) <= tierRank(tier))
 
 /** "25.000đ cho đơn từ 50.000đ" */
 export const voucherInWords = (voucher: Voucher) =>

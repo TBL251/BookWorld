@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { clubs } from '../../data/clubs'
+import { allClubs } from '../../data/clubs'
 import { useAdminData } from '../../hooks/useAdminData'
 import { formatDate } from '../../services/accounts'
 import { callAdmin } from '../../services/admin'
@@ -88,7 +88,7 @@ export function AdminClubs() {
                   </p>
                   <p className="text-sm text-muted">
                     {item.name}, {formatDate(item.at)}
-                    {item.club && `, ${clubs.find((club) => club.id === item.club)?.name}`}
+                    {item.club && `, ${allClubs.find((club) => club.id === item.club)?.name}`}
                     {item.banned && ', đang bị khóa quyền viết'}
                   </p>
                   <p className="mt-1 max-w-[43.9em] break-words whitespace-pre-line">{item.text}</p>

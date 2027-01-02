@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { BookCover } from '../components/book/BookCover'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
-import { ebooks } from '../data/ebooks'
 import { findTier } from '../data/membership'
 import { useShelfLine } from '../hooks/useNear'
+import { useEbooks } from '../hooks/useStorefront'
 import { isRemote } from '../lib/supabase'
 import { canRead, loadProgress } from '../services/reading'
 import './EbooksPage.css'
@@ -13,6 +13,7 @@ import './EbooksPage.phone.css'
 
 export function EbooksPage() {
   const { state } = useShop()
+  const ebooks = useEbooks()
   const tier = state.account?.tier
   const rowRef = useRef<HTMLUListElement>(null)
   useShelfLine(rowRef, 'li', ebooks.length)

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useMotion } from '../../hooks/useMotion'
+import { useShowcase } from '../../hooks/useStorefront'
 import { PHONE_LIVE, TABLET_LIVE } from '../../lib/phone'
 import { BookCard } from '../book/BookCard'
 import './FeaturedBooks.css'
@@ -14,22 +15,22 @@ const ANY_LIVE = `${LIVE_QUERY}, ${PHONE_LIVE}, ${TABLET_LIVE}`
 const driftScale = () => (window.matchMedia(PHONE_LIVE).matches ? 0.3 : 1)
 
 /** Sizes, heights and speeds differ, like books that people have taken out and put back. */
-const featured = [
-  { id: 'so-do', size: 1.5, place: 'end', drift: 0 },
-  { id: 'truyen-kieu', size: 0.95, place: 'start', drift: 45 },
-  { id: 'gio-dau-mua', size: 1.3, place: 'center', drift: -15 },
-  { id: 'may-tinh-nghi-gi', size: 1, place: 'end', drift: 40 },
-  { id: 'mot-viec-moi-sang', size: 0.85, place: 'start', drift: -20 },
-  { id: 'ha-noi-bam-sau-pho-phuong', size: 1.4, place: 'end', drift: 25 },
-  { id: 'lap-trinh-tu-con-so-khong', size: 0.95, place: 'center', drift: -30 },
-  { id: 'tien-di-dau-het', size: 1.3, place: 'start', drift: 10 },
+const places = [
+  { size: 1.5, place: 'end', drift: 0 },
+  { size: 0.95, place: 'start', drift: 45 },
+  { size: 1.3, place: 'center', drift: -15 },
+  { size: 1, place: 'end', drift: 40 },
+  { size: 0.85, place: 'start', drift: -20 },
+  { size: 1.4, place: 'end', drift: 25 },
+  { size: 0.95, place: 'center', drift: -30 },
+  { size: 1.3, place: 'start', drift: 10 },
 ]
 
 export function FeaturedBooks() {
   const books = useCatalogue()
-  const shown = featured.flatMap((item) => {
-    const book = books.find((other) => other.id === item.id)
-    return book ? { ...item, book } : []
+  const shown = useShowcase().featured.flatMap((id, index) => {
+    const book = books.find((other) => other.id === id)
+    return book ? { ...places[index % places.length], book } : []
   })
   const [still, setStill] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { tiers } from '../../data/membership'
+import { useTiers } from '../../hooks/useStorefront'
 import { isRemote } from '../../lib/supabase'
 import { RevealTitle } from '../ui/RevealTitle'
 
@@ -19,7 +19,7 @@ export function MemberPrices() {
           </Link>
         </div>
         <dl className="border-t-2 border-current">
-          {tiers
+          {useTiers()
             .filter((tier) => tier.percent > 0)
             .map((tier) => (
               <div key={tier.id} className="flex items-baseline justify-between border-b-2 border-current py-3">

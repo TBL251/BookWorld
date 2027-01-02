@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useShop } from '../../context/shop'
 import { catalogue } from '../../data/books'
-import { findTier } from '../../data/membership'
 import { useAdminData } from '../../hooks/useAdminData'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useFirstField } from '../../hooks/useFirstField'
+import { useTiers } from '../../hooks/useStorefront'
 import { callAdmin, fromVietnamField, toVietnamField, type AdminFlashSale } from '../../services/admin'
 import { normalizeText } from '../../services/books'
 import { availableCopies } from '../../services/orders'
@@ -166,6 +166,8 @@ function SaleForm({ source, onCancel, onSaved }: SaleFormProps) {
   const { state } = useShop()
   const first = useFirstField(source !== null)
   const books = useCatalogue()
+  /** The tiers that get in before the others, the first one first. */
+  const early = useTiers().filter(({ earlyMinutes }) => earlyMinutes > 0).sort((a, b) => b.earlyMinutes - a.earlyMinutes)
   const [title, setTitle] = useState(from?.title ?? '')
   const [starts, setStarts] = useState(sale ? toVietnamField(sale.startsAt) : '')
   const [ends, setEnds] = useState(sale ? toVietnamField(sale.endsAt) : '')
@@ -174,7 +176,7 @@ function SaleForm({ source, onCancel, onSaved }: SaleFormProps) {
   )
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
-  /** Whether Platinum gets in as soon as this is saved. */
+  /** Whether the first tier gets in as soon as this is saved. */
   const [soon, setSoon] = useState(false)
   const change = (key: number, changes: Partial<Row>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...changes } : row)))
 
@@ -218,8 +220,9 @@ function SaleForm({ source, onCancel, onSaved }: SaleFormProps) {
     <form noValidate onSubmit={(event) => void submit(event)}>
       <h2 className="text-2xl font-extrabold tracking-tight">{sale ? `Sửa đợt ${sale.title}` : 'Mở đợt flash sale'}</h2>
       <p className="mt-2 text-muted">
-        Giờ Việt Nam. Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày. Platinum vào sớm {earlyInWords(findTier('platinum'))}, Gold {earlyInWords(findTier('gold'))}, mua tối đa nửa số
-        suất. Từ {earlyInWords(findTier('platinum'))} trước giờ mở, đợt chỉ dừng được.
+        Giờ Việt Nam. Mỗi lúc chỉ có một đợt, dài tối đa 7 ngày.
+        {early.length > 0 &&
+          ` ${early.map((tier, index) => `${tier.name} ${index === 0 ? 'vào sớm ' : ''}${earlyInWords(tier)}`).join(', ')}, mua tối đa nửa số suất. Từ ${earlyInWords(early[0])} trước giờ mở, đợt chỉ dừng được.`}
       </p>
       <label className="mt-4 block font-medium">
         Tên đợt
@@ -235,7 +238,7 @@ function SaleForm({ source, onCancel, onSaved }: SaleFormProps) {
             onChange={(event) => {
               setStarts(event.target.value)
               const wait = Date.parse(fromVietnamField(event.target.value) ?? '') - Date.now()
-              setSoon(wait > 0 && wait <= findTier('platinum').earlyMinutes * 60_000)
+              setSoon(wait > 0 && wait <= (early[0]?.earlyMinutes ?? 0) * 60_000)
             }}
           />
         </label>

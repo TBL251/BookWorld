@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAdminData } from '../../hooks/useAdminData'
 import { useFirstField } from '../../hooks/useFirstField'
-import { tiers, type TierId } from '../../data/membership'
+import { useTiers } from '../../hooks/useStorefront'
 import { callAdmin, fromVietnamField, promoState, promoStates, toVietnamField, type AdminPromo } from '../../services/admin'
 import { formatNumber, normalizeCode } from '../../services/pricing'
 import { voucherAmount, voucherTerms } from '../../services/vouchers'
@@ -137,6 +137,7 @@ interface PromoFormProps {
 
 function PromoForm({ promo, opened, taken, failed, onCancel, onSave }: PromoFormProps) {
   const first = useFirstField(opened || promo !== null)
+  const tiers = useTiers()
   const [kind, setKind] = useState(promo?.kind ?? 'percent')
   const [error, setError] = useState('')
 
@@ -180,7 +181,7 @@ function PromoForm({ promo, opened, taken, failed, onCancel, onSave }: PromoForm
       active: promo?.active ?? true,
       title: String(data.get('title')).trim(),
       isPublic: data.has('isPublic'),
-      minTier: String(data.get('minTier')) as TierId,
+      minTier: String(data.get('minTier')),
       perUserLimit,
       perUserDays,
       startsAt: fromVietnamField(starts),

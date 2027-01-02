@@ -4,7 +4,8 @@ import { TierAdvice } from '../components/account/TierAdvice'
 import { TierTable } from '../components/account/TierTable'
 import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
-import { findTier, tiers, type TierId } from '../data/membership'
+import { findTier, tierRank, type TierId } from '../data/membership'
+import { useTiers } from '../hooks/useStorefront'
 import { useTierAdvice } from '../hooks/useTierAdvice'
 import { useVouchers } from '../hooks/useVouchers'
 import { isRemote } from '../lib/supabase'
@@ -35,7 +36,8 @@ export function MembershipPage() {
   const choice = useTierAdvice(now)
   const { advice } = choice
   const { vouchers } = useVouchers()
-  const currentIndex = tiers.findIndex(({ id }) => id === account?.tier)
+  const tiers = useTiers()
+  const currentRank = account ? tierRank(account.tier) : -1
   // Set by the payment page.
   const paid = (useLocation().state as { paid?: TierId } | null)?.paid
   const status = left
@@ -93,7 +95,7 @@ export function MembershipPage() {
           const offer = quote(account, tier, now)
           const saving = advice?.savings[tier.id]
           // Without a choice Gold is what we suggest, to whoever has less. Nobody counted what most people buy.
-          const mark = advice ? advice.best === tier.id && 'Hợp với bạn nhất' : tier.id === 'gold' && currentIndex < index && 'BookWorld gợi ý'
+          const mark = advice ? advice.best === tier.id && 'Hợp với bạn nhất' : tier.id === 'gold' && currentRank < tierRank(tier.id) && 'BookWorld gợi ý'
           return (
             <li key={tier.id} id={`goi-${tier.id}`} data-theme={tier.id === 'platinum' ? 'dark' : 'light'} className={`tier tier-${tier.id}`}>
               <p className="tier-mark">{[isCurrent && 'Gói của bạn', mark].filter(Boolean).map((text) => <span key={String(text)}>{text}</span>)}</p>
@@ -111,7 +113,7 @@ export function MembershipPage() {
                       <span className="bw-fold">
                         {isCurrent
                           ? 'Gia hạn 30 ngày'
-                          : currentIndex > 0
+                          : currentRank > 0
                             ? `Lên ${tier.name}, ${offer.price > 0 ? `trả ${formatPrice(offer.price)}` : 'không trả thêm'}`
                             : `Mua ${tier.name}, ${formatPrice(offer.price)}`}
                       </span>
@@ -130,7 +132,7 @@ export function MembershipPage() {
               </div>
               {/* Room for the codes, which the server tells. */}
               <div className="tier-voucher">
-                {tierVouchers(vouchers ?? [], index, now)
+                {tierVouchers(vouchers ?? [], tier.id, now)
                   .filter(({ minTier }) => minTier === tier.id)
                   .map((voucher) => (
                     <p key={voucher.code}>

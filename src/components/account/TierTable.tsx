@@ -1,26 +1,28 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { tiers, type TierId } from '../../data/membership'
+import type { Tier, TierId } from '../../data/membership'
+import { useTiers } from '../../hooks/useStorefront'
 import { useVouchers } from '../../hooks/useVouchers'
 import { formatPrice } from '../../services/pricing'
-import { earlyInWords, ebooksInWords, freeDelivery, pointsInWords, type Tier } from '../../services/tiers'
+import { earlyInWords, ebooksInWords, freeDelivery, pointsInWords } from '../../services/tiers'
 import { tierVouchers, voucherInWords } from '../../services/vouchers'
 
 const PRICE = 'Giá cho 30 ngày'
 interface Row {
   name: string
   /** One line for each entry. */
-  value: (tier: Tier, index: number) => string[]
+  value: (tier: Tier) => string[]
 }
 
 /** Every benefit side by side. On a narrow screen it moves inside its own frame. */
 export function TierTable({ current }: { current?: TierId }) {
+  const tiers = useTiers()
   const { vouchers } = useVouchers()
   const [now] = useState(() => new Date())
   const rows: Row[] = [
     { name: PRICE, value: ({ price }) => [formatPrice(price)] },
     // As they are now: an admin can change the codes of a tier and switch them off.
-    ...(vouchers ? [{ name: 'Voucher', value: (_: Tier, index: number) => tierVouchers(vouchers, index, now).map(voucherInWords) }] : []),
+    ...(vouchers ? [{ name: 'Voucher', value: ({ id }: Tier) => tierVouchers(vouchers, id, now).map(voucherInWords) }] : []),
     { name: 'Giảm giá sách', value: ({ percent }) => (percent > 0 ? [`${percent}%`] : []) },
     { name: 'Miễn phí giao, Hà Nội và miền Bắc', value: (tier) => [freeDelivery(tier).near] },
     { name: 'Miễn phí giao, miền Trung và miền Nam', value: (tier) => [freeDelivery(tier).far] },
@@ -52,8 +54,8 @@ export function TierTable({ current }: { current?: TierId }) {
               <tr key={name}>
                 <th scope="row">{name}</th>
                 {tiers.map((tier, index) => {
-                  const lines = value(tier, index)
-                  const before = index > 0 ? value(tiers[index - 1], index - 1) : lines
+                  const lines = value(tier)
+                  const before = index > 0 ? value(tiers[index - 1]) : lines
                   return (
                     <td key={tier.id} className={`${tier.id === current ? 'is-current' : ''} ${lines.length > 0 ? '' : 'text-muted'}`}>
                       {lines.length > 0

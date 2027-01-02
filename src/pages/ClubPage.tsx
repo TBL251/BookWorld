@@ -6,8 +6,9 @@ import { PostItem } from '../components/club/PostItem'
 import { Dialog } from '../components/ui/Dialog'
 import { useShop } from '../context/shop'
 import { findBook } from '../data/books'
-import { clubs, type Club } from '../data/clubs'
+import type { Club } from '../data/clubs'
 import { useClub, type ClubPost } from '../hooks/useClub'
+import { useClubs } from '../hooks/useStorefront'
 import { isRemote } from '../lib/supabase'
 import { formatDate } from '../services/accounts'
 import { findClub, nextEvent } from '../services/club'
@@ -18,6 +19,7 @@ const weekday = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', timeZone: 'U
 
 export function ClubPage() {
   const [params, setParams] = useSearchParams()
+  const clubs = useClubs()
   const club = findClub(params.get('nhom'))
 
   return (

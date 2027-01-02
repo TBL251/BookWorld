@@ -1,8 +1,7 @@
-import { tiers, type TierId } from '../data/membership'
+import { tierRank, tiers, type Tier, type TierId } from '../data/membership'
 import type { Book, ShippingZone, Voucher } from '../types'
 import { calculatePrice } from './pricing'
 import { hasBegun } from './vouchers'
-import type { Tier } from './tiers'
 
 /** How someone buys in a month. */
 export interface Habit {
@@ -25,14 +24,12 @@ export const averagePrice = (books: Book[]) => Math.round(books.reduce((sum, { p
 /** A hundred points are worth 1.000đ. */
 export const worth = ({ money, points }: Saving) => money + points * 10
 
-const rank = (id: TierId) => tiers.findIndex((tier) => tier.id === id)
-
 /** What a month costs and earns with a tier, when the best code that is left goes to each order, the largest first. */
 function month(tier: Tier, { books, orders, zone, hasOrders }: Habit, vouchers: Voucher[], price: number, now: Date) {
   // Codes for one order in a lifetime do not come back every month.
   const turns = new Map(
     vouchers
-      .filter((voucher) => hasBegun(voucher, now) && rank(voucher.minTier) <= rank(tier.id))
+      .filter((voucher) => hasBegun(voucher, now) && tierRank(voucher.minTier) <= tierRank(tier.id))
       .filter(({ firstOrderOnly, perUserLimit, perUserDays }) => (firstOrderOnly ? !hasOrders : perUserLimit === null || (perUserDays !== null && perUserDays <= 30)))
       .map((voucher) => [voucher, voucher.firstOrderOnly ? 1 : (voucher.perUserLimit ?? Infinity)]),
   )

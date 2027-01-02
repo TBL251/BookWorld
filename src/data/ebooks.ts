@@ -17,6 +17,8 @@ export interface Ebook {
   /** Printed edition in the store. */
   bookId: string
   verse?: true
+  /** No longer offered. What people marked in it still names it. */
+  hidden?: true
   /** Public-domain text: one page for the whole book, or one for each chapter. `credit` says why and which edition. */
   source: { pages: string[]; credit: string }
 }
@@ -28,7 +30,7 @@ const wikisource = (page: string) => `https://vi.wikisource.org/wiki/${encodeURI
  * Wikisource on 28/12/2026. Only notes, headers and spacing were removed.
  * Vietnamese copyright ends 50 years after the author's death.
  */
-export const ebooks: Ebook[] = [
+const initial: Ebook[] = [
   {
     id: 'thach-lam-ba-truyen-ngan',
     title: 'Ba truyện ngắn',
@@ -75,4 +77,12 @@ export const ebooks: Ebook[] = [
   },
 ]
 
-export const findEbook = (id: string | undefined) => ebooks.find((ebook) => ebook.id === id)
+/** With the hidden ones and without, like `catalogue` and `books`. */
+export let allEbooks = initial
+export let ebooks = initial
+export function setEbooks(list: Ebook[]) {
+  allEbooks = list
+  ebooks = list.filter((ebook) => !ebook.hidden)
+}
+
+export const findEbook = (id: string | undefined) => allEbooks.find((ebook) => ebook.id === id)

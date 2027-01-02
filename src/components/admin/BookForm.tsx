@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useState } from 'react'
-import { categories, findBook, moods } from '../../data/books'
+import { findBook } from '../../data/books'
+import { useCategories, useMoods } from '../../hooks/useStorefront'
 import { callAdmin, makeBookId } from '../../services/admin'
 import type { Book } from '../../types'
 import { BookCover } from '../book/BookCover'
@@ -48,6 +49,8 @@ export function BookForm({ book, onClose, onSaved }: BookFormProps) {
   const [stock, setStock] = useState('0')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  const categories = useCategories()
+  const moods = useMoods()
   const id = book?.id ?? makeBookId(draft.title)
   const set = (changes: Partial<Book>) => setDraft((current) => ({ ...current, ...changes }))
   const palette = palettes.findIndex(([background, foreground]) => background === draft.cover.background && foreground === draft.cover.foreground)
@@ -116,7 +119,7 @@ export function BookForm({ book, onClose, onSaved }: BookFormProps) {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="font-medium">
             Thể loại
-            <select className="field mt-1" value={draft.category} onChange={(event) => set({ category: event.target.value as Book['category'] })}>
+            <select className="field mt-1" value={draft.category} onChange={(event) => set({ category: event.target.value })}>
               {categories.map(({ id, name }) => (
                 <option key={id} value={id}>
                   {name}
@@ -126,7 +129,7 @@ export function BookForm({ book, onClose, onSaved }: BookFormProps) {
           </label>
           <label className="font-medium">
             Tâm trạng
-            <select className="field mt-1" value={draft.mood} onChange={(event) => set({ mood: event.target.value as Book['mood'] })}>
+            <select className="field mt-1" value={draft.mood} onChange={(event) => set({ mood: event.target.value })}>
               {moods.map(({ id, name }) => (
                 <option key={id} value={id}>
                   {name}

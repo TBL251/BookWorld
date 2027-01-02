@@ -9,9 +9,9 @@ import { Countdown } from '../components/ui/Countdown'
 import { useShop } from '../context/shop'
 import { useRequireAccount } from '../hooks/useRequireAccount'
 import { useShipping } from '../hooks/useShipping'
+import { useEbooks } from '../hooks/useStorefront'
 import { isRemote, wasSignedIn } from '../lib/supabase'
 import { books, findBook, findCategory, findMood } from '../data/books'
-import { ebooks } from '../data/ebooks'
 import { findTier } from '../data/membership'
 import { coverColors, coverTransition, luminance } from '../services/covers'
 import { bookPrice, dealFor } from '../services/flashSale'
@@ -42,6 +42,7 @@ function DeliveryFee() {
 export function BookDetailPage() {
   const { state, status, setQuantity, setCartOpen } = useShop()
   const requireAccount = useRequireAccount()
+  const ebooks = useEbooks()
   const book = findBook(useParams().slug)
   // It may be a new book whose data is still on the way.
   if (!book) return status === 'loading' ? <p className="container-page py-20">Đang tải sách…</p> : <NotFoundPage />

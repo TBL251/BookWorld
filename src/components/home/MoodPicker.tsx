@@ -1,12 +1,13 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { moods } from '../../data/books'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useMiddleLine } from '../../hooks/useNear'
+import { useMoods } from '../../hooks/useStorefront'
 import { RevealTitle } from '../ui/RevealTitle'
 
 export function MoodPicker() {
   const books = useCatalogue()
+  const moods = useMoods()
   const listRef = useRef<HTMLUListElement>(null)
   useMiddleLine(listRef, '.mood')
 

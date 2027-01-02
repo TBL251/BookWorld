@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../components/book/BookCard'
 import { QuickAdd } from '../components/book/QuickAdd'
 import { useShop } from '../context/shop'
-import { books, categories, moods } from '../data/books'
+import { books } from '../data/books'
+import { useCategories, useMoods } from '../hooks/useStorefront'
 import { priceRanges, searchBooks } from '../services/books'
 import { bookPrice } from '../services/flashSale'
 import { availableCopies } from '../services/orders'
@@ -18,6 +19,8 @@ const sorts = [
 
 export function StorePage() {
   const { state } = useShop()
+  const categories = useCategories()
+  const moods = useMoods()
   const [params, setParams] = useSearchParams()
   const searchRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)

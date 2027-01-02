@@ -1,7 +1,12 @@
-import { expect, test } from 'vitest'
-import { findTier } from '../data/membership'
+import { afterEach, expect, test } from 'vitest'
+import { findEbook } from '../data/ebooks'
+import { allTiers, findTier, setTiers, tiers } from '../data/membership'
 import type { Account } from '../types'
+import { canRead } from './reading'
 import { daysLeft, quote, tierAbove, tierGains } from './tiers'
+
+const builtIn = allTiers
+afterEach(() => setTiers(builtIn))
 
 const now = new Date('2026-12-28T05:00:00Z')
 const later = (days: number) => new Date(now.getTime() + days * 86_400_000)
@@ -74,4 +79,24 @@ test('days left are whole and never negative', () => {
   expect(daysLeft(on('gold', 11.2), now)).toBe(12)
   expect(daysLeft(on('gold', -1), now)).toBe(0)
   expect(daysLeft(on('free', 0), now)).toBe(0)
+})
+
+test('a tier put between two others is found, ranked and sold', () => {
+  setTiers([...tiers.slice(0, 1), { ...findTier('silver'), id: 'student', name: 'Sinh viên', price: 9_000 }, ...tiers.slice(1)])
+  expect(tierAbove('free')?.id).toBe('student')
+  expect(canRead('student', findEbook('thach-lam-ba-truyen-ngan')!)).toBe(true)
+  expect(canRead('student', findEbook('truyen-kieu')!)).toBe(false)
+  expect(quote(null, findTier('student'), now)?.price).toBe(9_000)
+})
+
+test('a hidden tier is not sold, but keeps its name and its rank for who still has it', () => {
+  setTiers(tiers.map((tier) => (tier.id === 'silver' ? { ...tier, hidden: true as const } : tier)))
+  expect(tiers.map(({ id }) => id)).toEqual(['free', 'gold', 'platinum'])
+  expect(findTier('silver').name).toBe('Silver')
+  expect(canRead('silver', findEbook('ha-noi-bam-sau-pho-phuong')!)).toBe(true)
+  expect(canRead('silver', findEbook('truyen-kieu')!)).toBe(false)
+  expect(tierAbove('silver')?.id).toBe('gold')
+  expect(quote(on('silver', 30), findTier('silver'), now)).toBeNull()
+  // What is left of it still counts on the way up.
+  expect(quote(on('silver', 30), findTier('gold'), now)?.credit).toBe(15_000)
 })

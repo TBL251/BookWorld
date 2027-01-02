@@ -1,18 +1,48 @@
 import type { Account } from '../types'
 
+export type TierId = string
+
 /**
  * `percent` is the discount on books; `pointRate` is points per 10.000đ paid.
  * `earlyMinutes` is how much sooner a flash sale opens. `audience` is whom it pays for, as src/services/advice.ts works out, and `buys` the same in a word or two. Delivery is free from `freeShipShare` percent of what the zone asks for.
+ * The colours are for tiers that the style sheets do not know.
  */
-export const tiers = [
+export interface Tier {
+  id: TierId
+  name: string
+  audience: string
+  buys: string
+  price: number
+  percent: number
+  pointRate: number
+  freeShipShare: number
+  earlyMinutes: number
+  background?: string
+  foreground?: string
+  /** No longer sold. Whoever has it keeps it until it ends. */
+  hidden?: true
+}
+
+const initial: Tier[] = [
   { id: 'free', name: 'Free', audience: 'Mới bắt đầu', buys: '', price: 0, percent: 0, pointRate: 10, freeShipShare: 100, earlyMinutes: 0 },
   { id: 'silver', name: 'Silver', audience: 'Mua 1 cuốn mỗi tháng', buys: '1 cuốn', price: 15_000, percent: 5, pointRate: 20, freeShipShare: 70, earlyMinutes: 0 },
   { id: 'gold', name: 'Gold', audience: 'Mua 2–3 cuốn mỗi tháng, trong một đơn', buys: '2–3 cuốn', price: 39_000, percent: 10, pointRate: 30, freeShipShare: 40, earlyMinutes: 30 },
   { id: 'platinum', name: 'Platinum', audience: 'Mua từ 4 cuốn mỗi tháng, chia 2 đơn trở lên', buys: '4+ cuốn', price: 89_000, percent: 15, pointRate: 40, freeShipShare: 0, earlyMinutes: 120 },
-] as const
+]
 
-export type TierId = (typeof tiers)[number]['id']
-export const findTier = (id: TierId) => tiers.find((tier) => tier.id === id)!
+/** Every tier, each above the one before it. */
+export let allTiers = initial
+/** Those on sale. Components read them through `useTiers`, to be drawn again after a change. */
+export let tiers = initial
+
+export function setTiers(list: Tier[]) {
+  allTiers = list
+  tiers = list.filter((tier) => !tier.hidden)
+}
+
+export const findTier = (id: TierId) => allTiers.find((tier) => tier.id === id)!
+/** A higher tier has a higher number. Minus one for a tier that does not exist. */
+export const tierRank = (id: TierId) => allTiers.findIndex((tier) => tier.id === id)
 
 const DAY = 86_400_000
 

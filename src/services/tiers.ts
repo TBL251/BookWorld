@@ -1,10 +1,8 @@
 import { ebooks } from '../data/ebooks'
-import { tiers, type TierId } from '../data/membership'
+import { allTiers, tierRank, tiers, type Tier, type TierId } from '../data/membership'
 import type { Account, Quote } from '../types'
 import { formatPrice } from './pricing'
 import { canRead } from './reading'
-
-export type Tier = (typeof tiers)[number]
 
 const DAY = 86_400_000
 /** A tier can be paid for up to a year ahead. The database has the same limit. */
@@ -22,12 +20,15 @@ export function freeDelivery({ freeShipShare }: Tier) {
   return { near: from(NEAR), far: from(FAR) }
 }
 
-/** How many ebooks a tier opens. The highest opens all, so also those that come later. */
+/** The highest tier opens every ebook, so also those that come later. */
+const opensAll = (tier: Tier) => tier.id === allTiers.at(-1)!.id
+
+/** How many ebooks a tier opens. */
 export const ebooksInWords = (tier: Tier) =>
-  tier.id === tiers.at(-1)!.id ? 'Tất cả, gồm sách mới' : `${ebooks.filter((ebook) => canRead(tier.id, ebook)).length} cuốn`
+  opensAll(tier) ? 'Tất cả, gồm sách mới' : `${ebooks.filter((ebook) => canRead(tier.id, ebook)).length} cuốn`
 
 /** "×2, bằng 2% tiền sách": a hundred points are worth 1.000đ. */
-export const pointsInWords = ({ pointRate }: Tier) => `×${pointRate / tiers[0].pointRate}, bằng ${pointRate / 10}% tiền sách`
+export const pointsInWords = ({ pointRate }: Tier) => `×${pointRate / allTiers[0].pointRate}, bằng ${pointRate / 10}% tiền sách`
 
 export const earlyInWords = ({ earlyMinutes }: Tier) => (earlyMinutes % 60 === 0 ? `${earlyMinutes / 60} giờ` : `${earlyMinutes} phút`)
 
@@ -51,7 +52,7 @@ export function tierGains(tier: Tier, below?: Tier): Gain[] {
     tier.pointRate > (below?.pointRate ?? 0) && { id: 'points', text: `Điểm thưởng ${pointsInWords(tier)}` },
     ebooks.some((ebook) => canRead(tier.id, ebook) && !(below && canRead(below.id, ebook))) && {
       id: 'ebooks',
-      text: tier.id === tiers.at(-1)!.id ? 'Đọc trọn mọi ebook, gồm sách mới' : `Đọc trọn ${ebooksInWords(tier)} ebook`,
+      text: opensAll(tier) ? 'Đọc trọn mọi ebook, gồm sách mới' : `Đọc trọn ${ebooksInWords(tier)} ebook`,
     },
     tier.earlyMinutes > (below?.earlyMinutes ?? 0) && { id: 'early', text: `Vào flash sale sớm ${earlyInWords(tier)}` },
     !below && { id: 'questions', text: 'Hỏi trợ lý tìm sách không giới hạn' },
@@ -60,20 +61,20 @@ export function tierGains(tier: Tier, below?: Tier): Gain[] {
 }
 
 /** The next tier up; undefined at the top. Guests start where the free tier does. */
-export const tierAbove = (id: TierId | undefined): Tier | undefined => tiers[tiers.findIndex((tier) => tier.id === (id ?? 'free')) + 1]
+export const tierAbove = (id: TierId | undefined): Tier | undefined => tiers.find((tier) => tierRank(tier.id) > tierRank(id ?? 'free'))
 
 /** Whole days left of a paid tier, counting the one that has begun. */
 export const daysLeft = (account: Account, now: Date) =>
   account.expiresAt ? Math.max(0, Math.ceil((Date.parse(account.expiresAt) - now.getTime()) / DAY)) : 0
 
 /**
- * What a paid tier costs this person now, or null when it cannot be bought: the free one, a lower one while a dearer
+ * What a paid tier costs this person now, or null when it cannot be bought: the free one, a hidden one, a lower one while a dearer
  * one runs, or the same one for more than a year ahead. The server has the same rules in `tier_quote`, and its answer counts.
  */
 export function quote(account: Account | null, tier: Tier, now: Date): Quote | null {
-  if (tier.price === 0) return null
+  if (tier.price === 0 || tier.hidden) return null
   if (account?.quotes) return account.quotes[tier.id] ?? null
-  const current = tiers.find(({ id }) => id === account?.tier) ?? tiers[0]
+  const current = allTiers.find(({ id }) => id === account?.tier) ?? allTiers[0]
   const until = (from: number, days: number) => new Date(from + days * DAY).toISOString()
   if (account?.expiresAt && current.id === tier.id) {
     const end = Date.parse(account.expiresAt)

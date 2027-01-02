@@ -1,14 +1,14 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { categories } from '../../data/books'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useShelfLine } from '../../hooks/useNear'
+import { useCategories } from '../../hooks/useStorefront'
 import { RevealTitle } from '../ui/RevealTitle'
 import './GenreShelf.css'
 
 export function GenreShelf() {
   const books = useCatalogue()
-  const filled = categories.filter((category) => books.some((book) => book.category === category.id))
+  const filled = useCategories().filter((category) => books.some((book) => book.category === category.id))
   const shelfRef = useRef<HTMLDivElement>(null)
   useShelfLine(shelfRef, '.spine', books.length)
 

@@ -1,5 +1,5 @@
 import { findBook } from '../data/books'
-import { tiers } from '../data/membership'
+import { allTiers } from '../data/membership'
 import { isRemote } from '../lib/supabase'
 import type { Owned, ShopState } from '../types'
 
@@ -28,7 +28,7 @@ const isOrder = (order: unknown) =>
 const isAccount = (account: unknown) =>
   isRecord(account) &&
   Number.isInteger(account.points) &&
-  tiers.some((tier) => tier.id === account.tier) &&
+  allTiers.some((tier) => tier.id === account.tier) &&
   (account.expiresAt === null || typeof account.expiresAt === 'string') &&
   Array.isArray(account.history) &&
   isRecord(account.profile)

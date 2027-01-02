@@ -1,13 +1,26 @@
 import type { Book } from '../types'
 
-export const moods = [
+export type MoodId = string
+export type CategoryId = string
+
+export interface Category {
+  id: CategoryId
+  name: string
+  /** No longer offered. Its books still name it. */
+  hidden?: true
+}
+export interface Mood extends Category {
+  description: string
+}
+
+const initialMoods: Mood[] = [
   { id: 'cham-lai', name: 'Chậm lại', description: 'Vài trang nhẹ cho buổi tối yên' },
   { id: 'ngam-doi', name: 'Ngẫm đời', description: 'Những phận người còn ở lại sau trang cuối' },
   { id: 'cuoi-cho-nhe', name: 'Cười cho nhẹ', description: 'Châm biếm, tò mò và một chút tinh quái' },
   { id: 'bat-tay-lam', name: 'Bắt tay làm', description: 'Đọc xong là có việc để thử ngay' },
-] as const
+]
 
-export const categories = [
+const initialCategories: Category[] = [
   { id: 'van-hoc', name: 'Văn học' },
   { id: 'kinh-te', name: 'Kinh tế' },
   { id: 'cong-nghe', name: 'Công nghệ' },
@@ -16,10 +29,22 @@ export const categories = [
   { id: 'tam-ly', name: 'Tâm lý' },
   { id: 'khoa-hoc', name: 'Khoa học' },
   { id: 'thieu-nhi', name: 'Thiếu nhi' },
-] as const
+]
 
-export type MoodId = (typeof moods)[number]['id']
-export type CategoryId = (typeof categories)[number]['id']
+/** Like `catalogue` and `books` below: with the hidden ones and without, replaced by what the server sends. */
+export let allMoods = initialMoods
+export let moods = initialMoods
+export function setMoods(list: Mood[]) {
+  allMoods = list
+  moods = list.filter((mood) => !mood.hidden)
+}
+
+export let allCategories = initialCategories
+export let categories = initialCategories
+export function setCategories(list: Category[]) {
+  allCategories = list
+  categories = list.filter((category) => !category.hidden)
+}
 
 const ink = '#14162b'
 const indigo = '#262b63'
@@ -355,5 +380,5 @@ export const initialPosition = (id: string) => {
 }
 
 export const findBook = (id: string | undefined) => catalogue.find((book) => book.id === id)
-export const findMood = (id: MoodId) => moods.find((mood) => mood.id === id)!
-export const findCategory = (id: CategoryId) => categories.find((category) => category.id === id)!
+export const findMood = (id: MoodId) => allMoods.find((mood) => mood.id === id)!
+export const findCategory = (id: CategoryId) => allCategories.find((category) => category.id === id)!

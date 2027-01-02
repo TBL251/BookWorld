@@ -2,15 +2,15 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { findEbook } from '../../data/ebooks'
 import { useMiddleLine } from '../../hooks/useNear'
+import { useShowcase } from '../../hooks/useStorefront'
 import { RevealTitle } from '../ui/RevealTitle'
 import './ReadOrListen.css'
-
-const toListen = findEbook('thach-lam-ba-truyen-ngan')!
 
 /** Two halves; the one pointed at is lit and grows. */
 export function ReadOrListen() {
   const halvesRef = useRef<HTMLDivElement>(null)
   useMiddleLine(halvesRef, '.half')
+  const toListen = findEbook(useShowcase().listen)!
 
   return (
     <section data-tone="indigo" data-theme="dark" className="tone pt-[clamp(3rem,8vw,7rem)] pb-[clamp(6rem,14vw,12rem)] pointer-coarse:pb-[clamp(4rem,14vw,12rem)]">
