@@ -35,7 +35,8 @@ export const getSupabase = () =>
     createClient(url!, key!, { auth: { flowType: 'pkce' }, global: { fetch: limited } }),
   ))
 
-const isSession = (name: string) => /^sb-.+-auth-token$/.test(name)
+/** Whether the browser keeps the session under that name. */
+export const isSession = (name: string) => /^sb-.+-auth-token$/.test(name)
 
 /** Whether someone was signed in here last time, known before the library and the server have answered. */
 export function wasSignedIn() {

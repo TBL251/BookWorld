@@ -371,6 +371,57 @@ test('the tabs of a guest share one cart, which moves into the account once', as
   expect(inAccount(email)).toBe('chi-pheo:1,so-do:1')
 })
 
+test('a tab that hears of the account before its storage has the session still gets it, and lets go of it', async ({ page, context }) => {
+  const tab = await context.newPage()
+  await tab.goto('/store/so-do')
+  await expect(buy(tab)).toBeVisible()
+  await page.goto('/account')
+  /** As in Firefox now and then: the other tab is told, and reads what was there before. */
+  const fallBehind = () =>
+    tab.evaluate(() => {
+      const read = Storage.prototype.getItem
+      const before = Object.fromEntries(Object.entries(localStorage))
+      const isSession = (key: string | null) => key !== null && /^sb-.+-auth-token$/.test(key)
+      const hold = (event: StorageEvent) => isSession(event.key) && event.stopImmediatePropagation()
+      let name = ''
+      Storage.prototype.getItem = function (key) {
+        if (isSession(key)) name = key
+        return isSession(key) ? (before[key] ?? null) : read.call(this, key)
+      }
+      // In the way of the event on its way to the page.
+      window.addEventListener('storage', hold, true)
+      Object.assign(window, {
+        catchUp: () => {
+          Storage.prototype.getItem = read
+          window.removeEventListener('storage', hold, true)
+          window.dispatchEvent(new StorageEvent('storage', { key: name }))
+        },
+      })
+    })
+  const catchUp = () => tab.evaluate(() => (window as unknown as { catchUp: () => void }).catchUp())
+  const account = tab.getByRole('link', { name: /^Tài khoản ./ })
+
+  await fallBehind()
+  let told = tab.waitForResponse('**/rpc/flash_sale')
+  await createAccount(page)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chào')
+  await told
+  await tab.waitForTimeout(300)
+  await expect(account).toHaveCount(0)
+  await catchUp()
+  await expect(account).toBeVisible()
+
+  await fallBehind()
+  told = tab.waitForResponse('**/rpc/flash_sale')
+  await page.getByRole('button', { name: 'Đăng xuất' }).click()
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+  await told
+  await tab.waitForTimeout(300)
+  await expect(account).toBeVisible()
+  await catchUp()
+  await expect(account).toHaveCount(0)
+})
+
 test('a line of the cart stops at 99, and an old cart on top of it does not block the shop', async ({ page }) => {
   const email = await signUp(page)
   sql(`insert into public.books (id, title, author, description, category, mood, price, stock, cover) values ('rat-nhieu', 'Rất nhiều', 'Người Thử', 'x',

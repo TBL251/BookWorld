@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { findBook, initialPosition, setCatalogue } from '../data/books'
 import { findTier } from '../data/membership'
-import { forgetSession, getSupabase } from '../lib/supabase'
+import { forgetSession, getSupabase, isSession } from '../lib/supabase'
 import { setFavorite } from '../services/accounts'
 import { afterChange, readFlash, untilChange, type FlashAnswer } from '../services/flashSale'
 import { availableCopies, cartWithout, MAX_PER_BOOK, quantityInCart, setQuantity } from '../services/orders'
@@ -373,6 +373,13 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => void refresh())
 
+    // Someone signed in or out in another tab. Firefox can tell of it before the storage of this tab has changed, and then
+    // the shop has just been loaded for the wrong person.
+    const onStorage = ({ key }: StorageEvent) => {
+      if (key && isSession(key) && user !== undefined && user !== latest.current.accountId) void refresh()
+    }
+    window.addEventListener('storage', onStorage)
+
     // Stock is shared by everyone, so look again when the visitor comes back.
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refresh()
@@ -381,6 +388,7 @@ export function RemoteShopProvider({ children }: { children: ReactNode }) {
     return () => {
       closed = true
       stop()
+      window.removeEventListener('storage', onStorage)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [actions])
