@@ -113,14 +113,15 @@ test('a real recording is heard, and keeps its speed in the next paragraph', asy
 })
 
 test('the parts of a paragraph follow each other, and a pause goes on where it was', async ({ page }) => {
-  await fakePlayer(page, 150)
+  // Long enough to be stopped in the middle of one, and not between two.
+  await fakePlayer(page, 600)
   await recordings(page, { parts: 2 })
   await open(page)
   await listen(page)
   await expect.poll(async () => (await texts(page)).slice(0, 4)).toEqual(['nu-bac 0.0.0', 'nu-bac 0.0.1', 'nu-bac 0.1.0', 'nu-bac 0.1.1'])
   await page.getByRole('button', { name: 'Tạm dừng' }).click()
   const before = await heard(page)
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(900)
   expect(await heard(page)).toHaveLength(before.length)
   await page.getByRole('button', { name: 'Nghe tiếp' }).click()
   await expect.poll(async () => (await heard(page))[before.length]).toMatchObject({ text: before.at(-1)!.text, from: 7 })

@@ -35,3 +35,6 @@ playwright-report
 dist-supabase
 mailer.env
 output
+
+# The voices: scripts/generate-audio.py
+.venv-tts
