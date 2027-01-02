@@ -87,7 +87,9 @@ test('none of the titles and writers of today is cut', async ({ page }) => {
 test('each club has a colour of its own', async ({ page }) => {
   await page.goto('/club')
   const colours: string[] = []
-  for (const club of await page.getByRole('group', { name: 'Chọn câu lạc bộ' }).getByRole('button').all()) {
+  const clubs = page.getByRole('group', { name: 'Chọn câu lạc bộ' }).getByRole('button')
+  await expect(clubs).toHaveCount(3)
+  for (const club of await clubs.all()) {
     await club.click()
     await expect(club).toHaveAttribute('aria-pressed', 'true')
     colours.push(await page.locator('.club-room').evaluate((room) => getComputedStyle(room).backgroundColor))

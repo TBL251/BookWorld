@@ -36,6 +36,8 @@ export function FeaturedBooks() {
     .featured.flatMap((id) => books.find((book) => book.id === id) ?? [])
     .slice(0, MOST)
     .map((book, index) => ({ ...places[index % places.length], book }))
+  /** Other books are other elements, even when there are as many. */
+  const ids = shown.map(({ book }) => book.id).join()
   const [still, setStill] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const windowRef = useRef<HTMLDivElement>(null)
@@ -63,7 +65,7 @@ export function FeaturedBooks() {
       query.removeEventListener('change', makeRoom)
       window.removeEventListener('resize', makeRoom)
     }
-  }, [shown.length, still])
+  }, [ids, still])
 
   useMotion(
     ({ gsap }) => {
@@ -110,7 +112,7 @@ export function FeaturedBooks() {
       })
       return () => media.revert()
     },
-    [shown.length],
+    [ids],
     () => setStill(true),
   )
 

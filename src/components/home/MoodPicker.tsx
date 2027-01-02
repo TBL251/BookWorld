@@ -10,8 +10,9 @@ const MOST = 6
 export function MoodPicker() {
   const books = useCatalogue()
   const moods = useMoods()
+  const shown = moods.slice(0, MOST)
   const listRef = useRef<HTMLUListElement>(null)
-  useMiddleLine(listRef, '.mood')
+  useMiddleLine(listRef, '.mood', shown.map(({ id }) => id).join())
 
   return (
     <section data-tone="paper" className="tone py-[clamp(6rem,14vw,12rem)] pointer-coarse:py-[clamp(4rem,14vw,12rem)]">
@@ -20,7 +21,7 @@ export function MoodPicker() {
           Hôm nay bạn muốn <em className="serif">đọc để làm gì?</em>
         </RevealTitle>
         <ul ref={listRef} className="mt-8 border-t-2 border-current">
-          {moods.slice(0, MOST).map((mood) => (
+          {shown.map((mood) => (
             <li key={mood.id} className="border-b-2 border-current">
               <Link
                 to={`/store?mood=${mood.id}`}

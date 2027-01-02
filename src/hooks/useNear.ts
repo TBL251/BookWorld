@@ -29,8 +29,8 @@ function useNear(follow: (light: (item?: Element) => void) => () => void, deps: 
   }, deps)
 }
 
-/** The item that crosses the middle of the screen. */
-export function useMiddleLine(listRef: RefObject<HTMLElement | null>, selector: string) {
+/** The item that crosses the middle of the screen. `items` changes when other items take their place. */
+export function useMiddleLine(listRef: RefObject<HTMLElement | null>, selector: string, items?: string) {
   useNear((light) => {
     const crossing = new Set<Element>()
     const observer = new IntersectionObserver(
@@ -46,7 +46,7 @@ export function useMiddleLine(listRef: RefObject<HTMLElement | null>, selector: 
     )
     for (const item of listRef.current!.querySelectorAll(selector)) observer.observe(item)
     return () => observer.disconnect()
-  }, [listRef, selector])
+  }, [listRef, selector, items])
 }
 
 /**

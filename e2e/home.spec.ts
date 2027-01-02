@@ -177,9 +177,8 @@ test('the member prices light up one at a time and lead to the card of their tie
   const [silver, gold] = [/Silver.*15\.000đ.*−5%/, /Gold.*39\.000đ.*−10%/].map((name) => prices.getByRole('link', { name }))
   const ink = 'rgb(20, 22, 43)'
   await expect(gold).toHaveCSS('color', ink)
-  await silver.focus()
-  await page.keyboard.press('Tab')
-  await expect(gold).toBeFocused()
+  // Not with the Tab key, which passes over links in Safari.
+  await gold.focus()
   await expect(gold).toHaveCSS('color', 'rgb(227, 255, 59)')
   await expect(gold).toHaveCSS('opacity', '1')
   await expect(silver).toHaveCSS('color', ink)

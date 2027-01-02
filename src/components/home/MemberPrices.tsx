@@ -11,7 +11,8 @@ import './MemberPrices.phone.css'
 
 export function MemberPrices() {
   const listRef = useRef<HTMLUListElement>(null)
-  useMiddleLine(listRef, '.member-price')
+  const cheaper = useTiers().filter((tier) => tier.percent > 0)
+  useMiddleLine(listRef, '.member-price', cheaper.map(({ id }) => id).join())
 
   return (
     <section data-tone="highlight" className="tone py-[clamp(6rem,14vw,12rem)] pointer-coarse:py-[clamp(4rem,14vw,12rem)]">
@@ -29,19 +30,17 @@ export function MemberPrices() {
           </Link>
         </div>
         <ul ref={listRef} className="member-prices min-w-0 border-t-2 border-current">
-          {useTiers()
-            .filter((tier) => tier.percent > 0)
-            .map((tier) => (
-              <li key={tier.id} className="border-b-2 border-current">
-                <Link to={`/membership#goi-${tier.id}`} className="member-price">
-                  <span className="member-price-name">{tier.name}</span>{' '}
-                  <span className="member-price-terms">
-                    {formatPrice(tier.price)} / 30 ngày <ArrowRight aria-hidden="true" className="inline size-5" />
-                  </span>{' '}
-                  <span className="member-price-percent">−{tier.percent}%</span>
-                </Link>
-              </li>
-            ))}
+          {cheaper.map((tier) => (
+            <li key={tier.id} className="border-b-2 border-current">
+              <Link to={`/membership#goi-${tier.id}`} className="member-price">
+                <span className="member-price-name">{tier.name}</span>{' '}
+                <span className="member-price-terms">
+                  {formatPrice(tier.price)} / 30 ngày <ArrowRight aria-hidden="true" className="inline size-5" />
+                </span>{' '}
+                <span className="member-price-percent">−{tier.percent}%</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
