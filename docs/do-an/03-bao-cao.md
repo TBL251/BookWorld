@@ -84,7 +84,7 @@ Tài liệu ý tưởng ban đầu đề xuất Spring Boot và SQL Server. Đ�
 
 ### 3.3. Cơ sở dữ liệu
 
-25 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 40 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
+25 bảng, chia năm nhóm: danh mục và giao hàng, đơn hàng, tài khoản, đọc sách, câu lạc bộ. ERD, từ điển dữ liệu và 41 hàm API ở tài liệu **T2. Thiết kế** (`02-thiet-ke.md`).
 
 Vài quyết định đáng chú ý:
 

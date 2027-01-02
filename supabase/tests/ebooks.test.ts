@@ -11,9 +11,13 @@ const texts = Object.fromEntries(
 )
 const read = async (client: Client, id: string) => (await client.rpc('get_ebook', { p_ebook_id: id })).data
 
+const mayOpen = async (client: Client, id: string) => (await client.rpc('ebook_access', { p_ebook_id: id })).data
+
 const expectOnly = async (client: Client, tier: (typeof tiers)[number]['id']) => {
   for (const ebook of ebooks) {
     const full = canRead(tier, ebook)
+    // What the voice of the ebook asks. It must never say anything else than the text does.
+    expect(await mayOpen(client, ebook.id), `${tier}: ${ebook.id}`).toBe(full)
     expect(await read(client, ebook.id), `${tier}: ${ebook.id}`).toEqual({
       full,
       chapters: full ? texts[ebook.id] : sampleOf(texts[ebook.id]),
@@ -46,4 +50,5 @@ test('nobody reads or changes the texts past the function', async () => {
     expect((await someone.from('ebook_texts').update({ required_tier: 'free' }).eq('ebook_id', 'truyen-kieu')).error?.code).toBe('42501')
   }
   expect(await read(client, 'khong-co')).toBeNull()
+  expect(await mayOpen(client, 'khong-co')).toBeNull()
 })

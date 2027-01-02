@@ -43,7 +43,8 @@ Cả hai mươi lăm file đã chạy trên project này. Với project mới: t
 22. `supabase/migrations/022_vouchers_again.sql`
 23. `supabase/migrations/023_tier_value.sql`
 24. `supabase/migrations/024_early_sale.sql`
-25. `supabase/migrations/025_loose_ends.sql`; từ `015` trở đi, lùi lại bằng file cùng tên trong `supabase/rollback/`, file sau lùi trước
+25. `supabase/migrations/025_loose_ends.sql`
+26. `supabase/migrations/026_ebook_access.sql`; từ `015` trở đi, lùi lại bằng file cùng tên trong `supabase/rollback/`, file sau lùi trước
 
 Kiểm tra: **Table Editor** có 25 bảng `books`, `profiles`, `membership_history`, `cart_items`, `favorites`, `orders`, `order_items`, `order_events`, `promo_codes`, `flash_sales`, `flash_sale_items`, `admin_users`, `shipping_zones`, `provinces`, `email_outbox`, `reviews`, `reading_progress`, `trackers`, `club_posts`, `club_comments`, `club_attendees`, `club_reports`, `club_usage`, `club_bans`, `ebook_texts`, đều bật RLS; `books` có 24 dòng, `ebook_texts` có 4 dòng. Nếu project đã có bảng trùng tên thì dừng lại, đừng xóa.
 

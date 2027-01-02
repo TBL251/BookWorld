@@ -592,7 +592,7 @@ sequenceDiagram
 - Hàm `admin_*` gọi `require_admin()` ở dòng đầu. Phiên chỉ dùng mật khẩu bị từ chối: phải có dấu OTP hoặc Google trong JWT.
 - Bảng không có chính sách nào (`admin_users`, `promo_codes`, `flash_sales`, `flash_sale_items`, `order_items`, `order_events`, `ebook_texts`, `email_outbox`, `reviews`, các bảng `club_*`) thì trình duyệt không đọc được; chỉ hàm đọc.
 
-### 6.1. 40 hàm API
+### 6.1. 41 hàm API
 
 "Có phiên" gồm cả phiên khách ẩn danh có từ trước, nay website không tạo mới; "Thành viên" nghĩa là hàm tự từ chối phiên khách.
 
@@ -609,6 +609,7 @@ sequenceDiagram
 | `change_tier` | Thành viên | Về gói Free |
 | `delete_my_account` | Có phiên | Xóa tài khoản, giữ đơn ẩn danh |
 | `get_ebook` | Mọi người | Trả trọn cuốn hoặc 12 đoạn đọc thử, tùy gói |
+| `ebook_access` | Mọi người | Người gọi có được mở trọn cuốn không; chữ và bản thu âm dùng chung luật này |
 | `book_reviews` | Mọi người | Đánh giá của một cuốn, không lộ người viết |
 | `save_review` | Thành viên | Viết hoặc sửa đánh giá, chỉ người đã nhận sách |
 | `delete_my_review` | Có phiên | Xóa đánh giá của mình |
@@ -639,13 +640,14 @@ sequenceDiagram
 | `claim_emails` | Mailer | Mailer lấy thư chờ; cần khóa của mailer |
 | `finish_email` | Mailer | Mailer báo kết quả; cần khóa của mailer |
 
-### 6.2. 27 hàm nội bộ
+### 6.2. 28 hàm nội bộ
 
 Nằm trong schema `private`, không ai gọi được qua API.
 
 | Hàm nội bộ | Việc |
 | :--- | :--- |
 | `tier_info` | Bảng quyền lợi của bốn gói |
+| `tier_rank` | Gói nào cao hơn gói nào |
 | `create_profile` | Trigger: tạo hồ sơ khi có tài khoản mới |
 | `current_profile` | Khóa hồ sơ người gọi và hạ gói đã hết hạn |
 | `is_guest` | Phiên này có phải khách ẩn danh |

@@ -63,7 +63,7 @@ Không có quyền ghi vào `orders`. Muốn đặt đơn phải gọi `place_or
 
 ## 6. Khóa ebook ở máy chủ
 
-File `supabase/migrations/012_ebooks.sql`, hàm `get_ebook`. Bảng `ebook_texts` không cấp quyền đọc cho ai. Hàm so gói của người gọi với gói sách cần, rồi trả trọn cuốn hoặc 12 đoạn đầu.
+File `supabase/migrations/026_ebook_access.sql`. Bảng `ebook_texts` không cấp quyền đọc cho ai. Hàm `ebook_access` so gói của người gọi với gói sách cần; `get_ebook` hỏi hàm đó rồi trả trọn cuốn hoặc 12 đoạn đầu. Tách riêng vì bản thu âm là file nằm ngoài cơ sở dữ liệu, mà phải theo đúng luật của chữ.
 
 Gói đã hết hạn nhưng hồ sơ chưa kịp ghi lại thì sao? Điều kiện `p.expires_at > now()` coi như Free ngay.
 
