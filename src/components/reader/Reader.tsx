@@ -22,6 +22,7 @@ import {
   type Position,
   type ReaderSettings,
 } from '../../services/reading'
+import { loadManifest, playRecorded, recordedVoice, setRate, unlockAudio, type Manifest, type Silence } from '../../services/audio'
 import { syncProgress } from '../../services/sync'
 import { findVietnameseVoice, isSpeechSupported, narrate, waitForVoice } from '../../services/speech'
 import { ListenBar } from './ListenBar'
@@ -30,6 +31,15 @@ import './Reader.css'
 
 const NO_VOICE =
   'Trình duyệt này chưa có giọng đọc tiếng Việt. Trên Windows, mở trang bằng Microsoft Edge; điện thoại và máy Mac thường có sẵn giọng.'
+
+const SILENT: Record<Silence, string> = {
+  denied: 'Phiên đăng nhập hoặc gói thành viên đã hết hạn. Tải lại trang để xem phần bạn được nghe.',
+  missing: 'Đoạn này chưa có bản thu.',
+  broken: 'Giọng đọc bị ngắt. Bấm nghe tiếp để thử lại.',
+}
+
+/** Who reads: the recordings, or else the voice of the browser. Null when there is neither. */
+type Source = { manifest: Manifest } | { voice: SpeechSynthesisVoice } | null
 
 /** The paragraph crossing this share of the screen height is the one being read. */
 const READING_LINE = 0.4
@@ -49,7 +59,7 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
   const [showMarks, setShowMarks] = useState(false)
   const [status, setStatus] = useState('')
   /** Null while the listening controls are closed. Speech starts at this place and moves on by itself. */
-  const [listen, setListen] = useState<(Position & { voice: SpeechSynthesisVoice | null; playing: boolean }) | null>(null)
+  const [listen, setListen] = useState<(Position & { source: Source; playing: boolean }) | null>(null)
   const [listenMessage, setListenMessage] = useState('')
   const [spoken, setSpoken] = useState<number | null>(null)
 
@@ -152,36 +162,43 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
   )
 
   const playFrom = async (index: number) => {
-    const start = (voice: SpeechSynthesisVoice | null) => ({ chapter, block: index, voice, playing: voice !== null })
-    const known = listen?.voice ?? (isSpeechSupported() ? findVietnameseVoice() : null)
+    if (isRemote) unlockAudio()
+    const start = (source: Source) => ({ chapter, block: index, source, playing: source !== null })
+    const ofBrowser = (voice: SpeechSynthesisVoice | null) => voice && { voice }
+    // Recordings exist only online, and have to be asked for.
+    const known = listen?.source ?? (!isRemote && isSpeechSupported() ? ofBrowser(findVietnameseVoice()) : null)
     const first = start(known)
     setListen(first)
-    if (known || !isSpeechSupported()) {
+    if (known || !(isRemote || isSpeechSupported())) {
       setListenMessage(known ? '' : NO_VOICE)
       return
     }
     setListenMessage('Đang tìm giọng đọc…')
-    const voice = await waitForVoice()
-    setListenMessage(voice ? '' : NO_VOICE)
-    // Closed or moved on while waiting: leave it at that.
-    setListen((now) => (now === first ? start(voice) : now))
+    const manifest = isRemote ? await loadManifest(ebook.id) : null
+    const source =
+      manifest && recordedVoice(manifest, settings.voice) ? { manifest } : isSpeechSupported() ? ofBrowser(await waitForVoice()) : null
+    setListenMessage(source ? '' : NO_VOICE)
+    // Closed or moved on while waiting: leave it at that, but for a chapter chosen meanwhile.
+    setListen((now) => (now === first ? start(source) : now && !now.source ? { ...now, source, playing: source !== null } : now))
   }
   const pause = () => {
     setBlock(currentBlock)
     setListen((now) => now && { ...now, playing: false })
   }
 
-  const { rate } = settings
+  const recorded = listen?.source && 'manifest' in listen.source ? listen.source.manifest : null
+  const recordedBy = recorded ? recordedVoice(recorded, settings.voice) : undefined
+  useEffect(() => setRate(settings.rate), [settings.rate])
+  // A recording changes its speed while it plays; the browser has to begin the paragraph again.
+  const rate = recorded ? 1 : settings.rate
   const blocks = chapters[chapter].blocks
   const hasNext = chapter < chapters.length - 1
   useEffect(() => {
-    if (!playing || !listen.voice) return
-    return narrate({
+    if (!playing || !listen.source) return
+    const reading = {
       blocks,
       from: listen.block,
-      voice: listen.voice,
-      rate,
-      onBlock: (index) => {
+      onBlock: (index: number) => {
         setSpoken(index)
         const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         document.getElementById(`d${index}`)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
@@ -193,12 +210,36 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
           setListenMessage(unlocked ? 'Bạn đã nghe hết cuốn này.' : 'Hết phần nghe thử.')
         }
       },
-      onError: () => {
+      onError: (reason: Silence = 'broken') => {
         setListen((now) => now && { ...now, playing: false })
-        setListenMessage('Giọng đọc bị ngắt. Bấm nghe tiếp để thử lại.')
+        setListenMessage(SILENT[reason])
       },
-    })
-  }, [playing, listen, blocks, rate, chapter, hasNext, unlocked, goTo])
+    }
+    return 'voice' in listen.source
+      ? narrate({ ...reading, voice: listen.source.voice, rate })
+      : playRecorded({ ...reading, ebookId: ebook.id, manifest: listen.source.manifest, voice: recordedBy!, chapter })
+  }, [playing, listen, blocks, rate, recordedBy, chapter, hasNext, unlocked, goTo, ebook.id])
+
+  // The buttons of the lock screen and of headphones. Set at every change, because they work with the place of now.
+  const title = chapters[chapter].title
+  useEffect(() => {
+    if (!recorded || !('mediaSession' in navigator)) return
+    navigator.mediaSession.metadata = new MediaMetadata({ title, artist: ebook.author, album: ebook.title })
+    return () => {
+      navigator.mediaSession.metadata = null
+    }
+  }, [recorded, title, ebook])
+  useEffect(() => {
+    if (!recorded || !('mediaSession' in navigator)) return
+    const session = navigator.mediaSession
+    session.setActionHandler('play', () => void playFrom(currentBlock))
+    session.setActionHandler('pause', pause)
+    session.setActionHandler('previoustrack', currentBlock > 0 ? () => void playFrom(currentBlock - 1) : null)
+    session.setActionHandler('nexttrack', currentBlock < blocks.length - 1 ? () => void playFrom(currentBlock + 1) : null)
+    return () => {
+      for (const action of ['play', 'pause', 'previoustrack', 'nexttrack'] as const) session.setActionHandler(action, null)
+    }
+  })
   const sizeIndex = SIZES.indexOf(settings.size)
   const tool = 'grid size-11 shrink-0 place-items-center disabled:opacity-35'
 
@@ -331,7 +372,9 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
       >
         {listen && (
           <ListenBar
-            hasVoice={listen.voice !== null}
+            hasVoice={listen.source !== null}
+            recorded={recorded}
+            voice={recordedBy}
             playing={playing}
             message={listenMessage}
             rate={settings.rate}
@@ -342,6 +385,10 @@ export function Reader({ ebook, chapters, unlocked }: { ebook: Ebook; chapters: 
             onSkip={(step) => void playFrom(currentBlock + step)}
             onRate={(next) => {
               changeSettings({ ...settings, rate: next })
+              if (playing && !recorded) void playFrom(currentBlock)
+            }}
+            onVoice={(next) => {
+              changeSettings({ ...settings, voice: next })
               if (playing) void playFrom(currentBlock)
             }}
             onClose={() => {

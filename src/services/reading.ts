@@ -2,7 +2,7 @@ import type { Chapter, Ebook } from '../data/ebooks'
 import { tierRank, type TierId } from '../data/membership'
 import { accountRecord, isRecord, parseRecord, readRecord, writeRecord } from './localRecord'
 import type { Parts } from './merge'
-import { RATES } from './speech'
+import { RATES, VOICES } from './speech'
 
 export interface Position {
   chapter: number
@@ -26,6 +26,8 @@ export interface ReaderSettings {
   airy: boolean
   /** Speed of the read-aloud voice. */
   rate: number
+  /** Id of a recorded voice. */
+  voice: string
 }
 
 /** Blocks of the first chapter that anyone may read. */
@@ -113,12 +115,13 @@ export function progressOf({ place, ...marks }: Parts): Progress | null {
 }
 
 export function loadSettings(): ReaderSettings {
-  const { size, dark, airy, rate } = readRecord(SETTINGS_KEY)
+  const { size, dark, airy, rate, voice } = readRecord(SETTINGS_KEY)
   return {
     size: SIZES.includes(size as number) ? (size as number) : 18,
     dark: dark === true,
     airy: airy === true,
     rate: RATES.includes(rate as number) ? (rate as number) : 1,
+    voice: (VOICES.find(({ id }) => id === voice) ?? VOICES[0]).id,
   }
 }
 

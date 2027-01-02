@@ -28,8 +28,8 @@ export function EbooksPage() {
           Đọc ngay <em className="serif">trên web</em>
         </h1>
         <p className="mt-4 max-w-[40.6em] text-lg">
-          {countInWords(ebooks.length)} tập văn học Việt Nam đã hết thời hạn bảo hộ. Cuốn nào cũng đọc thử được, và nghe được bằng giọng
-          đọc của thiết bị.{' '}
+          {countInWords(ebooks.length)} tập văn học Việt Nam đã hết thời hạn bảo hộ. Cuốn nào cũng đọc thử được, và nghe được bằng
+          giọng đọc {isRemote ? 'AI' : 'của thiết bị'}.{' '}
           {!state.account && (
             <>
               <Link to="/account" className="font-bold underline underline-offset-4">

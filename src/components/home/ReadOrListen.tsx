@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { findEbook } from '../../data/ebooks'
 import { useMiddleLine } from '../../hooks/useNear'
 import { useEbooks, useShowcase } from '../../hooks/useStorefront'
+import { isRemote } from '../../lib/supabase'
 import { countInWords } from '../../services/pricing'
 import { RevealTitle } from '../ui/RevealTitle'
 import './ReadOrListen.css'
@@ -31,7 +32,7 @@ export function ReadOrListen() {
         <Link to={`/ebook/${toListen.id}`} className="half half-listen">
           <span className="half-word">Nghe</span>
           <span className="half-text">
-            {toListen.title} của {toListen.author}, giọng đọc của trình duyệt. Mở sách rồi bấm Nghe.
+            {toListen.title} của {toListen.author}, {isRemote ? 'giọng đọc AI' : 'giọng đọc của trình duyệt'}. Mở sách rồi bấm Nghe.
           </span>
           <svg aria-hidden="true" viewBox="0 0 240 120" className="half-art">
             {[30, 62, 96, 50, 112, 74, 40, 88, 104, 56, 28, 66].map((height, i) => (

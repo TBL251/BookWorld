@@ -1,7 +1,15 @@
 /** Speech engines cut off long texts, so each paragraph is spoken in pieces of about this many letters. */
 const MAX_LENGTH = 180
 
-export const RATES = [1, 1.25, 1.5]
+export const RATES = [0.85, 1, 1.25, 1.5]
+
+/** The recorded voices, see audio.ts. Here, because the first page reads the settings and never plays anything. */
+export const VOICES = [
+  { id: 'nu-bac', name: 'Nữ miền Bắc' },
+  { id: 'nam-bac', name: 'Nam miền Bắc' },
+  { id: 'nu-nam', name: 'Nữ miền Nam' },
+  { id: 'nam-nam', name: 'Nam miền Nam' },
+]
 
 /** Separators such as "* * *" have nothing to say. */
 export const isSpeakable = (text: string) => /\p{L}/u.test(text)
