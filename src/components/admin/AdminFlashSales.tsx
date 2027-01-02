@@ -4,6 +4,7 @@ import { catalogue } from '../../data/books'
 import { findTier } from '../../data/membership'
 import { useAdminData } from '../../hooks/useAdminData'
 import { useCatalogue } from '../../hooks/useCatalogue'
+import { useFirstField } from '../../hooks/useFirstField'
 import { callAdmin, fromVietnamField, toVietnamField, type AdminFlashSale } from '../../services/admin'
 import { normalizeText } from '../../services/books'
 import { availableCopies } from '../../services/orders'
@@ -163,6 +164,7 @@ function SaleForm({ source, onCancel, onSaved }: SaleFormProps) {
   /** The sale that is changed. A copy is a new one. */
   const sale = source?.kind === 'edit' ? source.sale : null
   const { state } = useShop()
+  const first = useFirstField(source !== null)
   const books = useCatalogue()
   const [title, setTitle] = useState(from?.title ?? '')
   const [starts, setStarts] = useState(sale ? toVietnamField(sale.startsAt) : '')
@@ -221,7 +223,7 @@ function SaleForm({ source, onCancel, onSaved }: SaleFormProps) {
       </p>
       <label className="mt-4 block font-medium">
         Tên đợt
-        <input className="field mt-1 scroll-mt-32" maxLength={80} autoFocus={source !== null} value={title} onChange={(event) => setTitle(event.target.value)} />
+        <input className="field mt-1 scroll-mt-32" maxLength={80} ref={first} value={title} onChange={(event) => setTitle(event.target.value)} />
       </label>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="font-medium">

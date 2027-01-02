@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAdminData } from '../../hooks/useAdminData'
+import { useFirstField } from '../../hooks/useFirstField'
 import { tiers, type TierId } from '../../data/membership'
 import { callAdmin, fromVietnamField, promoState, promoStates, toVietnamField, type AdminPromo } from '../../services/admin'
 import { formatNumber, normalizeCode } from '../../services/pricing'
@@ -135,6 +136,7 @@ interface PromoFormProps {
 }
 
 function PromoForm({ promo, opened, taken, failed, onCancel, onSave }: PromoFormProps) {
+  const first = useFirstField(opened || promo !== null)
   const [kind, setKind] = useState(promo?.kind ?? 'percent')
   const [error, setError] = useState('')
 
@@ -199,11 +201,11 @@ function PromoForm({ promo, opened, taken, failed, onCancel, onSave }: PromoForm
       <h2 className="text-2xl font-extrabold tracking-tight">{promo ? `Sửa mã ${promo.code}` : 'Thêm mã'}</h2>
       <label className="mt-4 block font-medium">
         Mã
-        <input name="code" className="field mt-1 scroll-mt-32 uppercase read-only:bg-transparent" maxLength={20} autoComplete="off" autoFocus={opened} defaultValue={promo?.code} readOnly={promo !== null} />
+        <input name="code" className="field mt-1 scroll-mt-32 uppercase read-only:bg-transparent" maxLength={20} autoComplete="off" ref={promo ? undefined : first} defaultValue={promo?.code} readOnly={promo !== null} />
       </label>
       <label className="mt-4 block font-medium">
         Tên khách sẽ thấy (không bắt buộc)
-        <input name="title" className="field mt-1 scroll-mt-48" maxLength={80} autoComplete="off" autoFocus={promo !== null} defaultValue={promo?.title} />
+        <input name="title" className="field mt-1 scroll-mt-48" maxLength={80} autoComplete="off" ref={promo ? first : undefined} defaultValue={promo?.title} />
       </label>
       <label className="mt-4 block font-medium">
         Kiểu giảm
