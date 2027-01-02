@@ -262,3 +262,26 @@ test('five orders and more can be told apart by their state', async ({ page }) =
   await page.getByLabel('Trạng thái').selectOption('Đang giao')
   await expect(page.getByText('Không có đơn nào ở trạng thái này.')).toBeVisible()
 })
+
+test('the order page loads without a jump, with books in the cart', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium tells of layout shifts.')
+  const email = await signUp(page)
+  sql(`update public.profiles set name = 'Nguyễn Minh An' where id = (select id from auth.users where email = '${email}')`)
+  await addToCart(page, 'giong-to')
+  await page.addInitScript(() => {
+    Object.assign(window, { shift: 0 })
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) (window as unknown as { shift: number }).shift += (entry as PerformanceEntry & { value: number }).value
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+  // Late enough for the line about loading to be drawn first.
+  await page.route('**/rpc/get_my_shop', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    await route.continue()
+  })
+  await page.goto('/checkout')
+  await expect(page.getByRole('main').getByText('Đang tải giỏ hàng…')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Voucher của bạn' })).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.03)
+})

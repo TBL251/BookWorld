@@ -121,7 +121,8 @@ export function CheckoutPage() {
           </Link>
         </>
       ) : (
-        <div className="mt-8 grid gap-x-16 gap-y-12 lg:grid-cols-[1.2fr_1fr]">
+        // A key, or the box of the line about loading grows into this one, which counts as a jump of the whole page.
+        <div key="form" className="mt-8 grid gap-x-16 gap-y-12 lg:grid-cols-[1.2fr_1fr]">
           <form ref={formRef} noValidate onSubmit={submit}>
             <div className="border-l-8 border-highlight bg-white p-4">
               <p>Đây là đơn minh họa: không giao hàng và không thu tiền. Đừng nhập thông tin cá nhân thật.</p>
