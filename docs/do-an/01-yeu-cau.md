@@ -171,7 +171,7 @@ Trạng thái tiền tách riêng: `unpaid`, `paid`, `refunded`.
 
 Số còn bán = `stock - sold`, không bao giờ âm.
 
-**Voucher** là mã giảm giá có thể kèm điều kiện: từ gói nào, từ ngày nào tới ngày nào, tổng số lượt, số lượt mỗi người (tính cả đời, hoặc chỉ trong một số ngày gần nhất), đơn tối thiểu, chỉ đơn đầu tiên. Mã công khai hiện ở trang Voucher cho mọi người, kể cả khách chưa đăng nhập; mã không công khai thì chỉ người biết mới dùng được. Danh sách và lúc đặt hàng dùng chung một bộ quy tắc, nên không nói khác nhau. Hủy đơn thì người mua được dùng lại lượt đó. Mỗi gói trả phí có voucher riêng, dùng lại được sau 30 ngày kể từ lần dùng trước, kể cả khi đổi gói:
+**Voucher** là mã giảm giá có thể kèm điều kiện: từ gói nào, từ giờ nào tới giờ nào, tổng số lượt, số lượt mỗi người (tính cả đời, hoặc chỉ trong một số ngày gần nhất), đơn tối thiểu, chỉ đơn đầu tiên. Mã công khai hiện ở trang Voucher cho mọi người, kể cả khách chưa đăng nhập; mã không công khai thì chỉ người biết mới dùng được. Danh sách và lúc đặt hàng dùng chung một bộ quy tắc, nên không nói khác nhau. Hủy đơn thì người mua được dùng lại lượt đó. Mỗi gói trả phí có voucher riêng, dùng lại được sau 30 ngày kể từ lần dùng trước, kể cả khi đổi gói:
 
 | Mã | Giảm | Đơn từ | Dành cho |
 | :--- | ---: | ---: | :--- |

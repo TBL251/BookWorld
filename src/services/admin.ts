@@ -25,6 +25,10 @@ export interface AdminPromo extends Omit<Voucher, 'left' | 'refusal'> {
   isPublic: boolean
 }
 
+export const promoStates = { running: 'Đang chạy', planned: 'Chưa bắt đầu', ended: 'Hết hạn', off: 'Đang tắt' }
+export const promoState = ({ active, startsAt, expiresAt }: AdminPromo, now: number): keyof typeof promoStates =>
+  !active ? 'off' : expiresAt !== null && Date.parse(expiresAt) <= now ? 'ended' : startsAt !== null && Date.parse(startsAt) > now ? 'planned' : 'running'
+
 export interface AdminFlashSale {
   id: number
   title: string

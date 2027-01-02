@@ -70,3 +70,10 @@ test('the terms say everything that limits a voucher', () => {
     'tối đa 20.000đ', 'đơn từ 200.000đ', 'gói Gold trở lên', 'chỉ đơn đầu tiên', 'mỗi người 1 lần trong 30 ngày', 'từ ngày 1 tháng 1, 2027', 'hết hạn 31 tháng 1, 2027',
   ])
 })
+
+test('a voucher that begins or ends within a day says the hour', () => {
+  const voucher = { ...find(demoVouchers(guest), 'BOOK10'), maxDiscount: null, perUserLimit: null, startsAt: '2027-01-02T13:00:00Z', expiresAt: '2027-01-02T15:00:00Z' }
+  expect(voucherTerms(voucher)).toEqual(['từ 20:00 ngày 2 tháng 1, 2027', 'hết hạn 22:00 ngày 2 tháng 1, 2027'])
+  // As the field for date and time gives the end of a day, without seconds.
+  expect(voucherTerms({ ...voucher, startsAt: null, expiresAt: '2027-01-31T16:59:00Z' })).toEqual(['hết hạn 31 tháng 1, 2027'])
+})

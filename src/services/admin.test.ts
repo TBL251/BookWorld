@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Order } from '../types'
-import { booksToPick, cashToCollect, makeBookId, timeSince } from './admin'
+import { booksToPick, cashToCollect, makeBookId, promoState, timeSince, type AdminPromo } from './admin'
 
 test('book addresses have no marks, spaces or loose dashes', () => {
   expect(makeBookId('  Đất rừng: Phương Nam (tập 2)! ')).toBe('dat-rung-phuong-nam-tap-2')
@@ -36,4 +36,14 @@ test('the books of several orders are added up to be fetched once', () => {
 test('the courier collects nothing for an order that is paid', () => {
   expect(cashToCollect(order([]))).toBe(100_000)
   expect(cashToCollect(order([], 'paid'))).toBe(0)
+})
+
+test('a code is off, not begun, over or running', () => {
+  const now = Date.parse('2027-01-02T12:00:00Z')
+  const state = (values: Partial<AdminPromo>) => promoState({ active: true, startsAt: null, expiresAt: null, ...values } as AdminPromo, now)
+  expect(state({})).toBe('running')
+  expect(state({ startsAt: '2027-01-02T11:00:00Z', expiresAt: '2027-01-02T13:00:00Z' })).toBe('running')
+  expect(state({ startsAt: '2027-01-02T12:30:00Z' })).toBe('planned')
+  expect(state({ expiresAt: '2027-01-02T12:00:00Z' })).toBe('ended')
+  expect(state({ active: false, expiresAt: '2027-01-02T11:00:00Z' })).toBe('off')
 })

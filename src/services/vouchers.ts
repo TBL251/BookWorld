@@ -31,6 +31,12 @@ export const demoVouchers = (state: ShopState, now = new Date()): Voucher[] =>
 
 export const voucherAmount = ({ kind, value }: Promo) => (kind === 'percent' ? `${value}%` : formatPrice(value))
 
+/** "22:00 ngày ", or nothing when a code begins or ends together with its day. */
+const hourOf = (iso: string, edge: '00:00' | '23:59') => {
+  const time = clock.format(new Date(iso))
+  return time === edge ? '' : `${time} ngày `
+}
+
 /** The conditions of a code in words, for customers and admins. */
 export const voucherTerms = (voucher: Omit<Voucher, 'left' | 'refusal'>) =>
   [
@@ -39,8 +45,8 @@ export const voucherTerms = (voucher: Omit<Voucher, 'left' | 'refusal'>) =>
     voucher.minTier !== 'free' && `gói ${findTier(voucher.minTier).name}${voucher.minTier === tiers.at(-1)!.id ? '' : ' trở lên'}`,
     voucher.firstOrderOnly && 'chỉ đơn đầu tiên',
     voucher.perUserLimit !== null && `mỗi người ${voucher.perUserLimit} lần${voucher.perUserDays === null ? '' : ` trong ${voucher.perUserDays} ngày`}`,
-    voucher.startsAt && `từ ngày ${formatDate(voucher.startsAt)}`,
-    voucher.expiresAt && `hết hạn ${formatDate(voucher.expiresAt)}`,
+    voucher.startsAt && `từ ${hourOf(voucher.startsAt, '00:00') || 'ngày '}${formatDate(voucher.startsAt)}`,
+    voucher.expiresAt && `hết hạn ${hourOf(voucher.expiresAt, '23:59')}${formatDate(voucher.expiresAt)}`,
   ].filter((term) => typeof term === 'string')
 
 export interface Offer {

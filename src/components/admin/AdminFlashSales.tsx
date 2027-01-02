@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useShop } from '../../context/shop'
+import { catalogue } from '../../data/books'
 import { findTier } from '../../data/membership'
 import { useAdminData } from '../../hooks/useAdminData'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { callAdmin, fromVietnamField, toVietnamField, type AdminFlashSale } from '../../services/admin'
+import { normalizeText } from '../../services/books'
 import { availableCopies } from '../../services/orders'
 import { formatPrice } from '../../services/pricing'
 import { earlyInWords } from '../../services/tiers'
@@ -11,13 +13,15 @@ import { Dialog } from '../ui/Dialog'
 import { LoadState } from './LoadState'
 
 const statuses = { planned: 'Sắp mở', early: 'Trong giờ mở sớm', running: 'Đang chạy', ended: 'Đã kết thúc', stopped: 'Đã dừng' }
+const isLive = ({ status }: AdminFlashSale) => status === 'running' || status === 'early'
 const moment = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })
 const period = ({ startsAt, endsAt }: AdminFlashSale) => `${moment.format(new Date(startsAt))} tới ${moment.format(new Date(endsAt))}`
 
 export function AdminFlashSales() {
   const { refresh } = useShop()
   const { data: sales, error, reload } = useAdminData<AdminFlashSale[]>('admin_flash_sales')
-  const [editing, setEditing] = useState<AdminFlashSale | null>(null)
+  /** What the form begins with. Null on a narrow screen hides it. */
+  const [form, setForm] = useState<SaleSource | null>(null)
   const [stopping, setStopping] = useState<AdminFlashSale | null>(null)
   /** Changes after each save, to start the form over. */
   const [round, setRound] = useState(0)
@@ -38,7 +42,7 @@ export function AdminFlashSales() {
       setFailed(result.error)
       return
     }
-    setEditing((current) => (current?.id === sale.id ? null : current))
+    setForm((current) => (current?.kind === 'edit' && current.sale.id === sale.id ? null : current))
     await changed(`Đã dừng đợt ${sale.title}.`)
   }
 
@@ -46,17 +50,6 @@ export function AdminFlashSales() {
 
   return (
     <div className="mt-8 grid gap-x-16 gap-y-14 lg:grid-cols-2">
-      <SaleForm
-        key={`${editing?.id ?? 'new'}-${round}`}
-        sale={editing}
-        onCancel={() => setEditing(null)}
-        onSaved={async (title) => {
-          setFailed('')
-          setEditing(null)
-          setRound((current) => current + 1)
-          await changed(`Đã lưu đợt ${title}.`)
-        }}
-      />
       <div>
         <LoadState error={error} onRetry={reload} />
         <p role="status" className="min-h-6 font-medium">
@@ -65,41 +58,63 @@ export function AdminFlashSales() {
         <p role="alert" className="font-medium text-error empty:hidden">
           {failed}
         </p>
-        <h2 className="mt-2 text-2xl font-extrabold tracking-tight">Các đợt</h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <h2 className="text-2xl font-extrabold tracking-tight">Các đợt</h2>
+          <button type="button" className="text-link lg:hidden" onClick={() => setForm({ kind: 'new' })}>
+            Mở đợt mới
+          </button>
+        </div>
         {sales.length === 0 && <p className="mt-3">Chưa có đợt nào.</p>}
         <ul className="mt-3 border-t-2 border-ink">
-          {sales.map((sale) => (
+          {/* The one that may have to be stopped comes first. */}
+          {[...sales].sort((a, b) => Number(isLive(b)) - Number(isLive(a))).map((sale) => (
             <li key={sale.id} className="border-b border-ink/15 py-4">
               <article aria-label={sale.title}>
                 <h3 className="text-xl font-extrabold">
-                  <span className={sale.status === 'running' || sale.status === 'early' ? 'highlight-mark px-1' : ''}>{sale.title}</span>
+                  <span className={isLive(sale) ? 'highlight-mark px-1' : ''}>{sale.title}</span>
                 </h3>
                 <p>
                   <strong>{statuses[sale.status]}</strong>, {period(sale)}
                 </p>
-                <ul className="mt-2 text-sm">
-                  {sale.items.map((item) => (
-                    <li key={item.bookId}>
-                      {item.title}: {formatPrice(item.price)} (giá thường {formatPrice(item.listPrice)}), đã bán {item.sold} trên {item.slots} suất, mỗi người {item.perUserLimit}
-                    </li>
-                  ))}
-                </ul>
                 <div className="flex gap-x-6">
                   {sale.status === 'planned' && (
-                    <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Sửa đợt ${sale.title}`} onClick={() => setEditing(sale)}>
+                    <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Sửa đợt ${sale.title}`} onClick={() => setForm({ kind: 'edit', sale })}>
                       Sửa
                     </button>
                   )}
+                  <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Nhân bản đợt ${sale.title}`} onClick={() => setForm({ kind: 'copy', sale })}>
+                    Nhân bản
+                  </button>
                   {sale.status !== 'ended' && sale.status !== 'stopped' && (
                     <button type="button" className="min-h-11 min-w-11 font-medium underline underline-offset-4" aria-label={`Dừng đợt ${sale.title}`} onClick={() => setStopping(sale)}>
                       Dừng
                     </button>
                   )}
                 </div>
+                <ul className="text-sm">
+                  {sale.items.map((item) => (
+                    <li key={item.bookId}>
+                      {item.title}: {formatPrice(item.price)} (giá thường {formatPrice(item.listPrice)}), đã bán {item.sold} trên {item.slots} suất, mỗi người {item.perUserLimit}
+                    </li>
+                  ))}
+                </ul>
               </article>
             </li>
           ))}
         </ul>
+      </div>
+      <div className={form ? 'max-lg:order-first' : 'max-lg:hidden'}>
+        <SaleForm
+          key={`${form?.kind}-${form && 'sale' in form ? form.sale.id : ''}-${round}`}
+          source={form}
+          onCancel={() => setForm(null)}
+          onSaved={async (title) => {
+            setFailed('')
+            setForm(null)
+            setRound((current) => current + 1)
+            await changed(`Đã lưu đợt ${title}.`)
+          }}
+        />
       </div>
       <Dialog open={stopping !== null} onClose={() => setStopping(null)} labelledBy="stop-title" className="modal">
         <div className="p-6">
@@ -124,27 +139,36 @@ export function AdminFlashSales() {
 interface Row {
   /** Only for React: rows have no other identity while they are being filled in. */
   key: number
-  bookId: string
+  /** As typed. It names a book of the catalogue once it is complete. */
+  book: string
   price: string
   slots: string
   perUserLimit: string
 }
-const emptyRow = (key: number): Row => ({ key, bookId: '', price: '', slots: '', perUserLimit: '2' })
+const emptyRow = (key: number): Row => ({ key, book: '', price: '', slots: '', perUserLimit: '2' })
+
+/** A new sale, one that is changed, or a new one with the books of another. */
+type SaleSource = { kind: 'new' } | { kind: 'edit' | 'copy'; sale: AdminFlashSale }
+const isSameBook = (typed: string, title: string) => normalizeText(typed) === normalizeText(title)
 
 interface SaleFormProps {
-  sale: AdminFlashSale | null
+  /** Null while nobody has asked for the form, which a wide screen shows all the same. */
+  source: SaleSource | null
   onCancel: () => void
   onSaved: (title: string) => Promise<void>
 }
 
-function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
+function SaleForm({ source, onCancel, onSaved }: SaleFormProps) {
+  const from = source && source.kind !== 'new' ? source.sale : null
+  /** The sale that is changed. A copy is a new one. */
+  const sale = source?.kind === 'edit' ? source.sale : null
   const { state } = useShop()
   const books = useCatalogue()
-  const [title, setTitle] = useState(sale?.title ?? '')
+  const [title, setTitle] = useState(from?.title ?? '')
   const [starts, setStarts] = useState(sale ? toVietnamField(sale.startsAt) : '')
   const [ends, setEnds] = useState(sale ? toVietnamField(sale.endsAt) : '')
   const [rows, setRows] = useState<Row[]>(
-    () => sale?.items.map((item, key) => ({ key, bookId: item.bookId, price: String(item.price), slots: String(item.slots), perUserLimit: String(item.perUserLimit) })) ?? [emptyRow(0)],
+    () => from?.items.map((item, key) => ({ key, book: item.title, price: String(item.price), slots: String(item.slots), perUserLimit: String(item.perUserLimit) })) ?? [emptyRow(0)],
   )
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -152,16 +176,22 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
   const [soon, setSoon] = useState(false)
   const change = (key: number, changes: Partial<Row>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...changes } : row)))
 
+  /** Hidden ones as well, to say which one has to be replaced. */
+  const bookOf = (row: Row) => catalogue.find((book) => isSameBook(row.book, book.title))
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
+    const unknown = rows.find((row) => row.book.trim() && !bookOf(row))
     const isWhole = (text: string) => /^[1-9]\d*$/.test(text.trim())
     // The database checks the rest: prices, stock and other sales.
     const wrong = !title.trim()
       ? 'Nhập tên đợt.'
       : !ends
         ? 'Chọn giờ kết thúc.'
-        : rows.some(({ bookId }) => !bookId)
+        : rows.some((row) => !row.book.trim())
           ? 'Chọn sách ở mỗi dòng, hoặc bỏ dòng trống.'
+          : unknown
+            ? `Không có sách tên “${unknown.book.trim()}”. Chọn trong các gợi ý.`
           : rows.some((row) => ![row.price, row.slots, row.perUserLimit].every(isWhole))
             ? 'Giá sale, số suất và giới hạn mỗi người là số nguyên dương.'
             : ''
@@ -174,7 +204,7 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
         title: title.trim(),
         startsAt: fromVietnamField(starts),
         endsAt: fromVietnamField(ends),
-        items: rows.map((row) => ({ bookId: row.bookId, price: Number(row.price), slots: Number(row.slots), perUserLimit: Number(row.perUserLimit) })),
+        items: rows.map((row) => ({ bookId: bookOf(row)!.id, price: Number(row.price), slots: Number(row.slots), perUserLimit: Number(row.perUserLimit) })),
       },
     })
     setSending(false)
@@ -191,7 +221,7 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
       </p>
       <label className="mt-4 block font-medium">
         Tên đợt
-        <input className="field mt-1" maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} />
+        <input className="field mt-1 scroll-mt-32" maxLength={80} autoFocus={source !== null} value={title} onChange={(event) => setTitle(event.target.value)} />
       </label>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="font-medium">
@@ -215,10 +245,15 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
       <p role="status" className="mt-3 font-medium empty:hidden">
         {soon && 'Lưu xong là Platinum mua được ngay và không sửa được nữa.'}
       </p>
+      <datalist id="sale-books">
+        {books
+          .filter((book) => !rows.some((row) => isSameBook(row.book, book.title)))
+          .map(({ id, title }) => (
+            <option key={id} value={title} />
+          ))}
+      </datalist>
       {rows.map((row, index) => {
-        const book = books.find(({ id }) => id === row.bookId)
-        // A book hidden since then is not among them. The database refuses it, so say which one to replace.
-        const hidden = book ? undefined : sale?.items.find(({ bookId }) => bookId === row.bookId)
+        const book = bookOf(row)
         const number = (name: 'price' | 'slots' | 'perUserLimit', label: string) => (
           <label className="flex flex-col justify-end text-sm font-medium">
             {label}
@@ -230,20 +265,16 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
             <legend className="sr-only">Cuốn {index + 1}</legend>
             <label className="block font-medium">
               Sách
-              <select className="field mt-1" value={row.bookId} onChange={(event) => change(row.key, { bookId: event.target.value })}>
-                <option value="">Chọn sách</option>
-                {hidden && <option value={hidden.bookId}>{hidden.title} (đã ẩn)</option>}
-                {books.map(({ id, title }) => (
-                  <option key={id} value={id} disabled={id !== row.bookId && rows.some(({ bookId }) => bookId === id)}>
-                    {title}
-                  </option>
-                ))}
-              </select>
+              <input className="field mt-1" list="sale-books" autoComplete="off" placeholder="Gõ vài chữ của tên sách" value={row.book} onChange={(event) => change(row.key, { book: event.target.value })} />
             </label>
-            {book && (
-              <p className="mt-1 text-sm text-muted">
-                Giá thường {formatPrice(book.price)}, còn {availableCopies(state, book.id)} cuốn
-              </p>
+            {book?.hidden ? (
+              <p className="mt-1 text-sm font-medium text-error">{book.title} đang ẩn khỏi cửa hàng. Chọn cuốn khác hoặc bỏ dòng này.</p>
+            ) : (
+              book && (
+                <p className="mt-1 text-sm text-muted">
+                  Giá thường {formatPrice(book.price)}, còn {availableCopies(state, book.id)} cuốn
+                </p>
+              )
             )}
             <div className="mt-3 grid grid-cols-3 gap-3">
               {number('price', 'Giá sale (đồng)')}
@@ -252,7 +283,7 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
             </div>
             {rows.length > 1 && (
               <button type="button" className="text-link" onClick={() => setRows((current) => current.filter(({ key }) => key !== row.key))}>
-                Bỏ {(book ?? hidden)?.title ?? `dòng ${index + 1}`}
+                Bỏ {book?.title ?? `dòng ${index + 1}`}
               </button>
             )}
           </fieldset>
@@ -268,9 +299,9 @@ function SaleForm({ sale, onCancel, onSaved }: SaleFormProps) {
         <button type="submit" className="button" disabled={sending}>
           <span className="bw-fold">{sending ? 'Đang lưu…' : 'Lưu đợt sale'}</span>
         </button>
-        {sale && (
+        {source && (
           <button type="button" className="text-link" onClick={onCancel}>
-            Thôi sửa
+            {sale ? 'Thôi sửa' : 'Đóng'}
           </button>
         )}
       </div>
