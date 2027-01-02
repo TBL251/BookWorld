@@ -1,0 +1,25 @@
+/* On paper only, and then nothing else of the page. */
+.slips {
+  display: none;
+}
+
+@media print {
+  body:has(> .slips) > :not(.slips) {
+    display: none;
+  }
+
+  .slips {
+    display: block;
+    color: #000;
+  }
+
+  .slips > section:not(:last-child) {
+    break-after: page;
+  }
+
+  .slips td,
+  .slips th {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid #999;
+  }
+}

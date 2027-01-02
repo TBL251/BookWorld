@@ -1,5 +1,5 @@
 import { getSupabase } from '../lib/supabase'
-import type { Voucher } from '../types'
+import type { Order, Voucher } from '../types'
 import { normalizeText } from './books'
 
 export type AdminResult<T> = { data: T; error: null } | { data: null; error: string }
@@ -64,4 +64,14 @@ export function timeSince(iso: string, now: number) {
   if (minutes < 60) return `${minutes} phút trước`
   if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} giờ trước`
   return `${Math.floor(minutes / 60 / 24)} ngày trước`
+}
+
+/** What the courier asks for at the door. */
+export const cashToCollect = ({ paymentStatus, total }: Order) => (paymentStatus === 'paid' ? 0 : total)
+
+/** The books of several orders together, to fetch them from the shelves in one go. */
+export function booksToPick(orders: Order[]) {
+  const counts = new Map<string, number>()
+  for (const { title, quantity } of orders.flatMap(({ lines }) => lines)) counts.set(title, (counts.get(title) ?? 0) + quantity)
+  return [...counts].map(([title, quantity]) => ({ title, quantity })).sort((a, b) => a.title.localeCompare(b.title, 'vi'))
 }

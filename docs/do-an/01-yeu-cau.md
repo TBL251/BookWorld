@@ -103,12 +103,12 @@ Thành viên làm được mọi việc của khách; quản trị làm được
 
 **Luồng chính**
 
-1. Quản trị mở tab Đơn hàng, chọn đơn `pending`, bấm **Xác nhận đơn**.
+1. Quản trị mở tab Đơn hàng, chọn đơn `pending`, bấm **Xác nhận đơn**; hoặc đánh dấu nhiều đơn rồi xác nhận một lần. Các đơn đã đánh dấu in được phiếu giao.
 2. Bấm **Bắt đầu giao**: máy chủ sinh mã vận đơn mô phỏng `BWX` và 9 chữ số.
 3. Thêm các mốc trên đường, có thể kèm ghi chú khách sẽ thấy.
 4. Bấm **Đã giao xong**: đơn COD thành đã trả, điểm được cộng một lần.
 
-**Luồng khác:** đơn QR chưa trả thì không duyệt được. Đơn vừa bị người khác thay đổi thì báo tải lại, không ghi đè. Giao không thành thì hủy, sách về kho.
+**Luồng khác:** đơn QR chưa trả thì không duyệt được. Đơn vừa bị người khác thay đổi thì báo tải lại, không ghi đè. Giao không thành thì hủy, có thể ghi lý do cho khách, sách về kho. Khi xác nhận nhiều đơn mà một đơn lỗi, các đơn khác vẫn xong và trang nêu tên đơn chưa được.
 
 ### UC4. Quản lý sách và kho
 

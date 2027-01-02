@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AdminBooks } from '../components/admin/AdminBooks'
 import { AdminClubs } from '../components/admin/AdminClubs'
@@ -8,6 +9,7 @@ import { AdminOverview } from '../components/admin/AdminOverview'
 import { AdminPromos } from '../components/admin/AdminPromos'
 import { AdminReviews } from '../components/admin/AdminReviews'
 import { useShop } from '../context/shop'
+import { useCentred } from '../hooks/useCentred'
 import { isRemote } from '../lib/supabase'
 import { rememberPlace } from '../services/returnTo'
 
@@ -23,7 +25,7 @@ const tabs = [
 
 export function AdminPage() {
   const { state, status, email } = useShop()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const { search } = useLocation()
   const { id, Panel } = tabs.find((tab) => tab.id === params.get('tab')) ?? tabs[0]
 
@@ -35,19 +37,7 @@ export function AdminPage() {
       </h1>
       {state.isAdmin ? (
         <>
-          <nav aria-label="Các phần quản trị" className="mt-6 flex flex-wrap gap-x-8 gap-y-1 border-b-2 border-ink pb-2 text-xl font-bold">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                aria-current={tab.id === id ? 'page' : undefined}
-                className="min-h-11 hover:underline"
-                onClick={() => setParams({ tab: tab.id }, { preventScrollReset: true })}
-              >
-                <span className={`px-1 ${tab.id === id ? 'highlight-mark' : ''}`}>{tab.name}</span>
-              </button>
-            ))}
-          </nav>
+          <Tabs current={id} />
           <Panel />
         </>
       ) : status === 'loading' ? (
@@ -71,5 +61,32 @@ export function AdminPage() {
         </>
       )}
     </section>
+  )
+}
+
+/** On a narrow screen one line to swipe, which shows the part that is open. */
+function Tabs({ current }: { current: string }) {
+  const [, setParams] = useSearchParams()
+  const ref = useRef<HTMLElement>(null)
+  useCentred(ref, current)
+
+  return (
+    <nav
+      ref={ref}
+      aria-label="Các phần quản trị"
+      className="relative mt-6 flex gap-x-8 gap-y-1 border-b-2 border-ink pb-2 text-xl font-bold max-md:overflow-x-auto max-md:overscroll-x-contain max-md:whitespace-nowrap md:flex-wrap"
+    >
+      {tabs.map(({ id, name }) => (
+        <button
+          key={id}
+          type="button"
+          aria-current={id === current ? 'page' : undefined}
+          className="min-h-11 shrink-0 hover:underline"
+          onClick={() => setParams({ tab: id }, { preventScrollReset: true })}
+        >
+          <span className={`px-1 ${id === current ? 'highlight-mark' : ''}`}>{name}</span>
+        </button>
+      ))}
+    </nav>
   )
 }

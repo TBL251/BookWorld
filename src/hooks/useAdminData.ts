@@ -5,6 +5,8 @@ import { callAdmin } from '../services/admin'
 export function useAdminData<T>(name: `admin_${string}`, args?: Record<string, unknown>) {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState('')
+  /** When the data came. */
+  const [at, setAt] = useState<string | null>(null)
   const latest = useRef(0)
 
   const reload = useCallback(async () => {
@@ -13,7 +15,9 @@ export function useAdminData<T>(name: `admin_${string}`, args?: Record<string, u
     // A slower answer to an earlier question must not replace a newer one.
     if (call !== latest.current) return
     setError(result.error ?? '')
-    if (!result.error) setData(result.data)
+    if (result.error) return
+    setData(result.data)
+    setAt(new Date().toISOString())
   }, [name, args])
 
   useEffect(() => {
@@ -28,5 +32,5 @@ export function useAdminData<T>(name: `admin_${string}`, args?: Record<string, u
     }
   }, [reload])
 
-  return { data, setData, error, reload }
+  return { data, setData, error, at, reload }
 }

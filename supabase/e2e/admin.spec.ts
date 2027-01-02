@@ -85,7 +85,7 @@ test('an order goes from the customer to the admin and back with points', async 
   const id = await orderBook(customer, 'so-do')
 
   await tab(page, 'Đơn hàng')
-  await page.getByRole('button', { name: 'Chờ xác nhận', exact: true }).click()
+  await page.getByRole('button', { name: /^Chờ xác nhận/ }).click()
   const order = page.getByRole('article', { name: `Đơn ${id}` })
   await order.getByRole('button', { name: new RegExp(id) }).click()
   await order.getByRole('button', { name: 'Xác nhận đơn' }).click()
@@ -124,8 +124,12 @@ test('an order changed by the customer meanwhile is not overwritten, and an admi
   await expect(order(second).getByRole('alert')).toContainText('vừa được thay đổi ở nơi khác')
 
   await order(first).getByRole('button', { name: new RegExp(first) }).click()
-  await order(first).getByLabel('Ghi chú khách sẽ thấy').fill('Hết sách trong kho')
+  await order(first).getByLabel('Ghi chú khách sẽ thấy').fill('Hết sách')
   await order(first).getByRole('button', { name: 'Hủy đơn', exact: true }).click()
+  // One note, which goes along with whatever is pressed.
+  const reason = page.getByRole('dialog').getByLabel('Lý do khách sẽ thấy')
+  await expect(reason).toHaveValue('Hết sách')
+  await reason.fill('Hết sách trong kho')
   await page.getByRole('button', { name: 'Hủy đơn này' }).click()
   await expect(page.getByText(`Đã hủy: ${first}.`)).toBeVisible()
   await customer.goto(`/order/${first}`)
@@ -217,7 +221,7 @@ test('after coming back to the tab, the older orders can still be reached', asyn
     select 'BW-C2' || lpad(upper(to_hex(n)), 6, '0'), null, timestamptz '2020-01-01' - n * interval '1 minute', 1000, 0, 0, 0, 0, 1000, 0, '', '{}', 'ha-noi', 'cancelled' from generate_series(1, 72) n`)
   try {
     await tab(page, 'Đơn hàng')
-    await page.getByRole('button', { name: 'Đã hủy', exact: true }).click()
+    await page.getByRole('button', { name: /^Đã hủy/ }).click()
     const orders = page.getByRole('article', { name: /^Đơn BW-/ })
     const oldest = page.getByRole('article', { name: 'Đơn BW-C2000048' })
     const more = page.getByRole('button', { name: 'Xem đơn cũ hơn' })
@@ -257,4 +261,79 @@ test('a code switched off or on while its form is open stays that way when the f
     await expect(page.getByRole('button', { name: `${now} mã ${code}` })).toBeVisible()
   }
   sql(`delete from public.promo_codes where code = '${code}'`)
+})
+
+test('the numbers of the overview lead to the work, and loading again says when', async ({ page }) => {
+  await signUpAdmin(page)
+  await page.getByRole('link', { name: 'Đơn chờ xác nhận' }).click()
+  await expect(page).toHaveURL('/admin?tab=don-hang&status=pending')
+  const waiting = page.getByRole('button', { name: /^Chờ xác nhận/ })
+  await expect(waiting).toHaveAttribute('aria-pressed', 'true')
+  await expect(waiting).toHaveText(/^Chờ xác nhận \d+$/)
+  await page.getByRole('button', { name: /^Đang giao/ }).click()
+  await expect(page).toHaveURL('/admin?tab=don-hang&status=shipping')
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^Đang giao/ })).toHaveAttribute('aria-pressed', 'true')
+
+  await expect(page.getByText(/^Cập nhật lúc \d\d:\d\d$/)).toBeVisible()
+  await page.route('**/rpc/admin_orders', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    await route.continue()
+  })
+  await page.getByRole('button', { name: 'Tải lại' }).click()
+  await expect(page.getByRole('button', { name: 'Đang tải…' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Tải lại' })).toBeEnabled()
+
+  await tab(page, 'Tổng quan')
+  await page.getByRole('link', { name: 'Tắt đèn' }).click()
+  await expect(page.getByRole('searchbox', { name: 'Tìm sách' })).toHaveValue('Tắt đèn')
+  await expect(page.getByRole('article')).toHaveCount(1)
+})
+
+test('several orders are confirmed one after the other, one that fails is named, and their slips are printed', async ({ page }) => {
+  await signUpAdmin(page)
+  const tag = crypto.randomUUID().slice(0, 7).toUpperCase().replace('-', '0')
+  const [one, two, three, qr] = [1, 2, 3, 4].map((n) => `BW-${tag}${n}`)
+  sql(`insert into public.orders (id, user_id, subtotal, member_discount, code_discount, points_used, points_discount, total, points_earned, code, recipient, province_id, status, payment_method, payment_status, paid_at)
+      select 'BW-${tag}' || n, null, 154000, 0, 0, 0, 0, 154000, 0, '', jsonb_build_object('name', 'Khách ' || n, 'phone', '0900 000 00' || n, 'address', n || ' Đường Minh Họa', 'ward', 'Hoàn Kiếm', 'province', 'Hà Nội', 'note', 'Gọi trước'),
+        'ha-noi', 'pending', case when n > 2 then 'qr' else 'cod' end, case when n = 3 then 'paid' else 'unpaid' end, case when n = 3 then now() end from generate_series(1, 4) n;
+    insert into public.order_items (order_id, book_id, title, unit_price, quantity)
+      select 'BW-${tag}' || n, b, t, 77000, n from generate_series(1, 4) n, (values ('so-do', 'Số đỏ'), ('chi-pheo', 'Chí Phèo')) as v (b, t)`)
+  try {
+    await page.goto('/admin?tab=don-hang&status=pending')
+    const box = (id: string) => page.getByRole('checkbox', { name: `Chọn đơn ${id}` })
+    await expect(page.getByRole('article', { name: `Đơn ${qr}` })).toBeVisible()
+    // Not paid yet, so it cannot be confirmed.
+    await expect(box(qr)).toHaveCount(0)
+    const all = page.getByRole('checkbox', { name: /^Chọn cả \d+ đơn/ })
+    await all.check()
+    await expect(page.getByRole('button', { name: `Xác nhận ${await page.getByRole('checkbox', { name: /^Chọn đơn/ }).count()} đơn` })).toBeVisible()
+    await all.uncheck()
+    await expect(page.getByRole('button', { name: 'Xác nhận 0 đơn' })).toBeDisabled()
+
+    for (const id of [one, two, three]) await box(id).check()
+    await page.route('**/rpc/admin_set_order_status', (route) =>
+      route.request().postDataJSON().p_order_id === two ? route.fulfill({ status: 400, json: { code: 'BW001', message: 'Đơn vừa được thay đổi ở nơi khác.' } }) : route.continue(),
+    )
+    await page.getByRole('button', { name: 'Xác nhận 3 đơn' }).click()
+    await expect(page.getByRole('status').filter({ hasText: `Đã xác nhận 2 đơn. Chưa được: ${two} (Đơn vừa được thay đổi ở nơi khác.)` })).toBeVisible()
+    expect(sql(`select string_agg(status, ' ' order by id) from public.orders where id like 'BW-${tag}%'`)).toBe('confirmed pending confirmed pending')
+    await expect(page.getByRole('article', { name: `Đơn ${one}` })).toContainText('Đã xác nhận')
+    await expect(page.getByRole('button', { name: 'Xác nhận 1 đơn' })).toBeVisible()
+
+    await page.evaluate(() => Object.assign(window, { print: () => Object.assign(window, { printed: true }) }))
+    await page.getByRole('button', { name: 'In 3 phiếu giao' }).click()
+    expect(await page.evaluate(() => 'printed' in window)).toBe(true)
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.getByRole('heading', { name: 'Quản trị' })).toBeHidden()
+    const slip = (id: string) => page.getByRole('region', { name: `Phiếu giao ${id}` })
+    await expect(slip(one)).toContainText('Khách 1')
+    await expect(slip(one)).toContainText('1 Đường Minh Họa, Hoàn Kiếm, Hà Nội')
+    await expect(slip(one)).toContainText('Tiền thu hộ 154.000đ')
+    await expect(slip(three)).toContainText('Tiền thu hộ 0đ')
+    await expect(page.getByRole('region', { name: 'Sách cần lấy' }).getByRole('row', { name: /^Số đỏ/ })).toContainText('6')
+    await expect(slip(qr)).toHaveCount(0)
+  } finally {
+    sql(`delete from public.orders where id like 'BW-${tag}%'`)
+  }
 })

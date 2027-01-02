@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useShop } from '../../context/shop'
 import { catalogue } from '../../data/books'
 import { callAdmin } from '../../services/admin'
@@ -11,7 +12,9 @@ import { BookForm } from './BookForm'
 
 export function AdminBooks() {
   const { state, refresh } = useShop()
-  const [query, setQuery] = useState('')
+  const [params] = useSearchParams()
+  // The overview leads to one book.
+  const [query, setQuery] = useState(params.get('q') ?? '')
   const [editing, setEditing] = useState<{ book: Book | null } | null>(null)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')

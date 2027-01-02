@@ -150,6 +150,11 @@ export function AdminOrder({ order, open, label, payment, onToggle, onChanged }:
             {count} cuốn trở lại kho, khách được trả điểm đã dùng{order.paymentStatus === 'paid' && ' và tiền ghi là đã hoàn (mô phỏng)'}. Đơn đã hủy không mở
             lại được.
           </p>
+          {/* The same as the note above, because one of them goes along. */}
+          <label className="mt-4 block font-medium">
+            Lý do khách sẽ thấy (không bắt buộc)
+            <input className="field mt-1" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
+          </label>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <button
               type="button"

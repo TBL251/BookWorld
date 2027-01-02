@@ -16,7 +16,7 @@ export function AdminOverview() {
   const figures = [
     { name: 'Đã thu (mô phỏng)', value: formatPrice(data.collected), note: `Gồm ${formatPrice(data.shipping)} phí giao` },
     { name: 'Chờ thu', value: formatPrice(data.awaiting), note: 'Đơn chưa trả, chưa hủy' },
-    { name: 'Đơn chờ xác nhận', value: formatNumber(data.counts.pending ?? 0), note: `${formatNumber(data.counts.shipping ?? 0)} đơn đang giao` },
+    { name: 'Đơn chờ xác nhận', value: formatNumber(data.counts.pending ?? 0), note: `${formatNumber(data.counts.shipping ?? 0)} đơn đang giao`, to: '/admin?tab=don-hang&status=pending' },
     { name: 'Đơn đã giao', value: formatNumber(data.counts.delivered ?? 0), note: `${formatNumber(data.counts.cancelled ?? 0)} đơn đã hủy` },
   ]
 
@@ -24,9 +24,18 @@ export function AdminOverview() {
     <>
       <LoadState error={error} onRetry={reload} />
       <dl className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:gap-x-10 lg:grid-cols-4">
-        {figures.map(({ name, value, note }) => (
-          <div key={name} className="border-t-2 border-ink pt-3">
-            <dt className="font-medium">{name}</dt>
+        {figures.map(({ name, value, note, to }) => (
+          <div key={name} className="relative border-t-2 border-ink pt-3">
+            <dt className="font-medium">
+              {/* The whole card can be pressed. */}
+              {to ? (
+                <Link to={to} className="underline underline-offset-4 after:absolute after:inset-0">
+                  {name}
+                </Link>
+              ) : (
+                name
+              )}
+            </dt>
             <dd>
               <span className="text-2xl font-extrabold tracking-tight sm:text-3xl">{value}</span>
               <br />
@@ -70,8 +79,10 @@ export function AdminOverview() {
               <>
                 <ul className="mt-3 divide-y divide-ink/15">
                   {data.lowStock.map(({ bookId, title, left }) => (
-                    <li key={bookId} className="flex justify-between gap-6 py-2">
-                      <span className="font-medium">{title}</span>
+                    <li key={bookId} className="flex items-center justify-between gap-6">
+                      <Link to={`/admin?tab=sach&q=${encodeURIComponent(title)}`} className="text-link font-medium">
+                        {title}
+                      </Link>
                       <span className={left === 0 ? 'font-bold text-error' : ''}>{left === 0 ? 'Hết hàng' : `Còn ${left}`}</span>
                     </li>
                   ))}
