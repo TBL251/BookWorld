@@ -131,7 +131,7 @@ Bảng màu gồm xanh đen, vàng chanh, san hô và tím nhạt; chữ Be Viet
 | Thành viên | Đăng ký có mã OTP, đăng nhập bằng mật khẩu hoặc Google, quên mật khẩu, bốn gói, phần tính gói nào lợi nhất theo cách mua, thanh toán gói mô phỏng, gia hạn, lên gói chỉ trả phần chênh, lịch sử gói và điểm, xóa tài khoản |
 | Đọc sách | Bốn ebook, dấu trang, ghi chú, cỡ chữ, giãn dòng, nền tối, nghe bằng giọng của trình duyệt, sổ đọc, trợ lý tìm sách theo từ khóa |
 | Cộng đồng | Ba câu lạc bộ, bài viết, bình luận, đăng ký buổi đọc, báo cáo, hạn mức ngày |
-| Quản trị | Tổng quan, đơn hàng, sách và kho, mã giảm giá, flash sale, đánh giá, câu lạc bộ |
+| Quản trị | Tổng quan; đơn hàng, xác nhận nhiều đơn một lần và in phiếu giao; sách và kho; mã giảm giá có giờ; flash sale; đánh giá; câu lạc bộ |
 
 ![Flash sale trên trang chủ](anh/flash-sale.jpg)
 
@@ -182,13 +182,13 @@ Chạy ngày 02/01/2027 trên bản đang phát hành:
 
 | Bộ test | Số ca | Đạt | Kiểm tra gì |
 | :--- | ---: | ---: | :--- |
-| Unit test | 193 | 193 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
+| Unit test | 197 | 197 | Giá, kho, tìm kiếm, đọc sách, sổ đọc, trợ lý, gói thành viên, voucher, flash sale |
 | Cơ sở dữ liệu, qua API thật | 100 | 100 | Quyền, tranh chấp, đơn, điểm, gói thành viên, sách yêu thích, voucher, flash sale, giới hạn, email, đánh giá, câu lạc bộ, ebook, tài liệu khớp thiết kế |
 | Trình duyệt, bản lưu tại máy | 131 | 131 | Giao diện, bàn phím, chuyển động, tràn ngang, bố cục điện thoại |
-| Trình duyệt, nối cơ sở dữ liệu | 95 | 95 | Trọn quy trình khách và quản trị |
-| **Tổng** | **519** | **519** | |
+| Trình duyệt, nối cơ sở dữ liệu | 99 | 99 | Trọn quy trình khách và quản trị |
+| **Tổng** | **527** | **527** | |
 
-Hai bộ test trình duyệt (226 ca, một ca chỉ đo được trên Chrome) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **225/225 ở cả hai.** Firefox giúp tìm ra hai lỗi thật, đã sửa: rời trang khi đang tải có thể bị hủy (11/40 lần, sau khi sửa 0/40); đăng nhập ở một tab thì tab khác có lúc vẫn hiện là khách.
+Hai bộ test trình duyệt (230 ca, một ca chỉ đo được trên Chrome) còn được chạy lại trên nhân WebKit của Safari và trên Firefox, đều trên Linux: **229/229 ở cả hai.** Firefox giúp tìm ra hai lỗi thật, đã sửa: rời trang khi đang tải có thể bị hủy (11/40 lần, sau khi sửa 0/40); đăng nhập ở một tab thì tab khác có lúc vẫn hiện là khách.
 
 ### 5.2. Những ca quan trọng
 
@@ -220,7 +220,7 @@ Hai bộ test trình duyệt (226 ca, một ca chỉ đo được trên Chrome) 
 | :--- | :--- |
 | Tràn ngang ở sáu bề rộng từ 320 đến 1440 px | Không có, trên mọi trang đã đo |
 | Vùng chạm | Mọi nút đo được từ 44×44 px |
-| Lighthouse Accessibility | 100 ở 26 trên 27 trang, đo ở cỡ điện thoại và máy tính. Trang Sách và kho của quản trị 98 vì tiêu đề nhảy bậc |
+| Lighthouse Accessibility | 100 ở cả 27 trang đã đo, gồm bảy tab quản trị, ở cỡ điện thoại và máy tính |
 | LCP trang chủ, giả lập điện thoại với mạng và máy chậm | 1,8 giây khi chạy tại máy, đang có flash sale; 2,0 giây trên website thật, số giữa của 9 lượt ngày 02/01/2027 (1,9 đến 3,1). Mức đặt ra là 2,5 giây |
 | CLS | Cao nhất 0,070 ở trang sách đang có flash sale; các trang khác từ 0,021 trở xuống. Mức tốt là dưới 0,1 |
 
