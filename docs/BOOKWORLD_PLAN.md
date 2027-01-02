@@ -63,9 +63,11 @@ Chi phí 0đ, giữ hạ tầng hiện có: website chạy trên máy của bạ
 | **G1–G5** | Thiết kế lại **cả website** theo cảm hứng landonorris.com, giữ bảng màu | Bạn chọn |
 | **M1** | Sửa lỗi giao diện trên thiết bị thật | Lỗi Chặn và Cao là bắt buộc |
 | **M3** | Khóa Ebook ở máy chủ | Nên làm |
-| **M6** | Giọng đọc thu sẵn | Bỏ |
+| **M6** | Giọng đọc thu sẵn | Làm, từ 02/01/2027 |
 
-**Không làm:** bán tại quầy, nhận tại cửa hàng, thanh toán thật, giao hàng thật, giấy tờ kinh doanh, thuế, trả hàng sau khi đã giao, nhiều kho, phân quyền nhiều cấp, upload ảnh động từ `/admin` hay lấy ảnh bìa có bản quyền của nhà xuất bản.
+**Không làm:** bán tại quầy, nhận tại cửa hàng, thanh toán thật, giao hàng thật, giấy tờ kinh doanh, thuế, trả hàng sau khi đã giao, nhiều kho, phân quyền nhiều cấp, lấy ảnh bìa có bản quyền của nhà xuất bản.
+
+**Đổi ngày 02/01/2027:** chủ website chốt làm M6 và tải ảnh bìa từ `/admin`, hai việc trước đó ghi là không làm. Lý do: giọng của thiết bị không có trên nhiều máy (Chrome trên Windows thường không có giọng Việt), và sách thêm từ `/admin` chỉ có bìa chữ.
 
 **Vẫn là website minh họa.** Giữ mọi nhãn "minh họa" và câu nhắc đừng nhập thông tin thật.
 
@@ -498,7 +500,9 @@ Thêm bốn thể loại, mỗi thể loại hai cuốn:
 - `cover_image` chỉ trỏ tới file đã có trong bản phát hành. Nếu chưa có đường dẫn hoặc sách mới do admin thêm, dùng bìa dự phòng. Cập nhật đường dẫn bằng migration mới nếu cần, sau khi file đã sẵn sàng.
 - Kiểm tra tên dài, dấu tiếng Việt, chữ trên vùng sáng/tối, tỷ lệ ở thẻ 375 px và ảnh thiếu. Ghi dung lượng thực từng ảnh và tổng dung lượng; đo cùng cấu hình trước/sau. Nếu vượt ngân sách hoặc LCP tăng đáng kể, giảm dung lượng hoặc phát hành 8 bìa trước.
 
-### 5.11. M6: giọng đọc thu sẵn (đã bỏ)
+### 5.11. M6: giọng đọc thu sẵn
+
+Làm từ 02/01/2027, theo cách khác với phần bên dưới: AI chạy trên máy (VieNeu-TTS, giấy phép Apache-2.0) thay cho dịch vụ ngoài, bốn giọng, và sách khóa được kiểm tra quyền ở máy chủ. Phần bên dưới là phân tích cũ, giữ lại để so sánh.
 
 Chỉ làm khi mọi phần khác đã xong. Giá trị cho đồ án thấp hơn M2 và M3, lại phụ thuộc tài khoản dịch vụ ngoài.
 
@@ -615,7 +619,7 @@ Cảm hứng: https://landonorris.com/ (xem ngày 28/12/2026). **Học cách là
 | **5** | C1 câu lạc bộ → G5 các trang còn lại | Thiết kế trang câu lạc bộ một lần, khi đã có bài thật |
 | **6** | M1 lỗi trên thiết bị thật, M3 khóa Ebook, tập bảo vệ | Soát cuối, sau khi giao diện đã ổn |
 
-Mỗi đợt kết thúc bằng một lần bạn duyệt và phát hành lên website. T1–T4 làm song song từ đợt 1. M6 bỏ.
+Mỗi đợt kết thúc bằng một lần bạn duyệt và phát hành lên website. T1–T4 làm song song từ đợt 1. M6 làm sau cùng, từ 02/01/2027.
 
 D1–D4 làm trong worktree riêng, nhánh `feat/admin-ecommerce`. Sau D1, D2, D3 đều dừng để duyệt.
 
