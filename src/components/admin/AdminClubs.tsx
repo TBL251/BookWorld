@@ -3,6 +3,7 @@ import { clubs } from '../../data/clubs'
 import { useAdminData } from '../../hooks/useAdminData'
 import { formatDate } from '../../services/accounts'
 import { callAdmin } from '../../services/admin'
+import { Dialog } from '../ui/Dialog'
 import { LoadState } from './LoadState'
 
 interface ClubItem {
@@ -20,12 +21,24 @@ interface ClubItem {
   banned: boolean
 }
 
+const filters = [
+  { id: 'tat-ca', name: 'Tất cả', fits: () => true },
+  { id: 'bai', name: 'Bài viết', fits: ({ kind }: ClubItem) => kind === 'post' },
+  { id: 'binh-luan', name: 'Bình luận', fits: ({ kind }: ClubItem) => kind === 'comment' },
+  { id: 'dang-an', name: 'Đang ẩn', fits: ({ hidden }: ClubItem) => hidden },
+  { id: 'bi-khoa', name: 'Người viết bị khóa', fits: ({ banned }: ClubItem) => banned },
+]
+/** What `admin_club_items` gives at once. */
+const MOST = 200
+
 const button = 'min-h-11 min-w-11 font-medium underline underline-offset-4'
 
 export function AdminClubs() {
   const { data: items, error, reload } = useAdminData<ClubItem[]>('admin_club_items')
   const [status, setStatus] = useState('')
   const [failed, setFailed] = useState('')
+  const [filter, setFilter] = useState(filters[0])
+  const [banning, setBanning] = useState<ClubItem | null>(null)
 
   if (!items) return error ? <LoadState error={error} onRetry={reload} /> : <p className="mt-6">Đang tải câu lạc bộ…</p>
 
@@ -36,19 +49,33 @@ export function AdminClubs() {
     await reload()
   }
   const waiting = items.filter((item) => item.waiting).length
+  const listed = items.filter(filter.fits)
+  const ban = ({ kind, id, name }: ClubItem, banned: boolean) =>
+    act('admin_ban_club_writer', { p_kind: kind, p_id: id, p_banned: banned }, banned ? `Đã khóa quyền viết của ${name}.` : `Đã mở khóa cho ${name}.`)
 
   return (
     <>
       <LoadState error={error || failed} onRetry={reload} />
       <p className="mt-6 text-lg font-bold">{waiting > 0 ? `${waiting} nội dung bị báo cáo đang chờ bạn xem.` : 'Không có báo cáo nào đang chờ.'}</p>
-      <p role="status" className="min-h-6 font-medium">
+      <label className="mt-4 block font-medium sm:max-w-64">
+        Lọc nội dung
+        <select className="field mt-1" value={filter.id} onChange={(event) => setFilter(filters.find(({ id }) => id === event.target.value)!)}>
+          {filters.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {items.length >= MOST && <p className="mt-2 text-muted">Chỉ gồm {MOST} nội dung mới nhất và các báo cáo đang chờ.</p>}
+      <p role="status" className="mt-3 min-h-6 font-medium">
         {status}
       </p>
-      {items.length === 0 ? (
-        <p className="text-lg">Chưa ai viết gì trong câu lạc bộ.</p>
+      {listed.length === 0 ? (
+        <p className="text-lg">{items.length === 0 ? 'Chưa ai viết gì trong câu lạc bộ.' : 'Không có nội dung nào ở mục này.'}</p>
       ) : (
         <ul className="mt-2 border-t-2 border-ink">
-          {items.map((item) => {
+          {listed.map((item) => {
             const label = item.kind === 'post' ? `bài “${item.title}”` : `bình luận của ${item.name}`
             const target = { p_kind: item.kind, p_id: item.id }
             return (
@@ -84,9 +111,7 @@ export function AdminClubs() {
                     type="button"
                     className={button}
                     aria-label={`${item.banned ? 'Mở khóa' : 'Khóa'} người viết ${label}`}
-                    onClick={() =>
-                      void act('admin_ban_club_writer', { ...target, p_banned: !item.banned }, item.banned ? `Đã mở khóa cho ${item.name}.` : `Đã khóa quyền viết của ${item.name}.`)
-                    }
+                    onClick={() => (item.banned ? void ban(item, false) : setBanning(item))}
                   >
                     {item.banned ? 'Mở khóa người viết' : 'Khóa người viết'}
                   </button>
@@ -96,6 +121,29 @@ export function AdminClubs() {
           })}
         </ul>
       )}
+      <Dialog open={banning !== null} onClose={() => setBanning(null)} labelledBy="ban-title" className="modal">
+        <div className="p-6">
+          <h2 id="ban-title" className="text-2xl font-extrabold tracking-tight">
+            Khóa quyền viết của {banning?.name}?
+          </h2>
+          <p className="mt-3">Khóa cho tới khi bạn mở lại. Người này vẫn đọc và mua sách được, nhưng không viết bài hay bình luận được.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setBanning(null)
+                void ban(banning!, true)
+              }}
+            >
+              <span className="bw-fold">Khóa người này</span>
+            </button>
+            <button type="button" className="text-link" onClick={() => setBanning(null)}>
+              Không khóa
+            </button>
+          </div>
+        </div>
+      </Dialog>
     </>
   )
 }
