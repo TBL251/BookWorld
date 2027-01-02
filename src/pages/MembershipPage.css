@@ -6,6 +6,7 @@
 .tier {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: var(--header-height);
   padding: 2rem 20px;
 }
 

@@ -337,6 +337,16 @@ test.describe('with a finger', () => {
     expect(await footer()).toBeCloseTo(before, 1)
   })
 
+  test('the member price in the middle of the screen is lit, and all of them say what they cost', async ({ page, browserName }) => {
+    await openHome(page)
+    await needsFinger(page, browserName)
+    const gold = page.locator('.member-price').nth(1)
+    await gold.evaluate((row) => window.scrollTo(0, row.getBoundingClientRect().top + scrollY - innerHeight / 2 + row.clientHeight / 2))
+    await expect(gold).toHaveCSS('color', 'rgb(227, 255, 59)')
+    await expect(page.locator('.member-price.near')).toHaveCount(1)
+    for (const terms of await page.locator('.member-price-terms').all()) await expect(terms).toHaveCSS('opacity', '1')
+  })
+
   test('every spine gets its turn on the way along the shelf', async ({ page, browserName }) => {
     await openHome(page)
     await needsFinger(page, browserName)

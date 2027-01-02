@@ -170,3 +170,25 @@ test('with reduced motion the light rests on the drawing', async ({ page }) => {
   await page.mouse.move(320, 420)
   await expect(page.locator('.hero')).not.toHaveAttribute('style', /--x/)
 })
+
+test('the member prices light up one at a time and lead to the card of their tier', async ({ page }) => {
+  await page.goto('/')
+  const prices = page.locator('.member-prices')
+  const [silver, gold] = [/Silver.*15\.000đ.*−5%/, /Gold.*39\.000đ.*−10%/].map((name) => prices.getByRole('link', { name }))
+  const ink = 'rgb(20, 22, 43)'
+  await expect(gold).toHaveCSS('color', ink)
+  await silver.focus()
+  await page.keyboard.press('Tab')
+  await expect(gold).toBeFocused()
+  await expect(gold).toHaveCSS('color', 'rgb(227, 255, 59)')
+  await expect(gold).toHaveCSS('opacity', '1')
+  await expect(silver).toHaveCSS('color', ink)
+  await expect(silver).toHaveCSS('opacity', '0.62')
+  await expect(page.locator('section:has(.member-prices)')).toHaveCSS('color', ink)
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/membership#goi-gold')
+  // Under the bar of the site, with the name of the tier on the screen.
+  const heading = page.locator('#goi-gold').getByRole('heading', { name: 'Gold' })
+  await expect.poll(() => heading.evaluate((h) => h.getBoundingClientRect().top - document.querySelector('header')!.offsetHeight)).toBeGreaterThanOrEqual(0)
+  await expect(heading).toBeInViewport()
+})

@@ -1,9 +1,5 @@
 /* The four steps of a wide screen, small, above the cards that stand below one another here. Each leads to its card. */
 @media (pointer: coarse) and (max-width: 1099px) {
-  .tier {
-    scroll-margin-top: var(--header-height);
-  }
-
   .tier-steps {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
